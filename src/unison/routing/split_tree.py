@@ -1,0 +1,615 @@
+"""Exact split-tree solver for groups leaving one origin together (`1 -> k`).
+
+Shape searched (and nothing else): the whole group rides together on identical dated
+trips from the common origin, then partitions into blocks at some point; every block of
+two or more repeats the process from that point, and every singleton finishes on its own
+earliest-arrival suffix. Joint walks between vehicles are allowed; a joint path may not
+revisit a station group. Re-joining after a split, different origins and staggered
+readiness are outside this shape and handled by the menu solver in `collective.py`.
+
+Objective space: one earliest-possible arrival per traveller (each within their own
+detour deadline) and the accompanied passenger-seconds of moving time (a passenger
+counted once per second they ride with at least one companion). The solver returns
+every outcome that is Pareto-optimal over those quantities, so for this shape it is
+exact: no plan with this shape is better for one traveller without being worse for
+another or carrying less shared riding.
+
+Why it is exact. A joint label at a stop is dominated only by one that is ready no
+later, has at least as much shared time, no more boardings and a subset of visited
+station groups, so every continuation of the dominated label is available to the
+dominating one with outcomes at least as good. Once a traveller travels alone their
+best outcome is the exact earliest arrival from the split state, read from their
+backward profile (`exact.ArrivalProfile`). Labels are discarded early only when some
+member can no longer meet their deadline from that state, which is a valid bound
+because the profile gives the earliest arrival over every continuation.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from itertools import product
+import time
+
+from unison.models import (
+    CollectivePlan,
+    IndividualJourney,
+    JourneyStep,
+    RideLeg,
+    TransferLeg,
+    TravellerRequest,
+)
+from unison.recommendations import extract_shared_intervals_and_events
+from unison.routing.exact import (
+    INF,
+    Aboard,
+    Alighted,
+    ReadyAt,
+    TravellerBounds,
+    _edge_meta,
+    compact,
+    finalise_journey,
+    forward_earliest,
+    origin_states,
+    traveller_bounds,
+)
+from unison.routing.individual import CompiledTimetableIndex, build_ride_leg
+from unison.validation import revisits_station
+
+
+# ---------------------------------------------------------------------------
+# Labels
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _StopLabel:
+    ready: int
+    shared: int
+    rides: int
+    visited: frozenset[int]
+    bp: tuple  # ("start", ReadyAt) | ("alight", _AboardLabel, pos, w, m, wk) | ("split_alight", pos, w, m, wk)
+
+
+@dataclass(frozen=True)
+class _AboardLabel:
+    offset: int  # shared seconds minus the trip's cumulative moving seconds at boarding
+    rides: int
+    visited: frozenset[int]
+    board_call: int
+    bp: tuple  # ("board", _StopLabel, trip) | ("inseat", _AboardLabel, prev_pos) | ("split_stay",)
+
+
+def _dominates_stop(a: _StopLabel, b: _StopLabel) -> bool:
+    return a.ready <= b.ready and a.shared >= b.shared and a.rides <= b.rides and a.visited <= b.visited
+
+
+def _dominates_aboard(a: _AboardLabel, b: _AboardLabel) -> bool:
+    return a.offset >= b.offset and a.rides <= b.rides and a.visited <= b.visited
+
+
+def _insert(bucket: list, cand, dominates) -> bool:
+    for ex in bucket:
+        if dominates(ex, cand):
+            return False
+    bucket[:] = [ex for ex in bucket if not dominates(cand, ex)]
+    bucket.append(cand)
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Plan tree for reconstruction
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Leaf:
+    member: str
+    kind: str  # "origin" | "split"
+    split_pos: int = -1  # connection after which the member is on their own
+
+
+@dataclass(frozen=True)
+class _Group:
+    members: tuple[str, ...]
+    label: _AboardLabel  # joint label aboard the split connection's trip
+    split_pos: int
+    children: tuple  # tuple[_Leaf | _Group, ...]
+
+
+@dataclass(frozen=True)
+class _Outcome:
+    arrivals: tuple[int, ...]  # aligned with the solving group's member order
+    shared: int
+    node: object
+
+
+def _pareto(outcomes: list[_Outcome]) -> list[_Outcome]:
+    outcomes = sorted(outcomes, key=lambda o: (sum(o.arrivals), -o.shared))
+    kept: list[_Outcome] = []
+    for o in outcomes:
+        if any(
+            k.shared >= o.shared and all(x <= y for x, y in zip(k.arrivals, o.arrivals))
+            for k in kept
+        ):
+            continue
+        kept.append(o)
+    return kept
+
+
+def _set_partitions(items: tuple[str, ...]):
+    """All set partitions of `items` (Bell number many; fine for k <= 5)."""
+    if not items:
+        yield []
+        return
+    first, rest = items[0], items[1:]
+    for part in _set_partitions(rest):
+        yield [(first,)] + part
+        for i in range(len(part)):
+            yield part[:i] + [(first,) + part[i]] + part[i + 1:]
+
+
+# ---------------------------------------------------------------------------
+# Solver
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class SplitTreeResult:
+    status: str
+    baselines: dict[str, IndividualJourney]
+    plans: list[CollectivePlan]
+    diagnostics: dict[str, int | float | str] = field(default_factory=dict)
+    consistency_errors: list[str] = field(default_factory=list)
+
+
+class SplitTreeSolver:
+    def __init__(
+        self,
+        index: CompiledTimetableIndex,
+        travellers: tuple[TravellerRequest, ...],
+        max_group_size: int = 4,
+        precomputed_bounds: dict[str, TravellerBounds] | None = None,
+        forbid_backtracking: bool = True,
+    ) -> None:
+        if not travellers:
+            raise ValueError("No travellers")
+        first = travellers[0]
+        for t in travellers[1:]:
+            if t.origins != first.origins or t.ready_time_sec != first.ready_time_sec:
+                raise ValueError("Split-tree shape requires a common origin and readiness time")
+        if len(travellers) > max_group_size:
+            raise ValueError(f"Split-tree search is limited to {max_group_size} travellers")
+        self.index = index
+        self.ct = compact(index)
+        self.travellers = travellers
+        self.ids = tuple(t.traveller_id for t in travellers)
+        self.ready = first.ready_time_sec
+        self.starts = origin_states(first.origins, self.ready)
+        self.bounds: dict[str, TravellerBounds] = dict(precomputed_bounds or {})
+        self._cum: dict[int, list[int]] = {}
+        self._memo: dict[tuple, list[_Outcome]] = {}
+        # (traveller, connection) pairs where leaving the group sends that traveller back
+        # through a station they already passed; see `solve` for how these are found.
+        self.banned_splits: set[tuple[str, int]] = set()
+        self.stats = {"joint_scans": 0, "split_states": 0, "labels": 0}
+        self._leaf_pos: dict[str, int] = {}
+        self._suffix_cache: dict[tuple[str, str, int], IndividualJourney | None] = {}
+        self.forbid_backtracking = forbid_backtracking
+
+    # -- helpers ----------------------------------------------------------
+
+    def _cumulative(self, ti: int) -> list[int]:
+        cum = self._cum.get(ti)
+        if cum is None:
+            ct = self.ct
+            cum = [0]
+            for pos in ct.trip_conn_pos[ti]:
+                cum.append(cum[-1] + max(0, ct.arr[pos] - ct.dep[pos]))
+            self._cum[ti] = cum
+        return cum
+
+    def _member_lb(self, m: str, pos: int) -> int:
+        """Earliest arrival for `m` from being aboard just after riding connection `pos`."""
+        prof = self.bounds[m].profile
+        best = prof.aboard_after(pos)
+        if self.ct.drop[pos]:
+            alight = prof.after_alighting(self.ct.to[pos], self.ct.arr[pos])
+            if alight < best:
+                best = alight
+        return best
+
+    # -- core recursion ------------------------------------------------------
+
+    def _solve(self, members: tuple[str, ...], start: tuple, visited: frozenset[int]) -> list[_Outcome]:
+        """Pareto outcomes for `members` travelling together from `start`.
+
+        `start` is ("origin",) or ("split", pos) meaning the block is aboard the trip of
+        connection `pos` having just arrived at its next call.
+        """
+        key = (members, start, visited)
+        if key in self._memo:
+            return self._memo[key]
+        self.stats["joint_scans"] += 1
+        ct = self.ct
+        deadlines = {m: self.bounds[m].deadline for m in members}
+        joint = set.intersection(*(self.bounds[m].viable for m in members))
+
+        stop_labels: dict[int, list[_StopLabel]] = {}
+        aboard: dict[int, list[_AboardLabel]] = {}
+        t_start = self.ready
+
+        if start[0] == "origin":
+            for st in self.starts:
+                s = ct.stop_idx.get(st.stop_id)
+                if s is not None:
+                    _insert(stop_labels.setdefault(s, []),
+                            _StopLabel(st.time_sec, 0, 0, frozenset({ct.group_of[s]}), ("start", st)),
+                            _dominates_stop)
+        else:
+            pos0 = start[1]
+            ti, ci = ct.trip[pos0], ct.call[pos0]
+            v, a = ct.to[pos0], ct.arr[pos0]
+            t_start = a
+            positions = ct.trip_conn_pos[ti]
+            if ci + 1 < len(positions):
+                cum = self._cumulative(ti)
+                _insert(aboard.setdefault(ti, []),
+                        _AboardLabel(-cum[ci + 1], 1, visited, ci + 1, ("split_stay", pos0)),
+                        _dominates_aboard)
+            else:
+                for nti in ct.inseat_next.get(ti, ()):
+                    _insert(aboard.setdefault(nti, []),
+                            _AboardLabel(0, 1, visited, 0, ("split_stay", pos0)), _dominates_aboard)
+            if ct.drop[pos0]:
+                for w, m_, wk in ct.out_edges[v]:
+                    gw = ct.group_of[w]
+                    if gw in visited and gw != ct.group_of[v]:
+                        continue
+                    _insert(stop_labels.setdefault(w, []),
+                            _StopLabel(a + m_, 0, 1, visited | {gw}, ("split_alight", pos0, w, m_, wk)),
+                            _dominates_stop)
+
+        partitions = [p for p in _set_partitions(members) if len(p) >= 2]
+        outcomes: list[_Outcome] = []
+        if start[0] == "origin":
+            # Subgroups may set off separately from the origin (A,B,C on one train, D alone),
+            # each subgroup then solved as a group of its own.
+            origin_arr = {m: min(self.bounds[m].profile.from_state(s) for s in self.starts) for m in members}
+            for part in partitions:
+                options: list[list[_Outcome]] = []
+                for block in part:
+                    if len(block) == 1:
+                        options.append([_Outcome((origin_arr[block[0]],), 0, _Leaf(block[0], "origin"))])
+                    else:
+                        options.append(self._solve(block, ("origin",), frozenset()))
+                if any(not o for o in options):
+                    continue
+                for combo in product(*options):
+                    by: dict[str, int] = {}
+                    for block, o in zip(part, combo):
+                        by.update(zip(block, o.arrivals))
+                    outcomes.append(_Outcome(tuple(by[m] for m in members), sum(o.shared for o in combo),
+                                             tuple(o.node for o in combo)))
+        dep, arr_, frm, to, trip, call, pick, drop = (
+            ct.dep, ct.arr, ct.frm, ct.to, ct.trip, ct.call, ct.pick, ct.drop
+        )
+        for pos in sorted(p for p in joint if dep[p] >= t_start):
+            ti, ci, u, v, d, a = trip[pos], call[pos], frm[pos], to[pos], dep[pos], arr_[pos]
+            cum = self._cumulative(ti)
+            bucket = aboard.setdefault(ti, [])
+            if pick[pos] and u in stop_labels:
+                for L in stop_labels[u]:
+                    if L.ready <= d:
+                        if _insert(bucket,
+                                   _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited, ci,
+                                                ("board", L, ti)),
+                                   _dominates_aboard):
+                            self.stats["labels"] += 1
+            if not bucket:
+                continue
+
+            gv, gu = ct.group_of[v], ct.group_of[u]
+            lbs = {m: self._member_lb(m, pos) for m in members}
+            if any(lbs[m] > deadlines[m] for m in members):
+                aboard[ti] = []
+                continue
+
+            survivors: list[_AboardLabel] = []
+            for A in bucket:
+                if A.board_call > ci:
+                    survivors.append(A)
+                    continue
+                if gv in A.visited and gv != gu:
+                    continue
+                A2 = _AboardLabel(A.offset, A.rides, A.visited | {gv}, A.board_call, A.bp)
+                survivors.append(A2)
+                shared_now = A2.offset + cum[ci + 1]
+                self.stats["split_states"] += 1
+
+                for part in partitions:
+                    block_options: list[list[_Outcome]] = []
+                    feasible = True
+                    for block in part:
+                        if len(block) == 1:
+                            m = block[0]
+                            if (m, pos) in self.banned_splits:
+                                feasible = False
+                                break
+                            block_options.append([_Outcome((lbs[m],), 0, _Leaf(m, "split", pos))])
+                        else:
+                            sub = self._solve(block, ("split", pos), A2.visited)
+                            if not sub:
+                                feasible = False
+                                break
+                            block_options.append(sub)
+                    if not feasible:
+                        continue
+                    for combo in product(*block_options):
+                        arrival_by: dict[str, int] = {}
+                        shared = shared_now * len(members)
+                        for block, o in zip(part, combo):
+                            arrival_by.update(zip(block, o.arrivals))
+                            shared += o.shared
+                        arr_t = tuple(arrival_by[m] for m in members)
+                        if all(arr_t[i] <= deadlines[m] for i, m in enumerate(members)):
+                            outcomes.append(_Outcome(arr_t, shared,
+                                                     _Group(members, A2, pos, tuple(o.node for o in combo))))
+
+                if drop[pos]:
+                    for w, m_, wk in ct.out_edges[v]:
+                        gw = ct.group_of[w]
+                        if gw in A2.visited and gw != gv:
+                            continue
+                        _insert(stop_labels.setdefault(w, []),
+                                _StopLabel(a + m_, shared_now, A2.rides, A2.visited | {gw},
+                                           ("alight", A2, pos, w, m_, wk)),
+                                _dominates_stop)
+                if ci == len(ct.trip_conn_pos[ti]) - 1:
+                    for nti in ct.inseat_next.get(ti, ()):
+                        _insert(aboard.setdefault(nti, []),
+                                _AboardLabel(shared_now, A2.rides, A2.visited, 0, ("inseat", A2, pos)),
+                                _dominates_aboard)
+            aboard[ti] = survivors
+
+        result = _pareto(outcomes)
+        self._memo[key] = result
+        return result
+
+    # -- reconstruction ---------------------------------------------------------
+
+    def _prefix_steps(self, label: _AboardLabel, split_pos: int) -> list[JourneyStep]:
+        """Joint steps from the block's start up to arriving after `split_pos`."""
+        ct, graph = self.ct, self.index.graph
+        steps: list[JourneyStep] = []
+        A, end_pos = label, split_pos
+        while True:
+            tr = graph.trips[ct.trip_ids[ct.trip[end_pos]]]
+            alight_call = ct.call[end_pos] + 1
+            kind = A.bp[0]
+            steps.insert(0, build_ride_leg(graph, tr, A.board_call, alight_call, kind == "inseat"))
+            if kind == "inseat":
+                _, A, end_pos = A.bp
+                continue
+            if kind == "split_stay":
+                return steps
+            L: _StopLabel = A.bp[1]
+            while True:
+                if L.bp[0] == "start":
+                    st: ReadyAt = L.bp[1]
+                    if st.walk_sec > 0:
+                        steps.insert(0, TransferLeg("access", "ORIGIN", st.stop_id,
+                                                    st.time_sec - st.walk_sec, st.time_sec,
+                                                    st.walk_sec, st.walk_sec))
+                    return steps
+                if L.bp[0] == "split_alight":
+                    _, p0, w, m_, wk = L.bp
+                    v_id = ct.stop_ids[ct.to[p0]]
+                    steps.insert(0, TransferLeg("transfer", v_id, ct.stop_ids[w], ct.arr[p0],
+                                                ct.arr[p0] + m_, wk, m_,
+                                                *_edge_meta(self.index, v_id, ct.stop_ids[w])))
+                    return steps
+                _, A_prev, p_prev, w, m_, wk = L.bp
+                v_id = ct.stop_ids[ct.to[p_prev]]
+                steps.insert(0, TransferLeg("transfer", v_id, ct.stop_ids[w], ct.arr[p_prev],
+                                            ct.arr[p_prev] + m_, wk, m_,
+                                            *_edge_meta(self.index, v_id, ct.stop_ids[w])))
+                A, end_pos = A_prev, p_prev
+                break
+
+    def _leaf_suffix(self, member: str, kind: str, split_pos: int) -> IndividualJourney | None:
+        key = (member, kind, split_pos)
+        if key not in self._suffix_cache:
+            self._suffix_cache[key] = self._compute_leaf_suffix(member, kind, split_pos)
+        return self._suffix_cache[key]
+
+    def _compute_leaf_suffix(self, member: str, kind: str, split_pos: int) -> IndividualJourney | None:
+        ct = self.ct
+        req = next(t for t in self.travellers if t.traveller_id == member)
+        dest = {d.stop_id: d.walk_seconds for d in req.destinations}
+        if kind == "origin":
+            starts: list = list(self.starts)
+            t0 = self.ready
+        else:
+            ti, ci = ct.trip[split_pos], ct.call[split_pos]
+            tid = ct.trip_ids[ti]
+            starts = []
+            if ci + 1 < len(ct.trip_conn_pos[ti]):
+                starts.append(Aboard(tid, ci + 1))
+            else:
+                starts.extend(Aboard(ct.trip_ids[n], 0) for n in ct.inseat_next.get(ti, ()))
+            if ct.drop[split_pos]:
+                starts.append(Alighted(ct.stop_ids[ct.to[split_pos]], ct.arr[split_pos]))
+            t0 = ct.arr[split_pos]
+        res = forward_earliest(self.index, member, starts, dest, t0, ready_time_sec=self.ready)
+        return res.journey
+
+    def _journeys_from_node(self, node, prefix: list[JourneyStep], out: dict[str, list[JourneyStep]],
+                            leaf_ends: dict[str, int]) -> None:
+        if isinstance(node, tuple):
+            for child in node:
+                self._journeys_from_node(child, prefix, out, leaf_ends)
+            return
+        if isinstance(node, _Leaf):
+            suffix = self._leaf_suffix(node.member, node.kind, node.split_pos)
+            out[node.member] = prefix + (list(suffix.steps) if suffix else [])
+            leaf_ends[node.member] = suffix.arrival_sec if suffix else INF
+            self._leaf_pos[node.member] = node.split_pos if node.kind == "split" else -1
+            return
+        steps = prefix + self._prefix_steps(node.label, node.split_pos)
+        for child in node.children:
+            self._journeys_from_node(child, steps, out, leaf_ends)
+
+    def _rebuild(self, o: _Outcome) -> tuple[dict[str, IndividualJourney], dict[str, int], dict[str, int]]:
+        steps_by: dict[str, list[JourneyStep]] = {}
+        ends: dict[str, int] = {}
+        self._leaf_pos = {}
+        self._journeys_from_node(o.node, [], steps_by, ends)
+        journeys = {
+            m: finalise_journey(m, self.ready, ends.get(m, INF), tuple(merge_same_trip_legs(steps_by[m])))
+            for m in self.ids
+        }
+        return journeys, ends, dict(self._leaf_pos)
+
+    # -- public -------------------------------------------------------------------
+
+    def solve(self, max_plans: int | None = None) -> SplitTreeResult:
+        t0 = time.perf_counter()
+        baselines: dict[str, IndividualJourney] = {}
+        for req in self.travellers:
+            dest = {d.stop_id: d.walk_seconds for d in req.destinations}
+            b = self.bounds.get(req.traveller_id) or traveller_bounds(
+                self.index, req.traveller_id, self.starts, dest, self.ready, req.max_detour_sec)
+            if b.baseline is None:
+                return SplitTreeResult("unreachable_traveller", {}, [],
+                                       {"unreachable": req.traveller_id})
+            self.bounds[req.traveller_id] = b
+            baselines[req.traveller_id] = b.baseline
+        t_bounds = time.perf_counter()
+
+        # The joint part of a plan never revisits a station, but a traveller's solo suffix
+        # (an exact earliest arrival from the split point) can double back, e.g. riding past
+        # London Bridge with a companion and returning to it. Filtering such plans afterwards
+        # is not enough, because the honest alternative (leaving at London Bridge) may already
+        # have been dominated and pruned. So: ban that traveller splitting at that point and
+        # solve again, until no reported plan doubles back where the traveller's own earliest
+        # route does not. Conservative: a banned point may also have had a valid alternative.
+        graph = self.index.graph
+        base_revisits = {m for m, j in baselines.items() if revisits_station(graph, j)}
+        iterations = 0
+        while True:
+            iterations += 1
+            outcomes = self._solve(self.ids, ("origin",), frozenset())
+            rebuilt = [(o, *self._rebuild(o)) for o in outcomes]
+            new_bans = {
+                (m, leaf_pos[m])
+                for _, journeys, _, leaf_pos in rebuilt
+                for m, j in journeys.items()
+                if m not in base_revisits and leaf_pos.get(m, -1) >= 0 and revisits_station(graph, j)
+            } - self.banned_splits
+            if not self.forbid_backtracking or not new_bans or iterations >= 6:
+                break
+            self.banned_splits |= new_bans
+            # Banning only removes candidates, so a memoised frontier stays valid unless one
+            # of its own outcomes uses a banned split somewhere in its plan tree.
+            self._memo = {
+                k: v for k, v in self._memo.items() if not any(_uses_split(o.node, new_bans) for o in v)
+            }
+        t_search = time.perf_counter()
+
+        plans: list[CollectivePlan] = []
+        errors: list[str] = []
+        seen: set[tuple] = set()
+        if max_plans is not None and len(rebuilt) > max_plans:
+            # Interleave orderings so truncation never drops all low-delay or all high-share plans
+            orders = [
+                sorted(rebuilt, key=lambda r: (sum(r[0].arrivals), -r[0].shared)),
+                sorted(rebuilt, key=lambda r: (-r[0].shared, sum(r[0].arrivals))),
+                sorted(rebuilt, key=lambda r: (max(r[0].arrivals), -r[0].shared)),
+            ]
+            picked: list = []
+            for rank in range(len(rebuilt)):
+                for order in orders:
+                    if order[rank] not in picked:
+                        picked.append(order[rank])
+                if len(picked) >= max_plans:
+                    break
+            rebuilt = picked[:max_plans]
+        for o, journeys, ends, _ in rebuilt:
+            for i, m in enumerate(self.ids):
+                if ends.get(m) != o.arrivals[i]:
+                    errors.append(f"{m}: profile arrival {o.arrivals[i]} != reconstructed {ends.get(m)}")
+            if self.forbid_backtracking and any(
+                m not in base_revisits and revisits_station(graph, j) for m, j in journeys.items()
+            ):
+                continue  # only possible if the iteration cap was hit; never report it
+            sig = tuple(
+                tuple((s.trip_id, s.from_seq, s.to_seq) for s in journeys[m].steps if isinstance(s, RideLeg))
+                for m in self.ids
+            )
+            if sig in seen:
+                continue
+            seen.add(sig)
+            intervals, events = extract_shared_intervals_and_events(graph, journeys)
+            plans.append(CollectivePlan(journeys=journeys, baselines=baselines,
+                                        shared_intervals=intervals, events=events,
+                                        source="split_tree"))
+        diagnostics: dict[str, int | float | str] = {
+            "search_mode": "exact_split_tree",
+            "pareto_outcomes": len(outcomes),
+            "backtrack_iterations": iterations,
+            "banned_splits": len(self.banned_splits),
+            "bounds_ms": round((t_bounds - t0) * 1000, 1),
+            "search_ms": round((t_search - t_bounds) * 1000, 1),
+            **{f"viable_{m}": len(self.bounds[m].viable) for m in self.ids},
+            **self.stats,
+        }
+        return SplitTreeResult("ok", baselines, plans, diagnostics, errors)
+
+
+def _uses_split(node, splits: set[tuple[str, int]]) -> bool:
+    if isinstance(node, tuple):
+        return any(_uses_split(n, splits) for n in node)
+    if isinstance(node, _Leaf):
+        return (node.member, node.split_pos) in splits
+    return any(_uses_split(n, splits) for n in node.children)
+
+
+def merge_same_trip_legs(steps: list[JourneyStep]) -> list[JourneyStep]:
+    """Join consecutive legs on the same dated trip (a split where this traveller stays seated)."""
+    out: list[JourneyStep] = []
+    for s in steps:
+        prev = out[-1] if out else None
+        if (
+            isinstance(s, RideLeg)
+            and isinstance(prev, RideLeg)
+            and prev.trip_id == s.trip_id
+            and prev.to_seq == s.from_seq
+        ):
+            out[-1] = RideLeg(
+                trip_id=prev.trip_id,
+                physical_run_id=prev.physical_run_id,
+                route_id=prev.route_id,
+                line_name=prev.line_name,
+                mode=prev.mode,
+                operator=prev.operator,
+                from_stop_id=prev.from_stop_id,
+                to_stop_id=s.to_stop_id,
+                from_seq=prev.from_seq,
+                to_seq=s.to_seq,
+                departure_sec=prev.departure_sec,
+                arrival_sec=s.arrival_sec,
+                atoms=prev.atoms + s.atoms,
+                in_seat_from_previous=prev.in_seat_from_previous,
+            )
+        else:
+            out.append(s)
+    return out
+
+
+def solve_split_tree(
+    index: CompiledTimetableIndex,
+    travellers: tuple[TravellerRequest, ...],
+    max_plans: int | None = None,
+    forbid_backtracking: bool = True,
+) -> SplitTreeResult:
+    return SplitTreeSolver(index, travellers, forbid_backtracking=forbid_backtracking).solve(max_plans=max_plans)

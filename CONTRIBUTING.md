@@ -16,17 +16,22 @@ Unison is built incrementally with an emphasis on mathematical correctness, empi
 
 ## Repository Layout
 
-- `docs/` — Product vision, technical feasibility research, mathematical formulations, proposed architecture, and Architecture Decision Records (`docs/adr/`).
+- `src/unison/` — Ingestion, routing, fares, recommendations and validation code; `tests/` holds deterministic unit tests on synthetic timetables.
+- `docs/` — Product discovery (authoritative scope), research bank, engineering reports (`docs/engineering/`), Phase 0 documents and Architecture Decision Records (`docs/adr/`).
 - `experiments/` — Self-contained, reproducible empirical experiments testing specific routing, data, or API hypotheses. Each experiment directory must include a `README.md` stating its hypothesis, methodology, verified findings, and reproduction command.
 - `ROADMAP.md` — Phased development plan and validation gates.
 - `AGENTS.md` — Specific operational rules for AI development agents working in this repository.
 
-## Running Experiments
+## Running Code, Tests and Experiments
 
-Experiments in Phase 0 use Python 3.11+ standard library modules so they can be verified cleanly without external package setup:
+Everything uses Python 3.11+ and the standard library only:
 
 ```bash
-python experiments/01_london_split_point_probe/probe_split_points.py
+export PYTHONPATH=src                         # PowerShell: $env:PYTHONPATH = "src"
+python -m unittest discover -s tests          # offline, deterministic
+python -m unison.ingestion.acquire            # raw inputs into gitignored data/raw/
+python -m unison.cli build                    # cached London snapshot in data/processed/
+python experiments/04_london_collective_validation/run_validation.py
 ```
 
-Optionally export `TFL_APP_KEY` in your shell environment (never hardcoded) if running extended parameter sweeps.
+`src/unison/` holds the routing package (see the [engineering report](docs/engineering/01-routing-foundation.md)). Optionally export `TFL_APP_KEY` in your shell environment (never hardcoded) for extended TfL API sweeps.

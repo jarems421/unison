@@ -1,0 +1,162 @@
+{
+  "experiment": "03A_upstream_engine_reuse_trial",
+  "executed_at_utc": "2026-12-18T06:37:36Z",
+  "results": [
+    {
+      "engine": "transnetlab_std_raptor_control",
+      "available": true,
+      "unconstrained_DA_trips": [
+        "T_FAST_A"
+      ],
+      "recovers_dominated_T_SHARED_unconstrained": false,
+      "reason": "Pruned at round 2 because T_ONWARD_A arrival 08:43 >= star_label[DA] 08:40 (line 79)."
+    },
+    {
+      "engine": "MOTIS v2.11.4 (Nigiri C++, MIT)",
+      "available": true,
+      "import_ms": 670.02,
+      "query_ms": 2.83,
+      "recovers_dominated_T_SHARED_unconstrained": false,
+      "recovers_T_SHARED_with_stop_via_DA": false,
+      "recovers_T_SHARED_with_stop_via_DB": true,
+      "rejects_impossible_30s_bus_transfer": true,
+      "supports_in_seat_transfer_type_4": true,
+      "in_seat_outer_trip_id_erasure_trap": true,
+      "supports_post_midnight_24xx": true,
+      "samples": {
+        "unconstrained_O_DA": [
+          [
+            {
+              "mode": "REGIONAL_RAIL",
+              "tripId": "20261218_08:00_discriminatingbenchmarkgtfs_T_FAST_A",
+              "from": "discriminatingbenchmarkgtfs_O",
+              "to": "discriminatingbenchmarkgtfs_DA",
+              "start": "08:00:00",
+              "end": "08:40:00"
+            }
+          ],
+          [
+            {
+              "mode": "REGIONAL_RAIL",
+              "tripId": "20261218_08:02_discriminatingbenchmarkgtfs_T_SOLO_A_EXPRESS",
+              "from": "discriminatingbenchmarkgtfs_O",
+              "to": "discriminatingbenchmarkgtfs_DA",
+              "start": "08:02:00",
+              "end": "08:41:00"
+            }
+          ]
+        ],
+        "stop_via_S_HUB_O_DA": [
+          [
+            {
+              "mode": "REGIONAL_RAIL",
+              "tripId": "20261218_08:02_discriminatingbenchmarkgtfs_T_SOLO_A_EXPRESS",
+              "from": "discriminatingbenchmarkgtfs_O",
+              "to": "discriminatingbenchmarkgtfs_DA",
+              "start": "08:02:00",
+              "end": "08:41:00"
+            }
+          ],
+          [
+            {
+              "mode": "REGIONAL_RAIL",
+              "tripId": "20261218_09:00_discriminatingbenchmarkgtfs_T_INSEAT_1",
+              "from": "discriminatingbenchmarkgtfs_O",
+              "to": "discriminatingbenchmarkgtfs_DA",
+              "start": "09:00:00",
+              "end": "09:35:00"
+            }
+          ]
+        ],
+        "inseat_upstream_O_DA": [
+          [
+            {
+              "mode": "REGIONAL_RAIL",
+              "tripId": "20261218_09:00_discriminatingbenchmarkgtfs_T_INSEAT_1",
+              "from": "discriminatingbenchmarkgtfs_O",
+              "to": "discriminatingbenchmarkgtfs_DA",
+              "start": "09:00:00",
+              "end": "09:35:00"
+            }
+          ]
+        ],
+        "inseat_downstream_SHUB_DA": [
+          [
+            {
+              "mode": "REGIONAL_RAIL",
+              "tripId": "20261218_09:20_discriminatingbenchmarkgtfs_T_INSEAT_2",
+              "from": "discriminatingbenchmarkgtfs_S_HUB",
+              "to": "discriminatingbenchmarkgtfs_DA",
+              "start": "09:20:00",
+              "end": "09:35:00"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "engine": "OpenTripPlanner v2.7.0 (Java 21, LGPL-3.0; note v2.10.0 requires JDK 25)",
+      "available": true,
+      "build_and_boot_ms": 3034.72,
+      "query_ms": 920.34,
+      "recovers_dominated_T_SHARED_unconstrained": false,
+      "recovers_T_SHARED_with_passThrough_DA": false,
+      "via_visit_without_osm_returns_itineraries": true,
+      "supports_in_seat_transfer_type_4": true,
+      "preserves_both_in_seat_trip_ids": true,
+      "supports_post_midnight_24xx": true,
+      "samples": {
+        "unconstrained_O_DA": [
+          [
+            {
+              "mode": "RAIL",
+              "tripId": "1:T_FAST_A",
+              "interline": false
+            }
+          ],
+          [
+            {
+              "mode": "RAIL",
+              "tripId": "1:T_SOLO_A_EXPRESS",
+              "interline": false
+            }
+          ]
+        ],
+        "passThrough_S_HUB_O_DA": [
+          [
+            {
+              "mode": "RAIL",
+              "tripId": "1:T_SOLO_A_EXPRESS",
+              "interline": null
+            }
+          ]
+        ],
+        "inseat_O_DA": [
+          [
+            {
+              "mode": "RAIL",
+              "tripId": "1:T_INSEAT_1",
+              "interline": false
+            },
+            {
+              "mode": "RAIL",
+              "tripId": "1:T_INSEAT_2",
+              "interline": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "engine": "Unison Event-Aware Collective Router (Python prototype)",
+      "index_build_ms": 0.19,
+      "collective_query_ms": 1.13,
+      "recovers_dominated_T_SHARED": true,
+      "matches_exact_exhaustive_oracle": true,
+      "rejects_impossible_30s_bus_transfer": true,
+      "matches_in_seat_co_travel_across_trip_ids": true,
+      "supports_post_midnight_24xx": true,
+      "supports_already_onboard_rerooting": true
+    }
+  ]
+}
