@@ -1,0 +1,8 @@
+filename line tokens 654 unique references 20002 Counter({'active': 18919, 'missing': 1083})
+missing prefixes [('400', 540), ('150', 165), ('240', 146), ('210', 133), ('159', 45), ('037', 38), ('040', 15), ('490', 1)]
+24 74 distinct live stops 74 match
+N1 165 distinct live stops 164 match
+490001058F Charlton Station / Woolwich Road active
+adjacent SHA256 75c5cabcda798b6ac12e22b735e74328ed09d1152889de530ecf99997027a22a
+new matches Counter({'active': 1079, 'inactive': 1})
+still missing 3 ['4000OC466S', '4000OC467S', '490000283N']

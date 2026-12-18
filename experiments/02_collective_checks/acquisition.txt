@@ -1,0 +1,7 @@
+synd.zip https://tfl.gov.uk/tfl/syndication/feeds/journey-planner-timetables.zip
+station.zip https://api.tfl.gov.uk/stationdata/tfl-stationdata-detailed.zip
+stationsgtfs.zip https://api.tfl.gov.uk/stationdata/tfl-stationdata-gtfs.zip
+gb.zip https://github.com/planarnetwork/gb-transit/releases/download/feed-2026-12-17/gtfs.zip
+meta.json https://github.com/planarnetwork/gb-transit/releases/download/feed-2026-12-17/feed-meta.json
+naptan.csv https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=490
+adjacent.csv https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=400,150,240,210,159,037,040

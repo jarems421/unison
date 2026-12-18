@@ -1,0 +1,32 @@
+d6b3e1edf152cba5dbb7f3e7018a431f45fd257567694222e9d418b8a0e18f4f
+5 0 {'pairs': 1170, 'reachable': 744, 'some': 321, 'earliest_has_share': 321, 'improves_on_tied': 0, 'loss_distinct3': 119, 'zero_distinct3': 38, 'loss_top1': 149, 'zero_top1': 144, 'loss_top3': 52, 'zero_top3': 32, 'loss_top5': 32, 'zero_top5': 24} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])
+5 3 {'pairs': 1170, 'reachable': 744, 'some': 340, 'earliest_has_share': 321, 'improves_on_tied': 19, 'loss_distinct3': 118, 'zero_distinct3': 37, 'loss_top1': 168, 'zero_top1': 163, 'loss_top3': 53, 'zero_top3': 33, 'loss_top5': 33, 'zero_top5': 25} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])
+counterexample 18:30:00 CLJ BCY FOH 1920 [(0, ('SQE', 66600, 68100, 68460), 69000, 2, 2), (180, ('SQE', 66600, 68100, 68460), 69300, 1, 2)]
+counterexample 18:30:00 CLJ DMK FOH 780 [(0, ('direct', 66600, 67380, 67380), 67380, 1, 1), (180, ('SQE', 66600, 68100, 68460), 69300, 1, 2)]
+counterexample 18:30:00 CLJ FOH LEW 900 [(180, ('SQE', 66600, 68100, 68460), 69300, 1, 2), (0, ('PMR', 66600, 67500, 69360), 69900, 2, 2)]
+counterexample 18:30:00 CLJ FOH NWX 1500 [(180, ('SQE', 66600, 68100, 68460), 69300, 1, 2), (0, ('SQE', 66600, 68100, 69180), 69420, 2, 2)]
+counterexample 18:30:00 CLJ FOH NXG 1800 [(180, ('SQE', 66600, 68100, 68460), 69300, 1, 2), (0, ('SQE', 66600, 68100, 68460), 68760, 2, 2)]
+counterexample 18:30:00 CLJ FOH PMR 900 [(180, ('SQE', 66600, 68100, 68460), 69300, 1, 2), (0, ('direct', 66600, 67500, 67500), 67500, 1, 1)]
+counterexample 18:30:00 CLJ FOH SQE 1500 [(180, ('SQE', 66600, 68100, 68460), 69300, 1, 2), (0, ('direct', 66600, 68100, 68100), 68100, 1, 1)]
+counterexample 19:30:00 LBG FOH CYP 720 [(300, ('NWD', 70800, 71520, 72420), 73020, 1, 2), (0, ('NWD', 70800, 71520, 71940), 72240, 2, 2)]
+counterexample 19:30:00 CLJ BCY FOH 1860 [(0, ('SQE', 70200, 71640, 72240), 72720, 2, 2), (300, ('SQE', 70200, 71640, 72240), 73020, 1, 2)]
+counterexample 19:30:00 CLJ DMK FOH 780 [(0, ('direct', 70200, 70980, 70980), 70980, 1, 1), (300, ('SQE', 70200, 71640, 72240), 73020, 1, 2)]
+counterexample 19:30:00 CLJ FOH LEW 960 [(300, ('SQE', 70200, 71640, 72240), 73020, 1, 2), (0, ('PMR', 70200, 71160, 72960), 73560, 2, 2)]
+counterexample 19:30:00 CLJ FOH NWX 1440 [(300, ('SQE', 70200, 71640, 72240), 73020, 1, 2), (0, ('SQE', 70200, 71640, 72060), 72360, 2, 2)]
+counterexample 19:30:00 CLJ FOH NXG 1740 [(300, ('SQE', 70200, 71640, 72240), 73020, 1, 2), (0, ('SQE', 70200, 71640, 72240), 72540, 2, 2)]
+counterexample 19:30:00 CLJ FOH PMR 960 [(300, ('SQE', 70200, 71640, 72240), 73020, 1, 2), (0, ('direct', 70200, 71160, 71160), 71160, 1, 1)]
+counterexample 19:30:00 CLJ FOH SQE 1440 [(300, ('SQE', 70200, 71640, 72240), 73020, 1, 2), (0, ('direct', 70200, 71640, 71640), 71640, 1, 1)]
+counterexample 20:30:00 CLJ BCY CYP 1800 [(0, ('SQE', 73800, 75240, 75840), 76260, 2, 2), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+counterexample 20:30:00 CLJ DMK CYP 780 [(0, ('direct', 73800, 74580, 74580), 74580, 1, 1), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+counterexample 20:30:00 CLJ FOH CYP 2100 [(0, ('SQE', 73800, 75240, 75840), 76560, 2, 2), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+counterexample 20:30:00 CLJ LEW CYP 900 [(0, ('PMR', 73800, 74700, 76560), 77100, 2, 2), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+counterexample 20:30:00 CLJ NWX CYP 1440 [(0, ('SQE', 73800, 75240, 75660), 75900, 2, 2), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+counterexample 20:30:00 CLJ NXG CYP 1680 [(0, ('SQE', 73800, 75240, 75840), 76080, 2, 2), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+counterexample 20:30:00 CLJ PMR CYP 900 [(0, ('direct', 73800, 74700, 74700), 74700, 1, 1), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+counterexample 20:30:00 CLJ SQE CYP 1440 [(0, ('direct', 73800, 75240, 75240), 75240, 1, 1), (240, ('SQE', 73800, 75240, 75840), 77040, 1, 2)]
+5 5 {'pairs': 1170, 'reachable': 744, 'some': 359, 'earliest_has_share': 321, 'improves_on_tied': 39, 'loss_distinct3': 117, 'zero_distinct3': 39, 'loss_top1': 188, 'zero_top1': 182, 'loss_top3': 55, 'zero_top3': 35, 'loss_top5': 35, 'zero_top5': 27} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])
+5 10 {'pairs': 1170, 'reachable': 744, 'some': 380, 'earliest_has_share': 321, 'improves_on_tied': 70, 'loss_distinct3': 122, 'zero_distinct3': 37, 'loss_top1': 214, 'zero_top1': 203, 'loss_top3': 62, 'zero_top3': 42, 'loss_top5': 41, 'zero_top5': 33} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])
+8 0 {'pairs': 1170, 'reachable': 744, 'some': 276, 'earliest_has_share': 276, 'improves_on_tied': 0, 'loss_distinct3': 68, 'zero_distinct3': 19, 'loss_top1': 103, 'zero_top1': 89, 'loss_top3': 30, 'zero_top3': 25, 'loss_top5': 25, 'zero_top5': 21} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])
+8 3 {'pairs': 1170, 'reachable': 744, 'some': 286, 'earliest_has_share': 276, 'improves_on_tied': 10, 'loss_distinct3': 68, 'zero_distinct3': 19, 'loss_top1': 113, 'zero_top1': 99, 'loss_top3': 30, 'zero_top3': 25, 'loss_top5': 25, 'zero_top5': 21} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])
+8 5 {'pairs': 1170, 'reachable': 744, 'some': 313, 'earliest_has_share': 276, 'improves_on_tied': 37, 'loss_distinct3': 70, 'zero_distinct3': 21, 'loss_top1': 140, 'zero_top1': 126, 'loss_top3': 38, 'zero_top3': 33, 'loss_top5': 27, 'zero_top5': 23} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])
+8 10 {'pairs': 1170, 'reachable': 744, 'some': 350, 'earliest_has_share': 276, 'improves_on_tied': 83, 'loss_distinct3': 83, 'zero_distinct3': 23, 'loss_top1': 181, 'zero_top1': 163, 'loss_top3': 54, 'zero_top3': 37, 'loss_top5': 28, 'zero_top5': 24} largest top3 zero example (960, 'CLJ', '19:30:00', 'LEW', 'SQE', [(0, 'PMR', 73560, 2), (0, 'direct', 71640, 1)])

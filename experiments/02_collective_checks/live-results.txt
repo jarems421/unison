@@ -1,0 +1,10 @@
+rows 936 past 42 expired 14
+24 212 platform unknown 0
+0 63 absolute ETA revision median/max sec 0.0 88.0
+1 60 absolute ETA revision median/max sec 0.0 79.0
+elizabeth 112 platform unknown 29
+jubilee 2 platform unknown 0
+n1 569 platform unknown 0
+0 177 absolute ETA revision median/max sec 0.0 190.0
+1 179 absolute ETA revision median/max sec 0.0 192.0
+victoria 41 platform unknown 0

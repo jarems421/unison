@@ -1,0 +1,31 @@
+SHA256 {'gb.zip': 'd6b3e1edf152cba5dbb7f3e7018a431f45fd257567694222e9d418b8a0e18f4f', 'naptan.csv': 'ff98b8a124e28f64133debc6c8afe4132c08e6cd5bc1fca41cc28cdd34b33df7', 'station.zip': '9107a1ed212bcc1fe9ae6b89dc9ad0dc40b14295271983c14272ba7763c6d2df', 'stationsgtfs.zip': '0fe57558225a0ac8cc33905a35c50ab08639816075da4b28618273d444f8b50d', 'synd.zip': '3626dc207de4f13c7c8f80f2938a4c941bc2bebd78979762c2e90c6a820fcdcc', 'jp.zip': '0b69b7acf7f1c3cd92c39a7c1777e6f716f248149f6f2c28ed6ac7c45a3b4bfb'}
+NaPTAN 490 Counter({'active': 21294, 'inactive': 4})
+station.zip {'FeedInfo.csv': 1, 'Lifts.csv': 573, 'ModesAndLines.csv': 23, 'Platforms.csv': 1584, 'PlatformServices.csv': 1878, 'RampRoutes.csv': 418, 'SameLevelPaths.csv': 8196, 'StationPoints.csv': 4087, 'Stations.csv': 509, 'StepFreeIntechangeInfo.csv': 114, 'Toilets.csv': 489}
+temporal columns []
+stationsgtfs.zip {'feed_info.txt': 1, 'levels.txt': 11, 'pathways.txt': 5114, 'stops.txt': 6689}
+temporal columns []
+BUSES PART FOUR 14122026.zip 150
+BUSES PART ONE 14122026.zip 327
+BUSES PART THREE 14122026.zip 257
+BUSES PART TWO 14122026.zip 261
+LULDLRTRAMRIVERCABLE FULL 14122026.zip 122
+REPLACEMENT BUSES 14122026.zip 52
+TXC union 196 105 matched 490 Counter({'active': 105})
+TXC union 24 75 matched 490 Counter({'active': 75})
+TXC union 47 107 matched 490 Counter({'active': 107})
+TXC union N1 174 matched 490 Counter({'active': 174})
+{'gb_active_trips': 24793, 'gb_active_calls': 297896, 'windrush': 600, 'elizabeth': 696, 'windrush_window': [['19:56:00', []], ['19:59:00', [('SQE', '20:01:00', '0'), ('NWX', '20:06:00', '0')]], ['20:01:00', []], ['20:02:00', [('SQE', '20:04:00', '0'), ('NXG', '20:09:00', '0')]], ['20:04:00', []], ['20:05:00', [('SQE', '20:07:00', '0'), ('QRP', '20:13:00', '0'), ('PMR', '20:17:00', '0')]], ['20:08:00', []], ['20:08:00', [('SQE', '20:10:00', '0'), ('NXG', '20:14:00', '0')]], ['20:11:00', []], ['20:14:00', [('SQE', '20:16:00', '0'), ('NWX', '20:20:00', '0')]]]}
+0 24 83 [68.9, 68.9, 68.9] 4 2 0 83 0 ('distinct stops', 74, 74, 'distinct trip strings', 5, 0)
+0 N1 186 [21.7, 21.7, 21.7] 2 0 0 186 0 ('distinct stops', 159, 158, 'distinct trip strings', 8, 0)
+0 VICTORIA 15 [33.5, 33.5, 33.5] 3 3 15 0 0 
+0 JUBILEE 1 [12.2, 12.2, 12.2] 1 1 1 0 0 
+0 ELIZABETH 38 [21.5, 21.5, 21.5] 11 1 0 0 0 
+1 24 65 [35.6, 35.6, 35.6] 1 0 0 65 0 ('distinct stops', 60, 60, 'distinct trip strings', 4, 0)
+1 N1 193 [15.4, 15.4, 15.4] 3 0 0 193 0 ('distinct stops', 161, 160, 'distinct trip strings', 8, 0)
+1 VICTORIA 13 [40.8, 40.8, 40.8] 1 1 13 0 0 
+1 JUBILEE 1 [25.2, 25.2, 25.2] 1 1 1 0 0 
+1 ELIZABETH 29 [34.8, 34.8, 34.8] 0 2 0 0 0 
+2 24 64 [21.6, 21.6, 21.6] 0 0 0 64 0 ('distinct stops', 58, 58, 'distinct trip strings', 4, 0)
+2 N1 190 [21.5, 21.5, 21.5] 1 0 0 190 0 ('distinct stops', 159, 158, 'distinct trip strings', 8, 0)
+2 VICTORIA 13 [80.2, 80.2, 80.2] 1 1 13 0 0 
+2 ELIZABETH 45 [46.0, 46.0, 46.0] 13 2 0 0 0 

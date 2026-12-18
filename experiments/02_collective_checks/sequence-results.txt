@@ -1,0 +1,10 @@
+Line/n1/Route/Sequence/inbound 219210fad71412dcee0215243e324802d359d24f48f6567d93b025a42d9c6dd2
+84 False []
+Line/n1/Route/Sequence/outbound 60a86dd5010f7138900587680113834d7202b79702d152048b25e49cbd35a0f7
+91 False ['490001058E']
+Line/n1/Disruption 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+count 0 stop explicitly named False
+StopPoint/490001058F 1458b1db296a037da1eba5766f683d646c867c8752f01b5929992177fd3c557e
+Charlton Station / Woolwich Road ['n1']
+StopPoint/490000283N 4f44a15ba0e310f0e84c33f0738073063535233a9138f26096865e9e8faa2138
+Brabham Court []
