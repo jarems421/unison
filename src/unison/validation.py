@@ -197,7 +197,7 @@ def replay_journey(
             r.fail(f"step {i}: no transfer {s.from_stop_id}->{s.to_stop_id} in the graph")
             return r
         r.transfers_by_certainty[e.certainty] = r.transfers_by_certainty.get(e.certainty, 0) + 1
-        need = e.walk_seconds if s.kind == "walk" else e.min_seconds
+        need = e.walk_seconds if s.kind == "walk" else e.board_after_sec
         if s.end_sec - s.start_sec < need:
             r.fail(f"step {i}: {s.kind} {s.end_sec - s.start_sec}s is below the graph's {need}s")
         if (s.min_required_seconds, s.walk_seconds) != (e.min_seconds, e.walk_seconds):
@@ -205,10 +205,9 @@ def replay_journey(
                    f"{e.min_seconds}/{e.walk_seconds}s")
         if (s.provenance, s.certainty) != (e.provenance, e.certainty):
             r.fail(f"step {i}: leg claims {s.certainty} ({s.provenance}), graph has {e.certainty} ({e.provenance})")
-        # A walk ends the journey at a destination stop; any boarding afterwards still needs the
-        # edge's boarding minimum, so readiness is always start + minimum.
-        state = ("stop", s.to_stop_id, s.start_sec + max(e.min_seconds, e.walk_seconds if s.kind == "walk" else 0),
-                 s.end_sec, e.certainty)
+        # Ready to board once the edge's rule allows it AND the recorded leg has ended: a
+        # traveller still walking cannot board, whatever the minimum says (Engineering 3, Astra).
+        state = ("stop", s.to_stop_id, max(s.end_sec, s.start_sec + e.board_after_sec), s.end_sec, e.certainty)
 
     # Arrival
     if state[0] == "done":

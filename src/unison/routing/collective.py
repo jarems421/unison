@@ -193,10 +193,47 @@ def _satisfies_constraint(
     return True
 
 
-def _conflict_is_proven(bounds: dict[str, TravellerBounds], c: CompanionConstraint) -> bool:
-    """Sound proof of impossibility: no single connection can carry every member and still
-    let each of them finish within their own deadline (exact viable sets)."""
-    return not set.intersection(*(bounds[t].viable for t in c.traveller_ids))
+def _viable_positions(index: CompiledTimetableIndex, req: TravellerRequest, b: TravellerBounds) -> set[int]:
+    """Connections some journey of this traveller within their allowance can use (exact), plus
+    the movement already in progress for someone aboard, which they ride whatever they choose."""
+    positions = set(b.viable)
+    if req.onboard is not None:
+        (st,) = _start_states(index, req)[0]
+        ct = compact(index)
+        positions.add(ct.trip_conn_pos[ct.trip_idx[st.trip_id]][st.next_call_idx - 1])
+    return positions
+
+
+def _conflict_proof(
+    index: CompiledTimetableIndex,
+    req_by_id: dict[str, TravellerRequest],
+    viable: dict[str, set[int]],
+    c: CompanionConstraint,
+) -> str | None:
+    """A sound proof that requirement `c` cannot be met, as the sentence to show, or None.
+
+    Every movement the members ride together is one each of them could use within their own
+    allowance, so time together can never exceed the summed duration of the movements common
+    to all their viable sets, counted from readiness (a ride in progress counts its remainder).
+    """
+    names = ", ".join(c.traveller_ids)
+    common = set.intersection(*(viable[t] for t in c.traveller_ids))
+    if not common:
+        return (f"No vehicle movement can carry {names} together and still get each of them to their "
+                "destination within their allowance (checked exactly over every connection each could use, "
+                "including any ride already in progress).")
+    ct = compact(index)
+    ready = max(req_by_id[t].ready_time_sec for t in c.traveller_ids)
+    possible = sum(max(0, ct.arr[p] - max(ct.dep[p], ready)) for p in common)
+    if possible < c.min_shared_sec:
+        return (f"{names} can ride together for at most {_duration(possible)} within their allowances, "
+                f"even using every movement all of them could ride (including any ride already in progress); "
+                f"the requirement is {_duration(c.min_shared_sec)} together.")
+    return None
+
+
+def _duration(sec: int) -> str:
+    return f"{sec // 60} min {sec % 60} s" if sec % 60 else f"{sec // 60} min"
 
 
 def _lock_components(
@@ -438,11 +475,7 @@ def plan_collective_journey(
         viable_conns_by_traveller: dict[str, list] = {}
         viable_atoms_by_traveller: dict[str, set[tuple[str, int, int]]] = {}
         for req in travellers:
-            positions = set(bounds[req.traveller_id].viable)
-            if req.onboard is not None:
-                (st,) = _start_states(index, req)[0]
-                ti = ct.trip_idx[st.trip_id]
-                positions.add(ct.trip_conn_pos[ti][st.next_call_idx - 1])  # the ride in progress
+            positions = _viable_positions(index, req, bounds[req.traveller_id])
             conns = [index.connections_fwd[pos] for pos in sorted(positions)]
             viable_conns_by_traveller[req.traveller_id] = conns
             viable_atoms_by_traveller[req.traveller_id] = {
@@ -727,14 +760,11 @@ def plan_collective_journey(
 
     # Stage 5: outcome
     if not valid and companion_constraints:
-        proven = [c for c in companion_constraints if _conflict_is_proven(bounds, c)]
-        if proven:
-            msgs = tuple(
-                f"No vehicle can carry {', '.join(c.traveller_ids)} together and still get each of them home "
-                "within their allowance (checked exactly over every connection). Separate journeys are shown "
-                "only as a proposal to relax this requirement."
-                for c in proven
-            )
+        viable = {t: _viable_positions(index, r, bounds[t]) for t, r in req_by_id.items()}
+        proofs = [proof for c in companion_constraints if (proof := _conflict_proof(index, req_by_id, viable, c))]
+        if proofs:
+            msgs = tuple(f"{proof} Separate journeys are shown only as a proposal to relax this requirement."
+                         for proof in proofs)
             return _result("constraint_conflict_proven", graph, conflicts=msgs, **common)
         return _result("no_plan_found", graph, conflicts=(
             "No plan in the searched candidates meets the companion requirements. The search does not cover "

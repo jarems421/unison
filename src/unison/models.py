@@ -100,6 +100,13 @@ class TransferEdge:
     distance_m: float | None = None
     notes: str = ""
 
+    @property
+    def board_after_sec(self) -> int:
+        """Earliest boarding after starting this change: the minimum, and never less than the
+        walk itself (a walk longer than a published minimum still has to be walked). Search,
+        reconstruction and replay all use this one rule."""
+        return max(self.min_seconds, self.walk_seconds)
+
 
 @dataclass(frozen=True, slots=True)
 class StopCall:
