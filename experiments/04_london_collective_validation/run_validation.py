@@ -305,7 +305,17 @@ def main() -> None:
             graph, index, sc, max_detour, base_policy)
     del graph, index
     gc.collect()
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    out = RESULTS / "validation_summary.json"
+    out.write_text(json.dumps(report, indent=2), encoding="utf-8")  # base results survive a crash below
 
+    # Sensitivity reruns only S1, S4, S6 and S8: for S2 (late evening) and the 3-4 traveller cases
+    # the no-doubling-back re-solve exceeded 40 minutes under some walking assumptions.
+    sens_scenarios = [sc for sc in scenarios if sc["id"][:2] in ("S1", "S4", "S6", "S8")]
+    report["sensitivity_note"] = (
+        "Sensitivity variants rerun for S1, S4, S6 and S8 only. S2-S3, S5 and S7 were not rerun: "
+        "under some walking assumptions the no-doubling-back re-solve exceeded 40 minutes."
+    )
     variants = [("access120_cw180", TransferPolicy(station_access_sec=120), 180),
                 ("access300_cw180", TransferPolicy(station_access_sec=300), 180),
                 ("samestation240_cw180", TransferPolicy(default_same_station_sec=240), 180),
@@ -316,7 +326,7 @@ def main() -> None:
         london.ASSUMED_INTERCHANGE_SECONDS[("HUBZCW", "HUBZCW")] = (cw, original[1])
         try:
             graph, index = load(policy)
-            for sc in scenarios:
+            for sc in sens_scenarios:
                 report["sensitivity"][sc["id"]][name] = recommendation_fingerprint(
                     graph, index, sc, max_detour, policy)
         finally:
@@ -324,8 +334,6 @@ def main() -> None:
             del graph, index
             gc.collect()
 
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    out = RESULTS / "validation_summary.json"
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"Saved {out}")
 

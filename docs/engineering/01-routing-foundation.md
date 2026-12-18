@@ -4,7 +4,21 @@
 
 ## Summary
 
-{{SUMMARY}}
+**What exists.** A dated full-London timetable (every Underground, DLR, tram and bus line plus rail; 1.7 M evening connections) built reproducibly from official sources. Exact earliest-arrival searches with exact per-traveller profiles. An exact split-tree solver for groups leaving one place together, with joint splits at any point and subgroups. A merged planner with provisional recommendations. A validation harness that compares results with TfL's planner, compares the two solvers and audits every plan against the timetable.
+
+**What the evidence says.**
+* 15 of 19 individual baselines match TfL's journey planner to the minute. The rest differ only where Unison estimates an interchange or walk.
+* The inherited heuristic solver missed 178 of 195 non-dominated collective plans that the exact solver found, including the reference case's recommended plan. The exact solver missed 1 of the heuristic's: one low-value plan lost to its conservative no-doubling-back rule.
+* No physical violation in 195 audited plans.
+* On the founder's route the answer is "ride together to London Bridge": 21 minutes together, +2 for one person, cheaper overall. The habitual Canada Water split is worse, and Surrey Quays is not viable on the evidence available.
+
+**What decides answers now is transfer data, not search.** One unmeasured minute at Canada Water flips the reference recommendation, and every TfL disagreement traces to an estimated interchange.
+
+**Decisions taken.**
+* Keep a custom event-level search instead of adopting MOTIS or OpenTripPlanner as the core.
+* Use exact search wherever the request shape allows, and the heuristic only for shapes it doesn't cover yet.
+* Label every transfer's provenance.
+* Treat the Balanced weighting as a placeholder until there is preference evidence.
 
 ## 1. Starting point and what had to change
 
@@ -59,7 +73,7 @@ The interfaces follow the [research roadmap](../research/11-roadmap.md):
 |---|---|
 | Inputs | TfL TransXChange archive (14 Dec), GB Transit GTFS (17 Dec release), NaPTAN areas 490 / 940 / 7 adjacent areas, TfL station data |
 | Graph | 21,909 stops · 47,327 trips (39,472 bus, 3,610 Underground, 2,443 National Rail, 658 Overground, 611 DLR, 286 Elizabeth line, 247 tram) · 1,706,675 connections |
-| Transfers | {{TRANSFER_COUNTS}} |
+| Transfers | 269,979 directed edges: 21,482 same-stop, 4,404 same-station, 1,230 same-hub interchange, 239,286 straight-line street walks and 3,577 from the rail feed (station minimum connection times plus fixed links; 1,832 fixed links raised to the platform-walk estimate) |
 | Build | 68 s parse with 11 worker processes, cached; 5 s to load; 11 s to index |
 
 **Walking is the weakest part.** Without an OSM path network, a walk between different stations or stops is estimated as straight-line distance × 1.3 / 1.25 m/s, plus 180 s for each end that is a rail or Underground platform. Limits are 400 m street to street, 500 m platform to street and 800 m between stations. Every such edge is labelled `uncertain`, and plans containing one are flagged.
@@ -119,26 +133,137 @@ It agrees with the founder in Example B (40 shared minutes at +5 each preferred)
 
 ## 3. Validation results (Experiment 04)
 
-{{VALIDATION}}
+### Baselines vs TfL's planner
+
+15 of 19 traveller baselines arrive at exactly the same minute as TfL's earliest journey. 3 are earlier and 1 is later:
+
+| Traveller | Unison | TfL | Unison − TfL (min) |
+|---|---|---|---|
+| S1 A | 20:15 | 20:17 | -2 |
+| S2 A | 23:15 | 23:27 | -12 |
+| S3 C | 20:04 | 19:58 | +6 |
+| S7 C | 20:31 | 20:41 | -10 |
+
+Every difference sits on an interchange or walk that Unison estimates and TfL models differently:
+
+* **S1 A and S7 C (ours earlier).** The default 180 s same-station change at Notting Hill Gate / Green Park and an estimated Victoria Underground→mainline walk. TfL presumably allows longer.
+* **S2 A (ours earlier by 12).** Same Victoria interchange. TfL's own timetable may also lack the 23:03 (planned works are not in our weekly standard schedule).
+* **S3 C (ours later by 6).** TfL catches bus 196 at Brixton five minutes after the Victoria line arrives; our 180 s station exit plus street walk misses it. With 120 s station access our baseline becomes 19:59.
+
+This is the expected signature of estimated transfers, and it is why measured interchange data is the next priority.
+
+Fares agree wherever both planners chose the same journey: 11 of 11 comparable baselines match TfL's quote. The S8 fares are reported unknown (National Rail-only stations without zone data), while TfL quotes £3.70. Other differences come from different routes tied on arrival time.
+
+### Menu search vs exact split-tree search
+
+A *miss* is a non-dominated plan (arrival per person, accompanied minutes) from one solver that the other solver does not match or beat.
+
+| Scenario | Travellers | Exact non-dominated plans | Missed by menu | Missed by exact | Planner s | Menu-only s | Exact-only s |
+|---|---|---|---|---|---|---|---|
+| S1 | 2 | 6 | 5 | 0 | 7.8 | 10.2 | 2.8 |
+| S2 | 2 | 21 | 19 | 0 | 7.5 | 28.7 | 4.5 |
+| S3 | 3 | 49 | 47 | 1 | 49.8 | 57.7 | 46.8 |
+| S4 | 2 | 8 | 4 | 0 | 2.4 | 7.9 | 2.3 |
+| S5 | 2 | 2 | 0 | 0 | 1.9 | 6.5 | 5.0 |
+| S6 | 2 | 8 | 4 | 0 | 0.6 | 2.1 | 0.6 |
+| S7 | 4 | 98 | 98 | 0 | 19.4 | 44.7 | 22.1 |
+| S8 | 2 | 3 | 1 | 0 | 4.1 | 2.0 | 0.9 |
+
+The menu search missed 178 of 195 exact plans. The exact search missed 1 of the menu's: in S3, one plan with B +16 minutes and 3 more shared minutes than the exact search's best at those arrivals. That plan is lost to the conservative no-doubling-back ban (section 2.3). In S1 the menu search misses the plan Balanced recommends. The product planner therefore uses the exact search wherever the shape allows (`menu_search="auto"`).
+
+### Physical audit
+
+195 frontier plans and every exact plan were re-checked against the timetable: no violations. No reconstruction mismatch between profile arrivals and rebuilt journeys occurred.
+
+### What the recommendations say
+
+| Scenario | Balanced | Fastest | Cheapest | Max Time Together |
+|---|---|---|---|---|
+| S1 | 42 min shared; A +2, B +0 | 24 min shared; A +0, B +0 | 42 min shared; A +2, B +0 | 63 min shared; A +16, B +17 |
+| S2 | 34 min shared; A +0, B +0 | 34 min shared; A +0, B +0 | 68 min shared; A +16, B +7 | 88 min shared; A +16, B +17 |
+| S3 | 46 min shared; A +0, B +0, C +2 | 29 min shared; A +0, B +0, C +0 | 46 min shared; A +0, B +0, C +2 | 79 min shared; A +18, B +18, C +17 |
+| S4 | 64 min shared; A +3, B +3 | 51 min shared; A +0, B +0 | 64 min shared; A +3, B +3 | 74 min shared; A +17, B +10 |
+| S5 | — | — | — | — |
+| S6 | 14 min shared; A +0, B +0 | 14 min shared; A +0, B +0 | 14 min shared; A +0, B +0 | 31 min shared; A +18, B +18 |
+| S7 | 38 min shared; A +0, B +0, C +0, D +0 | 38 min shared; A +0, B +0, C +0, D +0 | 46 min shared; A +0, B +0, C +0, D +9 | 94 min shared; A +18, B +12, C +16, D +17 |
+| S8 | 20 min shared; A +0, B +0 | 20 min shared; A +0, B +0 | — | 26 min shared; A +14, B +14 |
+
+* **S1, White City → Peckham Rye + Deptford.** Balanced: Central and Jubilee together; B leaves at London Bridge for Southeastern (+0); A stays seated to Canada Water for the Windrush (+2). That is 21 minutes together each and £8.20 combined against £10.20 on individual fastest routes. The habitual Canada Water split costs B 13 minutes (B's best onward route doubles back to London Bridge). Staying on to Surrey Quays is not on the frontier at all: the bus there is missed unless the platform-to-stop walk is near-instant. This confirms the research's withdrawal of Phase 0's "Surrey Quays dominates".
+* **S3, King's Cross → Brixton, Clapham Common, Herne Hill.** Balanced is the two-stage split Phase 0 described: B leaves at Stockwell; A and C stay to Brixton, where C continues. On a common clock the claimed "6 minutes earlier" for Herne Hill is +0–2 minutes, as the research audit found.
+* **S4, Clapham Junction → Brockley + Forest Hill.** Balanced is the research case exactly: one Windrush train to Surrey Quays, change (published 5 min), the 19:01 onward. +3 minutes each, £2.30 each with a pink-reader prompt, against £5.90 / £6.60 on the earliest routes we found.
+* **S5, opposite directions.** "No worthwhile shared route" with fastest separate journeys, as GRP-12 requires.
+* **S6, same destination.** Both on the same train.
+* **S7, four travellers from Oxford Circus.** A, B on one Victoria line train (B leaves at Stockwell); C, D on one Jubilee train (D leaves at London Bridge); everyone +0.
+* **S8, National Rail only.** Fares honestly unknown.
+
+**Maximum Time Together is literal and often unattractive.** It is the most shared riding within each person's 18-minute allowance, e.g. +16 min each in S1 for 31 shared minutes each, partly on a bus. Whether it should exist in this form is a founder decision.
+
+### Sensitivity (Balanced: accompanied minutes; delay per traveller)
+
+| Scenario | Default | Station access 120 s | Station access 300 s | Same-station change 240 s | Canada Water 240 s |
+|---|---|---|---|---|---|
+| S1 | 42; A+2 B+0 | 42; A+2 B+0 | 42; A+0 B+0 | 42; A+2 B+0 | 24; A+0 B+0 |
+| S4 | 64; A+3 B+3 | 64; A+3 B+3 | 64; A+3 B+3 | 64; A+3 B+3 | 64; A+3 B+3 |
+| S6 | 14; A+0 B+0 | 14; A+0 B+0 | 14; A+0 B+0 | 14; A+0 B+0 | 14; A+0 B+0 |
+| S8 | 20; A+0 B+0 | 20; A+0 B+0 | 20; A+0 B+0 | 20; A+0 B+0 | 20; A+0 B+0 |
+
+S1's Balanced plan survives station-access times from 120 to 300 s and a slower same-station default. It **flips** when the unmeasured Canada Water interchange moves from 180 to 240 s: the 20:05 Windrush connection is lost. S4, S6 and S8 are stable everywhere. S2 (late evening), S3, S5 and S7 were not rerun: under some variants the no-doubling-back re-solve exceeded 40 minutes (see the performance item in section 6).
+
 
 ## 4. Engine reuse decision
 
-{{ENGINE}}
+Evidence: [Experiment 03](../../experiments/03_engine_reuse_and_london_validation/README.md) plus timings here.
+
+* All three individual engines (scalar RAPTOR, MOTIS 2.11.4, OpenTripPlanner 2.7.0) drop an individually dominated shared trunk. That is correct for one person, fatal for a group.
+* MOTIS's stop-level `via` is not a run constraint. OTP's forcing ability remains untested: the previous trial's `passThrough` check could not apply.
+* The exact searches here take 0.6–19 s per group query on full London in pure Python. The slow part is identified (joint label dominance for 3–4 travellers), and none of it needs an external engine.
+
+**Decision.** Keep the custom event-level search as the core. Use MOTIS (MIT, fast GTFS import) as an independent comparator for individual journeys on the exported snapshot. Reconsider embedding a native engine only if profiling after the next optimisation pass shows Python cannot meet a measured latency target.
 
 ## 5. What is verified, what is assumed
 
-{{REGISTER}}
+| Claim | Status | Evidence |
+|---|---|---|
+| Timetable trips, calls and pick-up/set-down rights match the source files | Verified | Audit re-reads every leg; ingestion tests |
+| No duplicated Tube timetables on 18 Dec | Verified for the 4 Tube families (96–100 % identical trips) | Supersession log with overlap counts |
+| Bus supersession picks the right version | Assumed (narrowest period wins); 8 families, revised timetables shifted by minutes; route 119 ambiguous in the source | Conflict log |
+| National Rail station minimum connection times | Published by the rail industry (via GB Transit), not measured | `gb.zip` transfers |
+| Underground↔rail interchange times (14 values) | Assumed; Canada Water 180 s matches what TfL's planner accepted, not a measurement | `ASSUMED_INTERCHANGE_SECONDS` |
+| Street walks | Estimated (straight line × 1.3 at 1.25 m/s + 180 s per platform end) | `TransferPolicy` |
+| Earliest arrivals are exact for the graph | Verified on 40 random timetables vs brute force; matches TfL for 15 of 19 London baselines | Tests, Experiment 04 |
+| Split-tree search exact for its shape | Verified for pairs vs brute force; k = 3–4 covered by construction and targeted tests only | Tests |
+| No-doubling-back rule | Conservative: 93 % of brute-force points kept on random timetables | Test |
+| Fares | Four tariff cells and the £1.85 Hopper verified against TfL quotes; the rest unverified, so marked `rule_estimated` | `fares.py` header |
+| Balanced recommendation | Placeholder: consistent with founder Examples B and C, not A; no user evidence | Tests |
+| Anything about live operation | Not tested: weekly standard schedule, no live data | — |
 
 ## 6. Recommended changes to the roadmap
 
-{{ROADMAP_CHANGES}}
+* **Insert "transfer truth" before collective quality** (between research assignments 2 and 3). Search is no longer the bottleneck: assumed interchanges and straight-line walks decide recommendations. Use an OSM footpath graph, TfL station data, and measured or published interchange times for knife-edge stations.
+* **Make the exact search the reference for every new shape**, as the split tree is now. Next shapes: different origins joining one train (k→1), then crossing companions. The menu heuristic stays as a fallback until each shape has an exact method, then retires.
+* **Fix the joint-label explosion before any language migration.** The 3–4 traveller cost is dominance over visited-station sets (176 M checks in S3). A better label design is likely worth more than Rust.
+* **Drop the Phase 0 targets** (k ≤ 6, < 100 ms, a £15–30 server) from planning. They were never measured. Replace them with measured percentiles on the benchmark once it exists.
+* **Treat fares as their own workstream** with FareTo reconciliation. Most of the zone table is unverified and saving money is a headline benefit.
 
 ## 7. Recommended next assignment
 
-{{NEXT}}
+**Engineering 2: transfer truth and the k→1 join.** Deliverables:
+
+1. **Walking.** An OSM-based footpath graph for platform-to-street and street-to-street walks. Replace straight-line estimates; keep provenance and certainty.
+2. **Interchanges.** For the stations Experiment 04 shows to be decisive (Canada Water, London Bridge, Victoria, Notting Hill Gate, Green Park, Brixton, Surrey Quays), source published or measured times: TfL station data, a data request, or a short field measurement with a stopwatch. Rerun the S1–S8 sensitivity. Gate: every Balanced plan either survives ±60 s on each assumed interchange it uses, or is shown as uncertain.
+3. **Independent engine check.** Export the snapshot to GTFS, run MOTIS, and compare 100+ sampled individual journeys with `routing.exact`. Gate: zero unexplained mismatches.
+4. **Exact k→1 join** (friends at different places converging on one train and destination) with a brute-force test like the split tree's, plus the backtrack-free suffix search that removes the conservative ban.
+5. **Performance pass** on joint labels for 3–4 travellers. Target: every S-scenario under 10 s, sensitivity for all group sizes.
+
+Out of scope: UI, accounts, live data, a full tariff engine, language migration.
 
 ## 8. Decisions for the founder
 
-{{DECISIONS}}
+1. **Balanced.** Is "small delays are cheap, delays beyond about 5 minutes are expensive, 90p is worth about 5 minutes" the right starting point? Example A (pre-clarification) disagrees. A short structured preference exercise with a few real groups would replace guesswork.
+2. **Maximum Time Together.** Keep it literal (the most shared riding within each person's allowance, which can mean +16 minutes each), or cap it at a "reasonable" delay? If capped, what cap?
+3. **The allowance itself.** The search uses 18 minutes per person as an exploration bound. What should the user-facing default be, and should it differ per person?
+4. **What counts as "sharing".** Currently at least one pair riding together for 5 continuous minutes. Should shared walking count, and is 5 minutes right?
+5. **Destinations.** The prototype uses station-centred areas (stops within 800 m). Is that the right privacy and precision model for homes?
+6. **Interchange data.** Spend effort on measurement (fieldwork or a TfL data request), or accept published plus OSM estimates with visible uncertainty?
 
 Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights [2019]. Contains public sector information licensed under the Open Government Licence v3.0.
