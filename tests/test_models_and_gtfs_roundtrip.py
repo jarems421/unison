@@ -81,7 +81,8 @@ class GtfsRoundTripAndIngestionTests(unittest.TestCase):
             self.assertIn("T_NIGHT_B", g1.trips)
             self.assertEqual(stats["rejected_fixed_tube_links"], 1)
             self.assertEqual(stats["gtfs_in_seat_continuations"], 1)
-            self.assertEqual(g1.physical_run_id("T_NIGHT_B"), g1.physical_run_id("T_NIGHT_A"))
+            link = g1.in_seat_links[("T_NIGHT_A", 2)][0]
+            self.assertEqual((link.to_trip_id, link.to_seq, link.kind), ("T_NIGHT_B", 1, "continuation"))
 
             # Verify post-midnight seconds (> 86400) and boarding restrictions survive round-trip export
             export_graph_to_gtfs(g1, out_zip)
@@ -93,7 +94,7 @@ class GtfsRoundTripAndIngestionTests(unittest.TestCase):
             self.assertEqual(c_end.arrival_sec, 24 * 3600 + 28 * 60)
             self.assertFalse(c_end.pickup_allowed)
             self.assertTrue(c_end.dropoff_allowed)
-            self.assertEqual(g2.physical_run_id("T_NIGHT_B"), g2.physical_run_id("T_NIGHT_A"))
+            self.assertEqual(g2.in_seat_links[("T_NIGHT_A", 2)][0].to_trip_id, "T_NIGHT_B")
 
     def test_stale_vintage_rejected_by_manifest_guard(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

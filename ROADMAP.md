@@ -2,7 +2,7 @@
 
 18 December 2026 · Current engineering sequence after Engineering 1. [Independent review and reproductions](docs/engineering/02-independent-review.md) · [Founder requirements](docs/product-discovery/06-requirements-register.md) · [Decision register](docs/product-discovery/09-decision-and-traceability-register.md) · [Evaluation gates](docs/product-discovery/08-evaluation-and-roadmap-gates.md)
 
-**Next assignment — Engineering 2, prove journey integrity.** Fix rail continuity, replay complete plans independently and stop overstating search results. Then validate real walking, fares and collective choices against the same individual baselines. A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
+**Next assignment — Engineering 3, establish credible inputs and comparisons** (below). Engineering 2 is complete: see [its report](docs/engineering/03-journey-integrity.md) for what was fixed, how it was validated and what remains. A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
 
 ## Authority and status
 
@@ -11,9 +11,11 @@
 * This sequence replaces the immediate brief in Engineering 1 §§6–7 and the ordering in [research 11](docs/research/11-roadmap.md). Their transfer work, join solver, independent comparison and benchmark move to separate gates below. Keep [research corrections](docs/research/10-synthesis.md) over Phase 0 claims. Keep [local event search](docs/adr/0001-in-memory-timetable-vs-api-stitching.md) and [GTFS interchange](docs/adr/0002-gtfs-canonical-ingestion-for-expansion.md) where loss checks pass. No runtime SLA, weights, default detour, account stack or frontend platform is approved.
 * The numbered stages are proposed work packages. Close each with revision, fixture IDs, coverage, failures, timings and remaining unsupported cases in `docs/engineering/`. Update this file and link the report. Preserve earlier results and put changed product decisions in the decision register.
 
-## Engineering 2 · Journey integrity and honest results
+## Engineering 2 · Journey integrity and honest results — completed
 
-**Bounded handoff.** Start with [review R1–R5](docs/engineering/02-independent-review.md) and [offline probes](experiments/05_engineering_review/checks.py). Work in the existing Python modules. Deliver the following in order. Replay work can start against synthetic journeys while import is repaired.
+**Status (18 December 2026).** Delivered on `engineering/journey-integrity`. R1–R5 are fixed and pinned by tests (36 → 67). Every baseline, candidate and fallback passes an independent request-to-destination replay before ranking. Linked trips are applied at named calls (26 continuations, 14 divisions, 13 joins). Results state their coverage, and proven conflicts are distinguished from plans not found. All London Balanced recommendations are unchanged; savings are now withheld where a tied separate journey is unpriced (S4), and assumed tight changes are flagged (S1). Report: [docs/engineering/03-journey-integrity.md](docs/engineering/03-journey-integrity.md). Evidence: [Experiment 06](experiments/06_journey_integrity/README.md).
+
+**Bounded handoff (as assigned).** Start with [review R1–R5](docs/engineering/02-independent-review.md) and [offline probes](experiments/05_engineering_review/checks.py). Work in the existing Python modules. Deliver the following in order. Replay work can start against synthetic journeys while import is repaired.
 
 1. **Lock down the evidence.** Turn the probes into deterministic regression tests. Add miniature GTFS cases for a missing trip in a linked pair, a valid through ride, intermediate coupling, division, conflicting minima, a prohibition and a restricted time window. Pin synthetic journey mutations for omitted transfers, impossible clocks, wrong platforms, false stay-seated flags, missing set-down rights, invalid shared intervals and incorrect destinations.
 2. **Fix rail semantics** (R1, GRP-15). Dispatch linked rows independently of ordinary changes. Carry original call sequences and validate directed, chronological transitions. Support proven boundary links. Quarantine unresolved joins/divisions explicitly until segment-level continuity is implemented. Protect published minima from defaults, guessed walks and missing fields. Include source and policy versions, bump snapshot schema and report rejected rows. Rebuild once after fixture success. Compare the six platform rules and account for all 53 retained links on the pinned inputs or document source drift.
@@ -39,6 +41,12 @@ Apply physical and explicit consent constraints before ranking. Compare aggregat
 ## Engineering 3 · Establish credible inputs and comparisons
 
 After Engineering 2, run these tracks in parallel. Freeze evaluation splits before tuning. Feed and fare evidence gathering can start earlier.
+
+**Adjustments from Engineering 2** (see its report §4):
+* 3C starts with zone coverage. The S4 direct train (TfL's own answer) cannot be priced because National Rail-only stations lack zones. Report the withheld-saving rate.
+* 3A adds endpoint identity: match TfL comparator endpoints to Unison catchments before attributing differences to routing.
+* 3B uses the replay's fragile-change flags as its worklist, starting with Canada Water (0 s spare in S1) and Bond Street (60 s).
+* If 3B sensitivity runs stay unaffordable (S3 51 s; the doubling-back re-solve hit its iteration cap in S5), pull Engineering 4.1's history-aware suffix and 4.2's dominance work forward.
 
 | Track | Work and dependencies | Exit test |
 |---|---|---|

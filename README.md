@@ -2,7 +2,7 @@
 
 **Collective public-transport journey planning: find the best way for a group to travel, together for as long as it is worth it.**
 
-> **Research prototype.** The London CLI finds shared journeys on a dated timetable. The [independent review](docs/engineering/02-independent-review.md) identifies gaps in rail continuity, journey checks, pricing and constraint handling. See the [roadmap](ROADMAP.md) for the next assignment. No app or live service yet.
+> **Research prototype.** The London CLI finds shared journeys on a dated timetable. Every journey it reports is independently replayed against the timetable, and each traveller sees their extra time, saving (or why it is withheld) and their tightest change. [Engineering 2](docs/engineering/03-journey-integrity.md) fixed the defects the [independent review](docs/engineering/02-independent-review.md) found. Interchange times, walking and fares are still estimates; see the [roadmap](ROADMAP.md). No app or live service yet.
 
 ## The idea
 
@@ -30,7 +30,7 @@ Balanced (S1: White City -> Peckham Rye + Deptford, 19:30)
 
 * 15 of 19 traveller arrivals matched TfL to the minute across 18 distinct requests. The reasons for the differences remain open.
 * The menu missed 178 arrival and sharing outcomes found by the tree. The tree missed one menu outcome.
-* The original audit flagged no violations across 195 frontier plans. A [follow-up check](experiments/05_engineering_review/checks.py) shows it can accept disconnected rides.
+* The original audit flagged no violations across 195 frontier plans. A [follow-up check](experiments/05_engineering_review/checks.py) showed it could accept disconnected rides. Engineering 2 replaced it with a request-to-destination replay. On the same eight scenarios that replay first rejected 21 candidates from a reconstruction defect; after the fix it rejects 0 of 187 ([Experiment 06](experiments/06_journey_integrity/README.md)).
 
 Read [Engineering 1](docs/engineering/01-routing-foundation.md) for the original build and [the review](docs/engineering/02-independent-review.md) for the evidence limits and reproducible defects.
 
@@ -54,9 +54,10 @@ src/unison/
   ingestion/   acquire, TransXChange, GTFS, NaPTAN, London fusion, snapshot cache, manifests
   routing/     exact.py (exact scans), split_tree.py (group splits),
                collective.py (planner), individual.py (menu search), oracle.py (brute force)
-  fares.py, recommendations.py, validation.py, cli.py, models.py
+  validation.py (independent replay), comparison.py (per-person outcome), fares.py,
+  recommendations.py, cli.py, models.py
 tests/         seeded synthetic timetables; exactness checks against brute force
-experiments/   01 TfL API probe · 02 research checks · 03 engine reuse · 04 London validation · 05 review checks
+experiments/   01 TfL API probe · 02 research checks · 03 engine reuse · 04 London validation · 05 review probes · 06 integrity traces
 docs/
   engineering/      what was built, validated and decided (start here)
   research/         research bank and roadmap that this phase implements

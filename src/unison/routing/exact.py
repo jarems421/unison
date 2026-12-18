@@ -53,7 +53,8 @@ class CompactTimetable:
     drop: bytearray
     trip_conn_pos: list[array]  # per trip: fwd position of each connection, in call order
     out_edges: list[tuple[tuple[int, int, int], ...]]  # per stop: (to, min_sec, walk_sec)
-    inseat_next: dict[int, tuple[int, ...]]
+    # (trip, arrival call index) -> stay-aboard successors as (trip, departure call index)
+    links: dict[tuple[int, int], tuple[tuple[int, int], ...]]
     group_of: list[int]  # per stop: station-group id (hub, else parent, else itself)
 
     @classmethod
@@ -101,12 +102,19 @@ class CompactTimetable:
         while len(out) < len(stop_ids):
             out.append([])
 
-        inseat: dict[int, tuple[int, ...]] = {}
-        for (from_tid, _at), to_tids in g.in_seat_next.items():
-            if from_tid in trip_idx:
-                nxt = tuple(trip_idx[t] for t in to_tids if t in trip_idx)
-                if nxt:
-                    inseat[trip_idx[from_tid]] = inseat.get(trip_idx[from_tid], ()) + nxt
+        links: dict[tuple[int, int], tuple[tuple[int, int], ...]] = {}
+        for (from_tid, from_seq), group in g.in_seat_links.items():
+            if from_tid not in trip_idx:
+                continue
+            a_idx = next((i for i, c in enumerate(g.trips[from_tid].calls) if c.seq == from_seq), None)
+            for link in group:
+                if link.to_trip_id not in trip_idx or a_idx is None:
+                    continue
+                b_idx = next((i for i, c in enumerate(g.trips[link.to_trip_id].calls) if c.seq == link.to_seq), None)
+                if b_idx is None or b_idx >= len(g.trips[link.to_trip_id].calls) - 1:
+                    continue
+                key = (trip_idx[from_tid], a_idx)
+                links[key] = links.get(key, ()) + ((trip_idx[link.to_trip_id], b_idx),)
 
         group_key: dict[str, int] = {}
         group_of = []
@@ -129,9 +137,11 @@ class CompactTimetable:
             drop=drop,
             trip_conn_pos=trip_conn_pos,
             out_edges=[tuple(x) for x in out],
-            inseat_next=inseat,
+            links=links,
             group_of=group_of,
         )
+
+    _masks: dict[str, bytearray] = field(default_factory=dict)
 
     def window(self, t_lo: int, t_hi: int) -> range:
         """Forward positions of connections departing in [t_lo, t_hi]."""
@@ -139,6 +149,38 @@ class CompactTimetable:
 
     def is_last_call(self, pos: int) -> bool:
         return self.call[pos] == len(self.trip_conn_pos[self.trip[pos]]) - 1
+
+
+# London fare structure gives three cheap families worth searching explicitly: buses and
+# trams (flat fare, Hopper), rail that avoids Zone 1, and TfL-only rail (no National Rail
+# mixed fare). Each is searched exactly within its restricted network; together they are a
+# coverage aid for Cheapest, not a proof that no cheaper journey exists.
+FARE_CLASSES = ("bus_tram_only", "avoid_zone_1", "tfl_only")
+
+
+def fare_class_mask(index: CompiledTimetableIndex, name: str) -> bytearray:
+    ct = compact(index)
+    if name in ct._masks:
+        return ct._masks[name]
+    g = index.graph
+    zone1 = {sid for sid, st in g.stops.items() if st.fare_zones and min(st.fare_zones) == 1 and len(st.fare_zones) == 1}
+    modes = [g.trips[t].mode for t in ct.trip_ids]
+    mask = bytearray(len(ct.dep))
+    for pos in range(len(ct.dep)):
+        mode = modes[ct.trip[pos]]
+        if name == "bus_tram_only":
+            ok = mode in ("bus", "tram")
+        elif name == "avoid_zone_1":
+            ok = mode in ("bus", "tram") or (
+                ct.stop_ids[ct.frm[pos]] not in zone1 and ct.stop_ids[ct.to[pos]] not in zone1
+            )
+        elif name == "tfl_only":
+            ok = mode != "national-rail"
+        else:
+            raise ValueError(name)
+        mask[pos] = 1 if ok else 0
+    ct._masks[name] = mask
+    return mask
 
 
 def compact(index: CompiledTimetableIndex) -> CompactTimetable:
@@ -171,6 +213,19 @@ class Alighted:
 
     stop_id: str
     time_sec: int
+
+
+@dataclass(frozen=True)
+class Riding:
+    """Already aboard `trip_id`, between calls, next stopping at call index `next_call_idx`.
+
+    The traveller has paid and boarded earlier; they can alight at the next call (if set-down
+    is allowed), stay aboard, or stay seated onto a linked trip. They cannot board anything
+    else before reaching that call.
+    """
+
+    trip_id: str
+    next_call_idx: int
 
 
 @dataclass(frozen=True)
@@ -207,6 +262,8 @@ def forward_earliest(
     ready_time_sec: int | None = None,
     scan_until_sec: int | None = None,
     reconstruct: bool = True,
+    mask: bytearray | None = None,
+    cutoff_sec: int | None = None,
 ) -> ForwardResult:
     """Earliest-arrival Connection Scan from mixed start states.
 
@@ -234,6 +291,26 @@ def forward_earliest(
             best_arr = t + egress[s]
             best_end = ("ready", s, bp)
 
+    def arrive_on_trip(ti: int, call_idx: int, a: int, v: int, can_alight: bool) -> None:
+        """Aboard trip ti arriving at call_idx (stop v) at time a."""
+        nonlocal best_arr, best_end
+        for nti, k in ct.links.get((ti, call_idx), ()):
+            if k < boarded_call.get(nti, INF):
+                boarded_call[nti] = k
+                trip_bp[nti] = ("inseat", ti, call_idx)
+        if not can_alight:
+            return
+        if v in egress and a + egress[v] < best_arr:
+            best_arr = a + egress[v]
+            best_end = ("alight", ti, call_idx, v, None)
+        for w, m, wk in ct.out_edges[v]:
+            if w != v and w in egress and a + wk + egress[w] < best_arr:
+                best_arr = a + wk + egress[w]
+                best_end = ("alight", ti, call_idx, v, (w, m, wk))
+            if a + m < ready[w]:
+                ready[w] = a + m
+                stop_bp[w] = ("alight", ti, call_idx, w, m, wk)
+
     for st in starts:
         if isinstance(st, ReadyAt):
             s = ct.stop_idx.get(st.stop_id)
@@ -248,6 +325,14 @@ def forward_earliest(
             if ti is not None and st.call_idx < boarded_call.get(ti, INF):
                 boarded_call[ti] = st.call_idx
                 trip_bp[ti] = ("start", st)
+        elif isinstance(st, Riding):
+            ti = ct.trip_idx.get(st.trip_id)
+            if ti is None or not 0 < st.next_call_idx < len(ct.trip_conn_pos[ti]) + 1:
+                continue
+            boarded_call[ti] = min(boarded_call.get(ti, INF), st.next_call_idx - 1)
+            trip_bp[ti] = ("start", st)
+            pos = ct.trip_conn_pos[ti][st.next_call_idx - 1]
+            arrive_on_trip(ti, st.next_call_idx, ct.arr[pos], ct.to[pos], bool(ct.drop[pos]))
         elif isinstance(st, Alighted):
             v = ct.stop_idx.get(st.stop_id)
             if v is None:
@@ -265,14 +350,17 @@ def forward_earliest(
                     stop_bp[w] = ("alighted", st, w, m, wk)
 
     upper = scan_until_sec if scan_until_sec is not None else INF
+    if cutoff_sec is not None:
+        upper = min(upper, cutoff_sec)  # nothing departing after the cutoff can help
     dep, arr_, frm, to, trip, call, pick, drop = (
         ct.dep, ct.arr, ct.frm, ct.to, ct.trip, ct.call, ct.pick, ct.drop
     )
-    out_edges = ct.out_edges
     for pos in range(bisect_left(dep, start_time_sec), len(dep)):
         d = dep[pos]
         if d > upper or (scan_until_sec is None and d >= best_arr):
             break
+        if mask is not None and not mask[pos]:
+            continue
         ti = trip[pos]
         ci = call[pos]
         on = boarded_call.get(ti, INF) <= ci
@@ -282,26 +370,7 @@ def forward_earliest(
             on = True
         if not on:
             continue
-        a = arr_[pos]
-        v = to[pos]
-        if ci == len(ct.trip_conn_pos[ti]) - 1:
-            for nti in ct.inseat_next.get(ti, ()):
-                if 0 < boarded_call.get(nti, INF):
-                    boarded_call[nti] = 0
-                    trip_bp[nti] = ("inseat", ti)
-        if not drop[pos]:
-            continue
-        if v in egress and a + egress[v] < best_arr:
-            best_arr = a + egress[v]
-            best_end = ("alight", ti, ci + 1, v, None)
-        for w, m, wk in out_edges[v]:
-            if w != v and w in egress and a + wk + egress[w] < best_arr:
-                best_arr = a + wk + egress[w]
-                best_end = ("alight", ti, ci + 1, v, (w, m, wk))
-            t = a + m
-            if t < ready[w]:
-                ready[w] = t
-                stop_bp[w] = ("alight", ti, ci + 1, w, m, wk)
+        arrive_on_trip(ti, ci + 1, arr_[pos], to[pos], bool(drop[pos]))
 
     res = ForwardResult(arrival_sec=best_arr, ready=ready, boarded_call=boarded_call)
     if reconstruct and best_end is not None:
@@ -340,8 +409,8 @@ def _reconstruct(
         tr = graph.trips[ct.trip_ids[ti]]
         leg = build_ride_leg(graph, tr, board_call, alight_call, bp[0] == "inseat")
         if bp[0] == "inseat":
-            prev = bp[1]
-            return ride_chain(prev, len(ct.trip_conn_pos[prev])) + [leg]
+            _, prev, prev_call = bp
+            return ride_chain(prev, prev_call) + [leg]
         if bp[0] == "board":
             return stop_chain(bp[1]) + [leg]
         return [leg]
@@ -356,9 +425,9 @@ def _reconstruct(
                                     st.time_sec, st.walk_sec, st.walk_sec)]
             return []
         if bp[0] == "alighted":
+            # Always an explicit change, even at the same stop: the minimum still applies and
+            # an independent replay must see the traveller leave one vehicle before the next.
             _, al, w, m, wk = bp
-            if ct.stop_ids[w] == al.stop_id:
-                return []
             return [TransferLeg("transfer", al.stop_id, ct.stop_ids[w], al.time_sec,
                                 al.time_sec + m, wk, m, *_edge_meta(index, al.stop_id, ct.stop_ids[w]))]
         _, ti, alight_call, w, m, wk = bp
@@ -494,26 +563,34 @@ class ArrivalProfile:
         return self.aboard_arr.get(pos, INF)
 
     def aboard_after(self, pos: int) -> int:
-        """Still seated after riding connection `pos` (continue on the trip or in-seat successor)."""
+        """Still seated after riding connection `pos`: continue on the trip or onto a linked trip."""
         ct = self.ct
         ti = ct.trip[pos]
         nxt_call = ct.call[pos] + 1
         positions = ct.trip_conn_pos[ti]
-        if nxt_call < len(positions):
-            return self.aboard(positions[nxt_call])
-        best = INF
-        for nti in ct.inseat_next.get(ti, ()):
-            if len(ct.trip_conn_pos[nti]):
-                best = min(best, self.aboard(ct.trip_conn_pos[nti][0]))
+        best = self.aboard(positions[nxt_call]) if nxt_call < len(positions) else INF
+        for nti, k in ct.links.get((ti, nxt_call), ()):
+            v = self.aboard(ct.trip_conn_pos[nti][k])
+            if v < best:
+                best = v
         return best
 
-    def from_state(self, st: ReadyAt | Aboard | Alighted) -> int:
+    def from_state(self, st: ReadyAt | Aboard | Alighted | Riding) -> int:
         if isinstance(st, ReadyAt):
             s = self.ct.stop_idx.get(st.stop_id)
             return INF if s is None else self.at_stop(s, st.time_sec)
         if isinstance(st, Alighted):
             s = self.ct.stop_idx.get(st.stop_id)
             return INF if s is None else self.after_alighting(s, st.time_sec)
+        if isinstance(st, Riding):
+            ti = self.ct.trip_idx.get(st.trip_id)
+            if ti is None or not 0 < st.next_call_idx <= len(self.ct.trip_conn_pos[ti]):
+                return INF
+            pos = self.ct.trip_conn_pos[ti][st.next_call_idx - 1]
+            best = self.aboard_after(pos)
+            if self.ct.drop[pos]:
+                best = min(best, self.after_alighting(self.ct.to[pos], self.ct.arr[pos]))
+            return best
         ti = self.ct.trip_idx.get(st.trip_id)
         if ti is None or st.call_idx >= len(self.ct.trip_conn_pos[ti]):
             return INF
@@ -609,3 +686,141 @@ def traveller_bounds(
         if t <= deadline and reach.boarded_call.get(ct.trip[pos], INF) <= ct.call[pos]:
             viable.add(pos)
     return TravellerBounds(traveller_id, fwd.arrival_sec, deadline, prof, viable, fwd.journey)
+
+
+def earliest_tie_alternatives(
+    index: CompiledTimetableIndex,
+    traveller_id: str,
+    origins: tuple[AccessStop, ...],
+    ready_sec: int,
+    bounds: TravellerBounds,
+    dest_egress: dict[str, int],
+) -> list[IndividualJourney]:
+    """Journeys that reach the destination at the earliest arrival but differ in route.
+
+    Besides the earliest-departure path, take the latest departure from each origin stop that
+    still makes the earliest arrival (read from the exact profile); such paths usually wait
+    at the origin and change less. Used to pick a practical, conservatively priced
+    individual comparator instead of an arbitrary (possibly expensive) tie.
+    """
+    out = [bounds.baseline] if bounds.baseline is not None else []
+    ct, prof, target = compact(index), bounds.profile, bounds.earliest_arrival
+    for a in origins:
+        s = ct.stop_idx.get(a.stop_id)
+        if s is None:
+            continue
+        earliest_ready = ready_sec + a.walk_seconds
+        latest = None
+        for negd, arr in zip(prof.negdeps[s], prof.arrs[s]):
+            d = -negd
+            if d >= earliest_ready and arr <= target and (latest is None or d > latest):
+                latest = d
+        if latest is None or latest == earliest_ready:
+            continue
+        res = forward_earliest(index, traveller_id, [ReadyAt(a.stop_id, latest, a.walk_seconds, "access")],
+                               dest_egress, latest, ready_time_sec=ready_sec)
+        if res.journey is not None and res.arrival_sec == target:
+            out.append(res.journey)
+    return out
+
+
+def fewest_rides_journey(
+    index: CompiledTimetableIndex,
+    traveller_id: str,
+    starts: list[ReadyAt],
+    dest_egress: dict[str, int],
+    ready_sec: int,
+    target_arrival: int,
+    max_rides: int = 6,
+) -> IndividualJourney | None:
+    """A journey reaching the destination by `target_arrival` with the fewest vehicle boardings.
+
+    Round-based connection scan: round r may board only from stops reachable with r-1 rides
+    (stay-aboard links do not count as a ride). A direct train that leaves later than a
+    faster-starting path with changes, but arrives at the same time, is found here even though
+    the arrival profile hides it behind the later path.
+    """
+    ct = compact(index)
+    graph = index.graph
+    egress = {ct.stop_idx[s]: w for s, w in dest_egress.items() if s in ct.stop_idx}
+    # per round: stop -> (ready time, back-pointer)
+    prev: dict[int, tuple[int, tuple]] = {}
+    for st in starts:
+        s = ct.stop_idx.get(st.stop_id)
+        if s is not None and st.time_sec < prev.get(s, (INF,))[0]:
+            prev[s] = (st.time_sec, ("start", st))
+    rounds: list[tuple[dict[int, tuple], dict[int, tuple[int, tuple]]]] = [({}, dict(prev))]
+    lo, hi = bisect_left(ct.dep, ready_sec), bisect_right(ct.dep, target_arrival)
+    for r in range(1, max_rides + 1):
+        boarded: dict[int, tuple] = {}  # trip -> (board call, ("board", stop) | ("inseat", trip, call))
+        cur = dict(prev)
+        best: tuple | None = None
+        for pos in range(lo, hi):
+            ti, ci, d = ct.trip[pos], ct.call[pos], ct.dep[pos]
+            b = boarded.get(ti)
+            if b is None or b[0] > ci:
+                f = ct.frm[pos]
+                if ct.pick[pos] and prev.get(f, (INF,))[0] <= d:
+                    boarded[ti] = (ci, ("board", f))
+                    b = boarded[ti]
+            if b is None or b[0] > ci:
+                continue
+            a, v = ct.arr[pos], ct.to[pos]
+            for nti, k in ct.links.get((ti, ci + 1), ()):
+                if nti not in boarded or boarded[nti][0] > k:
+                    boarded[nti] = (k, ("inseat", ti, ci + 1))
+            if not ct.drop[pos]:
+                continue
+            if v in egress and a + egress[v] <= target_arrival and best is None:
+                best = (ti, ci + 1, v, None)
+            for w, m, wk in ct.out_edges[v]:
+                if best is None and w != v and w in egress and a + wk + egress[w] <= target_arrival:
+                    best = (ti, ci + 1, v, (w, m, wk))
+                if a + m < cur.get(w, (INF,))[0]:
+                    cur[w] = (a + m, ("alight", r, ti, ci + 1, m, wk))
+        rounds.append((dict(boarded), cur))
+        if best is not None:
+            return _rebuild_rounds(index, ct, traveller_id, rounds, r, best, dest_egress, ready_sec)
+        if cur == prev:
+            return None
+        prev = cur
+    return None
+
+
+def _rebuild_rounds(index, ct, traveller_id, rounds, r, end, dest_egress, ready_sec) -> IndividualJourney:
+    graph = index.graph
+
+    def trip_steps(rr: int, ti: int, alight_call: int) -> list[JourneyStep]:
+        board_call, bp = rounds[rr][0][ti]
+        leg = build_ride_leg(graph, graph.trips[ct.trip_ids[ti]], board_call, alight_call, bp[0] == "inseat")
+        if bp[0] == "inseat":
+            return trip_steps(rr, bp[1], bp[2]) + [leg]
+        return stop_steps(rr - 1, bp[1]) + [leg]
+
+    def stop_steps(rr: int, s: int) -> list[JourneyStep]:
+        _, bp = rounds[rr][1][s]
+        if bp[0] == "start":
+            st = bp[1]
+            if st.walk_sec > 0:
+                return [TransferLeg("access", "ORIGIN", st.stop_id, st.time_sec - st.walk_sec,
+                                    st.time_sec, st.walk_sec, st.walk_sec)]
+            return []
+        _, r_set, ti, alight_call, m, wk = bp
+        call = graph.trips[ct.trip_ids[ti]].calls[alight_call]
+        return trip_steps(r_set, ti, alight_call) + [
+            TransferLeg("transfer", call.stop_id, ct.stop_ids[s], call.arrival_sec, call.arrival_sec + m, wk, m,
+                        *_edge_meta(index, call.stop_id, ct.stop_ids[s]))]
+
+    ti, alight_call, v, edge = end
+    steps = trip_steps(r, ti, alight_call)
+    a = graph.trips[ct.trip_ids[ti]].calls[alight_call].arrival_sec
+    stop, t = v, a
+    if edge is not None:
+        w, m, wk = edge
+        steps.append(TransferLeg("walk", ct.stop_ids[v], ct.stop_ids[w], a, a + wk, wk, m,
+                                 *_edge_meta(index, ct.stop_ids[v], ct.stop_ids[w])))
+        stop, t = w, a + wk
+    eg = dest_egress.get(ct.stop_ids[stop], 0)
+    if eg > 0:
+        steps.append(TransferLeg("egress", ct.stop_ids[stop], "DESTINATION", t, t + eg, eg, eg))
+    return finalise_journey(traveller_id, ready_sec, t + eg, tuple(steps))

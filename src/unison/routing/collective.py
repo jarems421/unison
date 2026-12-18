@@ -1,65 +1,121 @@
-"""Generalised Collective Routing Engine (`GRP-01–15`, `OPT-01–14`).
+"""Collective planner: bounds, candidate generation, independent replay and categories.
 
-Supports all four origin/destination combinations (1->1, 1->k, k->1 staggered join,
-M->N mixed/crossing subgroups), group sizes 2..12, strict companion & escort
-constraints, minimal conflict explanations, and run-conditioned candidate recovery.
+Stages (each kept separate so a failure is attributable):
+
+1. Validate the request. A traveller already aboard is represented explicitly; anything
+   the model cannot represent returns `unsupported_request`, never `unreachable`.
+2. Exact bounds per traveller (`routing.exact`): earliest arrival, detour deadline, exact
+   profile, viable connections. The individual comparator is chosen among tied earliest
+   journeys, cheapest known fare first, so savings are never inflated by an expensive tie.
+3. Candidates: the exact split-tree search where the shape allows (one origin, k <= 4),
+   bounded menus otherwise or when strict companions are requested, plus fare-class
+   alternatives (bus/tram only, Zone-1-avoiding, TfL-only) so a cheaper option cannot
+   disappear before pricing. Menu combination keeps strict locks inside the search.
+4. Independent replay of every baseline and candidate (`validation.replay_plan`); anything
+   that fails is removed before ranking, and a failing baseline stops the request.
+5. Outcome: proven conflicts, plans not found within the searched candidates, no
+   worthwhile sharing under the stated policy and successful plans are distinct statuses,
+   and every result states its coverage. Nothing is relaxed automatically.
 """
 
 from __future__ import annotations
 
 from collections import Counter
-from itertools import combinations, product
+from dataclasses import replace
+from itertools import product
 import time
 
+from unison.comparison import compare_plan
 from unison.fares import evaluate_journey_fare
 from unison.models import (
     CollectivePlan,
     CollectiveResult,
     CompanionConstraint,
+    FareEstimate,
     IndividualJourney,
     RideLeg,
     TimetableGraph,
     TravellerRequest,
 )
 from unison.recommendations import (
+    CATEGORY_NOTES,
     balanced_score,
     categorise_collective_plans,
     extract_shared_intervals_and_events,
     filter_pareto_plans,
+    pessimistic_fares,
 )
 from unison.routing.exact import (
+    FARE_CLASSES,
     INF,
-    Aboard,
+    Riding,
     TravellerBounds,
+    compact,
+    earliest_tie_alternatives,
+    fare_class_mask,
+    fewest_rides_journey,
+    forward_earliest,
     origin_states,
     traveller_bounds,
 )
 from unison.routing.individual import CompiledTimetableIndex, find_individual_journeys
 from unison.routing.split_tree import SplitTreeSolver
-from unison.validation import revisits_station
+from unison.validation import replay_journey, replay_plan, revisits_station
+
+MAX_PARTY = 12
+MENU_LIMIT = 24
+ANCHORED_RUNS = 18
+LOCK_COMBINATION_BUDGET = 200_000
+DP_BEAM = 25_000
 
 
-def _start_states(index: CompiledTimetableIndex, req: TravellerRequest) -> list:
+def _start_states(index: CompiledTimetableIndex, req: TravellerRequest) -> tuple[list, str | None]:
+    """Start states for a traveller, or a reason the request cannot be represented."""
     if req.onboard is None:
-        return origin_states(req.origins, req.ready_time_sec)
+        if not req.origins:
+            return [], "no origin stops"
+        return origin_states(req.origins, req.ready_time_sec), None
     trip = index.graph.trips.get(req.onboard.trip_id)
     if trip is None:
-        return []
+        return [], f"onboard trip {req.onboard.trip_id} is not in the timetable"
     for idx, call in enumerate(trip.calls):
-        if call.seq == req.onboard.next_call_seq and idx > 0:
-            return [Aboard(trip.trip_id, idx - 1)]
-    return []
+        if call.seq == req.onboard.next_call_seq:
+            if idx == 0:
+                return [], "onboard state names the first call of its trip"
+            if call.arrival_sec < req.ready_time_sec:
+                return [], "the next call was already passed at the request time"
+            return [Riding(trip.trip_id, idx)], None
+    return [], f"onboard trip has no call {req.onboard.next_call_seq}"
+
+
+def _validate_request(
+    travellers: tuple[TravellerRequest, ...], constraints: tuple[CompanionConstraint, ...]
+) -> str | None:
+    ids = [t.traveller_id for t in travellers]
+    if not travellers:
+        return "no travellers"
+    if len(ids) != len(set(ids)):
+        return "traveller ids are not unique"
+    if len(travellers) > MAX_PARTY:
+        return f"party of {len(travellers)} exceeds the supported {MAX_PARTY}"
+    for t in travellers:
+        if not t.destinations:
+            return f"{t.traveller_id} has no destination stops"
+    for c in constraints:
+        if len(set(c.traveller_ids)) < 2 or not set(c.traveller_ids) <= set(ids):
+            return f"companion requirement {c.traveller_ids} names unknown or too few travellers"
+        if c.mode == "escort_to_destination" and c.escorted_traveller_id not in c.traveller_ids:
+            return "escorted traveller must be a member of the escort requirement"
+    return None
 
 
 def _priced(graph: TimetableGraph, j: IndividualJourney, req: TravellerRequest) -> IndividualJourney:
-    return IndividualJourney(
-        traveller_id=j.traveller_id,
-        ready_time_sec=j.ready_time_sec,
-        leave_origin_sec=j.leave_origin_sec,
-        arrival_sec=j.arrival_sec,
-        steps=j.steps,
-        fare=evaluate_journey_fare(graph, j, req),
-    )
+    if req.onboard is not None:
+        fare = FareEstimate(None, "partial_or_unknown",
+                            "Journey began before this request; the fare depends on the original tap")
+    else:
+        fare = evaluate_journey_fare(graph, j, req)
+    return replace(j, fare=fare)
 
 
 def _split_tree_eligible(travellers: tuple[TravellerRequest, ...]) -> bool:
@@ -70,216 +126,165 @@ def _split_tree_eligible(travellers: tuple[TravellerRequest, ...]) -> bool:
     )
 
 
+def _movements(j: IndividualJourney) -> dict[tuple[str, int], tuple[int, str]]:
+    """Canonical movement identity (trip, from_seq) -> (duration, arrival stop)."""
+    return {(a.trip_id, a.from_seq): (a.duration_sec, a.to_stop_id) for a in j.ride_atoms}
+
+
 def _satisfies_constraint(
     journeys: dict[str, IndividualJourney],
     graph: TimetableGraph,
     constraint: CompanionConstraint,
 ) -> bool:
+    """All members ride the same movements for at least `min_shared_sec`; an escort also
+    rides the escorted traveller's final movement with them. Delivery through the final
+    walk is not modelled."""
     members = set(constraint.traveller_ids)
     if not members.issubset(journeys.keys()):
         return False
-
-    # Count seconds during which ALL members of `constraint.traveller_ids` ride the exact same physical run
-    atom_counts: dict[tuple[str, int, int], tuple[int, str]] = {}
-    member_Presence: dict[tuple[str, int, int], set[str]] = {}
-    for tid in members:
-        for atom in journeys[tid].ride_atoms:
-            key = (atom.physical_run_id, atom.departure_sec, atom.arrival_sec)
-            atom_counts[key] = (atom.duration_sec, atom.to_stop_id)
-            member_Presence.setdefault(key, set()).add(tid)
-
-    shared_keys = [k for k, present in member_Presence.items() if present == members]
-    shared_sec = sum(atom_counts[k][0] for k in shared_keys)
-    if shared_sec < constraint.min_shared_sec:
+    moves = {t: _movements(journeys[t]) for t in members}
+    common = set.intersection(*(set(m) for m in moves.values()))
+    any_member = next(iter(members))
+    if sum(moves[any_member][k][0] for k in common) < constraint.min_shared_sec:
         return False
-
     if constraint.mode == "escort_to_destination" and constraint.escorted_traveller_id:
-        escorted = journeys[constraint.escorted_traveller_id]
-        escorted_rides = [s for s in escorted.steps if isinstance(s, RideLeg)]
-        if not escorted_rides:
+        escorted = journeys[constraint.escorted_traveller_id].ride_atoms
+        if not escorted or (escorted[-1].trip_id, escorted[-1].from_seq) not in common:
             return False
-        final_hub = graph.hub_or_parent(escorted_rides[-1].to_stop_id)
-        # Require at least one shared atom arriving at the escorted person's final transit hub
-        arrives_together_at_dest = any(
-            graph.hub_or_parent(atom_counts[k][1]) == final_hub
-            for k in shared_keys
-        )
-        if not arrives_together_at_dest:
-            return False
-
     return True
 
 
-def _diagnose_minimal_conflicts(
-    menus: dict[str, list[IndividualJourney]],
-    graph: TimetableGraph,
-    constraints: tuple[CompanionConstraint, ...],
-) -> tuple[str, ...]:
-    """Identify which strict companion constraints cannot be satisfied within detour bounds (`GRP-11`)."""
-    explanations: list[str] = []
+def _conflict_is_proven(bounds: dict[str, TravellerBounds], c: CompanionConstraint) -> bool:
+    """Sound proof of impossibility: no single connection can carry every member and still
+    let each of them finish within their own deadline (exact viable sets)."""
+    return not set.intersection(*(bounds[t].viable for t in c.traveller_ids))
+
+
+def _lock_components(
+    ids: list[str], constraints: tuple[CompanionConstraint, ...]
+) -> list[tuple[tuple[str, ...], tuple[CompanionConstraint, ...]]]:
+    parent = {t: t for t in ids}
+
+    def find(x: str) -> str:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
     for c in constraints:
-        members = c.traveller_ids
-        sub_menus = [menus.get(m, []) for m in members]
-        if any(not sm for sm in sub_menus):
-            explanations.append(
-                f"Strict companion requirement for {members} failed: one or more members have no feasible journey."
-            )
-            continue
-        # Test pairwise / subset compatibility directly
-        possible = False
-        if len(members) == 2:
-            m0, m1 = members
-            atoms0 = {
-                (a.physical_run_id, a.departure_sec, a.arrival_sec): a
-                for j in menus[m0]
-                for a in j.ride_atoms
-            }
-            atoms1 = {
-                (a.physical_run_id, a.departure_sec, a.arrival_sec): a
-                for j in menus[m1]
-                for a in j.ride_atoms
-            }
-            common = set(atoms0) & set(atoms1)
-            if common:
-                for j0 in menus[m0]:
-                    for j1 in menus[m1]:
-                        if _satisfies_constraint({m0: j0, m1: j1}, graph, c):
-                            possible = True
-                            break
-                    if possible:
-                        break
-        else:
-            for combo in product(*sub_menus):
-                jmap = dict(zip(members, combo))
-                if _satisfies_constraint(jmap, graph, c):
-                    possible = True
-                    break
-
-        if not possible:
-            explanations.append(
-                f"Cannot satisfy {c.mode} requirement for {', '.join(members)} within current detour limits; "
-                f"relaxing detour allowance or removing this companion lock will restore feasible plans."
-            )
-
-    if not explanations and len(constraints) >= 2:
-        explanations.append(
-            "Each companion constraint is individually satisfiable, but their combination conflicts across travellers; "
-            "relax at least one companion lock."
-        )
-    return tuple(explanations)
+        first = c.traveller_ids[0]
+        for other in c.traveller_ids[1:]:
+            parent[find(other)] = find(first)
+    groups: dict[str, list[str]] = {}
+    for t in ids:
+        groups.setdefault(find(t), []).append(t)
+    out = []
+    for members in groups.values():
+        cs = tuple(c for c in constraints if set(c.traveller_ids) <= set(members))
+        out.append((tuple(members), cs))
+    return out
 
 
-def _solve_large_group_dp(
-    traveller_order: list[str],
-    menus: dict[str, list[IndividualJourney]],
+def _combine_layers_dp(
+    layers: list[tuple[tuple[str, ...], list[tuple[IndividualJourney, ...]]]],
     baselines: dict[str, IndividualJourney],
-    graph: TimetableGraph,
-    constraints: tuple[CompanionConstraint, ...],
-    objective: str = "balanced",
-) -> dict[str, IndividualJourney] | None:
-    """Compressed occupancy Dynamic Programming for larger groups k <= 12 (`06-solvers.md` §2.1).
-
-    Tracks occupancy capped at 2 over the universe of shared RideAtoms (`0`, `1`, `>=2`),
-    pruning atoms no longer reachable by remaining travellers so memory stays bounded.
+    objective: str,
+) -> tuple[dict[str, IndividualJourney] | None, bool]:
+    """Occupancy DP over layers; a layer is one traveller or a locked group of travellers
+    whose options already satisfy their companion requirements. Occupancy per shared
+    movement is capped at 2 (0, 1, >=2), which counts accompanied passenger-seconds exactly
+    (research 06). Returns the best assignment for `objective` and whether the beam truncated.
     """
-    # Universe of RideAtoms appearing in >= 2 travellers' menus
-    atom_holders: dict[tuple[str, int, int], set[str]] = {}
-    atom_dur: dict[tuple[str, int, int], int] = {}
-    for tid in traveller_order:
-        for j in menus[tid]:
-            for a in j.ride_atoms:
-                key = (a.physical_run_id, a.departure_sec, a.arrival_sec)
-                atom_holders.setdefault(key, set()).add(tid)
-                atom_dur[key] = a.duration_sec
-
-    shared_universe = sorted(k for k, holders in atom_holders.items() if len(holders) >= 2)
-    atom_to_idx = {k: idx for idx, k in enumerate(shared_universe)}
-    m = len(shared_universe)
-
-    # Last layer index where each atom can still appear
-    pos_of = {tid: pos for pos, tid in enumerate(traveller_order)}
-    last_layer = [
-        max(pos_of[t] for t in atom_holders[k])
-        for k in shared_universe
-    ]
-
-    # Precompute active atom indices per layer
-    # State key: tuple of occupancies (0, 1, 2) for atoms active after layer `layer_idx`
-    active_after: list[list[int]] = []
-    for layer_idx in range(len(traveller_order)):
-        active_after.append([a_idx for a_idx in range(m) if last_layer[a_idx] > layer_idx])
-
-    init_active = [a_idx for a_idx in range(m) if last_layer[a_idx] >= 0]
-    # Map active atom index -> slot in state tuple
-    prev_active: list[int] = []
+    holders: dict[tuple[str, int], set[int]] = {}
+    dur: dict[tuple[str, int], int] = {}
+    for li, (_, options) in enumerate(layers):
+        for combo in options:
+            for j in combo:
+                for a in j.ride_atoms:
+                    holders.setdefault((a.trip_id, a.from_seq), set()).add(li)
+                    dur[(a.trip_id, a.from_seq)] = a.duration_sec
+    universe = sorted(k for k, h in holders.items() if len(h) >= 2)
+    idx_of = {k: i for i, k in enumerate(universe)}
+    last_layer = [max(holders[k]) for k in universe]
     states: dict[tuple[int, ...], tuple[float, tuple[int, ...]]] = {(): (0.0, ())}
-
-    for layer_idx, tid in enumerate(traveller_order):
-        prev_slot = {a_idx: s for s, a_idx in enumerate(prev_active)}
-        next_active = active_after[layer_idx]
-        next_states: dict[tuple[int, ...], tuple[float, tuple[int, ...]]] = {}
-        base_arr = baselines[tid].arrival_sec
-        base_fare = (
-            baselines[tid].fare.amount_pence
-            if (baselines[tid].fare and baselines[tid].fare.amount_pence is not None)
-            else 0
-        )
-
-        for occ_tuple, (cur_score, choice_indices) in states.items():
-            for j_idx, j in enumerate(menus[tid]):
-                delay_sec = max(0, j.arrival_sec - base_arr)
-                j_atoms = {
-                    atom_to_idx[(a.physical_run_id, a.departure_sec, a.arrival_sec)]
-                    for a in j.ride_atoms
-                    if (a.physical_run_id, a.departure_sec, a.arrival_sec) in atom_to_idx
-                }
-
-                inc_shared_sec = 0
-                for a_idx in j_atoms:
-                    occ = occ_tuple[prev_slot[a_idx]] if a_idx in prev_slot else 0
-                    # Telescoping passenger-seconds increment: 0 -> 0, 1 -> 2*d, >=2 -> d (`06-solvers.md`)
-                    d = atom_dur[shared_universe[a_idx]]
-                    inc_shared_sec += (0, 2 * d, d)[occ]
-
-                cur_fare = (
-                    j.fare.amount_pence
-                    if (j.fare and j.fare.amount_pence is not None)
-                    else (base_fare + 9999 if objective == "cheapest" else base_fare)
+    prev_active: list[int] = []
+    truncated = False
+    for li, (members, options) in enumerate(layers):
+        prev_slot = {a: s for s, a in enumerate(prev_active)}
+        next_active = [a for a in range(len(universe)) if last_layer[a] > li]
+        nxt: dict[tuple[int, ...], tuple[float, tuple[int, ...]]] = {}
+        for occ, (score, choices) in states.items():
+            for oi, combo in enumerate(options):
+                used = [idx_of[(a.trip_id, a.from_seq)] for j in combo for a in j.ride_atoms
+                        if (a.trip_id, a.from_seq) in idx_of]
+                inc = 0
+                counts = Counter(used)
+                for a, n in counts.items():
+                    o = occ[prev_slot[a]] if a in prev_slot else 0
+                    for _ in range(n):
+                        inc += (0, 2 * dur[universe[a]], dur[universe[a]])[min(o, 2)]
+                        o += 1
+                delay = sum(max(0, j.arrival_sec - baselines[t].arrival_sec) for t, j in zip(members, combo))
+                fare = sum(
+                    (j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
+                    for j in combo
                 )
                 if objective == "max_together":
-                    delta_score = float(inc_shared_sec) - 0.05 * delay_sec
+                    delta = inc - 0.05 * delay
                 elif objective == "fastest":
-                    delta_score = -float(delay_sec) + 0.05 * inc_shared_sec
+                    delta = -delay + 0.05 * inc
                 elif objective == "cheapest":
-                    delta_score = -float(cur_fare) * 10.0 + 0.1 * inc_shared_sec - 0.2 * delay_sec
+                    delta = -10.0 * fare + 0.1 * inc - 0.2 * delay
                 else:
-                    delta_score = float(inc_shared_sec) - 1.2 * float(delay_sec) - 0.5 * (cur_fare - base_fare)
+                    delta = inc - 1.2 * delay - 0.5 * fare
+                key = tuple(
+                    min(2, (occ[prev_slot[a]] if a in prev_slot else 0) + counts.get(a, 0)) for a in next_active
+                )
+                cand = (score + delta, choices + (oi,))
+                if key not in nxt or cand[0] > nxt[key][0]:
+                    nxt[key] = cand
+        if len(nxt) > DP_BEAM:
+            truncated = True
+            nxt = dict(sorted(nxt.items(), key=lambda kv: kv[1][0], reverse=True)[:DP_BEAM])
+        states, prev_active = nxt, next_active
+    if not states:
+        return None, truncated
+    _, choices = max(states.values(), key=lambda v: v[0])
+    out: dict[str, IndividualJourney] = {}
+    for (members, options), oi in zip(layers, choices):
+        out.update(zip(members, options[oi]))
+    return out, truncated
 
-                new_occ = []
-                for a_idx in next_active:
-                    old_v = occ_tuple[prev_slot[a_idx]] if a_idx in prev_slot else 0
-                    new_v = min(2, old_v + (1 if a_idx in j_atoms else 0))
-                    new_occ.append(new_v)
-                nkey = tuple(new_occ)
-                nscore = cur_score + delta_score
-                if nkey not in next_states or nscore > next_states[nkey][0]:
-                    next_states[nkey] = (nscore, choice_indices + (j_idx,))
 
-        # Cap beam only if astronomical (> 25,000 states) to remain safe on memory
-        if len(next_states) > 25000:
-            top_items = sorted(next_states.items(), key=lambda kv: kv[1][0], reverse=True)[:25000]
-            next_states = dict(top_items)
-        states = next_states
-        prev_active = next_active
+def _merge_identical_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
+    """Collapse plans whose travellers ride exactly the same legs, recording every source."""
+    merged: dict[tuple, CollectivePlan] = {}
+    for p in plans:
+        key = tuple(
+            (t, p.journeys[t].arrival_sec,
+             tuple((s.trip_id, s.from_seq, s.to_seq) for s in p.journeys[t].steps if isinstance(s, RideLeg)))
+            for t in sorted(p.journeys)
+        )
+        prev = merged.get(key)
+        if prev is None:
+            merged[key] = p
+        elif p.source not in prev.source.split("+"):
+            merged[key] = replace(prev, source=f"{prev.source}+{p.source}")
+    return list(merged.values())
 
-    for _, choices in sorted(states.values(), key=lambda v: v[0], reverse=True):
-        jmap = {
-            traveller_order[idx]: menus[traveller_order[idx]][c_idx]
-            for idx, c_idx in enumerate(choices)
-        }
-        if all(_satisfies_constraint(jmap, graph, c) for c in constraints):
-            return jmap
-    return None
+
+def _plan(graph: TimetableGraph, jmap: dict[str, IndividualJourney],
+          baselines: dict[str, IndividualJourney], source: str) -> CollectivePlan:
+    intervals, events = extract_shared_intervals_and_events(graph, jmap)
+    return CollectivePlan(journeys=jmap, baselines=baselines, shared_intervals=intervals,
+                          events=events, source=source)
+
+
+def _result(status: str, graph: TimetableGraph, **kw) -> CollectiveResult:
+    base = dict(baselines={}, recommended_by_category={}, alternatives=(), fallback_separate={})
+    base.update(kw)
+    return CollectiveResult(status=status, graph_version=graph.graph_version,  # type: ignore[arg-type]
+                            service_date=graph.service_date, **base)
 
 
 def plan_collective_journey(
@@ -292,91 +297,115 @@ def plan_collective_journey(
     use_split_tree: bool = True,
     menu_search: str = "auto",
 ) -> CollectiveResult:
-    """Plan coordinated journeys across `travellers` (size 1..12, all 4 O/D patterns).
+    """Plan coordinated journeys for 1..12 travellers (see the module docstring).
 
-    Baselines, deadlines and viable connections come from exact connection scans
-    (`routing.exact`). Candidate plans come from the per-traveller menu search below
-    and, when every traveller shares one origin and readiness time (k <= 4), also from
-    the exact split-tree solver; their union is Pareto-filtered before categorisation.
-
-    `menu_search`: "auto" skips the heuristic menu search when the split-tree solver
-    covers the request shape (Experiment 04 found the menu adds no non-dominated plan
-    there and costs up to ~80 s), "always" runs both (used for validation), "never"
-    runs only the split-tree solver and falls back to the menu if it is not applicable.
+    `menu_search`: "auto" skips the bounded menus when the split tree covers the request and
+    no strict companion requirement is present; "always" runs both (validation); "never"
+    behaves like "auto". Coverage of whatever ran is reported in `result.coverage`.
     """
     t_start = time.perf_counter()
     graph = index.graph
+    problem = _validate_request(travellers, companion_constraints)
+    if problem:
+        return _result("unsupported_request", graph, conflicts=(problem,))
 
-    # Step 1: exact earliest arrival, detour deadline, profile and viable connections per traveller
+    # Stage 2: exact bounds and a fairly priced individual comparator per traveller
+    req_by_id = {r.traveller_id: r for r in travellers}
     bounds: dict[str, TravellerBounds] = {}
-    earliest_arr: dict[str, int] = {}
-    viable_atoms_by_traveller: dict[str, set[tuple[str, int, int]]] = {}
-    viable_conns_by_traveller: dict[str, list] = {}
+    baselines: dict[str, IndividualJourney] = {}
+    tie_fares: dict[str, tuple[int, ...]] = {}
+    ties_unpriced: dict[str, int] = {}
+    class_journeys: dict[str, dict[str, IndividualJourney]] = {}
     for req in travellers:
+        starts, why = _start_states(index, req)
+        if why:
+            return _result("unsupported_request", graph, conflicts=(f"{req.traveller_id}: {why}",))
         dest = {d.stop_id: d.walk_seconds for d in req.destinations}
-        b = traveller_bounds(index, req.traveller_id, _start_states(index, req), dest,
+        b = traveller_bounds(index, req.traveller_id, starts, dest,
                              req.ready_time_sec, req.max_detour_sec, horizon_padding_sec)
         if b.baseline is None:
-            return CollectiveResult(
-                status="unreachable_traveller",
-                graph_version=graph.graph_version,
-                service_date=graph.service_date,
-                baselines={},
-                recommended_by_category={},
-                alternatives=(),
-                fallback_separate={},
-                conflicts=(f"Traveller {req.traveller_id} cannot reach destination within horizon.",),
-            )
+            return _result("unreachable_traveller", graph, conflicts=(
+                f"{req.traveller_id} has no journey within {horizon_padding_sec // 60} minutes of being ready.",))
         bounds[req.traveller_id] = b
-        earliest_arr[req.traveller_id] = b.earliest_arrival
-        conns = [index.connections_fwd[pos] for pos in sorted(b.viable)]
-        viable_conns_by_traveller[req.traveller_id] = conns
-        viable_atoms_by_traveller[req.traveller_id] = {
-            (c.physical_run_id, c.atom.from_seq, c.atom.to_seq) for c in conns
-        }
+        options = [b.baseline]
+        classes: dict[str, IndividualJourney] = {}
+        if req.onboard is None:
+            options += earliest_tie_alternatives(index, req.traveller_id, req.origins,
+                                                 req.ready_time_sec, b, dest)
+            fewest = fewest_rides_journey(index, req.traveller_id, starts, dest, req.ready_time_sec,
+                                          b.earliest_arrival)
+            if fewest is not None:
+                options.append(fewest)
+            for name in FARE_CLASSES:
+                res = forward_earliest(index, req.traveller_id, starts, dest, req.ready_time_sec,
+                                       ready_time_sec=req.ready_time_sec, mask=fare_class_mask(index, name),
+                                       cutoff_sec=b.deadline)
+                if res.journey is not None and res.arrival_sec <= b.deadline:
+                    classes[name] = _priced(graph, res.journey, req)
+                    if res.arrival_sec == b.earliest_arrival:
+                        options.append(res.journey)
+        priced = [_priced(graph, j, req) for j in options]
+        fares = [j.fare.amount_pence for j in priced if j.fare and j.fare.amount_pence is not None]
+        tie_fares[req.traveller_id] = tuple(sorted(set(fares)))
+        ties_unpriced[req.traveller_id] = len(priced) - len(fares) if req.onboard is None else 0
+        practical = (lambda j: (j.vehicle_changes, j.walking_sec, -j.leave_origin_sec))
+        if ties_unpriced[req.traveller_id]:
+            # A tie without a price could be the cheapest, so show the most practical tie and
+            # withhold savings for this traveller rather than compare with an expensive tie.
+            baselines[req.traveller_id] = min(priced, key=practical)
+        else:
+            baselines[req.traveller_id] = min(priced, key=lambda j: (j.fare.amount_pence, *practical(j)))
+        class_journeys[req.traveller_id] = classes
+    deadlines = {t: b.deadline for t, b in bounds.items()}
+
+    # Every baseline must survive independent replay before anything is compared with it
+    for t, j in baselines.items():
+        rep = replay_journey(graph, req_by_id[t], j, deadlines[t], index.default_same_stop_transfer_sec)
+        if not rep.ok:
+            return _result("search_error", graph, conflicts=tuple(f"baseline {t}: {r}" for r in rep.reasons[:5]),
+                           search_diagnostics={"failing_trace": " | ".join(rep.trace[-4:])})
 
     if len(travellers) == 1:
         req = travellers[0]
-        best = _priced(graph, bounds[req.traveller_id].baseline, req)  # type: ignore[arg-type]
-        plan = CollectivePlan(
-            journeys={req.traveller_id: best},
-            baselines={req.traveller_id: best},
-            shared_intervals=(),
-            events=(),
-            categories=("Fastest", "Balanced"),
-            explanation="Single-traveller earliest-arrival itinerary.",
-            source="exact",
-        )
-        return CollectiveResult(
-            status="ok",
-            graph_version=graph.graph_version,
-            service_date=graph.service_date,
-            baselines={req.traveller_id: best},
-            recommended_by_category={"Balanced": plan, "Fastest": plan},
-            alternatives=(plan,),
-            fallback_separate={req.traveller_id: best},
-        )
+        best = baselines[req.traveller_id]
+        rep = replay_journey(graph, req, best, None, index.default_same_stop_transfer_sec)
+        plan = replace(_plan(graph, {req.traveller_id: best}, baselines, "exact"),
+                       categories=("Fastest", "Balanced"),
+                       explanation="Earliest arrival; cheapest of the tied earliest journeys found.")
+        plan = replace(plan, comparison=compare_plan(plan, {req.traveller_id: rep}, tie_fares, ties_unpriced))
+        return _result("ok", graph, baselines=baselines, recommended_by_category={"Balanced": plan, "Fastest": plan},
+                       alternatives=(plan,), fallback_separate=baselines,
+                       coverage={"search": "exact earliest arrival", "complete": True,
+                                 "limits": ["Earliest arrival is exact for this graph and transfer policy."]})
 
-    req_by_id = {r.traveller_id: r for r in travellers}
-    baselines: dict[str, IndividualJourney] = {
-        t: _priced(graph, b.baseline, req_by_id[t]) for t, b in bounds.items()  # type: ignore[arg-type]
-    }
+    # Stage 3: candidates
     split_tree_ok = use_split_tree and _split_tree_eligible(travellers)
-    # Strict companion / escort constraints use the menu search's escort-aware candidates
-    # and its conflict diagnosis; the split-tree solver is not validated for them.
-    run_menu = (
-        menu_search == "always"
-        or not split_tree_ok
-        or bool(companion_constraints)
-        or menu_search not in ("auto", "never")
-    )
-    menus: dict[str, list[IndividualJourney]] = {}
-    menu_gap_sec: dict[str, int] = {}
+    run_menu = menu_search == "always" or not split_tree_ok or bool(companion_constraints)
+    limits: list[str] = []
     candidate_plans: list[CollectivePlan] = []
-    search_mode = "menu_skipped"
-    shared_viable_atoms: set[tuple[str, int, int]] = set()
-    menu_product = 0
+    search_parts: list[str] = []
+    diagnostics: dict[str, int | float | str] = {}
+    lock_budget_hit = False
+    menus: dict[str, list[IndividualJourney]] = {}
+
     if run_menu:
+        search_parts.append("bounded_menus")
+        earliest_arr = {t: b.earliest_arrival for t, b in bounds.items()}
+        ct = compact(index)
+        viable_conns_by_traveller: dict[str, list] = {}
+        viable_atoms_by_traveller: dict[str, set[tuple[str, int, int]]] = {}
+        for req in travellers:
+            positions = set(bounds[req.traveller_id].viable)
+            if req.onboard is not None:
+                (st,) = _start_states(index, req)[0]
+                ti = ct.trip_idx[st.trip_id]
+                positions.add(ct.trip_conn_pos[ti][st.next_call_idx - 1])  # the ride in progress
+            conns = [index.connections_fwd[pos] for pos in sorted(positions)]
+            viable_conns_by_traveller[req.traveller_id] = conns
+            viable_atoms_by_traveller[req.traveller_id] = {
+                (c.physical_run_id, c.atom.from_seq, c.atom.to_seq) for c in conns
+            }
+        menu_gap_sec: dict[str, int] = {}
         # Step 2: Intersect Viable RideAtoms Across Travellers to Discover All Shareable Runs
         atom_frequency: Counter[tuple[str, int, int]] = Counter()
         for aset in viable_atoms_by_traveller.values():
@@ -398,7 +427,7 @@ def plan_collective_journey(
 
         for req in travellers:
             my_runs = {ak[0] for ak in (viable_atoms_by_traveller[req.traveller_id] & shared_viable_atoms)}
-            ranked_runs = sorted(my_runs, key=lambda r: -run_shared_duration[r])[:18]
+            ranked_runs = sorted(my_runs, key=lambda r: (-run_shared_duration[r], r))[:ANCHORED_RUNS]
             candidate_shared_runs_by_traveller[req.traveller_id] = ranked_runs
 
         # Step 3: Build Enriched Candidate Menu per Traveller (Baselines + Ties + Fare Diversity + Run-Anchored!)
@@ -488,12 +517,11 @@ def plan_collective_journey(
                     j.fare.amount_pence if (j.fare and j.fare.amount_pence is not None) else 99999,
                 ),
             )
-            baselines[tid] = _priced(graph, bounds[tid].baseline, req)  # type: ignore[arg-type]
             menu_earliest = min((j.arrival_sec for j in base_candidates), default=INF)
             menu_gap_sec[tid] = menu_earliest - baselines[tid].arrival_sec
 
             # Keep bounded diverse menu per traveller (preserving all earliest ties + shared-atom options + lowest-fare)
-            if len(menu_list) > 24:
+            if len(menu_list) > MENU_LIMIT:
                 earliest_ties = [j for j in menu_list if j.arrival_sec == baselines[tid].arrival_sec]
                 cheapest_opts = sorted(
                     [j for j in menu_list if j.fare and j.fare.amount_pence is not None],
@@ -517,191 +545,156 @@ def plan_collective_journey(
                 menu_list = list(keep_map.values())
             menus[tid] = menu_list
 
-        # Step 4: Joint Multi-Traveller Coordination (Exact Cartesian Frontier or Compressed Occupancy DP)
         t_ids = [r.traveller_id for r in travellers]
         menu_product = 1
         for tid in t_ids:
             menu_product *= max(1, len(menus[tid]))
-
-        search_mode = "exact_menu_cartesian"
-
+        diagnostics["menu_product_size"] = menu_product
+        diagnostics.update({f"menu_missed_earliest_sec_{t}": g for t, g in menu_gap_sec.items() if g})
+        limits.append(f"Menus are bounded (up to {MENU_LIMIT} journeys per traveller, {ANCHORED_RUNS} shared "
+                      "runs forced, 3 journeys each): a better or feasible plan can exist outside them.")
         if menu_product <= cartesian_exact_limit:
-            for combo in product(*(menus[tid] for tid in t_ids)):
+            for combo in product(*(menus[t] for t in t_ids)):
                 jmap = dict(zip(t_ids, combo))
-                if not all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):
-                    continue
-                intervals, events = extract_shared_intervals_and_events(graph, jmap)
-                candidate_plans.append(
-                    CollectivePlan(
-                        journeys=jmap,
-                        baselines=baselines,
-                        shared_intervals=intervals,
-                        events=events,
-                        source="menu",
-                    )
-                )
+                if all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):
+                    candidate_plans.append(_plan(graph, jmap, baselines, "menu"))
         else:
-            search_mode = "compressed_occupancy_dp"
-            # Place constrained travellers first so DP prunes infeasible branches early
-            constrained_first = []
-            for c in companion_constraints:
-                for m in c.traveller_ids:
-                    if m not in constrained_first:
-                        constrained_first.append(m)
-            for tid in t_ids:
-                if tid not in constrained_first:
-                    constrained_first.append(tid)
+            # Locked travellers are combined first and only lock-satisfying combinations enter
+            # the DP, so a requirement can never be lost before it is checked (review R5).
+            layers: list[tuple[tuple[str, ...], list[tuple[IndividualJourney, ...]]]] = []
+            for members, cs in _lock_components(t_ids, companion_constraints):
+                options: list[tuple[IndividualJourney, ...]] = []
+                for n, combo in enumerate(product(*(menus[t] for t in members))):
+                    if n >= LOCK_COMBINATION_BUDGET:
+                        lock_budget_hit = True
+                        break
+                    if all(_satisfies_constraint(dict(zip(members, combo)), graph, c) for c in cs):
+                        options.append(combo)
+                layers.append((members, options))
+            truncated_any = False
+            if all(opts for _, opts in layers):
+                seen: set[tuple] = set()
+                for objective in ("balanced", "fastest", "cheapest", "max_together"):
+                    sol, truncated = _combine_layers_dp(layers, baselines, objective)
+                    truncated_any |= truncated
+                    if sol is None:
+                        continue
+                    sig = tuple((t, tuple((s.trip_id, s.from_seq) for s in sol[t].steps if isinstance(s, RideLeg)))
+                                for t in t_ids)
+                    if sig not in seen:
+                        seen.add(sig)
+                        candidate_plans.append(_plan(graph, sol, baselines, "menu"))
+            limits.append("Large groups are combined by dynamic programming, one plan per proxy objective.")
+            if truncated_any:
+                limits.append(f"The combination search was truncated at {DP_BEAM} states.")
+            if lock_budget_hit:
+                limits.append(f"Companion combinations were checked on the first {LOCK_COMBINATION_BUDGET} only.")
 
-            seen_assignments: set[tuple] = set()
-            for obj in ("balanced", "fastest", "cheapest", "max_together"):
-                sol = _solve_large_group_dp(
-                    traveller_order=constrained_first,
-                    menus=menus,
-                    baselines=baselines,
-                    graph=graph,
-                    constraints=companion_constraints,
-                    objective=obj,
-                )
-                if sol is not None:
-                    sig = tuple(
-                        (
-                            tid,
-                            sol[tid].arrival_sec,
-                            tuple((s.trip_id, s.from_seq, s.to_seq) for s in sol[tid].steps if isinstance(s, RideLeg)),
-                        )
-                        for tid in t_ids
-                    )
-                    if sig not in seen_assignments:
-                        seen_assignments.add(sig)
-                        intervals, events = extract_shared_intervals_and_events(graph, sol)
-                        candidate_plans.append(
-                            CollectivePlan(
-                                journeys=sol,
-                                baselines=baselines,
-                                shared_intervals=intervals,
-                                events=events,
-                                source="menu",
-                            )
-                        )
-
-    menu_plan_count = len(candidate_plans)
-    exact_plan_count = 0
-    exact_status = "not_applicable"
     if split_tree_ok:
+        search_parts.append("exact_split_tree")
         st_res = SplitTreeSolver(index, travellers, precomputed_bounds=bounds).solve()
-        exact_status = st_res.status
-        if st_res.consistency_errors:
-            exact_status += f" ({len(st_res.consistency_errors)} reconstruction mismatches)"
+        diagnostics["split_tree_status"] = st_res.status
+        diagnostics["split_tree_reconstruction_errors"] = len(st_res.consistency_errors)
+        for key in ("pareto_outcomes", "banned_splits", "backtrack_iterations"):
+            if key in st_res.diagnostics:
+                diagnostics[f"split_tree_{key}"] = st_res.diagnostics[key]
         for ep in st_res.plans:
             jmap = {t: _priced(graph, j, req_by_id[t]) for t, j in ep.journeys.items()}
-            if not all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):
-                continue
-            intervals, events = extract_shared_intervals_and_events(graph, jmap)
-            candidate_plans.append(
-                CollectivePlan(journeys=jmap, baselines=baselines, shared_intervals=intervals,
-                               events=events, source="split_tree")
-            )
-            exact_plan_count += 1
-        search_mode = "exact_split_tree" if search_mode == "menu_skipped" else search_mode + "+exact_split_tree"
+            if all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):
+                candidate_plans.append(_plan(graph, jmap, baselines, "split_tree"))
+        limits.append("Split-tree search is exact for one-origin plans on each person's arrival and minutes "
+                      "together; fares, changes and walking are not search objectives.")
+        if st_res.diagnostics.get("banned_splits"):
+            limits.append("Travellers may not double back after leaving the group; this conservative rule can "
+                          "remove a valid plan.")
+
+    # Fare-class alternatives: everyone on their bus-only / Zone-1-avoiding / TfL-only journey,
+    # and everyone on their individually cheapest journey found. Shared riding is credited
+    # wherever those journeys coincide.
+    fare_sets: list[dict[str, IndividualJourney]] = []
+    for name in FARE_CLASSES:
+        fare_sets.append({t: class_journeys[t].get(name, baselines[t]) for t in req_by_id})
+    cheapest_each = {}
+    for t in req_by_id:
+        pool = [baselines[t], *class_journeys[t].values()]
+        cheapest_each[t] = min(pool, key=lambda j: (
+            j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else INF, j.arrival_sec))
+    fare_sets.append(cheapest_each)
+    for jmap in fare_sets:
+        if all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):
+            candidate_plans.append(_plan(graph, jmap, baselines, "fare_class"))
 
     candidate_plans = _merge_identical_plans(candidate_plans)
-    # Product rule (founder, Round 1): no doubling back unless it is genuinely faster. A plan
-    # is dropped if a traveller revisits a station while their own earliest route does not.
+    # Product rule (founder, Round 1): no doubling back unless it is genuinely faster.
     backtracking_base = {t for t, j in baselines.items() if revisits_station(graph, j)}
     before = len(candidate_plans)
     candidate_plans = [
         p for p in candidate_plans
         if not any(revisits_station(graph, j) and t not in backtracking_base for t, j in p.journeys.items())
     ]
-    dropped_backtracks = before - len(candidate_plans)
-    elapsed_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
-    diagnostics: dict[str, int | float | str] = {
-        "menu_plans": menu_plan_count,
-        "split_tree_plans": exact_plan_count,
-        "split_tree_status": exact_status,
-        "dropped_backtracking_plans": dropped_backtracks,
-        **{f"menu_missed_earliest_sec_{t}": gap for t, gap in menu_gap_sec.items() if gap},
-        "search_mode": search_mode,
-        "shared_viable_atoms": len(shared_viable_atoms),
-        "menu_product_size": menu_product,
-        "candidate_plans_evaluated": len(candidate_plans),
-        "elapsed_ms": elapsed_ms,
+    diagnostics["dropped_backtracking_plans"] = before - len(candidate_plans)
+
+    # Stage 4: independent replay gate
+    valid: list[CollectivePlan] = []
+    rejected: Counter[str] = Counter()
+    for p in candidate_plans:
+        rep = replay_plan(graph, req_by_id, p, companion_constraints, deadlines,
+                          index.default_same_stop_transfer_sec)
+        if rep.ok:
+            valid.append(replace(p, comparison=compare_plan(p, rep.members, tie_fares, ties_unpriced)))
+        else:
+            rejected[rep.reasons[0].split(": ", 1)[-1][:80]] += 1
+    diagnostics["replay_checked"] = len(candidate_plans)
+    diagnostics["replay_rejected"] = sum(rejected.values())
+    for reason, n in rejected.most_common(3):
+        diagnostics[f"replay_reason: {reason}"] = n
+    diagnostics["search"] = "+".join(search_parts) or "fare_classes_only"
+    diagnostics["elapsed_ms"] = round((time.perf_counter() - t_start) * 1000.0, 1)
+    limits.append("Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding and TfL-only "
+                  "journeys for each traveller; fares are estimates.")
+    coverage: dict[str, object] = {
+        "search": diagnostics["search"],
+        "complete": False,
+        "limits": limits,
+        "category_notes": CATEGORY_NOTES,
     }
+    common = dict(baselines=baselines, fallback_separate=baselines, search_diagnostics=diagnostics,
+                  coverage=coverage)
 
-    if not candidate_plans and companion_constraints:
-        conflicts = _diagnose_minimal_conflicts(menus, graph, companion_constraints)
-        return CollectiveResult(
-            status="infeasible_constraints",
-            graph_version=graph.graph_version,
-            service_date=graph.service_date,
-            baselines=baselines,
-            recommended_by_category={},
-            alternatives=(),
-            fallback_separate=baselines,
-            conflicts=conflicts,
-            search_diagnostics=diagnostics,
-        )
-
-    frontier = filter_pareto_plans(candidate_plans)
-    by_category, ranked_shared = categorise_collective_plans(frontier)
-    not_worth_it = bool(by_category) and balanced_score(by_category["Balanced"]) <= 0
-    if not_worth_it:
-        diagnostics["best_balanced_score"] = round(balanced_score(by_category["Balanced"]), 1)
-
-    if not by_category or not_worth_it:
-        # GRP-12: Explain clearly that no worthwhile shared journey exists and return fastest separate routes
-        return CollectiveResult(
-            status="no_worthwhile_shared_route",
-            graph_version=graph.graph_version,
-            service_date=graph.service_date,
-            baselines=baselines,
-            recommended_by_category={},
-            alternatives=ranked_shared if not_worth_it else (),
-            fallback_separate=baselines,
-            frontier=tuple(frontier),
-            conflicts=(
-                (
-                    "Shared options exist but each costs more than it gives under the provisional Balanced "
-                    "rule; returning fastest separate journeys (shared options listed as alternatives)."
-                )
-                if not_worth_it
-                else (
-                    "No shared riding of at least 5 continuous minutes exists within the detour allowances; "
-                    "returning fastest separate journeys."
-                ),
-            ),
-            search_diagnostics=diagnostics,
-        )
-
-    return CollectiveResult(
-        status="ok",
-        graph_version=graph.graph_version,
-        service_date=graph.service_date,
-        baselines=baselines,
-        recommended_by_category=by_category,
-        alternatives=ranked_shared,
-        fallback_separate=baselines,
-        search_diagnostics=diagnostics,
-        frontier=tuple(frontier),
-    )
-
-
-def _merge_identical_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
-    """Collapse plans whose travellers ride exactly the same legs, recording every source."""
-    merged: dict[tuple, CollectivePlan] = {}
-    for p in plans:
-        key = tuple(
-            (t, p.journeys[t].arrival_sec,
-             tuple((s.trip_id, s.from_seq, s.to_seq) for s in p.journeys[t].steps if isinstance(s, RideLeg)))
-            for t in sorted(p.journeys)
-        )
-        prev = merged.get(key)
-        if prev is None:
-            merged[key] = p
-        elif p.source not in prev.source.split("+"):
-            merged[key] = CollectivePlan(
-                journeys=prev.journeys, baselines=prev.baselines, shared_intervals=prev.shared_intervals,
-                events=prev.events, categories=prev.categories, explanation=prev.explanation,
-                source=f"{prev.source}+{p.source}",
+    # Stage 5: outcome
+    if not valid and companion_constraints:
+        proven = [c for c in companion_constraints if _conflict_is_proven(bounds, c)]
+        if proven:
+            msgs = tuple(
+                f"No vehicle can carry {', '.join(c.traveller_ids)} together and still get each of them home "
+                "within their allowance (checked exactly over every connection). Separate journeys are shown "
+                "only as a proposal to relax this requirement."
+                for c in proven
             )
-    return list(merged.values())
+            return _result("constraint_conflict_proven", graph, conflicts=msgs, **common)
+        return _result("no_plan_found", graph, conflicts=(
+            "No plan in the searched candidates meets the companion requirements. The search does not cover "
+            "every combination, so a feasible plan may exist. Separate journeys are shown only as a proposal "
+            "to relax the requirements.",), **common)
+
+    frontier = filter_pareto_plans(valid)
+    by_category, ranked_shared = categorise_collective_plans(frontier, require_useful=not companion_constraints)
+    if not by_category and companion_constraints:
+        return _result("no_plan_found", graph, conflicts=("No acceptable plan was found.",),
+                       frontier=tuple(frontier), **common)
+    worst = pessimistic_fares([p for p in frontier])
+    not_worth_it = (
+        not companion_constraints and bool(by_category) and balanced_score(by_category["Balanced"], worst) <= 0
+    )
+    if not by_category or not_worth_it:
+        if not_worth_it:
+            diagnostics["best_balanced_score"] = round(balanced_score(by_category["Balanced"], worst), 1)
+        return _result("no_worthwhile_shared_route", graph, alternatives=ranked_shared if not_worth_it else (),
+                       frontier=tuple(frontier), conflicts=((
+                           "Shared options exist but each costs more than it gives under the provisional Balanced "
+                           "rule; fastest separate journeys returned (shared options listed as alternatives)."
+                       ) if not_worth_it else (
+                           "No shared riding of at least 5 continuous minutes exists within the detour allowances; "
+                           "fastest separate journeys returned."),), **common)
+    return _result("ok", graph, recommended_by_category=by_category, alternatives=ranked_shared,
+                   frontier=tuple(frontier), **common)

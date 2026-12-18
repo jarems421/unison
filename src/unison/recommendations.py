@@ -3,6 +3,8 @@ and Balanced / Fastest / Cheapest / Maximum-Time-Together recommendation views."
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from unison.models import (
     CollectivePlan,
     CoordinationEvent,
@@ -319,27 +321,52 @@ def _balanced_utility(
     return (round(score, 4), -plan.max_delay_sec, -plan.latest_arrival_sec)
 
 
-def balanced_score(plan: CollectivePlan) -> float:
-    """Balanced score alone (travelling separately on earliest routes scores exactly 0)."""
-    return _balanced_utility(plan)[0]
+def pessimistic_fares(plans: list[CollectivePlan]) -> dict[str, int]:
+    """Most expensive known fare per traveller among the candidates (imputed for unknowns)."""
+    worst: dict[str, int] = {}
+    for p in plans:
+        for t, j in p.journeys.items():
+            if j.fare and j.fare.amount_pence is not None:
+                worst[t] = max(worst.get(t, 0), j.fare.amount_pence)
+    return worst
+
+
+def balanced_score(plan: CollectivePlan, pessimistic_fare: dict[str, int] | None = None) -> float:
+    """Balanced score alone (travelling separately on earliest routes scores exactly 0).
+
+    Pass the same `pessimistic_fare` used for selection so ranking, the not-worthwhile
+    fallback and explanations use one calculation.
+    """
+    return _balanced_utility(plan, pessimistic_fare)[0]
 
 
 def is_useful_shared_plan(plan: CollectivePlan) -> bool:
     return plan.longest_continuous_shared_sec >= MIN_USEFUL_SHARED_SEC
 
 
+CATEGORY_NOTES = {
+    "Balanced": "Provisional trade-off of time together, extra time and fare (weights not calibrated).",
+    "Fastest": "Least total extra time over everyone's own earliest arrival, among the plans found.",
+    "Cheapest": "Cheapest priced plan found. Fares are estimates and price is not a search objective, "
+                "so a cheaper plan may exist outside the searched candidates.",
+    "Maximum Time Together": "Most time riding together within each person's allowance, among the plans found.",
+}
+
+
 def categorise_collective_plans(
     frontier: list[CollectivePlan],
+    require_useful: bool = True,
 ) -> tuple[dict[str, CollectivePlan], tuple[CollectivePlan, ...]]:
-    """Assign `Balanced`, `Fastest`, `Cheapest`, and `Maximum Time Together` views (`OPT-09`)."""
-    shared_plans = [p for p in frontier if is_useful_shared_plan(p)]
+    """Assign `Balanced`, `Fastest`, `Cheapest`, and `Maximum Time Together` views (`OPT-09`).
+
+    `require_useful=False` is used when strict companion requirements already define which
+    plans are acceptable: a lock satisfied by a short shared ride must not be dropped by
+    the 5-minute usefulness threshold and silently replaced with separate travel.
+    """
+    shared_plans = [p for p in frontier if is_useful_shared_plan(p)] if require_useful else list(frontier)
     if not shared_plans:
         return {}, tuple(frontier)
-    worst_known: dict[str, int] = {}
-    for p in shared_plans:
-        for t, j in p.journeys.items():
-            if j.fare and j.fare.amount_pence is not None:
-                worst_known[t] = max(worst_known.get(t, 0), j.fare.amount_pence)
+    worst_known = pessimistic_fares(shared_plans)
 
     def balanced_key(p: CollectivePlan) -> tuple[float, int, int]:
         return _balanced_utility(p, worst_known)
@@ -367,14 +394,15 @@ def categorise_collective_plans(
     )
     balanced = max(shared_plans, key=balanced_key)
 
-    # Cheapest: strictly among plans where ALL travellers have a known fare (`05-fares.md` line 5)
+    # Cheapest: strictly among plans where ALL travellers have a known fare (`05-fares.md`).
+    # A known fare of zero is a real price, so compare with `is None`, not truthiness.
     known_fare_plans = [p for p in shared_plans if p.all_fares_known]
     cheapest: CollectivePlan | None = None
     if known_fare_plans:
         cheapest = min(
             known_fare_plans,
             key=lambda p: (
-                p.total_known_fare_pence or 10**9,
+                p.total_known_fare_pence if p.total_known_fare_pence is not None else 10**9,
                 p.total_delay_sec,
                 -p.accompanied_person_moving_sec,
             ),
@@ -391,7 +419,7 @@ def categorise_collective_plans(
     # Annotate category badges and explanations on each frontier plan
     annotated_frontier: list[CollectivePlan] = []
     for p in shared_plans:
-        cats = tuple(cat for cat, winner in selected.items() if winner == p)
+        cats = tuple(cat for cat, winner in selected.items() if winner is p)
         ivs = "; ".join(
             f"{','.join(iv.travellers)} on {iv.line_name} ({iv.moving_seconds//60}m)"
             for iv in p.shared_intervals
@@ -401,23 +429,22 @@ def categorise_collective_plans(
             for tid in sorted(p.journeys)
         )
         fare_txt = (
-            f"total £{(p.total_known_fare_pence or 0)/100:.2f}"
-            if p.all_fares_known
+            f"total £{p.total_known_fare_pence / 100:.2f} (estimate)"
+            if p.all_fares_known and p.total_known_fare_pence is not None
             else "partial/unknown fare"
         )
-        unc_txt = (
-            " [contains unmeasured street/rail transfer]"
-            if any(j.has_uncertain_transfer for j in p.journeys.values())
-            else ""
-        )
-        updated = CollectivePlan(
-            journeys=p.journeys,
-            baselines=p.baselines,
-            shared_intervals=p.shared_intervals,
-            events=p.events,
+        warnings = []
+        if any(j.has_uncertain_transfer for j in p.journeys.values()):
+            warnings.append("contains an unmeasured street/rail walk")
+        for t, c in sorted(p.comparison.items()):
+            if c.fragile and c.tightest_connection is not None:
+                spare, stop, cert = c.tightest_connection
+                warnings.append(f"{t} has {spare}s spare at {stop} ({cert} time)")
+        warn_txt = f" [{'; '.join(warnings)}]" if warnings else ""
+        updated = replace(
+            p,
             categories=cats,
-            explanation=f"Shared: {ivs or 'none'} | Delays vs earliest: {delays} | Fare: {fare_txt}{unc_txt}",
-            source=p.source,
+            explanation=f"Shared: {ivs or 'none'} | Delays vs earliest: {delays} | Fare: {fare_txt}{warn_txt}",
         )
         annotated_frontier.append(updated)
         for cat in cats:

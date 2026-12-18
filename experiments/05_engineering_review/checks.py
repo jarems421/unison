@@ -15,7 +15,7 @@ from unison.models import (
 )
 from unison.routing.collective import plan_collective_journey
 from unison.routing.individual import CompiledTimetableIndex, build_ride_leg
-from unison.validation import AuditReport, audit_journey
+from unison.validation import replay_journey
 
 
 def reported():
@@ -55,9 +55,8 @@ def synthetic():
         return build_ride_leg(graph, trip, 0, 1)
 
     legs = (add("first", "O", "X", 0, 100), add("second", "Y", "D", 101, 200))
-    audit = AuditReport()
-    audit_journey(graph, IndividualJourney("A", 0, 0, 200, legs), audit)
-    print("missing X to Y transfer violations", audit.violations)
+    probe = TravellerRequest("A", (AccessStop("O"),), (AccessStop("D"),), 0)
+    print("missing X to Y transfer violations", replay_journey(graph, probe, IndividualJourney("A", 0, 0, 200, legs)).reasons)
     req = TravellerRequest("A", (), (AccessStop("X"),), 50, onboard=OnboardState("first", 2))
     print("on board O to X at t=50", plan_collective_journey(CompiledTimetableIndex.build(graph), (req,)).status)
 
@@ -105,13 +104,18 @@ def inspect_base(path):
         print(u, v, edges.get((u, v)), "parent rules",
               [r["min_transfer_time"] for r in rows if r["transfer_type"] == "2"
                and r["from_stop_id"] == parent == r["to_stop_id"]])
+    # Engineering 2 model: stay-aboard links between named calls (InSeatLink) plus exception counts
+    links = getattr(graph, "in_seat_links", {})
+    print("stay-aboard links by kind", Counter(l.kind for group in links.values() for l in group))
     checks = Counter()
-    for (tid, stop), successors in graph.in_seat_next.items():
-        last = graph.trips[tid].calls[-1]
-        for nxt in successors:
-            first = graph.trips[nxt].calls[0]
-            checks[last.stop_id == stop == first.stop_id, last.arrival_sec <= first.departure_sec] += 1
-    print("continuations (same boundary, chronological)", checks)
+    for (tid, seq), group in links.items():
+        a = next(c for c in graph.trips[tid].calls if c.seq == seq)
+        for link in group:
+            b = next(c for c in graph.trips[link.to_trip_id].calls if c.seq == link.to_seq)
+            checks[graph.stops[a.stop_id].parent_station == graph.stops[b.stop_id].parent_station,
+                   a.arrival_sec <= b.departure_sec] += 1
+    print("links (same station, chronological)", checks)
+    print("ingestion exceptions", getattr(graph, "ingestion_exceptions", {}))
 
 
 if __name__ == "__main__":

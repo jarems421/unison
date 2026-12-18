@@ -29,7 +29,7 @@ if str(ROOT / "src") not in sys.path:
 from unison.ingestion.gtfs import export_graph_to_gtfs
 from unison.models import (
     AccessStop,
-    InSeatContinuation,
+    InSeatLink,
     OnboardState,
     RideLeg,
     Stop,
@@ -137,7 +137,7 @@ def build_benchmark_graph() -> TimetableGraph:
              StopCall(2, "DA", parse_hhmmss("09:35:00"), parse_hhmmss("09:35:00"))),
         )
     )
-    g.add_in_seat_continuation(InSeatContinuation("T_INSEAT_1", "T_INSEAT_2", "S_HUB"))
+    g.add_in_seat_link(InSeatLink("T_INSEAT_1", 2, "T_INSEAT_2", 1, "continuation"))
 
     # 6. Midnight crossing (`23:50 -> 24:25`)
     g.add_trip(

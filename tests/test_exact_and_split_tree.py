@@ -11,6 +11,7 @@ import unittest
 
 from unison.models import (
     AccessStop,
+    InSeatLink,
     RideLeg,
     Stop,
     StopCall,
@@ -31,11 +32,15 @@ from unison.routing.exact import (
 from unison.routing.individual import CompiledTimetableIndex
 from unison.routing.oracle import enumerate_all_feasible_journeys
 from unison.routing.split_tree import merge_same_trip_legs, solve_split_tree
+from unison.validation import replay_plan
 
 SEEDS = range(40)
 
 
-def random_graph(seed: int, n_stops: int = 7, n_trips: int = 14) -> TimetableGraph:
+def random_graph(seed: int, n_stops: int = 7, n_trips: int = 14, rich: bool = False) -> TimetableGraph:
+    """Seeded random timetable. `rich` adds what the plain generator lacks (review): pick-up
+    and set-down restrictions, stay-aboard links (continuations, divisions, joins) and
+    transfers whose walking time differs from their minimum."""
     rng = random.Random(seed)
     g = TimetableGraph(graph_version=f"rand-{seed}", service_date="2026-12-18")
     stops = [f"S{i}" for i in range(n_stops)]
@@ -48,23 +53,39 @@ def random_graph(seed: int, n_stops: int = 7, n_trips: int = 14) -> TimetableGra
         calls = []
         for i, s in enumerate(seq):
             dwell = rng.choice((0, 0, 60))
-            calls.append(StopCall(i + 1, s, clock, clock + dwell))
+            pick = drop = True
+            if rich and 0 < i < k - 1:
+                pick, drop = rng.choice(((True, True), (True, True), (False, True), (True, False)))
+            calls.append(StopCall(i + 1, s, clock, clock + dwell, pick, drop))
             clock += dwell + rng.randint(2, 9) * 60
         g.add_trip(Trip(f"T{t}", "2026-12-18", f"R{t}", f"L{t}", "underground", "TEST", tuple(calls)))
     for _ in range(n_stops):
         u, v = rng.sample(stops, 2)
         m = rng.randint(1, 5) * 60
-        g.add_transfer(TransferEdge(u, v, m, m, "street_walk_estimate", "uncertain"))
+        w = m - rng.choice((0, 0, 30, 60)) if rich else m
+        g.add_transfer(TransferEdge(u, v, m, max(0, w), "street_walk_estimate", "uncertain"))
     for s in stops:
         g.add_transfer(TransferEdge(s, s, 60, 0, "same_platform", "verified"))
+    if rich:
+        trips = list(g.trips.values())
+        for a in trips:
+            for b in trips:
+                if a is b:
+                    continue
+                for j, ca in enumerate(a.calls):
+                    for k, cb in enumerate(b.calls[:-1]):
+                        if ca.stop_id == cb.stop_id and 0 <= cb.departure_sec - ca.arrival_sec <= 300                                 and (j == len(a.calls) - 1 or k == 0) and rng.random() < 0.5:
+                            kind = "continuation" if j == len(a.calls) - 1 and k == 0 else (
+                                "division" if k == 0 else "join")
+                            g.add_in_seat_link(InSeatLink(a.trip_id, ca.seq, b.trip_id, cb.seq, kind))
     return g
 
 
 class ExactScanTests(unittest.TestCase):
     def test_forward_earliest_matches_exhaustive_enumeration(self) -> None:
         compared = 0
-        for seed in SEEDS:
-            g = random_graph(seed)
+        for seed, rich in [(s, r) for s in SEEDS for r in (False, True)]:
+            g = random_graph(seed, rich=rich)
             idx = CompiledTimetableIndex.build(g)
             rng = random.Random(seed + 1000)
             o, d = rng.sample(sorted(g.stops), 2)
@@ -79,9 +100,35 @@ class ExactScanTests(unittest.TestCase):
                 self.assertTrue(any(isinstance(s, RideLeg) for s in res.journey.steps) or o == d)
         self.assertGreater(compared, 10)
 
+    def test_fewest_rides_at_earliest_arrival_matches_exhaustive_enumeration(self) -> None:
+        from unison.routing.exact import fewest_rides_journey
+        from unison.validation import replay_journey
+
+        checked = 0
+        for seed, rich in [(s, r) for s in SEEDS for r in (False, True)]:
+            g = random_graph(seed, rich=rich)
+            idx = CompiledTimetableIndex.build(g)
+            rng = random.Random(seed + 1000)
+            o, d = rng.sample(sorted(g.stops), 2)
+            req = TravellerRequest("X", (AccessStop(o),), (AccessStop(d),), 0)
+            brute = enumerate_all_feasible_journeys(idx, req, 4 * 3600, max_changes=8, allow_hub_revisit=True)
+            if not brute:
+                continue
+            target = min(j.arrival_sec for j in brute)
+            want = min(sum(1 for x in j.steps if isinstance(x, RideLeg) and not x.in_seat_from_previous)
+                       for j in brute if j.arrival_sec == target)
+            got = fewest_rides_journey(idx, "X", origin_states(req.origins, 0), {d: 0}, 0, target)
+            self.assertIsNotNone(got, f"seed {seed}")
+            rides = sum(1 for x in got.steps if isinstance(x, RideLeg) and not x.in_seat_from_previous)
+            self.assertEqual(rides, want, f"seed {seed} rich {rich}")
+            self.assertLessEqual(got.arrival_sec, target)
+            self.assertTrue(replay_journey(g, req, got).ok, f"seed {seed}")
+            checked += 1
+        self.assertGreater(checked, 30)
+
     def test_profile_agrees_with_forward_scan_from_every_state(self) -> None:
-        for seed in SEEDS:
-            g = random_graph(seed)
+        for seed, rich in [(s, r) for s in SEEDS for r in (False, True)]:
+            g = random_graph(seed, rich=rich)
             idx = CompiledTimetableIndex.build(g)
             ct = compact(idx)
             d = sorted(g.stops)[seed % len(g.stops)]
@@ -133,8 +180,8 @@ def _pareto(points):
 class SplitTreeExactnessTests(unittest.TestCase):
     def test_pair_frontier_equals_exhaustive_tree_frontier(self) -> None:
         nontrivial = 0
-        for seed in SEEDS:
-            g = random_graph(seed, n_stops=6, n_trips=16)
+        for seed, rich in [(s, r) for s in SEEDS for r in (False, True)]:
+            g = random_graph(seed, n_stops=6, n_trips=16, rich=rich)
             idx = CompiledTimetableIndex.build(g)
             rng = random.Random(seed + 7)
             o, da, db = rng.sample(sorted(g.stops), 3)
@@ -147,6 +194,10 @@ class SplitTreeExactnessTests(unittest.TestCase):
             if res.status != "ok":
                 continue
             self.assertEqual(res.consistency_errors, [], f"seed {seed}")
+            reqs = {t.traveller_id: t for t in trav}
+            for plan in res.plans:  # every returned plan must survive independent replay
+                rep = replay_plan(g, reqs, plan)
+                self.assertTrue(rep.ok, f"seed {seed} rich {rich}: {rep.reasons}")
             dl = {t: res.baselines[t].arrival_sec + detour for t in ("A", "B")}
             ja = [j for j in enumerate_all_feasible_journeys(idx, trav[0], dl["A"], max_changes=8,
                                                              allow_hub_revisit=True)]

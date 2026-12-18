@@ -133,21 +133,23 @@ def enumerate_all_feasible_journeys(
             leg = build_ride_leg(graph, tr, b_idx, next_idx, in_seat_from_previous=in_seat)
             steps_now = steps + (leg,)
 
-            # In-seat continuation at final call
-            if next_idx == len(tr.calls) - 1:
-                for nxt_tid in graph.in_seat_next.get((tid, c_now.stop_id), ()):
-                    if nxt_tid not in visited_trips:
-                        explore_aboard(
-                            tid=nxt_tid,
-                            b_idx=0,
-                            cur_idx=0,
-                            leave_sec=leave_sec,
-                            changes_used=changes_used,
-                            visited_hubs=frozenset(hubs),
-                            visited_trips=visited_trips | {nxt_tid},
-                            steps=steps_now,
-                            in_seat=True,
-                        )
+            # Stay seated onto a linked trip from this call (continuation, division or join)
+            for link in graph.in_seat_links.get((tid, c_now.seq), ()):
+                nxt_tid = link.to_trip_id
+                nxt = graph.trips.get(nxt_tid)
+                k = None if nxt is None else next((i for i, c in enumerate(nxt.calls) if c.seq == link.to_seq), None)
+                if k is not None and nxt_tid not in visited_trips:
+                    explore_aboard(
+                        tid=nxt_tid,
+                        b_idx=k,
+                        cur_idx=k,
+                        leave_sec=leave_sec,
+                        changes_used=changes_used,
+                        visited_hubs=frozenset(hubs),
+                        visited_trips=visited_trips | {nxt_tid},
+                        steps=steps_now,
+                        in_seat=True,
+                    )
 
             if not c_now.dropoff_allowed:
                 continue

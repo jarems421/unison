@@ -1,6 +1,6 @@
 {
   "experiment": "03A_upstream_engine_reuse_trial",
-  "executed_at_utc": "2026-12-18T06:37:36Z",
+  "executed_at_utc": "2026-12-18T19:01:41Z",
   "results": [
     {
       "engine": "transnetlab_std_raptor_control",
@@ -14,8 +14,8 @@
     {
       "engine": "MOTIS v2.11.4 (Nigiri C++, MIT)",
       "available": true,
-      "import_ms": 670.02,
-      "query_ms": 2.83,
+      "import_ms": 1230.27,
+      "query_ms": 2.67,
       "recovers_dominated_T_SHARED_unconstrained": false,
       "recovers_T_SHARED_with_stop_via_DA": false,
       "recovers_T_SHARED_with_stop_via_DB": true,
@@ -97,8 +97,8 @@
     {
       "engine": "OpenTripPlanner v2.7.0 (Java 21, LGPL-3.0; note v2.10.0 requires JDK 25)",
       "available": true,
-      "build_and_boot_ms": 3034.72,
-      "query_ms": 920.34,
+      "build_and_boot_ms": 3025.87,
+      "query_ms": 1043.33,
       "recovers_dominated_T_SHARED_unconstrained": false,
       "recovers_T_SHARED_with_passThrough_DA": false,
       "via_visit_without_osm_returns_itineraries": true,
@@ -149,8 +149,8 @@
     },
     {
       "engine": "Unison Event-Aware Collective Router (Python prototype)",
-      "index_build_ms": 0.19,
-      "collective_query_ms": 1.13,
+      "index_build_ms": 0.2,
+      "collective_query_ms": 2.3,
       "recovers_dominated_T_SHARED": true,
       "matches_exact_exhaustive_oracle": true,
       "rejects_impossible_30s_bus_transfer": true,

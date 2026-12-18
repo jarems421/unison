@@ -538,26 +538,32 @@ def find_individual_journeys(
             )
             surviving_aboard.append(updated_ab)
 
-            # In-seat continuation (`transfer_type = 4`) at final call of trip
-            if conn.call_idx + 1 == len(tr.calls) - 1:
-                for nxt_tid in graph.in_seat_next.get((conn.trip_id, conn.to_stop_id), ()):
-                    leg_so_far = build_ride_leg(
-                        graph, tr, updated_ab.board_idx, conn.call_idx + 1, updated_ab.in_seat_from_previous
+            # Stay aboard onto a linked trip (`transfer_type = 4`) from this call
+            for link in graph.in_seat_links.get((conn.trip_id, tr.calls[conn.call_idx + 1].seq), ()):
+                nxt_tid = link.to_trip_id
+                nxt_trip = graph.trips.get(nxt_tid)
+                if nxt_trip is None:
+                    continue
+                k = next((i for i, c in enumerate(nxt_trip.calls) if c.seq == link.to_seq), None)
+                if k is None:
+                    continue
+                leg_so_far = build_ride_leg(
+                    graph, tr, updated_ab.board_idx, conn.call_idx + 1, updated_ab.in_seat_from_previous
+                )
+                aboard.setdefault(nxt_tid, []).append(
+                    _AboardLabel(
+                        board_idx=k,
+                        leave_origin_sec=updated_ab.leave_origin_sec,
+                        changes=updated_ab.changes,
+                        walk_sec=updated_ab.walk_sec,
+                        touched_zone1=updated_ab.touched_zone1,
+                        shared_bonus_sec=updated_ab.shared_bonus_sec,
+                        visited_hubs=updated_ab.visited_hubs,
+                        prior_steps=updated_ab.prior_steps + (leg_so_far,),
+                        first_run_id=updated_ab.first_run_id,
+                        in_seat_from_previous=True,
                     )
-                    aboard.setdefault(nxt_tid, []).append(
-                        _AboardLabel(
-                            board_idx=0,
-                            leave_origin_sec=updated_ab.leave_origin_sec,
-                            changes=updated_ab.changes,
-                            walk_sec=updated_ab.walk_sec,
-                            touched_zone1=updated_ab.touched_zone1,
-                            shared_bonus_sec=updated_ab.shared_bonus_sec,
-                            visited_hubs=updated_ab.visited_hubs,
-                            prior_steps=updated_ab.prior_steps + (leg_so_far,),
-                            first_run_id=updated_ab.first_run_id,
-                            in_seat_from_previous=True,
-                        )
-                    )
+                )
 
             if not conn.dropoff_allowed or conn.arrival_sec > max_arrival_sec:
                 continue
