@@ -1,0 +1,41 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Transit datasets & large local caches (never commit bulk GTFS/TransXChange/CIF dumps)
+data/raw/
+data/processed/
+data/cache/
+*.gtfs.zip
+*.osm.pbf
+*.txc.xml
+*.cif
+
+# Node / Web (reserved for future phases)
+node_modules/
+.next/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

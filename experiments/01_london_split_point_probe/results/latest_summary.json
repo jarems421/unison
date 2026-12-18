@@ -1,0 +1,2930 @@
+{
+  "experiment": "01_london_split_point_probe",
+  "executed_at_utc": "2026-12-18T01:38:40Z",
+  "api_telemetry": {
+    "authenticated": false,
+    "http_requests_made": 53,
+    "total_wall_time_sec": 119.91,
+    "sum_http_latency_sec": 54.89,
+    "median_request_latency_sec": 0.716,
+    "p95_request_latency_sec": 3.219,
+    "total_journeys_parsed": 173,
+    "journeys_missing_fare_data": 32,
+    "missing_fare_rate": 0.185
+  },
+  "scenarios": [
+    {
+      "id": "west_to_southeast_pair",
+      "description": "Two travellers departing White City for Peckham Rye and Deptford Rail.",
+      "origin": {
+        "id": "1000269",
+        "name": "White City Underground Station"
+      },
+      "query_date": "20261218",
+      "query_time": "1930",
+      "baselines": {
+        "A": {
+          "destination_id": "1001223",
+          "destination_name": "Peckham Rye Rail Station",
+          "fastest_duration_min": 45,
+          "departure": "19:32",
+          "arrival": "20:17",
+          "fare_pence": 310,
+          "legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "Peckham Rye Rail Station",
+              "departure": "20:05",
+              "arrival": "20:17",
+              "duration_min": 12
+            }
+          ]
+        },
+        "B": {
+          "destination_id": "1001084",
+          "destination_name": "Deptford Rail Station",
+          "fastest_duration_min": 40,
+          "departure": "19:32",
+          "arrival": "20:12",
+          "fare_pence": 510,
+          "legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:49",
+              "arrival": "19:58",
+              "duration_min": 9
+            },
+            {
+              "mode": "national-rail",
+              "line": "Southeastern",
+              "from": "London Bridge Rail Station",
+              "to": "Deptford Rail Station",
+              "departure": "20:06",
+              "arrival": "20:12",
+              "duration_min": 6
+            }
+          ]
+        }
+      },
+      "all_individual_options": {
+        "A": [
+          {
+            "duration_min": 45,
+            "departure": "19:32",
+            "arrival": "20:17",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:32",
+                "arrival": "19:44",
+                "duration_min": 12
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "Canada Water Underground Station",
+                "departure": "19:49",
+                "arrival": "20:02",
+                "duration_min": 13
+              },
+              {
+                "mode": "overground",
+                "line": "Windrush",
+                "from": "Canada Water Rail Station",
+                "to": "Peckham Rye Rail Station",
+                "departure": "20:05",
+                "arrival": "20:17",
+                "duration_min": 12
+              }
+            ]
+          },
+          {
+            "duration_min": 47,
+            "departure": "19:38",
+            "arrival": "20:25",
+            "fare_pence": 510,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:38",
+                "arrival": "19:51",
+                "duration_min": 13
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "London Bridge Underground Station",
+                "departure": "19:56",
+                "arrival": "20:05",
+                "duration_min": 9
+              },
+              {
+                "mode": "national-rail",
+                "line": "Southern",
+                "from": "London Bridge Rail Station",
+                "to": "Peckham Rye Rail Station",
+                "departure": "20:14",
+                "arrival": "20:25",
+                "duration_min": 11
+              }
+            ]
+          },
+          {
+            "duration_min": 49,
+            "departure": "19:41",
+            "arrival": "20:30",
+            "fare_pence": 220,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Shepherd's Bush (Central) Underground Station",
+                "departure": "19:41",
+                "arrival": "19:43",
+                "duration_min": 2
+              },
+              {
+                "mode": "walking",
+                "line": "walking",
+                "from": "Shepherd's Bush (Central) Underground Station",
+                "to": "Shepherds Bush Rail Station",
+                "departure": "19:43",
+                "arrival": "19:51",
+                "duration_min": 8
+              },
+              {
+                "mode": "overground",
+                "line": "Mildmay",
+                "from": "Shepherds Bush Rail Station",
+                "to": "Clapham Junction Rail Station",
+                "departure": "19:51",
+                "arrival": "20:05",
+                "duration_min": 14
+              },
+              {
+                "mode": "overground",
+                "line": "Windrush",
+                "from": "Clapham Junction Rail Station",
+                "to": "Peckham Rye Rail Station",
+                "departure": "20:15",
+                "arrival": "20:30",
+                "duration_min": 15
+              }
+            ]
+          }
+        ],
+        "B": [
+          {
+            "duration_min": 40,
+            "departure": "19:32",
+            "arrival": "20:12",
+            "fare_pence": 510,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:32",
+                "arrival": "19:44",
+                "duration_min": 12
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "London Bridge Underground Station",
+                "departure": "19:49",
+                "arrival": "19:58",
+                "duration_min": 9
+              },
+              {
+                "mode": "national-rail",
+                "line": "Southeastern",
+                "from": "London Bridge Rail Station",
+                "to": "Deptford Rail Station",
+                "departure": "20:06",
+                "arrival": "20:12",
+                "duration_min": 6
+              }
+            ]
+          },
+          {
+            "duration_min": 42,
+            "departure": "19:43",
+            "arrival": "20:25",
+            "fare_pence": 510,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:43",
+                "arrival": "19:56",
+                "duration_min": 13
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "London Bridge Underground Station",
+                "departure": "20:01",
+                "arrival": "20:10",
+                "duration_min": 9
+              },
+              {
+                "mode": "national-rail",
+                "line": "Thameslink",
+                "from": "London Bridge Rail Station",
+                "to": "Deptford Rail Station",
+                "departure": "20:18",
+                "arrival": "20:25",
+                "duration_min": 7
+              }
+            ]
+          },
+          {
+            "duration_min": 42,
+            "departure": "19:50",
+            "arrival": "20:32",
+            "fare_pence": 510,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:50",
+                "arrival": "20:02",
+                "duration_min": 12
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "London Bridge Underground Station",
+                "departure": "20:09",
+                "arrival": "20:18",
+                "duration_min": 9
+              },
+              {
+                "mode": "national-rail",
+                "line": "Southeastern",
+                "from": "London Bridge Rail Station",
+                "to": "Deptford Rail Station",
+                "departure": "20:27",
+                "arrival": "20:32",
+                "duration_min": 5
+              }
+            ]
+          }
+        ]
+      },
+      "naive_individual_overlap": {
+        "shared_duration_min": 26,
+        "diverging_stop": "London Bridge Underground Station"
+      },
+      "candidate_split_results": [
+        {
+          "split_hub_id": "1000139",
+          "split_hub_name": "London Bridge",
+          "route_variant": 1,
+          "shared_duration_min": 26,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "19:58",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:49",
+              "arrival": "19:58",
+              "duration_min": 9
+            }
+          ],
+          "mean_shared_fraction": 0.659,
+          "max_individual_detour_min": 0,
+          "total_group_detour_min": -6,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 39,
+              "detour_vs_fastest_min": -6,
+              "solo_onward_duration_min": 11,
+              "wait_at_split_min": 2,
+              "shared_fraction": 0.667,
+              "stitched_onward_fare_pence": 320,
+              "onward_legs": [
+                {
+                  "mode": "national-rail",
+                  "line": "Southern",
+                  "from": "London Bridge Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:00",
+                  "arrival": "20:11",
+                  "duration_min": 11
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 40,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 6,
+              "wait_at_split_min": 8,
+              "shared_fraction": 0.65,
+              "stitched_onward_fare_pence": 320,
+              "onward_legs": [
+                {
+                  "mode": "national-rail",
+                  "line": "Southeastern",
+                  "from": "London Bridge Rail Station",
+                  "to": "Deptford Rail Station",
+                  "departure": "20:06",
+                  "arrival": "20:12",
+                  "duration_min": 6
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000037",
+          "split_hub_name": "Canada Water",
+          "route_variant": 1,
+          "shared_duration_min": 30,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:02",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            }
+          ],
+          "mean_shared_fraction": 0.633,
+          "max_individual_detour_min": 10,
+          "total_group_detour_min": 10,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 45,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 12,
+              "wait_at_split_min": 3,
+              "shared_fraction": 0.667,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Canada Water Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:05",
+                  "arrival": "20:17",
+                  "duration_min": 12
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 50,
+              "detour_vs_fastest_min": 10,
+              "solo_onward_duration_min": 20,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.6,
+              "stitched_onward_fare_pence": 405,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Canada Water Rail Station",
+                  "to": "New Cross Gate Rail Station",
+                  "departure": "20:02",
+                  "arrival": "20:09",
+                  "duration_min": 7
+                },
+                {
+                  "mode": "bus",
+                  "line": "53",
+                  "from": "New Cross Gate Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:14",
+                  "arrival": "20:17",
+                  "duration_min": 3
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:17",
+                  "arrival": "20:22",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000229",
+          "split_hub_name": "Surrey Quays",
+          "route_variant": 1,
+          "shared_duration_min": 35,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:07",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "Surrey Quays Rail Station",
+              "departure": "20:05",
+              "arrival": "20:07",
+              "duration_min": 2
+            }
+          ],
+          "mean_shared_fraction": 0.754,
+          "max_individual_detour_min": 8,
+          "total_group_detour_min": 8,
+          "same_line_reboard_artifact_detected": true,
+          "travellers": {
+            "A": {
+              "total_duration_min": 45,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 10,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.778,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Surrey Quays Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:07",
+                  "arrival": "20:17",
+                  "duration_min": 10
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 48,
+              "detour_vs_fastest_min": 8,
+              "solo_onward_duration_min": 13,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.729,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "47",
+                  "from": "Surrey Quays Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:07",
+                  "arrival": "20:15",
+                  "duration_min": 8
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:15",
+                  "arrival": "20:20",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1001233",
+          "split_hub_name": "Queens Road Peckham",
+          "route_variant": 1,
+          "shared_duration_min": 41,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:13",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "Queens Road Peckham Rail Station",
+              "departure": "20:05",
+              "arrival": "20:13",
+              "duration_min": 8
+            }
+          ],
+          "mean_shared_fraction": 0.797,
+          "max_individual_detour_min": 20,
+          "total_group_detour_min": 20,
+          "same_line_reboard_artifact_detected": true,
+          "travellers": {
+            "A": {
+              "total_duration_min": 45,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 3,
+              "wait_at_split_min": 1,
+              "shared_fraction": 0.911,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Queens Road Peckham Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:14",
+                  "arrival": "20:17",
+                  "duration_min": 3
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 60,
+              "detour_vs_fastest_min": 20,
+              "solo_onward_duration_min": 14,
+              "wait_at_split_min": 5,
+              "shared_fraction": 0.683,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "177",
+                  "from": "Queens Road Peckham Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:18",
+                  "arrival": "20:27",
+                  "duration_min": 9
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:27",
+                  "arrival": "20:32",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1001233",
+          "split_hub_name": "Queens Road Peckham",
+          "route_variant": 2,
+          "shared_duration_min": 44,
+          "shared_departure": "19:38",
+          "shared_arrival_at_split": "20:22",
+          "shared_leg_fare_pence": 510,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:38",
+              "arrival": "19:51",
+              "duration_min": 13
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:56",
+              "arrival": "20:05",
+              "duration_min": 9
+            },
+            {
+              "mode": "national-rail",
+              "line": "Southern",
+              "from": "London Bridge Rail Station",
+              "to": "Queens Road Peckham Rail Station",
+              "departure": "20:14",
+              "arrival": "20:22",
+              "duration_min": 8
+            }
+          ],
+          "mean_shared_fraction": 0.796,
+          "max_individual_detour_min": 27,
+          "total_group_detour_min": 29,
+          "same_line_reboard_artifact_detected": true,
+          "travellers": {
+            "A": {
+              "total_duration_min": 47,
+              "detour_vs_fastest_min": 2,
+              "solo_onward_duration_min": 3,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.936,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "national-rail",
+                  "line": "Southern",
+                  "from": "Queens Road Peckham Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:22",
+                  "arrival": "20:25",
+                  "duration_min": 3
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 67,
+              "detour_vs_fastest_min": 27,
+              "solo_onward_duration_min": 14,
+              "wait_at_split_min": 9,
+              "shared_fraction": 0.657,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "177",
+                  "from": "Queens Road Peckham Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:31",
+                  "arrival": "20:40",
+                  "duration_min": 9
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:40",
+                  "arrival": "20:45",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1001223",
+          "split_hub_name": "Peckham Rye (Accompany A Home)",
+          "route_variant": 1,
+          "shared_duration_min": 45,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:17",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "Peckham Rye Rail Station",
+              "departure": "20:05",
+              "arrival": "20:17",
+              "duration_min": 12
+            }
+          ],
+          "mean_shared_fraction": 0.808,
+          "max_individual_detour_min": 33,
+          "total_group_detour_min": 33,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 45,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 0,
+              "shared_fraction": 1.0,
+              "stitched_onward_fare_pence": 0,
+              "onward_legs": []
+            },
+            "B": {
+              "total_duration_min": 73,
+              "detour_vs_fastest_min": 33,
+              "solo_onward_duration_min": 24,
+              "wait_at_split_min": 4,
+              "shared_fraction": 0.616,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "P12",
+                  "from": "Peckham Rye Station",
+                  "to": "Queens Road Peckham Station",
+                  "departure": "20:21",
+                  "arrival": "20:28",
+                  "duration_min": 7
+                },
+                {
+                  "mode": "bus",
+                  "line": "177",
+                  "from": "Queens Road Peckham Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:31",
+                  "arrival": "20:40",
+                  "duration_min": 9
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:40",
+                  "arrival": "20:45",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1001223",
+          "split_hub_name": "Peckham Rye (Accompany A Home)",
+          "route_variant": 2,
+          "shared_duration_min": 47,
+          "shared_departure": "19:38",
+          "shared_arrival_at_split": "20:25",
+          "shared_leg_fare_pence": 510,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:38",
+              "arrival": "19:51",
+              "duration_min": 13
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:56",
+              "arrival": "20:05",
+              "duration_min": 9
+            },
+            {
+              "mode": "national-rail",
+              "line": "Southern",
+              "from": "London Bridge Rail Station",
+              "to": "Peckham Rye Rail Station",
+              "departure": "20:14",
+              "arrival": "20:25",
+              "duration_min": 11
+            }
+          ],
+          "mean_shared_fraction": 0.805,
+          "max_individual_detour_min": 37,
+          "total_group_detour_min": 39,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 47,
+              "detour_vs_fastest_min": 2,
+              "solo_onward_duration_min": 0,
+              "shared_fraction": 1.0,
+              "stitched_onward_fare_pence": 0,
+              "onward_legs": []
+            },
+            "B": {
+              "total_duration_min": 77,
+              "detour_vs_fastest_min": 37,
+              "solo_onward_duration_min": 25,
+              "wait_at_split_min": 5,
+              "shared_fraction": 0.61,
+              "stitched_onward_fare_pence": 405,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Peckham Rye Rail Station",
+                  "to": "Queens Road Peckham Rail Station",
+                  "departure": "20:30",
+                  "arrival": "20:32",
+                  "duration_min": 2
+                },
+                {
+                  "mode": "bus",
+                  "line": "36",
+                  "from": "Queens Road Peckham Station",
+                  "to": "New Cross Bus Garage",
+                  "departure": "20:36",
+                  "arrival": "20:39",
+                  "duration_min": 3
+                },
+                {
+                  "mode": "bus",
+                  "line": "53",
+                  "from": "New Cross Bus Garage",
+                  "to": "Deptford High Street",
+                  "departure": "20:45",
+                  "arrival": "20:50",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:50",
+                  "arrival": "20:55",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000155",
+          "split_hub_name": "New Cross",
+          "route_variant": 1,
+          "shared_duration_min": 42,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:14",
+          "shared_leg_fare_pence": null,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:49",
+              "arrival": "19:58",
+              "duration_min": 9
+            },
+            {
+              "mode": "national-rail",
+              "line": "Southeastern",
+              "from": "London Bridge Rail Station",
+              "to": "New Cross ELL Rail Station",
+              "departure": "20:09",
+              "arrival": "20:14",
+              "duration_min": 5
+            }
+          ],
+          "mean_shared_fraction": 0.762,
+          "max_individual_detour_min": 18,
+          "total_group_detour_min": 27,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 63,
+              "detour_vs_fastest_min": 18,
+              "solo_onward_duration_min": 17,
+              "wait_at_split_min": 4,
+              "shared_fraction": 0.667,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "177",
+                  "from": "New Cross Station",
+                  "to": "Peckham Bus Station",
+                  "departure": "20:18",
+                  "arrival": "20:29",
+                  "duration_min": 11
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Peckham Bus Station",
+                  "to": "The Aylesham Centre",
+                  "departure": "20:29",
+                  "arrival": "20:34",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "bus",
+                  "line": "363",
+                  "from": "The Aylesham Centre",
+                  "to": "Peckham Rye Station",
+                  "departure": "20:34",
+                  "arrival": "20:35",
+                  "duration_min": 1
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 49,
+              "detour_vs_fastest_min": 9,
+              "solo_onward_duration_min": 6,
+              "wait_at_split_min": 1,
+              "shared_fraction": 0.857,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "177",
+                  "from": "New Cross Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:15",
+                  "arrival": "20:16",
+                  "duration_min": 1
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:16",
+                  "arrival": "20:21",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000155",
+          "split_hub_name": "New Cross",
+          "route_variant": 2,
+          "shared_duration_min": 42,
+          "shared_departure": "19:38",
+          "shared_arrival_at_split": "20:20",
+          "shared_leg_fare_pence": null,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:38",
+              "arrival": "19:51",
+              "duration_min": 13
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:56",
+              "arrival": "20:09",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "New Cross Station",
+              "departure": "20:14",
+              "arrival": "20:20",
+              "duration_min": 6
+            }
+          ],
+          "mean_shared_fraction": 0.752,
+          "max_individual_detour_min": 20,
+          "total_group_detour_min": 29,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 65,
+              "detour_vs_fastest_min": 20,
+              "solo_onward_duration_min": 20,
+              "wait_at_split_min": 3,
+              "shared_fraction": 0.646,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "53",
+                  "from": "New Cross Station",
+                  "to": "New Cross Gate Station",
+                  "departure": "20:23",
+                  "arrival": "20:26",
+                  "duration_min": 3
+                },
+                {
+                  "mode": "bus",
+                  "line": "171",
+                  "from": "New Cross Gate Station",
+                  "to": "Queens Road Peckham Station",
+                  "departure": "20:30",
+                  "arrival": "20:35",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Queens Road Peckham Station",
+                  "to": "Clayton Road",
+                  "departure": "20:35",
+                  "arrival": "20:40",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "bus",
+                  "line": "12",
+                  "from": "Clayton Road",
+                  "to": "Peckham Rye Station",
+                  "departure": "20:41",
+                  "arrival": "20:43",
+                  "duration_min": 2
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 49,
+              "detour_vs_fastest_min": 9,
+              "solo_onward_duration_min": 6,
+              "wait_at_split_min": 1,
+              "shared_fraction": 0.857,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "453",
+                  "from": "New Cross Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:21",
+                  "arrival": "20:22",
+                  "duration_min": 1
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:22",
+                  "arrival": "20:27",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1001069",
+          "split_hub_name": "Clapham Junction (Orbital Overground)",
+          "route_variant": 1,
+          "shared_duration_min": 22,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "19:54",
+          "shared_leg_fare_pence": 220,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Shepherd's Bush (Central) Underground Station",
+              "departure": "19:32",
+              "arrival": "19:34",
+              "duration_min": 2
+            },
+            {
+              "mode": "walking",
+              "line": "walking",
+              "from": "Shepherd's Bush (Central) Underground Station",
+              "to": "Shepherds Bush Rail Station",
+              "departure": "19:34",
+              "arrival": "19:42",
+              "duration_min": 8
+            },
+            {
+              "mode": "overground",
+              "line": "Mildmay",
+              "from": "Shepherds Bush Rail Station",
+              "to": "Clapham Junction Rail Station",
+              "departure": "19:42",
+              "arrival": "19:54",
+              "duration_min": 12
+            }
+          ],
+          "mean_shared_fraction": 0.44,
+          "max_individual_detour_min": 20,
+          "total_group_detour_min": 18,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 43,
+              "detour_vs_fastest_min": -2,
+              "solo_onward_duration_min": 15,
+              "wait_at_split_min": 6,
+              "shared_fraction": 0.512,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Clapham Junction Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:00",
+                  "arrival": "20:15",
+                  "duration_min": 15
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 60,
+              "detour_vs_fastest_min": 20,
+              "solo_onward_duration_min": 34,
+              "wait_at_split_min": 4,
+              "shared_fraction": 0.367,
+              "stitched_onward_fare_pence": 510,
+              "onward_legs": [
+                {
+                  "mode": "national-rail",
+                  "line": "South Western Railway",
+                  "from": "Clapham Junction Rail Station",
+                  "to": "London Waterloo Rail Station",
+                  "departure": "19:58",
+                  "arrival": "20:07",
+                  "duration_min": 9
+                },
+                {
+                  "mode": "tube",
+                  "line": "Jubilee",
+                  "from": "Waterloo Underground Station",
+                  "to": "London Bridge Underground Station",
+                  "departure": "20:15",
+                  "arrival": "20:18",
+                  "duration_min": 3
+                },
+                {
+                  "mode": "national-rail",
+                  "line": "Southeastern",
+                  "from": "London Bridge Rail Station",
+                  "to": "Deptford Rail Station",
+                  "departure": "20:27",
+                  "arrival": "20:32",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000268",
+          "split_hub_name": "Whitechapel",
+          "route_variant": 1,
+          "shared_duration_min": 31,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:03",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "elizabeth-line",
+              "line": "Elizabeth line",
+              "from": "Bond Street",
+              "to": "Whitechapel",
+              "departure": "19:52",
+              "arrival": "20:03",
+              "duration_min": 11
+            }
+          ],
+          "mean_shared_fraction": 0.53,
+          "max_individual_detour_min": 18,
+          "total_group_detour_min": 32,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 59,
+              "detour_vs_fastest_min": 14,
+              "solo_onward_duration_min": 18,
+              "wait_at_split_min": 10,
+              "shared_fraction": 0.525,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Whitechapel Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:13",
+                  "arrival": "20:31",
+                  "duration_min": 18
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 58,
+              "detour_vs_fastest_min": 18,
+              "solo_onward_duration_min": 23,
+              "wait_at_split_min": 4,
+              "shared_fraction": 0.534,
+              "stitched_onward_fare_pence": null,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Whitechapel Rail Station",
+                  "to": "New Cross Station",
+                  "departure": "20:07",
+                  "arrival": "20:20",
+                  "duration_min": 13
+                },
+                {
+                  "mode": "bus",
+                  "line": "53",
+                  "from": "New Cross Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:24",
+                  "arrival": "20:25",
+                  "duration_min": 1
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:25",
+                  "arrival": "20:30",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000268",
+          "split_hub_name": "Whitechapel",
+          "route_variant": 2,
+          "shared_duration_min": 33,
+          "shared_departure": "19:36",
+          "shared_arrival_at_split": "20:09",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Liverpool Street Underground Station",
+              "departure": "19:36",
+              "arrival": "20:01",
+              "duration_min": 25
+            },
+            {
+              "mode": "tube",
+              "line": "Hammersmith & City",
+              "from": "Liverpool Street Underground Station",
+              "to": "Whitechapel Underground Station",
+              "departure": "20:05",
+              "arrival": "20:09",
+              "duration_min": 4
+            }
+          ],
+          "mean_shared_fraction": 0.571,
+          "max_individual_detour_min": 21,
+          "total_group_detour_min": 31,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 55,
+              "detour_vs_fastest_min": 10,
+              "solo_onward_duration_min": 18,
+              "wait_at_split_min": 4,
+              "shared_fraction": 0.6,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Whitechapel Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:13",
+                  "arrival": "20:31",
+                  "duration_min": 18
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 61,
+              "detour_vs_fastest_min": 21,
+              "solo_onward_duration_min": 27,
+              "wait_at_split_min": 1,
+              "shared_fraction": 0.541,
+              "stitched_onward_fare_pence": null,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Whitechapel Rail Station",
+                  "to": "New Cross Gate Rail Station",
+                  "departure": "20:10",
+                  "arrival": "20:23",
+                  "duration_min": 13
+                },
+                {
+                  "mode": "bus",
+                  "line": "453",
+                  "from": "New Cross Gate Station",
+                  "to": "Deptford High Street",
+                  "departure": "20:28",
+                  "arrival": "20:32",
+                  "duration_min": 4
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford High Street",
+                  "to": "Deptford",
+                  "departure": "20:32",
+                  "arrival": "20:37",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west_to_southeast_dlr_sensitivity",
+      "description": "Sensitivity test shifting Traveller B 650m south from Deptford Rail to Deptford Bridge DLR.",
+      "origin": {
+        "id": "1000269",
+        "name": "White City Underground Station"
+      },
+      "query_date": "20261218",
+      "query_time": "1930",
+      "baselines": {
+        "A": {
+          "destination_id": "1001223",
+          "destination_name": "Peckham Rye Rail Station",
+          "fastest_duration_min": 45,
+          "departure": "19:32",
+          "arrival": "20:17",
+          "fare_pence": 310,
+          "legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "Peckham Rye Rail Station",
+              "departure": "20:05",
+              "arrival": "20:17",
+              "duration_min": 12
+            }
+          ]
+        },
+        "B": {
+          "destination_id": "1002029",
+          "destination_name": "Deptford Bridge DLR Station",
+          "fastest_duration_min": 45,
+          "departure": "19:32",
+          "arrival": "20:17",
+          "fare_pence": null,
+          "legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:49",
+              "arrival": "19:58",
+              "duration_min": 9
+            },
+            {
+              "mode": "national-rail",
+              "line": "Southeastern",
+              "from": "London Bridge Rail Station",
+              "to": "Deptford Rail Station",
+              "departure": "20:06",
+              "arrival": "20:12",
+              "duration_min": 6
+            },
+            {
+              "mode": "walking",
+              "line": "walking",
+              "from": "Deptford Rail Station",
+              "to": "Deptford Bridge",
+              "departure": "20:12",
+              "arrival": "20:17",
+              "duration_min": 5
+            }
+          ]
+        }
+      },
+      "all_individual_options": {
+        "A": [
+          {
+            "duration_min": 45,
+            "departure": "19:32",
+            "arrival": "20:17",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:32",
+                "arrival": "19:44",
+                "duration_min": 12
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "Canada Water Underground Station",
+                "departure": "19:49",
+                "arrival": "20:02",
+                "duration_min": 13
+              },
+              {
+                "mode": "overground",
+                "line": "Windrush",
+                "from": "Canada Water Rail Station",
+                "to": "Peckham Rye Rail Station",
+                "departure": "20:05",
+                "arrival": "20:17",
+                "duration_min": 12
+              }
+            ]
+          },
+          {
+            "duration_min": 47,
+            "departure": "19:38",
+            "arrival": "20:25",
+            "fare_pence": 510,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:38",
+                "arrival": "19:51",
+                "duration_min": 13
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "London Bridge Underground Station",
+                "departure": "19:56",
+                "arrival": "20:05",
+                "duration_min": 9
+              },
+              {
+                "mode": "national-rail",
+                "line": "Southern",
+                "from": "London Bridge Rail Station",
+                "to": "Peckham Rye Rail Station",
+                "departure": "20:14",
+                "arrival": "20:25",
+                "duration_min": 11
+              }
+            ]
+          },
+          {
+            "duration_min": 49,
+            "departure": "19:41",
+            "arrival": "20:30",
+            "fare_pence": 220,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Shepherd's Bush (Central) Underground Station",
+                "departure": "19:41",
+                "arrival": "19:43",
+                "duration_min": 2
+              },
+              {
+                "mode": "walking",
+                "line": "walking",
+                "from": "Shepherd's Bush (Central) Underground Station",
+                "to": "Shepherds Bush Rail Station",
+                "departure": "19:43",
+                "arrival": "19:51",
+                "duration_min": 8
+              },
+              {
+                "mode": "overground",
+                "line": "Mildmay",
+                "from": "Shepherds Bush Rail Station",
+                "to": "Clapham Junction Rail Station",
+                "departure": "19:51",
+                "arrival": "20:05",
+                "duration_min": 14
+              },
+              {
+                "mode": "overground",
+                "line": "Windrush",
+                "from": "Clapham Junction Rail Station",
+                "to": "Peckham Rye Rail Station",
+                "departure": "20:15",
+                "arrival": "20:30",
+                "duration_min": 15
+              }
+            ]
+          }
+        ],
+        "B": [
+          {
+            "duration_min": 45,
+            "departure": "19:32",
+            "arrival": "20:17",
+            "fare_pence": null,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:32",
+                "arrival": "19:44",
+                "duration_min": 12
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "London Bridge Underground Station",
+                "departure": "19:49",
+                "arrival": "19:58",
+                "duration_min": 9
+              },
+              {
+                "mode": "national-rail",
+                "line": "Southeastern",
+                "from": "London Bridge Rail Station",
+                "to": "Deptford Rail Station",
+                "departure": "20:06",
+                "arrival": "20:12",
+                "duration_min": 6
+              },
+              {
+                "mode": "walking",
+                "line": "walking",
+                "from": "Deptford Rail Station",
+                "to": "Deptford Bridge",
+                "departure": "20:12",
+                "arrival": "20:17",
+                "duration_min": 5
+              }
+            ]
+          },
+          {
+            "duration_min": 51,
+            "departure": "19:34",
+            "arrival": "20:25",
+            "fare_pence": null,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bank Underground Station",
+                "departure": "19:34",
+                "arrival": "19:56",
+                "duration_min": 22
+              },
+              {
+                "mode": "dlr",
+                "line": "DLR",
+                "from": "Bank DLR Station",
+                "to": "Deptford Bridge DLR Station",
+                "departure": "20:00",
+                "arrival": "20:25",
+                "duration_min": 25
+              }
+            ]
+          },
+          {
+            "duration_min": 50,
+            "departure": "19:38",
+            "arrival": "20:28",
+            "fare_pence": null,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Central",
+                "from": "White City Underground Station",
+                "to": "Bond Street Underground Station",
+                "departure": "19:38",
+                "arrival": "19:51",
+                "duration_min": 13
+              },
+              {
+                "mode": "tube",
+                "line": "Jubilee",
+                "from": "Bond Street Underground Station",
+                "to": "Canada Water Underground Station",
+                "departure": "19:56",
+                "arrival": "20:09",
+                "duration_min": 13
+              },
+              {
+                "mode": "overground",
+                "line": "Windrush",
+                "from": "Canada Water Rail Station",
+                "to": "New Cross Station",
+                "departure": "20:14",
+                "arrival": "20:20",
+                "duration_min": 6
+              },
+              {
+                "mode": "bus",
+                "line": "53",
+                "from": "New Cross Station",
+                "to": "Deptford Bridge",
+                "departure": "20:24",
+                "arrival": "20:28",
+                "duration_min": 4
+              }
+            ]
+          }
+        ]
+      },
+      "naive_individual_overlap": {
+        "shared_duration_min": 26,
+        "diverging_stop": "London Bridge Underground Station"
+      },
+      "candidate_split_results": [
+        {
+          "split_hub_id": "1000139",
+          "split_hub_name": "London Bridge",
+          "route_variant": 1,
+          "shared_duration_min": 26,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "19:58",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:49",
+              "arrival": "19:58",
+              "duration_min": 9
+            }
+          ],
+          "mean_shared_fraction": 0.643,
+          "max_individual_detour_min": -3,
+          "total_group_detour_min": -9,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 39,
+              "detour_vs_fastest_min": -6,
+              "solo_onward_duration_min": 11,
+              "wait_at_split_min": 2,
+              "shared_fraction": 0.667,
+              "stitched_onward_fare_pence": 320,
+              "onward_legs": [
+                {
+                  "mode": "national-rail",
+                  "line": "Southern",
+                  "from": "London Bridge Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:00",
+                  "arrival": "20:11",
+                  "duration_min": 11
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 42,
+              "detour_vs_fastest_min": -3,
+              "solo_onward_duration_min": 14,
+              "wait_at_split_min": 2,
+              "shared_fraction": 0.619,
+              "stitched_onward_fare_pence": 505,
+              "onward_legs": [
+                {
+                  "mode": "national-rail",
+                  "line": "Southeastern",
+                  "from": "London Bridge Rail Station",
+                  "to": "New Cross ELL Rail Station",
+                  "departure": "20:00",
+                  "arrival": "20:05",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "bus",
+                  "line": "453",
+                  "from": "New Cross Station",
+                  "to": "Deptford Bridge",
+                  "departure": "20:11",
+                  "arrival": "20:14",
+                  "duration_min": 3
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000037",
+          "split_hub_name": "Canada Water",
+          "route_variant": 1,
+          "shared_duration_min": 30,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:02",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            }
+          ],
+          "mean_shared_fraction": 0.646,
+          "max_individual_detour_min": 3,
+          "total_group_detour_min": 3,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 45,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 12,
+              "wait_at_split_min": 3,
+              "shared_fraction": 0.667,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Canada Water Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:05",
+                  "arrival": "20:17",
+                  "duration_min": 12
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 48,
+              "detour_vs_fastest_min": 3,
+              "solo_onward_duration_min": 18,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.625,
+              "stitched_onward_fare_pence": null,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Canada Water Rail Station",
+                  "to": "New Cross Gate Rail Station",
+                  "departure": "20:02",
+                  "arrival": "20:09",
+                  "duration_min": 7
+                },
+                {
+                  "mode": "bus",
+                  "line": "53",
+                  "from": "New Cross Gate Station",
+                  "to": "Deptford Bridge",
+                  "departure": "20:14",
+                  "arrival": "20:20",
+                  "duration_min": 6
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000229",
+          "split_hub_name": "Surrey Quays",
+          "route_variant": 1,
+          "shared_duration_min": 35,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:07",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:49",
+              "arrival": "20:02",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "Surrey Quays Rail Station",
+              "departure": "20:05",
+              "arrival": "20:07",
+              "duration_min": 2
+            }
+          ],
+          "mean_shared_fraction": 0.77,
+          "max_individual_detour_min": 1,
+          "total_group_detour_min": 1,
+          "same_line_reboard_artifact_detected": true,
+          "travellers": {
+            "A": {
+              "total_duration_min": 45,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 10,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.778,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "overground",
+                  "line": "Windrush",
+                  "from": "Surrey Quays Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:07",
+                  "arrival": "20:17",
+                  "duration_min": 10
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 46,
+              "detour_vs_fastest_min": 1,
+              "solo_onward_duration_min": 11,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.761,
+              "stitched_onward_fare_pence": null,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "47",
+                  "from": "Surrey Quays Station",
+                  "to": "Deptford Bridge",
+                  "departure": "20:07",
+                  "arrival": "20:18",
+                  "duration_min": 11
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000155",
+          "split_hub_name": "New Cross",
+          "route_variant": 1,
+          "shared_duration_min": 42,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "20:14",
+          "shared_leg_fare_pence": null,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:32",
+              "arrival": "19:44",
+              "duration_min": 12
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "London Bridge Underground Station",
+              "departure": "19:49",
+              "arrival": "19:58",
+              "duration_min": 9
+            },
+            {
+              "mode": "national-rail",
+              "line": "Southeastern",
+              "from": "London Bridge Rail Station",
+              "to": "New Cross ELL Rail Station",
+              "departure": "20:09",
+              "arrival": "20:14",
+              "duration_min": 5
+            }
+          ],
+          "mean_shared_fraction": 0.78,
+          "max_individual_detour_min": 18,
+          "total_group_detour_min": 20,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 63,
+              "detour_vs_fastest_min": 18,
+              "solo_onward_duration_min": 17,
+              "wait_at_split_min": 4,
+              "shared_fraction": 0.667,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "177",
+                  "from": "New Cross Station",
+                  "to": "Peckham Bus Station",
+                  "departure": "20:18",
+                  "arrival": "20:29",
+                  "duration_min": 11
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Peckham Bus Station",
+                  "to": "The Aylesham Centre",
+                  "departure": "20:29",
+                  "arrival": "20:34",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "bus",
+                  "line": "363",
+                  "from": "The Aylesham Centre",
+                  "to": "Peckham Rye Station",
+                  "departure": "20:34",
+                  "arrival": "20:35",
+                  "duration_min": 1
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 47,
+              "detour_vs_fastest_min": 2,
+              "solo_onward_duration_min": 4,
+              "wait_at_split_min": 1,
+              "shared_fraction": 0.894,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "177",
+                  "from": "New Cross Station",
+                  "to": "Deptford Bridge",
+                  "departure": "20:15",
+                  "arrival": "20:19",
+                  "duration_min": 4
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000155",
+          "split_hub_name": "New Cross",
+          "route_variant": 2,
+          "shared_duration_min": 42,
+          "shared_departure": "19:38",
+          "shared_arrival_at_split": "20:20",
+          "shared_leg_fare_pence": null,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bond Street Underground Station",
+              "departure": "19:38",
+              "arrival": "19:51",
+              "duration_min": 13
+            },
+            {
+              "mode": "tube",
+              "line": "Jubilee",
+              "from": "Bond Street Underground Station",
+              "to": "Canada Water Underground Station",
+              "departure": "19:56",
+              "arrival": "20:09",
+              "duration_min": 13
+            },
+            {
+              "mode": "overground",
+              "line": "Windrush",
+              "from": "Canada Water Rail Station",
+              "to": "New Cross Station",
+              "departure": "20:14",
+              "arrival": "20:20",
+              "duration_min": 6
+            }
+          ],
+          "mean_shared_fraction": 0.78,
+          "max_individual_detour_min": 20,
+          "total_group_detour_min": 21,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 65,
+              "detour_vs_fastest_min": 20,
+              "solo_onward_duration_min": 20,
+              "wait_at_split_min": 3,
+              "shared_fraction": 0.646,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "53",
+                  "from": "New Cross Station",
+                  "to": "New Cross Gate Station",
+                  "departure": "20:23",
+                  "arrival": "20:26",
+                  "duration_min": 3
+                },
+                {
+                  "mode": "bus",
+                  "line": "171",
+                  "from": "New Cross Gate Station",
+                  "to": "Queens Road Peckham Station",
+                  "departure": "20:30",
+                  "arrival": "20:35",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Queens Road Peckham Station",
+                  "to": "Clayton Road",
+                  "departure": "20:35",
+                  "arrival": "20:40",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "bus",
+                  "line": "12",
+                  "from": "Clayton Road",
+                  "to": "Peckham Rye Station",
+                  "departure": "20:41",
+                  "arrival": "20:43",
+                  "duration_min": 2
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 46,
+              "detour_vs_fastest_min": 1,
+              "solo_onward_duration_min": 3,
+              "wait_at_split_min": 1,
+              "shared_fraction": 0.913,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "453",
+                  "from": "New Cross Station",
+                  "to": "Deptford Bridge",
+                  "departure": "20:21",
+                  "arrival": "20:24",
+                  "duration_min": 3
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000013",
+          "split_hub_name": "Bank",
+          "route_variant": 1,
+          "shared_duration_min": 22,
+          "shared_departure": "19:32",
+          "shared_arrival_at_split": "19:54",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Central",
+              "from": "White City Underground Station",
+              "to": "Bank Underground Station",
+              "departure": "19:32",
+              "arrival": "19:54",
+              "duration_min": 22
+            }
+          ],
+          "mean_shared_fraction": 0.452,
+          "max_individual_detour_min": 8,
+          "total_group_detour_min": 8,
+          "same_line_reboard_artifact_detected": false,
+          "travellers": {
+            "A": {
+              "total_duration_min": 53,
+              "detour_vs_fastest_min": 8,
+              "solo_onward_duration_min": 26,
+              "wait_at_split_min": 5,
+              "shared_fraction": 0.415,
+              "stitched_onward_fare_pence": 510,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Northern",
+                  "from": "Bank Underground Station",
+                  "to": "London Bridge Underground Station",
+                  "departure": "19:59",
+                  "arrival": "20:00",
+                  "duration_min": 1
+                },
+                {
+                  "mode": "national-rail",
+                  "line": "Southern",
+                  "from": "London Bridge Rail Station",
+                  "to": "Peckham Rye Rail Station",
+                  "departure": "20:14",
+                  "arrival": "20:25",
+                  "duration_min": 11
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 45,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 22,
+              "wait_at_split_min": 1,
+              "shared_fraction": 0.489,
+              "stitched_onward_fare_pence": 320,
+              "onward_legs": [
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Bank",
+                  "to": "London Cannon Street Rail Station",
+                  "departure": "19:55",
+                  "arrival": "20:02",
+                  "duration_min": 7
+                },
+                {
+                  "mode": "national-rail",
+                  "line": "Southeastern",
+                  "from": "London Cannon Street Rail Station",
+                  "to": "Deptford Rail Station",
+                  "departure": "20:02",
+                  "arrival": "20:12",
+                  "duration_min": 10
+                },
+                {
+                  "mode": "walking",
+                  "line": "walking",
+                  "from": "Deptford Rail Station",
+                  "to": "Deptford Bridge",
+                  "departure": "20:12",
+                  "arrival": "20:17",
+                  "duration_min": 5
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "north_to_south_trio",
+      "description": "Three travellers departing King's Cross St Pancras for Brixton, Clapham Common, and Herne Hill.",
+      "origin": {
+        "id": "1000129",
+        "name": "King's Cross & St Pancras"
+      },
+      "query_date": "20261218",
+      "query_time": "1930",
+      "baselines": {
+        "A": {
+          "destination_id": "1000031",
+          "destination_name": "Brixton",
+          "fastest_duration_min": 16,
+          "departure": "19:30",
+          "arrival": "19:46",
+          "fare_pence": 310,
+          "legs": [
+            {
+              "mode": "tube",
+              "line": "Victoria",
+              "from": "King's Cross St. Pancras Underground Station",
+              "to": "Brixton Underground Station",
+              "departure": "19:30",
+              "arrival": "19:46",
+              "duration_min": 16
+            }
+          ]
+        },
+        "B": {
+          "destination_id": "1000050",
+          "destination_name": "Clapham Common Underground Station",
+          "fastest_duration_min": 19,
+          "departure": "19:30",
+          "arrival": "19:49",
+          "fare_pence": 310,
+          "legs": [
+            {
+              "mode": "tube",
+              "line": "Victoria",
+              "from": "King's Cross St. Pancras Underground Station",
+              "to": "Stockwell Underground Station",
+              "departure": "19:30",
+              "arrival": "19:44",
+              "duration_min": 14
+            },
+            {
+              "mode": "tube",
+              "line": "Northern",
+              "from": "Stockwell Underground Station",
+              "to": "Clapham Common Underground Station",
+              "departure": "19:46",
+              "arrival": "19:49",
+              "duration_min": 3
+            }
+          ]
+        },
+        "C": {
+          "destination_id": "1001149",
+          "destination_name": "Herne Hill Rail Station",
+          "fastest_duration_min": 25,
+          "departure": "19:39",
+          "arrival": "20:04",
+          "fare_pence": 510,
+          "legs": [
+            {
+              "mode": "tube",
+              "line": "Metropolitan",
+              "from": "King's Cross St. Pancras Underground Station",
+              "to": "Farringdon Underground Station",
+              "departure": "19:39",
+              "arrival": "19:42",
+              "duration_min": 3
+            },
+            {
+              "mode": "national-rail",
+              "line": "Thameslink",
+              "from": "Farringdon Rail Station",
+              "to": "Herne Hill Rail Station",
+              "departure": "19:47",
+              "arrival": "20:04",
+              "duration_min": 17
+            }
+          ]
+        }
+      },
+      "all_individual_options": {
+        "A": [
+          {
+            "duration_min": 16,
+            "departure": "19:30",
+            "arrival": "19:46",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Brixton Underground Station",
+                "departure": "19:30",
+                "arrival": "19:46",
+                "duration_min": 16
+              }
+            ]
+          },
+          {
+            "duration_min": 16,
+            "departure": "19:32",
+            "arrival": "19:48",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Brixton Underground Station",
+                "departure": "19:32",
+                "arrival": "19:48",
+                "duration_min": 16
+              }
+            ]
+          },
+          {
+            "duration_min": 16,
+            "departure": "19:34",
+            "arrival": "19:50",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Brixton Underground Station",
+                "departure": "19:34",
+                "arrival": "19:50",
+                "duration_min": 16
+              }
+            ]
+          }
+        ],
+        "B": [
+          {
+            "duration_min": 19,
+            "departure": "19:30",
+            "arrival": "19:49",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Stockwell Underground Station",
+                "departure": "19:30",
+                "arrival": "19:44",
+                "duration_min": 14
+              },
+              {
+                "mode": "tube",
+                "line": "Northern",
+                "from": "Stockwell Underground Station",
+                "to": "Clapham Common Underground Station",
+                "departure": "19:46",
+                "arrival": "19:49",
+                "duration_min": 3
+              }
+            ]
+          },
+          {
+            "duration_min": 19,
+            "departure": "19:32",
+            "arrival": "19:51",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Stockwell Underground Station",
+                "departure": "19:32",
+                "arrival": "19:46",
+                "duration_min": 14
+              },
+              {
+                "mode": "tube",
+                "line": "Northern",
+                "from": "Stockwell Underground Station",
+                "to": "Clapham Common Underground Station",
+                "departure": "19:48",
+                "arrival": "19:51",
+                "duration_min": 3
+              }
+            ]
+          },
+          {
+            "duration_min": 19,
+            "departure": "19:34",
+            "arrival": "19:53",
+            "fare_pence": 310,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Stockwell Underground Station",
+                "departure": "19:34",
+                "arrival": "19:48",
+                "duration_min": 14
+              },
+              {
+                "mode": "tube",
+                "line": "Northern",
+                "from": "Stockwell Underground Station",
+                "to": "Clapham Common Underground Station",
+                "departure": "19:50",
+                "arrival": "19:53",
+                "duration_min": 3
+              }
+            ]
+          }
+        ],
+        "C": [
+          {
+            "duration_min": 28,
+            "departure": "19:30",
+            "arrival": "19:58",
+            "fare_pence": 495,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Brixton Underground Station",
+                "departure": "19:30",
+                "arrival": "19:46",
+                "duration_min": 16
+              },
+              {
+                "mode": "bus",
+                "line": "196",
+                "from": "Brixton Station",
+                "to": "Herne Hill Station",
+                "departure": "19:51",
+                "arrival": "19:58",
+                "duration_min": 7
+              }
+            ]
+          },
+          {
+            "duration_min": 25,
+            "departure": "19:39",
+            "arrival": "20:04",
+            "fare_pence": 510,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Metropolitan",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Farringdon Underground Station",
+                "departure": "19:39",
+                "arrival": "19:42",
+                "duration_min": 3
+              },
+              {
+                "mode": "national-rail",
+                "line": "Thameslink",
+                "from": "Farringdon Rail Station",
+                "to": "Herne Hill Rail Station",
+                "departure": "19:47",
+                "arrival": "20:04",
+                "duration_min": 17
+              }
+            ]
+          },
+          {
+            "duration_min": 28,
+            "departure": "19:42",
+            "arrival": "20:10",
+            "fare_pence": 495,
+            "legs": [
+              {
+                "mode": "tube",
+                "line": "Victoria",
+                "from": "King's Cross St. Pancras Underground Station",
+                "to": "Brixton Underground Station",
+                "departure": "19:42",
+                "arrival": "19:58",
+                "duration_min": 16
+              },
+              {
+                "mode": "bus",
+                "line": "196",
+                "from": "Brixton Station",
+                "to": "Herne Hill Station",
+                "departure": "20:03",
+                "arrival": "20:10",
+                "duration_min": 7
+              }
+            ]
+          }
+        ]
+      },
+      "naive_individual_overlap": {
+        "shared_duration_min": 0,
+        "diverging_stop": null
+      },
+      "candidate_split_results": [
+        {
+          "split_hub_id": "1000223",
+          "split_hub_name": "Stockwell",
+          "route_variant": 1,
+          "shared_duration_min": 14,
+          "shared_departure": "19:30",
+          "shared_arrival_at_split": "19:44",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Victoria",
+              "from": "King's Cross St. Pancras Underground Station",
+              "to": "Stockwell Underground Station",
+              "departure": "19:30",
+              "arrival": "19:44",
+              "duration_min": 14
+            }
+          ],
+          "mean_shared_fraction": 0.704,
+          "max_individual_detour_min": 3,
+          "total_group_detour_min": 3,
+          "same_line_reboard_artifact_detected": true,
+          "travellers": {
+            "A": {
+              "total_duration_min": 16,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 2,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.875,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Victoria",
+                  "from": "Stockwell Underground Station",
+                  "to": "Brixton Underground Station",
+                  "departure": "19:44",
+                  "arrival": "19:46",
+                  "duration_min": 2
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 19,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 3,
+              "wait_at_split_min": 2,
+              "shared_fraction": 0.737,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Northern",
+                  "from": "Stockwell Underground Station",
+                  "to": "Clapham Common Underground Station",
+                  "departure": "19:46",
+                  "arrival": "19:49",
+                  "duration_min": 3
+                }
+              ]
+            },
+            "C": {
+              "total_duration_min": 28,
+              "detour_vs_fastest_min": 3,
+              "solo_onward_duration_min": 14,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.5,
+              "stitched_onward_fare_pence": 405,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Victoria",
+                  "from": "Stockwell Underground Station",
+                  "to": "Brixton Underground Station",
+                  "departure": "19:44",
+                  "arrival": "19:46",
+                  "duration_min": 2
+                },
+                {
+                  "mode": "bus",
+                  "line": "196",
+                  "from": "Brixton Station",
+                  "to": "Herne Hill Station",
+                  "departure": "19:51",
+                  "arrival": "19:58",
+                  "duration_min": 7
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000247",
+          "split_hub_name": "Vauxhall",
+          "route_variant": 1,
+          "shared_duration_min": 11,
+          "shared_departure": "19:30",
+          "shared_arrival_at_split": "19:41",
+          "shared_leg_fare_pence": 300,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Victoria",
+              "from": "King's Cross St. Pancras Underground Station",
+              "to": "Vauxhall Underground Station",
+              "departure": "19:30",
+              "arrival": "19:41",
+              "duration_min": 11
+            }
+          ],
+          "mean_shared_fraction": 0.553,
+          "max_individual_detour_min": 3,
+          "total_group_detour_min": 3,
+          "same_line_reboard_artifact_detected": true,
+          "travellers": {
+            "A": {
+              "total_duration_min": 16,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 5,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.688,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Victoria",
+                  "from": "Vauxhall Underground Station",
+                  "to": "Brixton Underground Station",
+                  "departure": "19:41",
+                  "arrival": "19:46",
+                  "duration_min": 5
+                }
+              ]
+            },
+            "B": {
+              "total_duration_min": 19,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 8,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.579,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Victoria",
+                  "from": "Vauxhall Underground Station",
+                  "to": "Stockwell Underground Station",
+                  "departure": "19:41",
+                  "arrival": "19:44",
+                  "duration_min": 3
+                },
+                {
+                  "mode": "tube",
+                  "line": "Northern",
+                  "from": "Stockwell Underground Station",
+                  "to": "Clapham Common Underground Station",
+                  "departure": "19:46",
+                  "arrival": "19:49",
+                  "duration_min": 3
+                }
+              ]
+            },
+            "C": {
+              "total_duration_min": 28,
+              "detour_vs_fastest_min": 3,
+              "solo_onward_duration_min": 17,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.393,
+              "stitched_onward_fare_pence": 405,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Victoria",
+                  "from": "Vauxhall Underground Station",
+                  "to": "Brixton Underground Station",
+                  "departure": "19:41",
+                  "arrival": "19:46",
+                  "duration_min": 5
+                },
+                {
+                  "mode": "bus",
+                  "line": "196",
+                  "from": "Brixton Station",
+                  "to": "Herne Hill Station",
+                  "departure": "19:51",
+                  "arrival": "19:58",
+                  "duration_min": 7
+                }
+              ]
+            }
+          }
+        },
+        {
+          "split_hub_id": "1000031",
+          "split_hub_name": "Brixton (Accompany A Home)",
+          "route_variant": 1,
+          "shared_duration_min": 16,
+          "shared_departure": "19:30",
+          "shared_arrival_at_split": "19:46",
+          "shared_leg_fare_pence": 310,
+          "shared_legs": [
+            {
+              "mode": "tube",
+              "line": "Victoria",
+              "from": "King's Cross St. Pancras Underground Station",
+              "to": "Brixton Underground Station",
+              "departure": "19:30",
+              "arrival": "19:46",
+              "duration_min": 16
+            }
+          ],
+          "mean_shared_fraction": 0.789,
+          "max_individual_detour_min": 6,
+          "total_group_detour_min": 3,
+          "same_line_reboard_artifact_detected": true,
+          "travellers": {
+            "A": {
+              "total_duration_min": 16,
+              "detour_vs_fastest_min": 0,
+              "solo_onward_duration_min": 0,
+              "shared_fraction": 1.0,
+              "stitched_onward_fare_pence": 0,
+              "onward_legs": []
+            },
+            "B": {
+              "total_duration_min": 25,
+              "detour_vs_fastest_min": 6,
+              "solo_onward_duration_min": 9,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.64,
+              "stitched_onward_fare_pence": 220,
+              "onward_legs": [
+                {
+                  "mode": "tube",
+                  "line": "Victoria",
+                  "from": "Brixton Underground Station",
+                  "to": "Stockwell Underground Station",
+                  "departure": "19:46",
+                  "arrival": "19:48",
+                  "duration_min": 2
+                },
+                {
+                  "mode": "tube",
+                  "line": "Northern",
+                  "from": "Stockwell Underground Station",
+                  "to": "Clapham Common Underground Station",
+                  "departure": "19:52",
+                  "arrival": "19:55",
+                  "duration_min": 3
+                }
+              ]
+            },
+            "C": {
+              "total_duration_min": 22,
+              "detour_vs_fastest_min": -3,
+              "solo_onward_duration_min": 6,
+              "wait_at_split_min": 0,
+              "shared_fraction": 0.727,
+              "stitched_onward_fare_pence": 185,
+              "onward_legs": [
+                {
+                  "mode": "bus",
+                  "line": "322",
+                  "from": "Brixton Station",
+                  "to": "Herne Hill Station",
+                  "departure": "19:46",
+                  "arrival": "19:52",
+                  "duration_min": 6
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
