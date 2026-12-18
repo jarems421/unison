@@ -1,0 +1,530 @@
+"""Core domain and timetable models for Unison collective routing."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from functools import cached_property
+from typing import Literal
+
+
+TransferProvenance = Literal[
+    "in_seat_continuation",
+    "same_platform",
+    "station_pathway_measured",
+    "feed_transfer_rule",
+    "hub_interchange_policy",
+    "rail_to_street_estimate",
+    "street_walk_estimate",
+]
+
+# How much a transfer time can be trusted, strongest first:
+# - verified:  checked against a measurement or a deterministic test fixture
+# - published: taken from an official feed rule (e.g. National Rail minimum connection time)
+# - assumed:   a hand-entered policy value with no measurement behind it
+# - estimated: a generic default (same-stop buffer, configured station default)
+# - uncertain: derived from straight-line geometry; needs measurement before it is trusted
+TransferCertainty = Literal["verified", "published", "assumed", "estimated", "uncertain"]
+
+# When two sources describe the same directed stop pair, the more authoritative one wins,
+# even if it is slower. A hand-entered guess must never shorten a published minimum.
+PROVENANCE_PRECEDENCE: dict[str, int] = {
+    "in_seat_continuation": 0,
+    "station_pathway_measured": 1,
+    "feed_transfer_rule": 2,
+    "hub_interchange_policy": 3,
+    "same_platform": 4,
+    "rail_to_street_estimate": 5,
+    "street_walk_estimate": 6,
+}
+
+FareConfidence = Literal["official_route_quote", "rule_estimated", "partial_or_unknown"]
+
+
+def format_hhmmss(seconds: int) -> str:
+    """Format service-day seconds (including >= 86400 post-midnight) as HH:MM:SS."""
+    neg = seconds < 0
+    val = abs(int(seconds))
+    h, rem = divmod(val, 3600)
+    m, s = divmod(rem, 60)
+    prefix = "-" if neg else ""
+    return f"{prefix}{h:02d}:{m:02d}:{s:02d}"
+
+
+def format_clock_hhmm(seconds: int) -> str:
+    """Format service-day seconds as wall-clock HH:MM (+1d if >= 24:00)."""
+    days, rem = divmod(int(seconds), 86400)
+    h, rem2 = divmod(rem, 3600)
+    m = rem2 // 60
+    suffix = f" (+{days}d)" if days > 0 else ""
+    return f"{h:02d}:{m:02d}{suffix}"
+
+
+def parse_hhmmss(text: str) -> int:
+    """Parse HH:MM or HH:MM:SS (supporting GTFS extended hours >= 24) to seconds."""
+    parts = text.strip().split(":")
+    if len(parts) == 2:
+        h, m = int(parts[0]), int(parts[1])
+        s = 0
+    elif len(parts) == 3:
+        h, m, s = int(parts[0]), int(parts[1]), int(float(parts[2]))
+    else:
+        raise ValueError(f"Invalid time string: {text!r}")
+    return h * 3600 + m * 60 + s
+
+
+@dataclass(frozen=True)
+class Stop:
+    stop_id: str
+    name: str
+    lat: float | None = None
+    lon: float | None = None
+    mode_hint: str = "rail"  # rail, underground, overground, dlr, bus, hub
+    parent_station: str | None = None
+    hub_id: str | None = None
+    crs_code: str | None = None
+    fare_zones: tuple[int, ...] = ()
+    has_pink_validator: bool = False
+    source: str = "unknown"
+
+
+@dataclass(frozen=True, slots=True)
+class TransferEdge:
+    from_stop_id: str
+    to_stop_id: str
+    min_seconds: int
+    walk_seconds: int
+    provenance: TransferProvenance
+    certainty: TransferCertainty = "estimated"
+    distance_m: float | None = None
+    notes: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class StopCall:
+    seq: int
+    stop_id: str
+    arrival_sec: int
+    departure_sec: int
+    pickup_allowed: bool = True
+    dropoff_allowed: bool = True
+
+
+@dataclass(frozen=True)
+class Trip:
+    trip_id: str
+    service_date: str  # YYYY-MM-DD
+    route_id: str
+    line_name: str
+    mode: str  # underground, overground, elizabeth-line, national-rail, dlr, bus
+    operator: str
+    calls: tuple[StopCall, ...]
+    source_feed: str = "unknown"
+    is_frequency_expanded: bool = False
+    headsign: str = ""
+
+
+@dataclass(frozen=True)
+class InSeatContinuation:
+    from_trip_id: str
+    to_trip_id: str
+    at_stop_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class RideAtom:
+    """An elementary vehicle movement between two consecutive calls of a dated trip.
+
+    If two trips are joined by a GTFS `transfer_type=4` in-seat continuation,
+    `physical_run_id` canonicalises their shared carriage identity while
+    preserving individual `trip_id` provenance.
+    """
+
+    service_date: str
+    physical_run_id: str
+    trip_id: str
+    from_seq: int
+    to_seq: int
+    from_stop_id: str
+    to_stop_id: str
+    departure_sec: int
+    arrival_sec: int
+    mode: str
+    line_name: str
+
+    @property
+    def duration_sec(self) -> int:
+        return max(0, self.arrival_sec - self.departure_sec)
+
+
+@dataclass
+class TimetableGraph:
+    """Versioned, read-only-intended multimodal timetable and directed transfer graph."""
+
+    graph_version: str
+    service_date: str
+    stops: dict[str, Stop] = field(default_factory=dict)
+    trips: dict[str, Trip] = field(default_factory=dict)
+    transfers_from: dict[str, list[TransferEdge]] = field(default_factory=dict)
+    in_seat_next: dict[tuple[str, str], list[str]] = field(default_factory=dict)
+    in_seat_prev: dict[tuple[str, str], list[str]] = field(default_factory=dict)
+    physical_run_map: dict[str, str] = field(default_factory=dict)
+    unresolved_stops: set[str] = field(default_factory=set)
+    conflict_log: list[str] = field(default_factory=list)
+    manifest_summary: dict[str, str] = field(default_factory=dict)
+
+    def add_stop(self, stop: Stop) -> None:
+        self.stops[stop.stop_id] = stop
+
+    def add_transfer(self, edge: TransferEdge) -> None:
+        existing = self.transfers_from.setdefault(edge.from_stop_id, [])
+        for idx, cur in enumerate(existing):
+            if cur.to_stop_id == edge.to_stop_id:
+                rank = PROVENANCE_PRECEDENCE
+                if (rank[edge.provenance], edge.min_seconds) < (
+                    rank[cur.provenance],
+                    cur.min_seconds,
+                ):
+                    existing[idx] = edge
+                return
+        existing.append(edge)
+
+    def add_trip(self, trip: Trip) -> None:
+        if len(trip.calls) < 2:
+            return
+        self.trips[trip.trip_id] = trip
+        self.physical_run_map.setdefault(trip.trip_id, trip.trip_id)
+
+    def add_in_seat_continuation(self, cont: InSeatContinuation) -> None:
+        self.in_seat_next.setdefault((cont.from_trip_id, cont.at_stop_id), []).append(
+            cont.to_trip_id
+        )
+        self.in_seat_prev.setdefault((cont.to_trip_id, cont.at_stop_id), []).append(
+            cont.from_trip_id
+        )
+        root_id = self.physical_run_map.get(cont.from_trip_id, cont.from_trip_id)
+        self.physical_run_map[cont.from_trip_id] = root_id
+        self.physical_run_map[cont.to_trip_id] = root_id
+
+    def physical_run_id(self, trip_id: str) -> str:
+        cur = trip_id
+        seen: set[str] = set()
+        while cur in self.physical_run_map and self.physical_run_map[cur] != cur:
+            if cur in seen:
+                break
+            seen.add(cur)
+            cur = self.physical_run_map[cur]
+        return cur
+
+    def hub_or_parent(self, stop_id: str) -> str:
+        st = self.stops.get(stop_id)
+        if st is None:
+            return stop_id
+        return st.hub_id or st.parent_station or stop_id
+
+    def stop_label(self, stop_id: str) -> str:
+        st = self.stops.get(stop_id)
+        return f"{st.name} ({stop_id})" if st else stop_id
+
+    def resolve_query_stops(self, token: str) -> list[str]:
+        """Resolve a stop_id, parent_station, hub_id, or CRS code to concrete boardable stop_ids."""
+        if token in self.stops:
+            children = [
+                sid
+                for sid, s in self.stops.items()
+                if (s.parent_station == token or s.hub_id == token) and sid != token
+            ]
+            return sorted(set([token] + children))
+        matched = [
+            sid
+            for sid, s in self.stops.items()
+            if s.parent_station == token or s.hub_id == token or s.crs_code == token
+        ]
+        if matched:
+            return sorted(set(matched))
+        token_low = token.lower()
+        by_name = [
+            sid for sid, s in self.stops.items() if s.name.lower() == token_low
+        ]
+        return sorted(set(by_name))
+
+
+@dataclass(frozen=True)
+class AccessStop:
+    stop_id: str
+    walk_seconds: int = 0
+    notes: str = ""
+
+
+@dataclass(frozen=True)
+class OnboardState:
+    """Represents a traveller already aboard a dated vehicle run approaching `next_call_seq`."""
+
+    trip_id: str
+    next_call_seq: int
+
+
+@dataclass(frozen=True)
+class TravellerRequest:
+    traveller_id: str
+    origins: tuple[AccessStop, ...]
+    destinations: tuple[AccessStop, ...]
+    ready_time_sec: int
+    max_detour_sec: int = 900  # default 15 min exploration bound, not a universal UX cap
+    already_capped: bool = False
+    railcard_discount: bool = False
+    onboard: OnboardState | None = None
+
+
+@dataclass(frozen=True)
+class CompanionConstraint:
+    """Explicit strict co-travel or deliberate destination-accompaniment requirement (GRP-09, GRP-10)."""
+
+    traveller_ids: tuple[str, ...]
+    mode: Literal["shared_segment", "escort_to_destination"] = "shared_segment"
+    escorted_traveller_id: str | None = None
+    min_shared_sec: int = 120
+
+
+@dataclass(frozen=True)
+class RideLeg:
+    kind: Literal["ride"] = "ride"
+    trip_id: str = ""
+    physical_run_id: str = ""
+    route_id: str = ""
+    line_name: str = ""
+    mode: str = ""
+    operator: str = ""
+    from_stop_id: str = ""
+    to_stop_id: str = ""
+    from_seq: int = 0
+    to_seq: int = 0
+    departure_sec: int = 0
+    arrival_sec: int = 0
+    atoms: tuple[RideAtom, ...] = ()
+    in_seat_from_previous: bool = False
+
+    @property
+    def moving_seconds(self) -> int:
+        return sum(a.duration_sec for a in self.atoms)
+
+
+@dataclass(frozen=True)
+class TransferLeg:
+    kind: Literal["walk", "access", "egress", "transfer"] = "transfer"
+    from_stop_id: str = ""
+    to_stop_id: str = ""
+    start_sec: int = 0
+    end_sec: int = 0
+    walk_seconds: int = 0
+    min_required_seconds: int = 0
+    provenance: str = "street_walk_estimate"
+    certainty: TransferCertainty = "estimated"
+
+    @property
+    def slack_seconds(self) -> int:
+        return max(0, (self.end_sec - self.start_sec) - self.min_required_seconds)
+
+
+JourneyStep = RideLeg | TransferLeg
+
+
+@dataclass(frozen=True)
+class FareEstimate:
+    amount_pence: int | None
+    confidence: FareConfidence
+    tariff_basis: str
+    requires_pink_validator: bool = False
+    pink_validator_stops: tuple[str, ...] = ()
+    notes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class IndividualJourney:
+    traveller_id: str
+    ready_time_sec: int
+    leave_origin_sec: int
+    arrival_sec: int
+    steps: tuple[JourneyStep, ...]
+    fare: FareEstimate | None = None
+
+    @property
+    def elapsed_from_readiness_sec(self) -> int:
+        return self.arrival_sec - self.ready_time_sec
+
+    @property
+    def duration_after_leaving_sec(self) -> int:
+        return self.arrival_sec - self.leave_origin_sec
+
+    @property
+    def home_hold_sec(self) -> int:
+        """Time traveller can stay at origin before leaving to synchronize downstream join."""
+        return max(0, self.leave_origin_sec - self.ready_time_sec)
+
+    @property
+    def riding_sec(self) -> int:
+        return sum(s.moving_seconds for s in self.steps if isinstance(s, RideLeg))
+
+    @property
+    def walking_sec(self) -> int:
+        return sum(s.walk_seconds for s in self.steps if isinstance(s, TransferLeg))
+
+    @property
+    def waiting_and_dwell_sec(self) -> int:
+        return max(
+            0,
+            self.duration_after_leaving_sec - self.riding_sec - self.walking_sec,
+        )
+
+    @property
+    def vehicle_changes(self) -> int:
+        rides = [s for s in self.steps if isinstance(s, RideLeg) and not s.in_seat_from_previous]
+        return max(0, len(rides) - 1)
+
+    @property
+    def ride_atoms(self) -> tuple[RideAtom, ...]:
+        out: list[RideAtom] = []
+        for s in self.steps:
+            if isinstance(s, RideLeg):
+                out.extend(s.atoms)
+        return tuple(out)
+
+    @property
+    def has_uncertain_transfer(self) -> bool:
+        return any(
+            isinstance(s, TransferLeg) and s.certainty == "uncertain"
+            for s in self.steps
+        )
+
+
+@dataclass(frozen=True)
+class SharedRideInterval:
+    travellers: tuple[str, ...]
+    physical_run_id: str
+    trip_ids: tuple[str, ...]
+    line_name: str
+    mode: str
+    board_stop_id: str
+    alight_stop_id: str
+    departure_sec: int
+    arrival_sec: int
+    moving_seconds: int
+
+
+@dataclass(frozen=True)
+class CoordinationEvent:
+    kind: Literal["join", "split", "handover"]
+    stop_id: str
+    time_sec: int
+    staying_aboard: tuple[str, ...]
+    joining_or_alighting: tuple[str, ...]
+    physical_run_id: str
+    description: str
+
+
+@dataclass(frozen=True)
+class CollectivePlan:
+    journeys: dict[str, IndividualJourney]
+    baselines: dict[str, IndividualJourney]
+    shared_intervals: tuple[SharedRideInterval, ...]
+    events: tuple[CoordinationEvent, ...]
+    categories: tuple[str, ...] = ()
+    explanation: str = ""
+    source: str = ""  # which search produced it: "menu", "split_tree", or both joined by "+"
+
+    def delay_vs_earliest_sec(self, traveller_id: str) -> int:
+        return self.journeys[traveller_id].arrival_sec - self.baselines[traveller_id].arrival_sec
+
+    @property
+    def max_delay_sec(self) -> int:
+        return max(self.delay_vs_earliest_sec(t) for t in self.journeys)
+
+    @property
+    def total_delay_sec(self) -> int:
+        return sum(self.delay_vs_earliest_sec(t) for t in self.journeys)
+
+    @property
+    def total_duration_after_leaving_sec(self) -> int:
+        return sum(j.duration_after_leaving_sec for j in self.journeys.values())
+
+    @property
+    def latest_arrival_sec(self) -> int:
+        return max(j.arrival_sec for j in self.journeys.values())
+
+    @cached_property
+    def accompanied_person_moving_sec(self) -> int:
+        """Counts each accompanied passenger once per shared RideAtom (07-recommendations.md §3)."""
+        atom_riders: dict[tuple[str, int, int, int], set[str]] = {}
+        for tid, j in self.journeys.items():
+            for a in j.ride_atoms:
+                key = (a.physical_run_id, a.departure_sec, a.arrival_sec, a.duration_sec)
+                atom_riders.setdefault(key, set()).add(tid)
+        return sum(
+            dur * len(riders)
+            for (_, _, _, dur), riders in atom_riders.items()
+            if len(riders) >= 2
+        )
+
+    @cached_property
+    def full_party_moving_sec(self) -> int:
+        k = len(self.journeys)
+        if k < 2:
+            return 0
+        atom_riders: dict[tuple[str, int, int, int], set[str]] = {}
+        for tid, j in self.journeys.items():
+            for a in j.ride_atoms:
+                key = (a.physical_run_id, a.departure_sec, a.arrival_sec, a.duration_sec)
+                atom_riders.setdefault(key, set()).add(tid)
+        return sum(
+            dur
+            for (_, _, _, dur), riders in atom_riders.items()
+            if len(riders) == k
+        )
+
+    @cached_property
+    def pair_moving_sec(self) -> int:
+        atom_riders: dict[tuple[str, int, int, int], set[str]] = {}
+        for tid, j in self.journeys.items():
+            for a in j.ride_atoms:
+                key = (a.physical_run_id, a.departure_sec, a.arrival_sec, a.duration_sec)
+                atom_riders.setdefault(key, set()).add(tid)
+        return sum(
+            dur * (len(riders) * (len(riders) - 1) // 2)
+            for (_, _, _, dur), riders in atom_riders.items()
+            if len(riders) >= 2
+        )
+
+    @cached_property
+    def longest_continuous_shared_sec(self) -> int:
+        return max((iv.moving_seconds for iv in self.shared_intervals), default=0)
+
+    @property
+    def all_fares_known(self) -> bool:
+        return all(
+            j.fare is not None and j.fare.amount_pence is not None
+            for j in self.journeys.values()
+        )
+
+    @property
+    def total_known_fare_pence(self) -> int | None:
+        if not self.all_fares_known:
+            return None
+        return sum(j.fare.amount_pence for j in self.journeys.values() if j.fare and j.fare.amount_pence is not None)
+
+
+@dataclass(frozen=True)
+class CollectiveResult:
+    status: Literal[
+        "ok",
+        "no_worthwhile_shared_route",
+        "infeasible_constraints",
+        "unreachable_traveller",
+    ]
+    graph_version: str
+    service_date: str
+    baselines: dict[str, IndividualJourney]
+    recommended_by_category: dict[str, CollectivePlan]
+    alternatives: tuple[CollectivePlan, ...]
+    fallback_separate: dict[str, IndividualJourney]
+    conflicts: tuple[str, ...] = ()
+    search_diagnostics: dict[str, int | float | str] = field(default_factory=dict)
+    frontier: tuple[CollectivePlan, ...] = ()  # every non-dominated candidate, sharing or not

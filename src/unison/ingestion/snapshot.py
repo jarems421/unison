@@ -1,0 +1,95 @@
+"""Cached, versioned London base-graph snapshots under gitignored `data/processed/`.
+
+Parsing every TfL bus and Underground file takes minutes, so the parsed base graph
+(trips, stops, published feed transfers) is pickled once per input-hash/date/window.
+Policy-derived walking transfers are re-wired on load, which keeps sensitivity runs
+over walking assumptions cheap. A snapshot is only reused when the SHA-256 of every
+raw input, the service date, the window, the line scope and the schema all match.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import pickle
+from pathlib import Path
+import time
+
+from unison.ingestion.london import TransferPolicy, apply_transfer_policy, build_london_base_graph
+from unison.ingestion.manifest import dump_manifest, sha256_file
+from unison.models import TimetableGraph
+
+SNAPSHOT_SCHEMA = "unison.base-graph.v5"
+RAW_INPUTS = ("synd.zip", "gb.zip", "station.zip", "naptan.csv", "naptan940.csv", "adjacent.csv")
+
+
+def snapshot_key(
+    raw_dir: Path,
+    service_date: str,
+    time_window_sec: tuple[int, int],
+    lul_lines: set[str] | None,
+    bus_lines: set[str] | None,
+) -> str:
+    parts = {
+        "schema": SNAPSHOT_SCHEMA,
+        "date": service_date,
+        "window": list(time_window_sec),
+        "lul": sorted(lul_lines) if lul_lines is not None else "all",
+        "bus": sorted(bus_lines) if bus_lines is not None else "all",
+        "inputs": {
+            name: sha256_file(raw_dir / name) for name in RAW_INPUTS if (raw_dir / name).exists()
+        },
+    }
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def load_or_build_base_graph(
+    raw_dir: Path = Path("data/raw"),
+    service_date: str = "2026-12-18",
+    time_window_sec: tuple[int, int] = (17 * 3600, 24 * 3600),
+    processed_dir: Path = Path("data/processed"),
+    lul_lines: set[str] | None = None,
+    bus_lines: set[str] | None = None,
+    workers: int | None = None,
+    verbose: bool = True,
+) -> TimetableGraph:
+    key = snapshot_key(raw_dir, service_date, time_window_sec, lul_lines, bus_lines)
+    path = processed_dir / f"london-base-{service_date}-{key}.pkl"
+    t0 = time.perf_counter()
+    if path.exists():
+        with path.open("rb") as fh:
+            graph = pickle.load(fh)
+        if verbose:
+            print(f"[snapshot] loaded {path.name} in {time.perf_counter() - t0:.1f}s")
+        return graph
+
+    graph, manifest = build_london_base_graph(
+        raw_dir, service_date, time_window_sec, lul_lines, bus_lines, workers
+    )
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("wb") as fh:
+        pickle.dump(graph, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    tmp.replace(path)
+    dump_manifest(manifest, path.with_suffix(".manifest.json"))
+    if verbose:
+        print(f"[snapshot] built {path.name} in {time.perf_counter() - t0:.1f}s")
+    return graph
+
+
+def load_london_graph(
+    policy: TransferPolicy | None = None,
+    raw_dir: Path = Path("data/raw"),
+    service_date: str = "2026-12-18",
+    time_window_sec: tuple[int, int] = (17 * 3600, 24 * 3600),
+    processed_dir: Path = Path("data/processed"),
+    lul_lines: set[str] | None = None,
+    bus_lines: set[str] | None = None,
+    workers: int | None = None,
+    verbose: bool = True,
+) -> TimetableGraph:
+    """Load (or build once) the base graph, then wire transfers for `policy`."""
+    graph = load_or_build_base_graph(
+        raw_dir, service_date, time_window_sec, processed_dir, lul_lines, bus_lines, workers, verbose
+    )
+    return apply_transfer_policy(graph, policy or TransferPolicy())

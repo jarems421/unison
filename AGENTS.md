@@ -22,3 +22,12 @@ When operating in this repository, adhere strictly to the following rules:
   - Do not rely on HTTP stitching of TfL `/Journey/JourneyResults` for production split-point search (see [`docs/adr/0001-in-memory-timetable-vs-api-stitching.md`](docs/adr/0001-in-memory-timetable-vs-api-stitching.md) and [`experiments/01_london_split_point_probe/README.md`](experiments/01_london_split_point_probe/README.md)).
   - In TfL Unified API probes, always send an explicit `User-Agent` header (default `Python-urllib` headers are rejected with HTTP 403 by TfL's CDN/WAF) and pass `icsId` or explicit ATCO codes rather than `HUB*` IDs to `/Journey/JourneyResults` (which misparses `HUB*` strings as free-text disambiguation queries returning HTTP 300).
 - **Deterministic Testing:** Timetable routing logic must be tested against fixed, synthetic or snapshot micro-timetables so unit tests remain fast, offline, and deterministic.
+
+## 4. Engineering Conventions (from engineering assignment 1)
+
+- Start with [`docs/engineering/01-routing-foundation.md`](docs/engineering/01-routing-foundation.md). It records what is exact, what is heuristic and what is assumed.
+- Run tests with `PYTHONPATH=src python -m unittest discover -s tests`. Build the London snapshot with `python -m unison.cli build`. Raw inputs are listed in `data/sources.txt`.
+- **Transfer times carry provenance.** Never label a hand-entered time `verified`. Use `assumed` and state the source. A published feed rule (e.g. a National Rail minimum connection time) must not be overridden by a faster guess (`PROVENANCE_PRECEDENCE` in `models.py`).
+- **Keep the exact solvers as the reference.** `routing/exact.py` and `routing/split_tree.py` are checked against brute force (`routing/oracle.py`) in `tests/test_exact_and_split_tree.py`. Any new pruning rule, search shape or speed-up needs the same kind of test before it is used for recommendations.
+- **Line filters use archive tokens, not names.** In the TfL archive the Northern line is `NTN`. Prefer "all lines" plus explicit exclusions over hand-picked lists, and never pick lines because a reference scenario needs them.
+- Recommendation weights in `recommendations.py` are provisional (OPEN-R02). Do not tune them to make a scenario look better. Change them only with preference evidence and update the founder-comparison tests.

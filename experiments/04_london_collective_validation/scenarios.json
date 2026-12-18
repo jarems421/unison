@@ -1,0 +1,63 @@
+{
+  "note": "Public stations only. Destinations are station-centred points: the station's own platforms have no access walk, other stops within 800 m are reachable on foot (straight-line estimate). max_detour_min is an exploration bound for the search, not a recommended user limit.",
+  "service_date": "2026-12-18",
+  "max_detour_min": 18,
+  "scenarios": [
+    {
+      "id": "S1_white_city_peckham_deptford_1930",
+      "why": "Founder reference case: one origin, two homes in south-east London, Canada Water / Surrey Quays split question.",
+      "origin": "940GZZLUWCY",
+      "destinations": ["910GPCKHMRY", "910GDEPTFD"],
+      "time": "19:30"
+    },
+    {
+      "id": "S2_white_city_peckham_deptford_2230",
+      "why": "Same pair late evening: thinner service changes which shared options survive.",
+      "origin": "940GZZLUWCY",
+      "destinations": ["910GPCKHMRY", "910GDEPTFD"],
+      "time": "22:30"
+    },
+    {
+      "id": "S3_kings_cross_brixton_clapham_herne_hill_1930",
+      "why": "Three travellers; Phase 0 claimed a two-stage split (Stockwell, Brixton). Needs the Northern line, which the inherited build omitted.",
+      "origin": "940GZZLUKSX",
+      "destinations": ["940GZZLUBXN", "940GZZLUCPC", "910GHERNEH"],
+      "time": "19:30"
+    },
+    {
+      "id": "S4_clapham_junction_brockley_forest_hill_1830",
+      "why": "Research rail case (09-evaluation.md): shared Overground ride with a six-minute change that passes a 5-minute and fails an 8-minute rule.",
+      "origin": "910GCLPHMJC",
+      "destinations": ["910GBROCKLY", "910GFORESTH"],
+      "time": "18:30"
+    },
+    {
+      "id": "S5_bank_stratford_shepherds_bush_2000",
+      "why": "Opposite directions: the honest answer should be no worthwhile shared route (GRP-12).",
+      "origin": "940GZZLUBNK",
+      "destinations": ["940GZZLUSTD", "940GZZLUSBC"],
+      "time": "20:00"
+    },
+    {
+      "id": "S6_victoria_brixton_brixton_2100",
+      "why": "Same origin and destination (GRP-01): both must be put on the same dated train.",
+      "origin": "940GZZLUVIC",
+      "destinations": ["940GZZLUBXN", "940GZZLUBXN"],
+      "time": "21:00"
+    },
+    {
+      "id": "S7_oxford_circus_four_south_2000",
+      "why": "Four travellers with nested branches; exercises hierarchical splitting at k=4.",
+      "origin": "940GZZLUOXC",
+      "destinations": ["940GZZLUBXN", "940GZZLUCPC", "910GPCKHMRY", "910GDEPTFD"],
+      "time": "20:00"
+    },
+    {
+      "id": "S8_waterloo_wimbledon_earlsfield_2130",
+      "why": "National Rail only, stations outside TfL station data: exposes fare-zone gaps (fares must show unknown, not guess).",
+      "origin": "910GWATRLMN",
+      "destinations": ["910GWIMBLDN", "910GERLFLD"],
+      "time": "21:30"
+    }
+  ]
+}

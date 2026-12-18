@@ -1,76 +1,64 @@
 # Unison
 
-**Collective public-transport journey planning for groups leaving the same place for different destinations.**
+**Collective public-transport journey planning: find the best way for a group to travel, together for as long as it is worth it.**
 
-> *Status: Phase 0 — Discovery, Empirical Feasibility & Architectural Foundation*
+> Status: first engineering phase. A working London routing prototype on real timetables, validated against TfL's journey planner and against exhaustive search. Not a product yet: no app, no live data.
 
----
+## The idea
 
-## The Problem
+Journey planners optimise one person going from A to B. Groups leaving the same pub, gig or office for different homes have to coordinate by hand: *"let's both ride to Canada Water and split there"*. That is a guess. Unison searches the timetable jointly. It finds where to travel together and where to split. It shows what each person gives up compared with their fastest route. It also finds shared options that no individual search would return, because each person's part of them is slightly slower.
 
-Existing journey planners optimise strictly for **individuals (`1 -> 1`)**: moving one traveller from one origin to one destination. Even "meet in the middle" tools only solve **convergent venue selection (`N -> 1`)**.
+The confirmed product scope ([decision register](docs/product-discovery/09-decision-and-traceability-register.md)) covers groups of 2–12, all four origin/destination patterns (one origin to many homes, many to one, mixed, same to same), explicit companions, live re-planning with consent, and London first, then the Midlands.
 
-In everyday city life, friends, partners, colleagues, and families constantly leave a shared location—a dinner, pub, gig, office, or match—heading home to different neighbourhoods. People *want* to travel together for part or most of the way home, so they rely on rough mental heuristics (*"Let's both ride to Canada Water and split there"*).
+## What exists today
 
-Neither passive overlap of individual routes nor human intuition finds the best collective journey. On real London timetables ([Experiment 01](experiments/01_london_split_point_probe/README.md)):
-
-- **Zero-overlap blindness:** Three friends leaving **King's Cross St Pancras** for **Brixton**, **Clapham Common**, and **Herne Hill** share **0 minutes together** under independent fastest-duration routing because the Herne Hill traveller is sent via Farringdon/Thameslink. A **2-stage hierarchical split** (`Victoria line together to Stockwell` $\to$ `Brixton` + `Bus 196`) keeps the trio together for **70–100% of their journeys**, incurs **0 minutes delay** for Brixton and Clapham Common, gets the Herne Hill traveller home **6 minutes earlier on the wall clock** (`19:58` vs `20:04`), and costs **£0.15 less**.
-- **Dominated human heuristics:** Leaving **White City** for **Peckham Rye** and **Deptford**, staying together one stop past Canada Water to **Surrey Quays** on the Windrush line boosts shared travel from **30 min to 35 min (~75% of the trip)** with **+0 min delay** to Peckham Rye and equal or faster onward connections to Deptford—while orbital Overground alternatives with pink route-validator taps cut uncapped single fares down to **£2.20**.
-
----
-
-## Vision & Core Principles
-
-Unison models collective dispersal as a multi-criteria **Time-Dependent Directed Steiner Arborescence** problem over real public-transport timetables:
-
-- **Active Collective Discovery:** Finds parallel-corridor substitutions, downstream split extensions, orbital/Zone-1-free routes, asymmetric late-night accompaniments (*"ride them home"*), and multi-stage hierarchical splits for groups of $k \in \{2, \dots, 6\}$.
-- **Individual Guardrails:** Maximises quality-weighted shared travel time while respecting each person's configurable detour cap, fare preferences (Oyster/Contactless zones, pink readers, daily capping), walking limits, and step-free needs.
-- **London First, Region-Agnostic Core:** Built initially for Greater London's multi-modal network (Tube, Overground, Elizabeth line, DLR, National Rail, Buses, Trams, Walking), over a canonical GTFS + pluggable `FarePolicy` boundary designed to expand across the UK and international cities.
-- **Evidence-Based Engineering:** Every architectural commitment is preceded by focused empirical verification on real transport data.
-
----
-
-## Repository Structure
+* **A dated, full-London timetable** built from official sources: TfL TransXChange (Underground, DLR, tram, every bus route), National Rail / Overground / Elizabeth line GTFS, NaPTAN and TfL station data. It is cached as a versioned snapshot: 21,909 stops, 47,327 trips and 1.7 M connections for an evening window. Every transfer carries its source and certainty (published, assumed, estimated or uncertain).
+* **Exact earliest-arrival searches** with exact per-traveller arrival profiles. These give common-clock baselines: each person's earliest possible arrival from the moment they are ready. Each search takes about a second per traveller on full London in pure Python.
+* **An exact split-tree solver.** For groups leaving one place together it finds every non-dominated way to ride together and split, including hierarchical splits (A,B,C → A | B,C → B | C). Plans are compared on each person's arrival and on the minutes spent riding together. Randomised tests check it against brute-force enumeration.
+* **A heuristic menu solver** inherited from the first prototype. It covers the other origin/destination patterns, with joins and strict companions.
+* **Provisional recommendations:** Balanced, Fastest, Cheapest and Maximum Time Together. They include per-person delay, whole-journey fare estimates with pink-reader prompts, and the honest "no worthwhile shared route" fallback.
 
 ```text
-├── README.md                                     # Project overview and quick navigation
-├── ROADMAP.md                                    # Evidence-gated phased development plan
-├── CONTRIBUTING.md                               # Engineering, privacy, and data-licensing rules
-├── AGENTS.md                                     # Operational guidelines for AI coding agents
-├── LICENSE                                       # MIT software licence + OGL v3.0 data attribution
-├── .env.example                                  # Optional API key environment variable template
-├── docs/
-│   ├── 01-product-vision-and-critique.md         # Product vision, UX model & independent critique
-│   ├── 02-feasibility-and-landscape.md           # UK/London data, engines, real-time, costs & expansion
-│   ├── 03-mathematical-formulation.md            # Steiner arborescence & CSA/RAPTOR/subset-DP design
-│   ├── 04-proposed-architecture-and-direction.md # Proposed V1 architecture, risks & open decisions
-│   └── adr/
-│       ├── 0001-in-memory-timetable-vs-api-stitching.md
-│       └── 0002-gtfs-canonical-ingestion-for-expansion.md
-└── experiments/
-    └── 01_london_split_point_probe/              # Live TfL Unified API split-point & stitching probe
-        ├── README.md                             # Hypotheses, verified findings & API defect table
-        ├── probe_split_points.py                 # Zero-dependency Python 3 reproduction script
-        └── results/
-            └── latest_summary.json               # Sanitized station-to-station empirical run output
+Balanced (S1: White City -> Peckham Rye + Deptford, 19:30)
+  Both: Central 19:32 -> Bond Street, Jubilee 19:49 ->
+  19:58 London Bridge: B alights for Southeastern 20:06 -> Deptford 20:12 (+0 min)
+        A stays seated to Canada Water, Windrush 20:05 -> Peckham Rye 20:17 (+2 min)
+  21 minutes together each; £8.20 combined
 ```
 
----
+The findings, including where earlier claims did not survive, are in [the engineering report](docs/engineering/01-routing-foundation.md).
 
-## Reproducing Phase 0 Experiments
+## Quick start
 
-Phase 0 experiments require only **Python 3.11+** (zero third-party packages):
+Python 3.11+, standard library only.
 
-```bash
-python experiments/01_london_split_point_probe/probe_split_points.py
+```sh
+python -m unison.ingestion.acquire        # download raw inputs listed in data/sources.txt (~200 MB)
+python -m unison.cli build                # parse into data/processed/ (~70 s, cached)
+python -m unison.cli plan --origin 940GZZLUWCY --destinations 910GPCKHMRY 910GDEPTFD --time 19:30
+python -m unittest discover -s tests      # offline, deterministic, < 1 s
 ```
 
-By default, the script uses polite anonymous rate limiting against the live TfL Unified API. To run higher-rate sweeps, register a free key at the [TfL API Portal](https://api-portal.tfl.gov.uk/) and set `TFL_APP_KEY` in your environment (never commit `.env` files or keys).
+On Windows PowerShell set `$env:PYTHONPATH = "src"` first (or `pip install -e .`).
 
----
+## Repository map
 
-## Data Attribution & Licensing
+```text
+src/unison/
+  ingestion/   acquire, TransXChange, GTFS, NaPTAN, London fusion, snapshot cache, manifests
+  routing/     exact.py (exact scans), split_tree.py (exact group solver),
+               collective.py (planner), individual.py (menu search), oracle.py (brute force)
+  fares.py, recommendations.py, validation.py, cli.py, models.py
+tests/         seeded synthetic timetables; exactness checks against brute force
+experiments/   01 TfL API probe · 02 research checks · 03 engine reuse · 04 London validation
+docs/
+  engineering/      what was built, validated and decided (start here)
+  research/         research bank and roadmap that this phase implements
+  product-discovery/ confirmed product decisions (authoritative scope)
+  01-04, adr/       Phase 0 documents, kept as history; several claims withdrawn in research/10
+data/sources.txt   input URLs; data/raw, data/processed, data/cache are gitignored
+```
 
-Code in this repository is licensed under the [MIT License](LICENSE).
+## Data and licences
 
-Transport timetable and live API experiments are **Powered by TfL Open Data** and reference UK public sector datasets (**TfL**, **NaPTAN**, **DfT Bus Open Data Service**) licensed under the **Open Government Licence v3.0 (OGL v3.0)**, alongside **National Rail** open licensing frameworks.
+Code: [MIT](LICENSE). Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights [2019]. Contains public sector information licensed under the Open Government Licence v3.0 (DfT NaPTAN). National Rail timetable via the [GB Transit](https://github.com/planarnetwork/gb-transit) release: Rail Delivery Group (Rail Settlement Plan data licence), National Rail Enquiries Knowledgebase licence. No raw feed, credential or personal location is committed.
