@@ -2,7 +2,7 @@
 
 18 December 2026 · Current engineering sequence after Engineering 1. [Independent review and reproductions](docs/engineering/02-independent-review.md) · [Founder requirements](docs/product-discovery/06-requirements-register.md) · [Decision register](docs/product-discovery/09-decision-and-traceability-register.md) · [Evaluation gates](docs/product-discovery/08-evaluation-and-roadmap-gates.md)
 
-**Next assignment — Engineering 3, establish credible inputs and comparisons** (below). Engineering 2 is complete: see [its report](docs/engineering/03-journey-integrity.md) for what was fixed, how it was validated and what remains. A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
+**Next assignment — Engineering 3, establish credible inputs and comparisons** (below). Engineering 2 and its closure (2.1) are complete: see [the Engineering 2 report](docs/engineering/03-journey-integrity.md) and [the 2.1 closure report](docs/engineering/04-integrity-closure.md) for what was fixed, how it was validated and what remains. A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
 
 ## Authority and status
 
@@ -13,7 +13,7 @@
 
 ## Engineering 2 · Journey integrity and honest results — completed
 
-**Status (18 December 2026).** Delivered on `engineering/journey-integrity`. R1–R5 are fixed and pinned by tests (36 → 67). Every baseline, candidate and fallback passes an independent request-to-destination replay before ranking. Linked trips are applied at named calls (26 continuations, 14 divisions, 13 joins). Results state their coverage, and proven conflicts are distinguished from plans not found. All London Balanced recommendations are unchanged; savings are now withheld where a tied separate journey is unpriced (S4), and assumed tight changes are flagged (S1). Report: [docs/engineering/03-journey-integrity.md](docs/engineering/03-journey-integrity.md). Evidence: [Experiment 06](experiments/06_journey_integrity/README.md).
+**Status (18 December 2026).** Delivered on `engineering/journey-integrity`. R1–R5 are fixed and pinned by tests (36 → 67). Every baseline, candidate and fallback passes an independent request-to-destination replay before ranking. Linked trips are applied at named calls (26 continuations, 14 divisions, 13 joins). Results state their coverage, and proven conflicts are distinguished from plans not found. All London Balanced recommendations are unchanged (S1 Cheapest changed; other categories were not compared in the sweep); savings are now withheld where a tied separate journey is unpriced (S4), and assumed tight changes are flagged (S1). Report: [docs/engineering/03-journey-integrity.md](docs/engineering/03-journey-integrity.md). Evidence: [Experiment 06](experiments/06_journey_integrity/README.md).
 
 **Bounded handoff (as assigned).** Start with [review R1–R5](docs/engineering/02-independent-review.md) and [offline probes](experiments/05_engineering_review/checks.py). Work in the existing Python modules. Deliver the following in order. Replay work can start against synthetic journeys while import is repaired.
 
@@ -24,6 +24,17 @@
 5. **Exit evidence.** Run `PYTHONPATH=src python -m unittest discover -s tests` (PowerShell users can set `$env:PYTHONPATH="src"` first). Require rejection of every invalid mutation and acceptance of valid through, change and stay cases. The t=50 rider reaches X at 100. The constrained A/B/C case must return the legal assignment on both paths. The bus example must expose the cheaper alternative or clearly qualify limited price coverage. Check any new pruning against exhaustive tiny cases. Run targeted Purley/Sutton/Woking, S1, S4 and fallback traces after rebuilding. Explain baseline, recommendation and coverage changes with a before/after table. Keep raw inputs outside Git.
 
 **Stop here for the next assignment.** Defer citywide walking import, broad sensitivity runs, new search shapes, tariff expansion, accounts, UI and live services. A blocked feed should limit coverage explicitly while offline fixtures and replay continue.
+
+## Engineering 2.1 · Journey integrity and correctness closure — completed
+
+**Status (18 December 2026).** Delivered on `engineering/integrity-closure`. All 12 findings of the second review were reproduced on 4eaa876 and are fixed, with the five additional concerns and four defects found along the way.
+* **Search and replay agree.** Both read changes from one `transfer_options` source.
+* **Replay checks more.** Walking minima, origin departure, listed movements, leg certainty, and shared intervals and events (an exact match against an independent derivation) are all checked, plus each person's comparison.
+* **Onboard travellers.** Only riding after the request counts, and they are never priced.
+* **Comparisons.** Every change is checked for fragility. Group-found ties join the comparator before savings are stated, and ranking and fallback share one unknown-fare rule.
+* **Combination.** The compressed DP credits sharing inside locks, and fare-class searches cannot ride through excluded sections.
+
+Tests went from 67 to 88. A mutation check disabling each of 23 rules catches all 23. London plans are unchanged, because those scenarios do not exercise these defects; warnings now name every fragile change (30 of 41 fragile person-rows in the sweep have more than one). Report: [docs/engineering/04-integrity-closure.md](docs/engineering/04-integrity-closure.md). Evidence: [Experiment 07](experiments/07_integrity_closure/README.md).
 
 ## The comparison every later stage consumes
 
@@ -47,6 +58,12 @@ After Engineering 2, run these tracks in parallel. Freeze evaluation splits befo
 * 3A adds endpoint identity: match TfL comparator endpoints to Unison catchments before attributing differences to routing.
 * 3B uses the replay's fragile-change flags as its worklist, starting with Canada Water (0 s spare in S1) and Bond Street (60 s).
 * If 3B sensitivity runs stay unaffordable (S3 51 s; the doubling-back re-solve hit its iteration cap in S5), pull Engineering 4.1's history-aware suffix and 4.2's dominance work forward.
+
+**Adjustments from Engineering 2.1** (see its report §7):
+* 3D adds the integrity cases London did not exercise: travellers already aboard, a prohibited change, a Zone-1-sensitive fare comparison, a group-found tie and a large locked group.
+* 3A samples raw feed calls into replay. Replay checks the parsed graph, so only raw sampling catches an ingestion defect that search and replay share.
+* 3B brings every new transfer or walking source in through `TimetableGraph.transfer_options` and the provenance rules, so search and replay cannot diverge.
+* 3C reports the withheld-saving rate with the wider tie pool.
 
 | Track | Work and dependencies | Exit test |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from typing import Literal
 
@@ -219,6 +219,17 @@ class TimetableGraph:
             return
         existing.append(edge)
 
+    def transfer_options(self, stop_id: str, default_same_stop_sec: int) -> list[TransferEdge]:
+        """Every change available after alighting at `stop_id`: explicit edges plus, if there
+        is no explicit same-stop edge and the same-stop change is not prohibited, a default
+        buffer. Search and replay both use this, so they cannot disagree about what is legal."""
+        edges = [e for e in self.transfers_from.get(stop_id, ())
+                 if (e.from_stop_id, e.to_stop_id) not in self.prohibited_transfers]
+        if (stop_id, stop_id) not in self.prohibited_transfers and not any(e.to_stop_id == stop_id for e in edges):
+            edges.append(TransferEdge(stop_id, stop_id, default_same_stop_sec, 0, "same_platform", "estimated",
+                                      notes="Default same-stop minimum transfer buffer"))
+        return edges
+
     def note_exception(self, reason: str, count: int = 1) -> None:
         self.ingestion_exceptions[reason] = self.ingestion_exceptions.get(reason, 0) + count
 
@@ -381,7 +392,8 @@ class IndividualJourney:
 
     @property
     def riding_sec(self) -> int:
-        return sum(s.moving_seconds for s in self.steps if isinstance(s, RideLeg))
+        """Riding time from readiness onwards (a ride already in progress counts its remainder)."""
+        return sum(a.duration_sec for a in self.ride_atoms)
 
     @property
     def walking_sec(self) -> int:
@@ -401,10 +413,18 @@ class IndividualJourney:
 
     @property
     def ride_atoms(self) -> tuple[RideAtom, ...]:
+        """Movements from readiness onwards. For a traveller already aboard, the movement in
+        progress is clipped to start at the request time, so history never counts towards
+        shared time, companion requirements or comparisons."""
         out: list[RideAtom] = []
         for s in self.steps:
             if isinstance(s, RideLeg):
-                out.extend(s.atoms)
+                for a in s.atoms:
+                    if a.arrival_sec <= self.ready_time_sec:
+                        continue
+                    if a.departure_sec < self.ready_time_sec:
+                        a = replace(a, departure_sec=self.ready_time_sec)
+                    out.append(a)
         return tuple(out)
 
     @property
@@ -561,7 +581,10 @@ class PersonComparison:
     waiting_sec: int
     changes: int
     tightest_connection: tuple[int, str, str] | None  # (spare seconds, stop, certainty)
-    fragile: bool  # tight change resting on an estimated or assumed time
+    fragile: bool  # some change is tight and rests on an estimated, assumed or straight-line time
+    connections: tuple[tuple[int, str, str], ...] = ()  # every change: (spare seconds, stop, certainty)
+    fragile_connections: tuple[tuple[int, str, str], ...] = ()
+    cheaper_solo: tuple[int, int] | None = None  # (fare pence, arrival) of a cheaper separate journey found
 
 
 @dataclass(frozen=True)

@@ -85,8 +85,9 @@ def _comparison_lines(graph: TimetableGraph, plan: CollectivePlan) -> list[str]:
             spare, stop, cert = c.tightest_connection
             name = graph.stops[stop].name if stop in graph.stops else stop
             tight = f"; tightest change {spare // 60}m{spare % 60:02d}s spare at {name} ({cert})"
-            if c.fragile:
-                tight += " FRAGILE"
+        for spare, stop, cert in c.fragile_connections:
+            name = graph.stops[stop].name if stop in graph.stops else stop
+            tight += f"; FRAGILE change {spare // 60}m{spare % 60:02d}s spare at {name} ({cert})"
         lines.append(
             f"    {t}: arrive {format_clock_hhmm(c.arrive_sec)} ({c.extra_time_sec // 60:+d} min vs "
             f"{format_clock_hhmm(c.baseline_arrive_sec)}), {_money(c.fare_pence)} vs {_money(c.baseline_fare_pence)} "

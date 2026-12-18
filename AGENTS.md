@@ -40,3 +40,12 @@ When operating in this repository, adhere strictly to the following rules:
 - **No silent defaults in ingestion.** A source row that cannot be applied is counted in `graph.ingestion_exceptions` with a reason. It must never become a default edge. Prohibitions are applied before anything else.
 - **Say what was searched.** Use the explicit statuses (`constraint_conflict_proven` only with an exact proof, `no_plan_found` otherwise) and fill `coverage` honestly. Never relax a companion requirement automatically.
 - **Compare people fairly.** Savings are measured against the cheapest tied earliest journey and are withheld when a tied journey or either side is unpriced. A missing price is never zero.
+
+## 6. Integrity Closure Rules (from engineering assignment 2.1)
+
+- Read [`docs/engineering/04-integrity-closure.md`](docs/engineering/04-integrity-closure.md) alongside the Engineering 2 report.
+- **One source for changes.** Search, profiles and replay take the changes available at a stop from `TimetableGraph.transfer_options`. Never synthesise a transfer or default buffer anywhere else.
+- **Sharing has one written definition** (`recommendations.SHARING_DEFINITION`), implemented independently in `extract_shared_intervals_and_events` and `validation.derive_sharing`. Change both together; replay requires an exact match.
+- **Future only.** `IndividualJourney.ride_atoms` starts at readiness. Never count movement before the request towards shared time, companion requirements or comparisons. A request with someone aboard has one request moment.
+- **Every derived claim is replay-checked.** A new field in `PersonComparison`, a plan or an explanation must either be verified by `replay_plan` or be documented as unverified.
+- **Mutation-check new rules.** Add each new integrity rule to `experiments/07_integrity_closure/mutations.py` and make sure a test fails when it is disabled.

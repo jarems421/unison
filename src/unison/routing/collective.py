@@ -43,6 +43,7 @@ from unison.recommendations import (
     categorise_collective_plans,
     extract_shared_intervals_and_events,
     filter_pareto_plans,
+    fragile_warnings,
     pessimistic_fares,
 )
 from unison.routing.exact import (
@@ -60,7 +61,7 @@ from unison.routing.exact import (
 )
 from unison.routing.individual import CompiledTimetableIndex, find_individual_journeys
 from unison.routing.split_tree import SplitTreeSolver
-from unison.validation import replay_journey, replay_plan, revisits_station
+from unison.validation import PlanReplay, replay_journey, replay_plan, revisits_station
 
 MAX_PARTY = 12
 MENU_LIMIT = 24
@@ -101,6 +102,16 @@ def _validate_request(
     for t in travellers:
         if not t.destinations:
             return f"{t.traveller_id} has no destination stops"
+    # Shared time is counted from each person's readiness, so a request with someone already
+    # aboard needs one request moment that nobody is ready before; otherwise the same movement
+    # would be clipped differently for different riders.
+    moments = {t.ready_time_sec for t in travellers if t.onboard is not None}
+    if len(moments) > 1:
+        return "travellers already aboard must share one request time"
+    if moments:
+        early = [t.traveller_id for t in travellers if t.ready_time_sec < min(moments)]
+        if early:
+            return f"{', '.join(early)} would be ready before the request time of those already aboard"
     for c in constraints:
         if len(set(c.traveller_ids)) < 2 or not set(c.traveller_ids) <= set(ids):
             return f"companion requirement {c.traveller_ids} names unknown or too few travellers"
@@ -116,6 +127,34 @@ def _priced(graph: TimetableGraph, j: IndividualJourney, req: TravellerRequest) 
     else:
         fare = evaluate_journey_fare(graph, j, req)
     return replace(j, fare=fare)
+
+
+def _ride_signature(j: IndividualJourney) -> tuple:
+    return tuple((s.trip_id, s.from_seq, s.to_seq) for s in j.steps if isinstance(s, RideLeg)), j.arrival_sec
+
+
+def _unique(journeys: list[IndividualJourney]) -> list[IndividualJourney]:
+    seen: dict[tuple, IndividualJourney] = {}
+    for j in journeys:
+        seen.setdefault(_ride_signature(j), j)
+    return list(seen.values())
+
+
+def _comparator(
+    ties: list[IndividualJourney], req: TravellerRequest
+) -> tuple[IndividualJourney, tuple[int, ...], int]:
+    """The individual comparator among tied earliest journeys, their known fares and how many
+    are unpriced. A tie without a price could be the cheapest, so the most practical tie is
+    shown and savings are withheld rather than compared with an expensive tie."""
+    fares = [j.fare.amount_pence for j in ties if j.fare and j.fare.amount_pence is not None]
+    unpriced = len(ties) - len(fares) if req.onboard is None else 0
+    practical = (lambda j: (j.vehicle_changes, j.walking_sec, -j.leave_origin_sec))
+    if unpriced or not fares:
+        best = min(ties, key=practical)
+    else:
+        best = min((j for j in ties if j.fare and j.fare.amount_pence is not None),
+                   key=lambda j: (j.fare.amount_pence, *practical(j)))
+    return best, tuple(sorted(set(fares))), unpriced
 
 
 def _split_tree_eligible(travellers: tuple[TravellerRequest, ...]) -> bool:
@@ -191,9 +230,10 @@ def _combine_layers_dp(
     objective: str,
 ) -> tuple[dict[str, IndividualJourney] | None, bool]:
     """Occupancy DP over layers; a layer is one traveller or a locked group of travellers
-    whose options already satisfy their companion requirements. Occupancy per shared
-    movement is capped at 2 (0, 1, >=2), which counts accompanied passenger-seconds exactly
-    (research 06). Returns the best assignment for `objective` and whether the beam truncated.
+    whose options already satisfy their companion requirements. Occupancy per movement
+    shared across layers is capped at 2 (0, 1, >=2), which counts accompanied
+    passenger-seconds exactly (research 06); sharing within one layer is counted directly.
+    Returns the best assignment for `objective` and whether the beam truncated.
     """
     holders: dict[tuple[str, int], set[int]] = {}
     dur: dict[tuple[str, int], int] = {}
@@ -224,6 +264,11 @@ def _combine_layers_dp(
                     for _ in range(n):
                         inc += (0, 2 * dur[universe[a]], dur[universe[a]])[min(o, 2)]
                         o += 1
+                # Movements no other layer can use still count when members of this (locked)
+                # layer share them: n >= 2 riders contribute n x duration.
+                local = Counter((a.trip_id, a.from_seq) for j in combo for a in j.ride_atoms
+                                if (a.trip_id, a.from_seq) not in idx_of)
+                inc += sum(dur[k] * n for k, n in local.items() if n >= 2)
                 delay = sum(max(0, j.arrival_sec - baselines[t].arrival_sec) for t, j in zip(members, combo))
                 fare = sum(
                     (j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
@@ -315,6 +360,7 @@ def plan_collective_journey(
     baselines: dict[str, IndividualJourney] = {}
     tie_fares: dict[str, tuple[int, ...]] = {}
     ties_unpriced: dict[str, int] = {}
+    tie_pool: dict[str, list[IndividualJourney]] = {}
     class_journeys: dict[str, dict[str, IndividualJourney]] = {}
     for req in travellers:
         starts, why = _start_states(index, req)
@@ -344,17 +390,9 @@ def plan_collective_journey(
                     classes[name] = _priced(graph, res.journey, req)
                     if res.arrival_sec == b.earliest_arrival:
                         options.append(res.journey)
-        priced = [_priced(graph, j, req) for j in options]
-        fares = [j.fare.amount_pence for j in priced if j.fare and j.fare.amount_pence is not None]
-        tie_fares[req.traveller_id] = tuple(sorted(set(fares)))
-        ties_unpriced[req.traveller_id] = len(priced) - len(fares) if req.onboard is None else 0
-        practical = (lambda j: (j.vehicle_changes, j.walking_sec, -j.leave_origin_sec))
-        if ties_unpriced[req.traveller_id]:
-            # A tie without a price could be the cheapest, so show the most practical tie and
-            # withhold savings for this traveller rather than compare with an expensive tie.
-            baselines[req.traveller_id] = min(priced, key=practical)
-        else:
-            baselines[req.traveller_id] = min(priced, key=lambda j: (j.fare.amount_pence, *practical(j)))
+        tie_pool[req.traveller_id] = _unique([_priced(graph, j, req) for j in options])
+        baselines[req.traveller_id], tie_fares[req.traveller_id], ties_unpriced[req.traveller_id] = (
+            _comparator(tie_pool[req.traveller_id], req))
         class_journeys[req.traveller_id] = classes
     deadlines = {t: b.deadline for t, b in bounds.items()}
 
@@ -373,6 +411,11 @@ def plan_collective_journey(
                        categories=("Fastest", "Balanced"),
                        explanation="Earliest arrival; cheapest of the tied earliest journeys found.")
         plan = replace(plan, comparison=compare_plan(plan, {req.traveller_id: rep}, tie_fares, ties_unpriced))
+        check = replay_plan(graph, req_by_id, plan, (), deadlines, index.default_same_stop_transfer_sec)
+        if not check.ok:
+            return _result("search_error", graph, conflicts=tuple(check.reasons[:5]))
+        if fragile_warnings(plan):
+            plan = replace(plan, explanation=f"{plan.explanation} [{'; '.join(fragile_warnings(plan))}]")
         return _result("ok", graph, baselines=baselines, recommended_by_category={"Balanced": plan, "Fastest": plan},
                        alternatives=(plan,), fallback_separate=baselines,
                        coverage={"search": "exact earliest arrival", "complete": True,
@@ -498,15 +541,7 @@ def plan_collective_journey(
                 )
                 prev = merged.get(sig)
                 if prev is None or j.leave_origin_sec > prev.leave_origin_sec:
-                    priced = IndividualJourney(
-                        traveller_id=j.traveller_id,
-                        ready_time_sec=j.ready_time_sec,
-                        leave_origin_sec=j.leave_origin_sec,
-                        arrival_sec=j.arrival_sec,
-                        steps=j.steps,
-                        fare=evaluate_journey_fare(graph, j, req),
-                    )
-                    merged[sig] = priced
+                    merged[sig] = _priced(graph, j, req)
 
             menu_list = sorted(
                 merged.values(),
@@ -635,15 +670,44 @@ def plan_collective_journey(
     diagnostics["dropped_backtracking_plans"] = before - len(candidate_plans)
 
     # Stage 4: independent replay gate
-    valid: list[CollectivePlan] = []
+    replayed: list[tuple[CollectivePlan, PlanReplay]] = []
     rejected: Counter[str] = Counter()
     for p in candidate_plans:
         rep = replay_plan(graph, req_by_id, p, companion_constraints, deadlines,
                           index.default_same_stop_transfer_sec)
         if rep.ok:
-            valid.append(replace(p, comparison=compare_plan(p, rep.members, tie_fares, ties_unpriced)))
+            replayed.append((p, rep))
         else:
             rejected[rep.reasons[0].split(": ", 1)[-1][:80]] += 1
+
+    # A journey the group search found that reaches someone's earliest arrival is one of their
+    # tied individual options too, so it joins the comparator pool before any saving is
+    # stated. Each such journey has just passed replay as a plan member. Plans share the
+    # `baselines` dict, so a changed comparator is seen by every plan.
+    cheaper_solo: dict[str, tuple[int, int]] = {}
+    for t, req in req_by_id.items():
+        if req.onboard is not None:
+            continue
+        found = [p.journeys[t] for p, _ in replayed]
+        tie_pool[t] = _unique(tie_pool[t] + [j for j in found if j.arrival_sec == bounds[t].earliest_arrival])
+        baselines[t], tie_fares[t], ties_unpriced[t] = _comparator(tie_pool[t], req)
+        base_fare = baselines[t].fare.amount_pence if baselines[t].fare else None
+        priced_found = [j for j in found if j.fare and j.fare.amount_pence is not None]
+        if base_fare is not None and priced_found:
+            cheap = min(priced_found, key=lambda j: (j.fare.amount_pence, j.arrival_sec))
+            if cheap.fare.amount_pence < base_fare:  # type: ignore[union-attr]
+                cheaper_solo[t] = (cheap.fare.amount_pence, cheap.arrival_sec)  # type: ignore[union-attr]
+    # The comparison is built from replay results, then replayed too, so every number a person
+    # is shown has been checked against the timetable and the plan's own data.
+    valid: list[CollectivePlan] = []
+    for p, rep in replayed:
+        p = replace(p, comparison=compare_plan(p, rep.members, tie_fares, ties_unpriced, cheaper_solo))
+        check = replay_plan(graph, req_by_id, p, companion_constraints, deadlines,
+                            index.default_same_stop_transfer_sec)
+        if check.ok:
+            valid.append(p)
+        else:
+            rejected[check.reasons[0].split(": ", 1)[-1][:80]] += 1
     diagnostics["replay_checked"] = len(candidate_plans)
     diagnostics["replay_rejected"] = sum(rejected.values())
     for reason, n in rejected.most_common(3):
@@ -678,11 +742,13 @@ def plan_collective_journey(
             "to relax the requirements.",), **common)
 
     frontier = filter_pareto_plans(valid)
-    by_category, ranked_shared = categorise_collective_plans(frontier, require_useful=not companion_constraints)
+    worst = pessimistic_fares(frontier)  # one imputation for ranking, the fallback and explanations
+    by_category, ranked_shared = categorise_collective_plans(frontier, require_useful=not companion_constraints,
+                                                             pessimistic_fare=worst)
     if not by_category and companion_constraints:
-        return _result("no_plan_found", graph, conflicts=("No acceptable plan was found.",),
+        return _result("no_plan_found", graph, conflicts=("No acceptable plan was found among the searched "
+                                                          "candidates.",),
                        frontier=tuple(frontier), **common)
-    worst = pessimistic_fares([p for p in frontier])
     not_worth_it = (
         not companion_constraints and bool(by_category) and balanced_score(by_category["Balanced"], worst) <= 0
     )
@@ -691,10 +757,15 @@ def plan_collective_journey(
             diagnostics["best_balanced_score"] = round(balanced_score(by_category["Balanced"], worst), 1)
         return _result("no_worthwhile_shared_route", graph, alternatives=ranked_shared if not_worth_it else (),
                        frontier=tuple(frontier), conflicts=((
-                           "Shared options exist but each costs more than it gives under the provisional Balanced "
-                           "rule; fastest separate journeys returned (shared options listed as alternatives)."
+                           "Every shared option found costs more than it gives under the provisional Balanced "
+                           "rule; fastest separate journeys returned (shared options listed as alternatives). "
+                           "The search is not exhaustive over fares, so a worthwhile option may exist."
                        ) if not_worth_it else (
-                           "No shared riding of at least 5 continuous minutes exists within the detour allowances; "
-                           "fastest separate journeys returned."),), **common)
+                           "No shared riding of at least 5 continuous minutes was found among the searched plans "
+                           "within the detour allowances; fastest separate journeys returned. "
+                           + ("The split-tree search maximises time together exactly for one-origin groups, but "
+                              "continuity and the no-doubling-back rule are not search objectives."
+                              if split_tree_ok else "The searched candidates are bounded, so such riding may exist.")
+                       ),), **common)
     return _result("ok", graph, recommended_by_category=by_category, alternatives=ranked_shared,
                    frontier=tuple(frontier), **common)

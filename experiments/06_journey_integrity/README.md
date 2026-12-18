@@ -2,6 +2,8 @@
 
 18 December 2026 · [Script](run_traces.py) · [Results](results/traces.json) · [Engineering 2 report](../../docs/engineering/03-journey-integrity.md)
 
+> **Engineering 2.1 note.** The script's replay call originally omitted companion requirements and detour deadlines, so it could not catch a lock or deadline breach in a category winner. It now passes both. The saved results below come from the original call; [Experiment 07](../07_integrity_closure/README.md) reran everything with the corrected call and found no changes. "All statuses and Balanced plans are unchanged" covers Balanced only. S1 Cheapest did change (see the [Engineering 2 report](../../docs/engineering/03-journey-integrity.md)).
+
 ## Question
 
 After the Engineering 2 fixes (rail links, replay gate, comparator, fare-class candidates, lock-preserving combination), do the London results still hold? Is every recommended journey followable, and what changes in what each traveller is told?

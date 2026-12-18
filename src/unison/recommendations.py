@@ -15,184 +15,116 @@ from unison.models import (
 )
 
 
+SHARING_DEFINITION = """\
+Movement: one dated trip between two consecutive calls, identified by (trip_id, from_seq);
+a ride already in progress counts from the request time.
+Shared interval: a maximal run of consecutive movements on one trip (each starting at the
+call where the previous ended) ridden by the same set of two or more travellers.
+Events, per trip, from the riders of consecutive movements m -> n:
+  join      riders of n include some of m and some newcomers (n shared): at n's first call
+  split     riders of m (shared) include some who stay for n and some who leave: at m's last call
+At the end of a shared movement after which nobody of its riders stays on the trip, the riders
+part (an event) unless each one's next movement is the same (still together) or none of them
+has a next movement and they finish at the same stop:
+  handover  if one of them finishes there and another goes on
+  split     otherwise (staying_aboard empty)
+"""
+
+
 def extract_shared_intervals_and_events(
     graph: TimetableGraph,
     journeys: dict[str, IndividualJourney],
 ) -> tuple[tuple[SharedRideInterval, ...], tuple[CoordinationEvent, ...]]:
-    """Reconstruct exact physical co-travel intervals and join/split choreography."""
-    # Map each dated physical RideAtom key -> (RideAtom, set of traveller_ids, set of trip_ids)
-    atom_map: dict[tuple[str, int, int], tuple[RideAtom, set[str], set[str]]] = {}
-    for tid, j in journeys.items():
-        for atom in j.ride_atoms:
-            key = (atom.physical_run_id, atom.departure_sec, atom.arrival_sec)
-            if key not in atom_map:
-                atom_map[key] = (atom, {tid}, {atom.trip_id})
-            else:
-                atom_map[key][1].add(tid)
-                atom_map[key][2].add(atom.trip_id)
+    """Shared intervals and join/split events, following SHARING_DEFINITION exactly.
 
-    # Group chronologically by physical_run_id
-    by_run: dict[str, list[tuple[RideAtom, tuple[str, ...], set[str]]]] = {}
-    for (phys_id, _, _), (atom, riders, tids) in sorted(
-        atom_map.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])
-    ):
-        by_run.setdefault(phys_id, []).append((atom, tuple(sorted(riders)), tids))
+    The independent replay (`validation.replay_plan`) derives the same structure from the
+    timetable and requires an exact match, so this function and that check must both follow
+    the definition above.
+    """
+    movement: dict[tuple[str, int], RideAtom] = {}
+    riders: dict[tuple[str, int], set[str]] = {}
+    sequence: dict[str, list[tuple[str, int]]] = {}
+    for tid, j in journeys.items():
+        sequence[tid] = []
+        for a in j.ride_atoms:
+            key = (a.trip_id, a.from_seq)
+            movement.setdefault(key, a)
+            riders.setdefault(key, set()).add(tid)
+            sequence[tid].append(key)
+    next_of = {(t, k): (seq[i + 1] if i + 1 < len(seq) else None)
+               for t, seq in sequence.items() for i, k in enumerate(seq)}
+    final_stop = {t: (journeys[t].ride_atoms[-1].to_stop_id if journeys[t].ride_atoms else None) for t in journeys}
+
+    by_trip: dict[str, list[tuple[str, int]]] = {}
+    for key in sorted(movement, key=lambda k: (k[0], k[1])):
+        by_trip.setdefault(key[0], []).append(key)
 
     intervals: list[SharedRideInterval] = []
     events: list[CoordinationEvent] = []
 
-    for phys_id, seq in by_run.items():
-        # Merge contiguous atoms on the same physical run with identical >=2 rider set
-        cur_riders: tuple[str, ...] | None = None
-        cur_atoms: list[RideAtom] = []
-        cur_tids: set[str] = set()
+    def follows(prev: tuple[str, int], cur: tuple[str, int]) -> bool:
+        return movement[prev].to_seq == movement[cur].from_seq
 
-        for idx, (atom, riders, tids) in enumerate(seq):
-            prev_riders = set(seq[idx - 1][1]) if idx > 0 else set()
-            now_riders = set(riders)
+    def label(stop: str) -> str:
+        return graph.stop_label(stop)
 
-            # Detect mid-run Join event (someone already aboard, new companion(s) board at atom.from_stop_id)
-            already = prev_riders & now_riders
-            newly_joined = now_riders - prev_riders
-            if already and newly_joined and len(now_riders) >= 2:
-                events.append(
-                    CoordinationEvent(
-                        kind="join",
-                        stop_id=atom.from_stop_id,
-                        time_sec=atom.departure_sec,
-                        staying_aboard=tuple(sorted(already)),
-                        joining_or_alighting=tuple(sorted(newly_joined)),
-                        physical_run_id=phys_id,
-                        description=(
-                            f"{', '.join(sorted(newly_joined))} board(s) {atom.line_name} at "
-                            f"{graph.stop_label(atom.from_stop_id)} to join {', '.join(sorted(already))} already aboard."
-                        ),
-                    )
-                )
+    for trip_id, keys in by_trip.items():
+        run: list[tuple[str, int]] = []
 
-            # Detect Split event at atom.from_stop_id (previous atom had >=2 together, some left, >=1 continues)
-            if idx > 0 and len(prev_riders) >= 2:
-                alighted = prev_riders - now_riders
-                continuing = prev_riders & now_riders
-                if alighted and continuing:
-                    prev_atom = seq[idx - 1][0]
-                    events.append(
-                        CoordinationEvent(
-                            kind="split",
-                            stop_id=prev_atom.to_stop_id,
-                            time_sec=prev_atom.arrival_sec,
-                            staying_aboard=tuple(sorted(continuing)),
-                            joining_or_alighting=tuple(sorted(alighted)),
-                            physical_run_id=phys_id,
-                            description=(
-                                f"At {graph.stop_label(prev_atom.to_stop_id)}: "
-                                f"{', '.join(sorted(alighted))} alight(s); "
-                                f"{', '.join(sorted(continuing))} stay(s) seated on {prev_atom.line_name}."
-                            ),
-                        )
-                    )
+        def close_run() -> None:
+            if not run:
+                return
+            first, last = movement[run[0]], movement[run[-1]]
+            intervals.append(SharedRideInterval(
+                travellers=tuple(sorted(riders[run[0]])), physical_run_id=trip_id, trip_ids=(trip_id,),
+                line_name=first.line_name, mode=first.mode, board_stop_id=first.from_stop_id,
+                alight_stop_id=last.to_stop_id, departure_sec=first.departure_sec, arrival_sec=last.arrival_sec,
+                moving_seconds=sum(movement[k].duration_sec for k in run)))
 
-            if len(riders) >= 2:
-                if (
-                    cur_riders == riders
-                    and cur_atoms
-                    and cur_atoms[-1].to_stop_id == atom.from_stop_id
-                ):
-                    cur_atoms.append(atom)
-                    cur_tids |= tids
-                else:
-                    if cur_riders and cur_atoms:
-                        intervals.append(
-                            SharedRideInterval(
-                                travellers=cur_riders,
-                                physical_run_id=phys_id,
-                                trip_ids=tuple(sorted(cur_tids)),
-                                line_name=cur_atoms[0].line_name,
-                                mode=cur_atoms[0].mode,
-                                board_stop_id=cur_atoms[0].from_stop_id,
-                                alight_stop_id=cur_atoms[-1].to_stop_id,
-                                departure_sec=cur_atoms[0].departure_sec,
-                                arrival_sec=cur_atoms[-1].arrival_sec,
-                                moving_seconds=sum(a.duration_sec for a in cur_atoms),
-                            )
-                        )
-                    cur_riders = riders
-                    cur_atoms = [atom]
-                    cur_tids = set(tids)
+        for i, key in enumerate(keys):
+            a, here = movement[key], riders[key]
+            prev = keys[i - 1] if i and follows(keys[i - 1], key) else None
+            nxt = keys[i + 1] if i + 1 < len(keys) and follows(key, keys[i + 1]) else None
+            before = riders[prev] if prev else set()
+            after = riders[nxt] if nxt else set()
+
+            if len(here) >= 2 and run and riders[run[-1]] == here and prev == run[-1]:
+                run.append(key)
             else:
-                if cur_riders and cur_atoms:
-                    intervals.append(
-                        SharedRideInterval(
-                            travellers=cur_riders,
-                            physical_run_id=phys_id,
-                            trip_ids=tuple(sorted(cur_tids)),
-                            line_name=cur_atoms[0].line_name,
-                            mode=cur_atoms[0].mode,
-                            board_stop_id=cur_atoms[0].from_stop_id,
-                            alight_stop_id=cur_atoms[-1].to_stop_id,
-                            departure_sec=cur_atoms[0].departure_sec,
-                            arrival_sec=cur_atoms[-1].arrival_sec,
-                            moving_seconds=sum(a.duration_sec for a in cur_atoms),
-                        )
-                    )
-                    cur_riders = None
-                    cur_atoms = []
-                    cur_tids = set()
+                close_run()
+                run = [key] if len(here) >= 2 else []
 
-        if cur_riders and cur_atoms:
-            intervals.append(
-                SharedRideInterval(
-                    travellers=cur_riders,
-                    physical_run_id=phys_id,
-                    trip_ids=tuple(sorted(cur_tids)),
-                    line_name=cur_atoms[0].line_name,
-                    mode=cur_atoms[0].mode,
-                    board_stop_id=cur_atoms[0].from_stop_id,
-                    alight_stop_id=cur_atoms[-1].to_stop_id,
-                    departure_sec=cur_atoms[0].departure_sec,
-                    arrival_sec=cur_atoms[-1].arrival_sec,
-                    moving_seconds=sum(a.duration_sec for a in cur_atoms),
-                )
-            )
-            # Only emit a split/handover event if cur_riders DO NOT all board the exact same next vehicle run together!
-            end_stop = cur_atoms[-1].to_stop_id
-            end_t = cur_atoms[-1].arrival_sec
-            next_run_by_rider: dict[str, str | None] = {}
-            for tid in cur_riders:
-                later_atoms = [
-                    a for a in journeys[tid].ride_atoms
-                    if a.departure_sec >= end_t and a.physical_run_id != phys_id
-                ]
-                next_run_by_rider[tid] = later_atoms[0].physical_run_id if later_atoms else None
-
-            distinct_next = set(next_run_by_rider.values())
-            if len(distinct_next) > 1 or (
-                distinct_next == {None}
-                and len({journeys[t].steps[-1].to_stop_id for t in cur_riders if journeys[t].steps}) > 1
-            ):
-                continuing_elsewhere = [t for t, nr in next_run_by_rider.items() if nr is not None]
-                finishing_here = [t for t, nr in next_run_by_rider.items() if nr is None]
-                events.append(
-                    CoordinationEvent(
-                        kind="handover" if finishing_here else "split",
-                        stop_id=end_stop,
-                        time_sec=end_t,
-                        staying_aboard=(),
-                        joining_or_alighting=cur_riders,
-                        physical_run_id=phys_id,
-                        description=(
-                            f"At {graph.stop_label(end_stop)}: {', '.join(cur_riders)} alight together from {cur_atoms[0].line_name}"
-                            + (
-                                f" ({', '.join(finishing_here)} at destination; {', '.join(continuing_elsewhere)} continue onward)."
-                                if finishing_here and continuing_elsewhere
-                                else " and transfer to separate onward services."
-                            )
-                        ),
-                    )
-                )
+            if len(here) >= 2 and before & here and here - before:
+                stay, new = sorted(before & here), sorted(here - before)
+                events.append(CoordinationEvent(
+                    "join", a.from_stop_id, a.departure_sec, tuple(stay), tuple(new), trip_id,
+                    f"{', '.join(new)} board(s) {a.line_name} at {label(a.from_stop_id)} to join "
+                    f"{', '.join(stay)} already aboard."))
+            if len(here) >= 2:
+                stay, leave = sorted(here & after), sorted(here - after)
+                if stay and leave:
+                    events.append(CoordinationEvent(
+                        "split", a.to_stop_id, a.arrival_sec, tuple(stay), tuple(leave), trip_id,
+                        f"At {label(a.to_stop_id)}: {', '.join(leave)} alight(s); "
+                        f"{', '.join(stay)} stay(s) seated on {a.line_name}."))
+                elif not stay:
+                    group = sorted(here)
+                    onward = {next_of[(t, key)] for t in group}
+                    together = len(onward) == 1 and (
+                        None not in onward or len({final_stop[t] for t in group}) == 1)
+                    if not together:
+                        finishing = [t for t in group if next_of[(t, key)] is None]
+                        going = [t for t in group if next_of[(t, key)] is not None]
+                        kind = "handover" if finishing and going else "split"
+                        tail = (f" ({', '.join(finishing)} at destination; {', '.join(going)} continue onward)."
+                                if finishing and going else " and go separate ways.")
+                        events.append(CoordinationEvent(
+                            kind, a.to_stop_id, a.arrival_sec, (), tuple(group), trip_id,
+                            f"At {label(a.to_stop_id)}: {', '.join(group)} alight together from {a.line_name}{tail}"))
+        close_run()
 
     intervals.sort(key=lambda iv: (iv.departure_sec, iv.arrival_sec, iv.physical_run_id))
-    events.sort(key=lambda ev: (ev.time_sec, ev.stop_id))
+    events.sort(key=lambda ev: (ev.time_sec, ev.stop_id, ev.kind))
     return tuple(intervals), tuple(events)
 
 
@@ -353,20 +285,29 @@ CATEGORY_NOTES = {
 }
 
 
+def fragile_warnings(plan: CollectivePlan) -> list[str]:
+    """Every fragile change in the plan's comparison, not just each person's tightest."""
+    return [f"{t} has {spare}s spare at {stop} ({cert} time)"
+            for t, c in sorted(plan.comparison.items()) for spare, stop, cert in c.fragile_connections]
+
+
 def categorise_collective_plans(
     frontier: list[CollectivePlan],
     require_useful: bool = True,
+    pessimistic_fare: dict[str, int] | None = None,
 ) -> tuple[dict[str, CollectivePlan], tuple[CollectivePlan, ...]]:
     """Assign `Balanced`, `Fastest`, `Cheapest`, and `Maximum Time Together` views (`OPT-09`).
 
     `require_useful=False` is used when strict companion requirements already define which
     plans are acceptable: a lock satisfied by a short shared ride must not be dropped by
     the 5-minute usefulness threshold and silently replaced with separate travel.
+    `pessimistic_fare` should be the map the caller uses for its own Balanced decisions
+    (defaults to the frontier's), so ranking and the not-worthwhile fallback agree.
     """
     shared_plans = [p for p in frontier if is_useful_shared_plan(p)] if require_useful else list(frontier)
     if not shared_plans:
         return {}, tuple(frontier)
-    worst_known = pessimistic_fares(shared_plans)
+    worst_known = pessimistic_fare if pessimistic_fare is not None else pessimistic_fares(list(frontier))
 
     def balanced_key(p: CollectivePlan) -> tuple[float, int, int]:
         return _balanced_utility(p, worst_known)
@@ -436,10 +377,7 @@ def categorise_collective_plans(
         warnings = []
         if any(j.has_uncertain_transfer for j in p.journeys.values()):
             warnings.append("contains an unmeasured street/rail walk")
-        for t, c in sorted(p.comparison.items()):
-            if c.fragile and c.tightest_connection is not None:
-                spare, stop, cert = c.tightest_connection
-                warnings.append(f"{t} has {spare}s spare at {stop} ({cert} time)")
+        warnings += fragile_warnings(p)
         warn_txt = f" [{'; '.join(warnings)}]" if warnings else ""
         updated = replace(
             p,

@@ -278,7 +278,10 @@ def forward_earliest(
     # Back-pointers: stop -> ("start", ReadyAt) | ("alight", trip, alight_call, edge_to, edge_min, edge_walk)
     stop_bp: dict[int, tuple] = {}
     boarded_call: dict[int, int] = {}
-    # trip -> ("board", from_stop) | ("start", Aboard) | ("inseat", prev_trip)
+    # trip -> ("board", from_stop) | ("start", state) | ("inseat", prev_trip, prev_call, prev_boarding)
+    # Back-pointers that leave a trip capture its boarding (call, trip_bp) at that moment, so a
+    # later re-boarding of the same trip (possible under a fare-class mask) cannot rewrite how an
+    # earlier ride on it was reached.
     trip_bp: dict[int, tuple] = {}
     egress = {ct.stop_idx[s]: w for s, w in dest_egress.items() if s in ct.stop_idx}
 
@@ -294,22 +297,23 @@ def forward_earliest(
     def arrive_on_trip(ti: int, call_idx: int, a: int, v: int, can_alight: bool) -> None:
         """Aboard trip ti arriving at call_idx (stop v) at time a."""
         nonlocal best_arr, best_end
+        boarding = (boarded_call[ti], trip_bp[ti])
         for nti, k in ct.links.get((ti, call_idx), ()):
             if k < boarded_call.get(nti, INF):
                 boarded_call[nti] = k
-                trip_bp[nti] = ("inseat", ti, call_idx)
+                trip_bp[nti] = ("inseat", ti, call_idx, boarding)
         if not can_alight:
             return
         if v in egress and a + egress[v] < best_arr:
             best_arr = a + egress[v]
-            best_end = ("alight", ti, call_idx, v, None)
+            best_end = ("alight", ti, call_idx, v, None, boarding)
         for w, m, wk in ct.out_edges[v]:
             if w != v and w in egress and a + wk + egress[w] < best_arr:
                 best_arr = a + wk + egress[w]
-                best_end = ("alight", ti, call_idx, v, (w, m, wk))
+                best_end = ("alight", ti, call_idx, v, (w, m, wk), boarding)
             if a + m < ready[w]:
                 ready[w] = a + m
-                stop_bp[w] = ("alight", ti, call_idx, w, m, wk)
+                stop_bp[w] = ("alight", ti, call_idx, w, m, wk, boarding)
 
     for st in starts:
         if isinstance(st, ReadyAt):
@@ -360,6 +364,11 @@ def forward_earliest(
         if d > upper or (scan_until_sec is None and d >= best_arr):
             break
         if mask is not None and not mask[pos]:
+            # An excluded movement cannot be ridden through: anyone aboard this trip before it
+            # loses the trip (they may board again after it from a stop they reach legally).
+            if boarded_call.get(trip[pos], INF) <= call[pos]:
+                del boarded_call[trip[pos]]
+                del trip_bp[trip[pos]]
             continue
         ti = trip[pos]
         ci = call[pos]
@@ -375,7 +384,7 @@ def forward_earliest(
     res = ForwardResult(arrival_sec=best_arr, ready=ready, boarded_call=boarded_call)
     if reconstruct and best_end is not None:
         res.journey = _reconstruct(
-            index, ct, traveller_id, best_end, best_arr, stop_bp, trip_bp, boarded_call,
+            index, ct, traveller_id, best_end, best_arr, stop_bp,
             dest_egress, ready_time_sec if ready_time_sec is not None else start_time_sec,
         )
     return res
@@ -388,8 +397,6 @@ def _reconstruct(
     end: tuple,
     arrival: int,
     stop_bp: dict[int, tuple],
-    trip_bp: dict[int, tuple],
-    boarded_call: dict[int, int],
     dest_egress: dict[str, int],
     ready_time_sec: int,
 ) -> IndividualJourney:
@@ -402,15 +409,15 @@ def _reconstruct(
             return None
         return TransferLeg("egress", ct.stop_ids[stop], "DESTINATION", t, t + w, w, w)
 
-    def ride_chain(ti: int, alight_call: int) -> list[JourneyStep]:
-        """Forward-ordered steps ending aboard trip `ti` arriving at call `alight_call`."""
-        board_call = boarded_call[ti]
-        bp = trip_bp[ti]
+    def ride_chain(ti: int, alight_call: int, boarding: tuple) -> list[JourneyStep]:
+        """Forward-ordered steps ending aboard trip `ti` arriving at call `alight_call`, reached
+        by `boarding` = (board call, trip back-pointer) as captured when the ride ended."""
+        board_call, bp = boarding
         tr = graph.trips[ct.trip_ids[ti]]
         leg = build_ride_leg(graph, tr, board_call, alight_call, bp[0] == "inseat")
         if bp[0] == "inseat":
-            _, prev, prev_call = bp
-            return ride_chain(prev, prev_call) + [leg]
+            _, prev, prev_call, prev_boarding = bp
+            return ride_chain(prev, prev_call, prev_boarding) + [leg]
         if bp[0] == "board":
             return stop_chain(bp[1]) + [leg]
         return [leg]
@@ -430,13 +437,13 @@ def _reconstruct(
             _, al, w, m, wk = bp
             return [TransferLeg("transfer", al.stop_id, ct.stop_ids[w], al.time_sec,
                                 al.time_sec + m, wk, m, *_edge_meta(index, al.stop_id, ct.stop_ids[w]))]
-        _, ti, alight_call, w, m, wk = bp
+        _, ti, alight_call, w, m, wk, boarding = bp
         tr = graph.trips[ct.trip_ids[ti]]
         v_id = tr.calls[alight_call].stop_id
         a = tr.calls[alight_call].arrival_sec
         xfer = TransferLeg("transfer", v_id, ct.stop_ids[w], a, a + m, wk, m,
                            *_edge_meta(index, v_id, ct.stop_ids[w]))
-        return ride_chain(ti, alight_call) + [xfer]
+        return ride_chain(ti, alight_call, boarding) + [xfer]
 
     if end[0] == "alighted":
         _, al, v, edge = end
@@ -457,8 +464,8 @@ def _reconstruct(
         if tail:
             steps.append(tail)
     else:
-        _, ti, alight_call, v, edge = end
-        steps = ride_chain(ti, alight_call)
+        _, ti, alight_call, v, edge, boarding = end
+        steps = ride_chain(ti, alight_call, boarding)
         tr = graph.trips[ct.trip_ids[ti]]
         a = tr.calls[alight_call].arrival_sec
         if edge is None:
