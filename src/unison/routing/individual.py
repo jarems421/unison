@@ -388,7 +388,7 @@ def find_individual_journeys(
             for edge in index.outgoing_transfers_with_self(acc.stop_id):
                 if edge.to_stop_id == acc.stop_id:
                     continue
-                t_xfer = t0 + edge.min_seconds
+                t_xfer = t0 + edge.board_after_sec
                 xfer_step = TransferLeg(
                     kind="access",
                     from_stop_id=acc.stop_id,
@@ -651,7 +651,7 @@ def find_individual_journeys(
                 if updated_ab.changes >= max_changes:
                     continue
 
-                ready_t = conn.arrival_sec + edge.min_seconds
+                ready_t = conn.arrival_sec + edge.board_after_sec
                 xfer_step = TransferLeg(
                     kind="transfer",
                     from_stop_id=conn.to_stop_id,

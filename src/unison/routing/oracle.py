@@ -186,7 +186,7 @@ def enumerate_all_feasible_journeys(
                         from_stop_id=c_now.stop_id,
                         to_stop_id=edge.to_stop_id,
                         start_sec=c_now.arrival_sec,
-                        end_sec=c_now.arrival_sec + edge.min_seconds,
+                        end_sec=c_now.arrival_sec + edge.board_after_sec,
                         walk_seconds=edge.walk_seconds,
                         min_required_seconds=edge.min_seconds,
                         provenance=edge.provenance,
@@ -194,7 +194,7 @@ def enumerate_all_feasible_journeys(
                     )
                     explore_from_stop(
                         stop_id=edge.to_stop_id,
-                        ready_sec=c_now.arrival_sec + edge.min_seconds,
+                        ready_sec=c_now.arrival_sec + edge.board_after_sec,
                         leave_sec=leave_sec,
                         changes_used=changes_used + 1,
                         visited_hubs=frozenset(hubs | {dh}),

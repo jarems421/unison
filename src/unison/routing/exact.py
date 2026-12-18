@@ -52,7 +52,7 @@ class CompactTimetable:
     pick: bytearray
     drop: bytearray
     trip_conn_pos: list[array]  # per trip: fwd position of each connection, in call order
-    out_edges: list[tuple[tuple[int, int, int], ...]]  # per stop: (to, min_sec, walk_sec)
+    out_edges: list[tuple[tuple[int, int, int], ...]]  # per stop: (to, board_after_sec, walk_sec)
     # (trip, arrival call index) -> stay-aboard successors as (trip, departure call index)
     links: dict[tuple[int, int], tuple[tuple[int, int], ...]]
     group_of: list[int]  # per stop: station-group id (hub, else parent, else itself)
@@ -98,7 +98,7 @@ class CompactTimetable:
                 v = sidx(e.to_stop_id)
                 while len(out) < len(stop_ids):
                     out.append([])
-                out[u].append((v, e.min_seconds, e.walk_seconds))
+                out[u].append((v, e.board_after_sec, e.walk_seconds))
         while len(out) < len(stop_ids):
             out.append([])
 
@@ -436,12 +436,12 @@ def _reconstruct(
             # an independent replay must see the traveller leave one vehicle before the next.
             _, al, w, m, wk = bp
             return [TransferLeg("transfer", al.stop_id, ct.stop_ids[w], al.time_sec,
-                                al.time_sec + m, wk, m, *_edge_meta(index, al.stop_id, ct.stop_ids[w]))]
+                                al.time_sec + m, wk, *_edge_meta(index, al.stop_id, ct.stop_ids[w]))]
         _, ti, alight_call, w, m, wk, boarding = bp
         tr = graph.trips[ct.trip_ids[ti]]
         v_id = tr.calls[alight_call].stop_id
         a = tr.calls[alight_call].arrival_sec
-        xfer = TransferLeg("transfer", v_id, ct.stop_ids[w], a, a + m, wk, m,
+        xfer = TransferLeg("transfer", v_id, ct.stop_ids[w], a, a + m, wk,
                            *_edge_meta(index, v_id, ct.stop_ids[w]))
         return ride_chain(ti, alight_call, boarding) + [xfer]
 
@@ -453,7 +453,7 @@ def _reconstruct(
         else:
             w, m, wk = edge
             steps.append(TransferLeg("walk", al.stop_id, ct.stop_ids[w], al.time_sec,
-                                     al.time_sec + wk, wk, m, *_edge_meta(index, al.stop_id, ct.stop_ids[w])))
+                                     al.time_sec + wk, wk, *_edge_meta(index, al.stop_id, ct.stop_ids[w])))
             tail = egress_leg(w, al.time_sec + wk)
         if tail:
             steps.append(tail)
@@ -474,7 +474,7 @@ def _reconstruct(
                 steps.append(tail)
         else:
             w, m, wk = edge
-            steps.append(TransferLeg("walk", ct.stop_ids[v], ct.stop_ids[w], a, a + wk, wk, m,
+            steps.append(TransferLeg("walk", ct.stop_ids[v], ct.stop_ids[w], a, a + wk, wk,
                                      *_edge_meta(index, ct.stop_ids[v], ct.stop_ids[w])))
             tail = egress_leg(w, a + wk)
             if tail:
@@ -483,11 +483,12 @@ def _reconstruct(
     return finalise_journey(traveller_id, ready_time_sec, arrival, tuple(steps))
 
 
-def _edge_meta(index: CompiledTimetableIndex, u: str, v: str) -> tuple[str, str]:
+def _edge_meta(index: CompiledTimetableIndex, u: str, v: str) -> tuple[int, str, str]:
+    """(minimum, provenance, certainty) of the graph's u -> v change, as a leg must claim them."""
     for e in index.outgoing_transfers_with_self(u):
         if e.to_stop_id == v:
-            return e.provenance, e.certainty
-    return "street_walk_estimate", "uncertain"
+            return e.min_seconds, e.provenance, e.certainty
+    return 0, "street_walk_estimate", "uncertain"
 
 
 def finalise_journey(
@@ -815,7 +816,7 @@ def _rebuild_rounds(index, ct, traveller_id, rounds, r, end, dest_egress, ready_
         _, r_set, ti, alight_call, m, wk = bp
         call = graph.trips[ct.trip_ids[ti]].calls[alight_call]
         return trip_steps(r_set, ti, alight_call) + [
-            TransferLeg("transfer", call.stop_id, ct.stop_ids[s], call.arrival_sec, call.arrival_sec + m, wk, m,
+            TransferLeg("transfer", call.stop_id, ct.stop_ids[s], call.arrival_sec, call.arrival_sec + m, wk,
                         *_edge_meta(index, call.stop_id, ct.stop_ids[s]))]
 
     ti, alight_call, v, edge = end
@@ -824,7 +825,7 @@ def _rebuild_rounds(index, ct, traveller_id, rounds, r, end, dest_egress, ready_
     stop, t = v, a
     if edge is not None:
         w, m, wk = edge
-        steps.append(TransferLeg("walk", ct.stop_ids[v], ct.stop_ids[w], a, a + wk, wk, m,
+        steps.append(TransferLeg("walk", ct.stop_ids[v], ct.stop_ids[w], a, a + wk, wk,
                                  *_edge_meta(index, ct.stop_ids[v], ct.stop_ids[w])))
         stop, t = w, a + wk
     eg = dest_egress.get(ct.stop_ids[stop], 0)

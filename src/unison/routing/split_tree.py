@@ -405,13 +405,13 @@ class SplitTreeSolver:
                     _, p0, w, m_, wk = L.bp
                     v_id = ct.stop_ids[ct.to[p0]]
                     steps.insert(0, TransferLeg("transfer", v_id, ct.stop_ids[w], ct.arr[p0],
-                                                ct.arr[p0] + m_, wk, m_,
+                                                ct.arr[p0] + m_, wk,
                                                 *_edge_meta(self.index, v_id, ct.stop_ids[w])))
                     return steps
                 _, A_prev, p_prev, w, m_, wk = L.bp
                 v_id = ct.stop_ids[ct.to[p_prev]]
                 steps.insert(0, TransferLeg("transfer", v_id, ct.stop_ids[w], ct.arr[p_prev],
-                                            ct.arr[p_prev] + m_, wk, m_,
+                                            ct.arr[p_prev] + m_, wk,
                                             *_edge_meta(self.index, v_id, ct.stop_ids[w])))
                 A, end_pos = A_prev, p_prev
                 break
