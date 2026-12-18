@@ -1,0 +1,3907 @@
+{
+  "experiment": "07_integrity_closure",
+  "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:a3e3dda2-full-w1020-1440-v7-acc180-stn180-pol:6d7d2d84",
+  "before_graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:a3e3dda2-full-w1020-1440-v6-acc180-stn180-pol:6d7d2d84",
+  "executed_at_utc": "2026-12-18T19:59:56Z",
+  "snapshot": {
+    "in_seat_links": 53,
+    "prohibited_transfers": 0,
+    "ingestion_exceptions": {
+      "gtfs_transfer_not_valid_on_date": 28,
+      "gtfs_transfer_stop_outside_graph": 4475,
+      "in_seat_link_trip_not_in_graph": 3097
+    }
+  },
+  "traces": [
+    {
+      "id": "S1",
+      "planner_seconds": 10.18,
+      "after": {
+        "status": "ok",
+        "conflicts": [],
+        "coverage_limits": [
+          "Split-tree search is exact for one-origin plans on each person's arrival and minutes together; fares, changes and walking are not search objectives.",
+          "Travellers may not double back after leaving the group; this conservative rule can remove a valid plan.",
+          "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding and TfL-only journeys for each traveller; fares are estimates."
+        ],
+        "diagnostics": {
+          "split_tree_status": "ok",
+          "split_tree_reconstruction_errors": 0,
+          "split_tree_pareto_outcomes": 6,
+          "split_tree_banned_splits": 2,
+          "split_tree_backtrack_iterations": 3,
+          "dropped_backtracking_plans": 0,
+          "replay_checked": 10,
+          "replay_rejected": 0,
+          "search": "exact_split_tree",
+          "elapsed_ms": 10175.4
+        },
+        "baselines": {
+          "A": {
+            "arrive": "20:15",
+            "fare_pence": 510,
+            "legs": [
+              "Central White City Underground Station 19:32 -> Notting Hill Gate Underground Station 19:38",
+              "Circle Notting Hill Gate Underground Station 19:42 -> Victoria Underground Station 19:51",
+              "Southeastern London Victoria Platform 8 20:03 -> Peckham Rye Platform 4 20:15"
+            ]
+          },
+          "B": {
+            "arrive": "20:12",
+            "fare_pence": 510,
+            "legs": [
+              "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+              "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+              "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+            ]
+          }
+        },
+        "categories": {
+          "Balanced": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 42.0,
+            "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (9m) | Delays vs earliest: A +2m, B +0m | Fare: total \u00a38.20 (estimate) [A has 60s spare at 9400ZZLUBND3 (assumed time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 60s spare at 9100LNDNBDE1 (assumed time)]",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "20:17",
+                "extra_min": 2.0,
+                "fare_pence": 310,
+                "baseline_fare_pence": 510,
+                "saving_pence": 200,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 21.0,
+                "tightest_connection": [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    0,
+                    "9100CNDAW3",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  220,
+                  73800
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+                ]
+              },
+              "B": {
+                "arrive": "20:12",
+                "extra_min": 0.0,
+                "fare_pence": 510,
+                "baseline_fare_pence": 510,
+                "saving_pence": 0,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 21.0,
+                "tightest_connection": [
+                  60,
+                  "9100LNDNBDE1",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    60,
+                    "9100LNDNBDE1",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                  "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+                ]
+              }
+            }
+          },
+          "Fastest": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 24.0,
+            "explanation": "Shared: A,B on Central (12m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a310.20 (estimate) [contains an unmeasured street/rail walk; A has 0s spare at 9400ZZLUOXC6 (estimated time); A has 82s spare at 9100VICTRIE8 (uncertain time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 60s spare at 9100LNDNBDE1 (assumed time)]",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "20:15",
+                "extra_min": 0.0,
+                "fare_pence": 510,
+                "baseline_fare_pence": 510,
+                "saving_pence": 0,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 12.0,
+                "tightest_connection": [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    0,
+                    "9400ZZLUOXC6",
+                    "estimated"
+                  ],
+                  [
+                    82,
+                    "9100VICTRIE8",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  220,
+                  73800
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Oxford Circus Underground Station 19:46",
+                  "Victoria Oxford Circus Underground Station 19:49 -> Victoria Underground Station 19:52",
+                  "Southeastern London Victoria Platform 8 20:03 -> Peckham Rye Platform 4 20:15"
+                ]
+              },
+              "B": {
+                "arrive": "20:12",
+                "extra_min": 0.0,
+                "fare_pence": 510,
+                "baseline_fare_pence": 510,
+                "saving_pence": 0,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 12.0,
+                "tightest_connection": [
+                  60,
+                  "9100LNDNBDE1",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    60,
+                    "9100LNDNBDE1",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                  "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+                ]
+              }
+            }
+          },
+          "Maximum Time Together": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 62.8,
+            "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (13m); A,B on 199 (6m) | Delays vs earliest: A +16m, B +16m | Fare: total \u00a312.10 (estimate) [contains an unmeasured street/rail walk; A has 60s spare at 9400ZZLUBND3 (assumed time); A has 21s spare at 490000037S (uncertain time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 21s spare at 490000037S (uncertain time)]",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "20:31",
+                "extra_min": 16.0,
+                "fare_pence": 715,
+                "baseline_fare_pence": 510,
+                "saving_pence": -205,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 31.4,
+                "tightest_connection": [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    21,
+                    "490000037S",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  220,
+                  73800
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "199 Canada Water Bus Station 20:06 -> Lower Road / Surrey Quays Stn 20:12",
+                  "Windrush Surrey Quays Platform 2 20:22 -> Peckham Rye Platform 1 20:31"
+                ]
+              },
+              "B": {
+                "arrive": "20:28",
+                "extra_min": 16.9,
+                "fare_pence": 495,
+                "baseline_fare_pence": 510,
+                "saving_pence": 15,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 31.4,
+                "tightest_connection": [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    21,
+                    "490000037S",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "199 Canada Water Bus Station 20:06 -> Deptford High Street 20:24"
+                ]
+              }
+            }
+          },
+          "Cheapest": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 50.0,
+            "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (13m) | Delays vs earliest: A +2m, B +16m | Fare: total \u00a38.05 (estimate) [contains an unmeasured street/rail walk; A has 60s spare at 9400ZZLUBND3 (assumed time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 21s spare at 490000037S (uncertain time)]",
+            "source": "fare_class",
+            "people": {
+              "A": {
+                "arrive": "20:17",
+                "extra_min": 2.0,
+                "fare_pence": 310,
+                "baseline_fare_pence": 510,
+                "saving_pence": 200,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 25.0,
+                "tightest_connection": [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    0,
+                    "9100CNDAW3",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  220,
+                  73800
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+                ]
+              },
+              "B": {
+                "arrive": "20:28",
+                "extra_min": 16.9,
+                "fare_pence": 495,
+                "baseline_fare_pence": 510,
+                "saving_pence": 15,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 25.0,
+                "tightest_connection": [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    21,
+                    "490000037S",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "199 Canada Water Bus Station 20:06 -> Deptford High Street 20:24"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "changes": []
+    },
+    {
+      "id": "S4",
+      "planner_seconds": 3.49,
+      "after": {
+        "status": "ok",
+        "conflicts": [],
+        "coverage_limits": [
+          "Split-tree search is exact for one-origin plans on each person's arrival and minutes together; fares, changes and walking are not search objectives.",
+          "Travellers may not double back after leaving the group; this conservative rule can remove a valid plan.",
+          "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding and TfL-only journeys for each traveller; fares are estimates."
+        ],
+        "diagnostics": {
+          "split_tree_status": "ok",
+          "split_tree_reconstruction_errors": 0,
+          "split_tree_pareto_outcomes": 8,
+          "split_tree_banned_splits": 2,
+          "split_tree_backtrack_iterations": 2,
+          "dropped_backtracking_plans": 0,
+          "replay_checked": 10,
+          "replay_rejected": 0,
+          "search": "exact_split_tree",
+          "elapsed_ms": 3481.7
+        },
+        "baselines": {
+          "A": {
+            "arrive": "19:07",
+            "fare_pence": 590,
+            "legs": [
+              "South Western Railway Clapham Junction Platform 10 18:31 -> London Waterloo Platform 3 18:40",
+              "Jubilee Waterloo Underground Station 18:46 -> London Bridge Underground Station 18:49",
+              "Southern London Bridge Platform 11 18:57 -> Brockley Platform 2 19:07"
+            ]
+          },
+          "B": {
+            "arrive": "19:12",
+            "fare_pence": null,
+            "legs": [
+              "Southern Clapham Junction Platform 15 18:44 -> Forest Hill Platform 1 19:12"
+            ]
+          }
+        },
+        "categories": {
+          "Balanced": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 64.0,
+            "explanation": "Shared: A,B on Windrush (25m); A,B on Windrush (7m) | Delays vs earliest: A +3m, B +3m | Fare: total \u00a34.60 (estimate)",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "19:10",
+                "extra_min": 3.0,
+                "fare_pence": 230,
+                "baseline_fare_pence": 590,
+                "saving_pence": 360,
+                "tied_baseline_fares": [
+                  590,
+                  665
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 32.0,
+                "tightest_connection": [
+                  60,
+                  "9100SURREYQ2",
+                  "published"
+                ],
+                "fragile": false,
+                "fragile_connections": [],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  230,
+                  69000
+                ],
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                  "Windrush Surrey Quays Platform 2 19:01 -> Brockley Platform 2 19:10"
+                ]
+              },
+              "B": {
+                "arrive": "19:15",
+                "extra_min": 3.0,
+                "fare_pence": 230,
+                "baseline_fare_pence": null,
+                "saving_pence": null,
+                "tied_baseline_fares": [
+                  660,
+                  715
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 32.0,
+                "tightest_connection": [
+                  60,
+                  "9100SURREYQ2",
+                  "published"
+                ],
+                "fragile": false,
+                "fragile_connections": [],
+                "tied_baselines_unpriced": 3,
+                "cheaper_solo": null,
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                  "Windrush Surrey Quays Platform 2 19:01 -> Forest Hill Platform 2 19:15"
+                ]
+              }
+            }
+          },
+          "Fastest": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 51.4,
+            "explanation": "Shared: A,B on Windrush (17m); A,B on 436 (4m); A,B on Southern (4m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a313.80 (estimate) [contains an unmeasured street/rail walk; A has 89s spare at 490001233QN (uncertain time); A has 118s spare at 9100NEWXGTE2 (uncertain time); B has 89s spare at 490001233QN (uncertain time); B has 118s spare at 9100NEWXGTE2 (uncertain time)]",
+            "source": "split_tree+fare_class",
+            "people": {
+              "A": {
+                "arrive": "19:07",
+                "extra_min": 0.0,
+                "fare_pence": 665,
+                "baseline_fare_pence": 590,
+                "saving_pence": -75,
+                "tied_baseline_fares": [
+                  590,
+                  665
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 25.7,
+                "tightest_connection": [
+                  89,
+                  "490001233QN",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    89,
+                    "490001233QN",
+                    "uncertain"
+                  ],
+                  [
+                    118,
+                    "9100NEWXGTE2",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  230,
+                  69000
+                ],
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Queens Road Peckham Platform 1 18:47",
+                  "436 Queens Road Peckham Station 18:52 -> New Cross Gate Station 18:57",
+                  "Southern New Cross Gate Platform 2 19:03 -> Brockley Platform 2 19:07"
+                ]
+              },
+              "B": {
+                "arrive": "19:12",
+                "extra_min": 0.0,
+                "fare_pence": 715,
+                "baseline_fare_pence": null,
+                "saving_pence": null,
+                "tied_baseline_fares": [
+                  660,
+                  715
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 25.7,
+                "tightest_connection": [
+                  89,
+                  "490001233QN",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    89,
+                    "490001233QN",
+                    "uncertain"
+                  ],
+                  [
+                    118,
+                    "9100NEWXGTE2",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 3,
+                "cheaper_solo": null,
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Queens Road Peckham Platform 1 18:47",
+                  "436 Queens Road Peckham Station 18:52 -> New Cross Gate Station 18:57",
+                  "Southern New Cross Gate Platform 2 19:03 -> Forest Hill Platform 2 19:12"
+                ]
+              }
+            }
+          },
+          "Maximum Time Together": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 74.2,
+            "explanation": "Shared: A,B on Windrush (13m); A,B on 484 (16m); A,B on P12 (8m) | Delays vs earliest: A +16m, B +9m | Fare: total \u00a38.30 (estimate) [contains an unmeasured street/rail walk; A has 11s spare at 490001083H7 (uncertain time); A has 0s spare at 490008493E1 (estimated time); A has 59s spare at 490004399J (uncertain time); B has 11s spare at 490001083H7 (uncertain time); B has 0s spare at 490008493E1 (estimated time); B has 103s spare at 490004399H (uncertain time)]",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "19:23",
+                "extra_min": 16.9,
+                "fare_pence": 415,
+                "baseline_fare_pence": 590,
+                "saving_pence": 175,
+                "tied_baseline_fares": [
+                  590,
+                  665
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 37.1,
+                "tightest_connection": [
+                  0,
+                  "490008493E1",
+                  "estimated"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    11,
+                    "490001083H7",
+                    "uncertain"
+                  ],
+                  [
+                    0,
+                    "490008493E1",
+                    "estimated"
+                  ],
+                  [
+                    59,
+                    "490004399J",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  230,
+                  69000
+                ],
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Denmark Hill Platform 2 18:43",
+                  "484 Denmark Hill Station 18:46 -> Merttins Road 19:03",
+                  "P12 Merttins Road 19:04 -> Brockley Rise / Chandos 19:12",
+                  "172 Brockley Rise / Chandos 19:14 -> Brockley Station 19:22"
+                ]
+              },
+              "B": {
+                "arrive": "19:21",
+                "extra_min": 9.9,
+                "fare_pence": 415,
+                "baseline_fare_pence": null,
+                "saving_pence": null,
+                "tied_baseline_fares": [
+                  660,
+                  715
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 37.1,
+                "tightest_connection": [
+                  0,
+                  "490008493E1",
+                  "estimated"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    11,
+                    "490001083H7",
+                    "uncertain"
+                  ],
+                  [
+                    0,
+                    "490008493E1",
+                    "estimated"
+                  ],
+                  [
+                    103,
+                    "490004399H",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 3,
+                "cheaper_solo": null,
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Denmark Hill Platform 2 18:43",
+                  "484 Denmark Hill Station 18:46 -> Merttins Road 19:03",
+                  "P12 Merttins Road 19:04 -> Brockley Rise / Chandos 19:12",
+                  "122 Brockley Rise / Chandos 19:15 -> Forest Hill Stn /Devonshire Rd 19:21"
+                ]
+              }
+            }
+          },
+          "Cheapest": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 64.0,
+            "explanation": "Shared: A,B on Windrush (25m); A,B on Windrush (7m) | Delays vs earliest: A +3m, B +3m | Fare: total \u00a34.60 (estimate)",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "19:10",
+                "extra_min": 3.0,
+                "fare_pence": 230,
+                "baseline_fare_pence": 590,
+                "saving_pence": 360,
+                "tied_baseline_fares": [
+                  590,
+                  665
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 32.0,
+                "tightest_connection": [
+                  60,
+                  "9100SURREYQ2",
+                  "published"
+                ],
+                "fragile": false,
+                "fragile_connections": [],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  230,
+                  69000
+                ],
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                  "Windrush Surrey Quays Platform 2 19:01 -> Brockley Platform 2 19:10"
+                ]
+              },
+              "B": {
+                "arrive": "19:15",
+                "extra_min": 3.0,
+                "fare_pence": 230,
+                "baseline_fare_pence": null,
+                "saving_pence": null,
+                "tied_baseline_fares": [
+                  660,
+                  715
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 32.0,
+                "tightest_connection": [
+                  60,
+                  "9100SURREYQ2",
+                  "published"
+                ],
+                "fragile": false,
+                "fragile_connections": [],
+                "tied_baselines_unpriced": 3,
+                "cheaper_solo": null,
+                "legs": [
+                  "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                  "Windrush Surrey Quays Platform 2 19:01 -> Forest Hill Platform 2 19:15"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "changes": []
+    },
+    {
+      "id": "S5",
+      "planner_seconds": 2.18,
+      "after": {
+        "status": "no_worthwhile_shared_route",
+        "conflicts": [
+          "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+        ],
+        "coverage_limits": [
+          "Split-tree search is exact for one-origin plans on each person's arrival and minutes together; fares, changes and walking are not search objectives.",
+          "Travellers may not double back after leaving the group; this conservative rule can remove a valid plan.",
+          "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding and TfL-only journeys for each traveller; fares are estimates."
+        ],
+        "diagnostics": {
+          "split_tree_status": "ok",
+          "split_tree_reconstruction_errors": 0,
+          "split_tree_pareto_outcomes": 3,
+          "split_tree_banned_splits": 23,
+          "split_tree_backtrack_iterations": 6,
+          "dropped_backtracking_plans": 0,
+          "replay_checked": 2,
+          "replay_rejected": 0,
+          "search": "exact_split_tree",
+          "elapsed_ms": 2178.4,
+          "best_balanced_score": -58.0
+        },
+        "baselines": {
+          "A": {
+            "arrive": "20:12",
+            "fare_pence": 310,
+            "legs": [
+              "Central Bank Underground Station 20:01 -> Stratford Underground Station 20:12"
+            ]
+          },
+          "B": {
+            "arrive": "20:20",
+            "fare_pence": 310,
+            "legs": [
+              "Central Bank Underground Station 20:01 -> Shepherd's Bush (Central) Underground Station 20:20"
+            ]
+          }
+        },
+        "categories": {}
+      },
+      "changes": []
+    },
+    {
+      "id": "S1 lock A+B >= 20 min",
+      "planner_seconds": 11.37,
+      "after": {
+        "status": "ok",
+        "conflicts": [],
+        "coverage_limits": [
+          "Menus are bounded (up to 24 journeys per traveller, 18 shared runs forced, 3 journeys each): a better or feasible plan can exist outside them.",
+          "Split-tree search is exact for one-origin plans on each person's arrival and minutes together; fares, changes and walking are not search objectives.",
+          "Travellers may not double back after leaving the group; this conservative rule can remove a valid plan.",
+          "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding and TfL-only journeys for each traveller; fares are estimates."
+        ],
+        "diagnostics": {
+          "menu_product_size": 300,
+          "split_tree_status": "ok",
+          "split_tree_reconstruction_errors": 0,
+          "split_tree_pareto_outcomes": 6,
+          "split_tree_banned_splits": 2,
+          "split_tree_backtrack_iterations": 3,
+          "dropped_backtracking_plans": 0,
+          "replay_checked": 39,
+          "replay_rejected": 0,
+          "search": "bounded_menus+exact_split_tree",
+          "elapsed_ms": 11361.8
+        },
+        "baselines": {
+          "A": {
+            "arrive": "20:15",
+            "fare_pence": 510,
+            "legs": [
+              "Central White City Underground Station 19:32 -> Notting Hill Gate Underground Station 19:38",
+              "Circle Notting Hill Gate Underground Station 19:42 -> Victoria Underground Station 19:51",
+              "Southeastern London Victoria Platform 8 20:03 -> Peckham Rye Platform 4 20:15"
+            ]
+          },
+          "B": {
+            "arrive": "20:12",
+            "fare_pence": 510,
+            "legs": [
+              "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+              "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+              "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+            ]
+          }
+        },
+        "categories": {
+          "Balanced": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 42.0,
+            "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (9m) | Delays vs earliest: A +2m, B +0m | Fare: total \u00a38.20 (estimate) [A has 60s spare at 9400ZZLUBND3 (assumed time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 60s spare at 9100LNDNBDE1 (assumed time)]",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "20:17",
+                "extra_min": 2.0,
+                "fare_pence": 310,
+                "baseline_fare_pence": 510,
+                "saving_pence": 200,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 21.0,
+                "tightest_connection": [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    0,
+                    "9100CNDAW3",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  310,
+                  73020
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+                ]
+              },
+              "B": {
+                "arrive": "20:12",
+                "extra_min": 0.0,
+                "fare_pence": 510,
+                "baseline_fare_pence": 510,
+                "saving_pence": 0,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 21.0,
+                "tightest_connection": [
+                  60,
+                  "9100LNDNBDE1",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    60,
+                    "9100LNDNBDE1",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                  "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+                ]
+              }
+            }
+          },
+          "Fastest": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 42.0,
+            "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (9m) | Delays vs earliest: A +2m, B +0m | Fare: total \u00a38.20 (estimate) [A has 60s spare at 9400ZZLUBND3 (assumed time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 60s spare at 9100LNDNBDE1 (assumed time)]",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "20:17",
+                "extra_min": 2.0,
+                "fare_pence": 310,
+                "baseline_fare_pence": 510,
+                "saving_pence": 200,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 21.0,
+                "tightest_connection": [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    0,
+                    "9100CNDAW3",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  310,
+                  73020
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+                ]
+              },
+              "B": {
+                "arrive": "20:12",
+                "extra_min": 0.0,
+                "fare_pence": 510,
+                "baseline_fare_pence": 510,
+                "saving_pence": 0,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 21.0,
+                "tightest_connection": [
+                  60,
+                  "9100LNDNBDE1",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    60,
+                    "9100LNDNBDE1",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                  "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+                ]
+              }
+            }
+          },
+          "Maximum Time Together": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 62.8,
+            "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (13m); A,B on 199 (6m) | Delays vs earliest: A +16m, B +16m | Fare: total \u00a312.10 (estimate) [contains an unmeasured street/rail walk; A has 60s spare at 9400ZZLUBND3 (assumed time); A has 21s spare at 490000037S (uncertain time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 21s spare at 490000037S (uncertain time)]",
+            "source": "split_tree",
+            "people": {
+              "A": {
+                "arrive": "20:31",
+                "extra_min": 16.0,
+                "fare_pence": 715,
+                "baseline_fare_pence": 510,
+                "saving_pence": -205,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 31.4,
+                "tightest_connection": [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    21,
+                    "490000037S",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  310,
+                  73020
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "199 Canada Water Bus Station 20:06 -> Lower Road / Surrey Quays Stn 20:12",
+                  "Windrush Surrey Quays Platform 2 20:22 -> Peckham Rye Platform 1 20:31"
+                ]
+              },
+              "B": {
+                "arrive": "20:28",
+                "extra_min": 16.9,
+                "fare_pence": 495,
+                "baseline_fare_pence": 510,
+                "saving_pence": 15,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 31.4,
+                "tightest_connection": [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    21,
+                    "490000037S",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "199 Canada Water Bus Station 20:06 -> Deptford High Street 20:24"
+                ]
+              }
+            }
+          },
+          "Cheapest": {
+            "replay_ok": true,
+            "replay_reasons": [],
+            "accompanied_min": 50.0,
+            "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (13m) | Delays vs earliest: A +2m, B +16m | Fare: total \u00a38.05 (estimate) [contains an unmeasured street/rail walk; A has 60s spare at 9400ZZLUBND3 (assumed time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 21s spare at 490000037S (uncertain time)]",
+            "source": "fare_class",
+            "people": {
+              "A": {
+                "arrive": "20:17",
+                "extra_min": 2.0,
+                "fare_pence": 310,
+                "baseline_fare_pence": 510,
+                "saving_pence": 200,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "B"
+                ],
+                "shared_min": 25.0,
+                "tightest_connection": [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    0,
+                    "9100CNDAW3",
+                    "assumed"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  310,
+                  73020
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+                ]
+              },
+              "B": {
+                "arrive": "20:28",
+                "extra_min": 16.9,
+                "fare_pence": 495,
+                "baseline_fare_pence": 510,
+                "saving_pence": 15,
+                "tied_baseline_fares": [
+                  510
+                ],
+                "companions": [
+                  "A"
+                ],
+                "shared_min": 25.0,
+                "tightest_connection": [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ],
+                "fragile": true,
+                "fragile_connections": [
+                  [
+                    60,
+                    "9400ZZLUBND3",
+                    "assumed"
+                  ],
+                  [
+                    21,
+                    "490000037S",
+                    "uncertain"
+                  ]
+                ],
+                "tied_baselines_unpriced": 0,
+                "cheaper_solo": [
+                  495,
+                  73732
+                ],
+                "legs": [
+                  "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                  "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                  "199 Canada Water Bus Station 20:06 -> Deptford High Street 20:24"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "changes": []
+    }
+  ],
+  "sweep": [
+    {
+      "id": "S1_white_city_peckham_deptford_1930",
+      "status": "ok",
+      "status_before": "ok",
+      "planner_seconds": 3.81,
+      "replay_checked": 10,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {
+        "Balanced": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 42.0,
+          "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (9m) | Delays vs earliest: A +2m, B +0m | Fare: total \u00a38.20 (estimate) [A has 60s spare at 9400ZZLUBND3 (assumed time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 60s spare at 9100LNDNBDE1 (assumed time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:17",
+              "extra_min": 2.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 510,
+              "saving_pence": 200,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 21.0,
+              "tightest_connection": [
+                0,
+                "9100CNDAW3",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBND3",
+                  "assumed"
+                ],
+                [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                220,
+                73800
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+              ]
+            },
+            "B": {
+              "arrive": "20:12",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 21.0,
+              "tightest_connection": [
+                60,
+                "9100LNDNBDE1",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBND3",
+                  "assumed"
+                ],
+                [
+                  60,
+                  "9100LNDNBDE1",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                73732
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 24.0,
+          "explanation": "Shared: A,B on Central (12m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a310.20 (estimate) [contains an unmeasured street/rail walk; A has 0s spare at 9400ZZLUOXC6 (estimated time); A has 82s spare at 9100VICTRIE8 (uncertain time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 60s spare at 9100LNDNBDE1 (assumed time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:15",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 12.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUOXC6",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  82,
+                  "9100VICTRIE8",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                220,
+                73800
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Oxford Circus Underground Station 19:46",
+                "Victoria Oxford Circus Underground Station 19:49 -> Victoria Underground Station 19:52",
+                "Southeastern London Victoria Platform 8 20:03 -> Peckham Rye Platform 4 20:15"
+              ]
+            },
+            "B": {
+              "arrive": "20:12",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 12.0,
+              "tightest_connection": [
+                60,
+                "9100LNDNBDE1",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBND3",
+                  "assumed"
+                ],
+                [
+                  60,
+                  "9100LNDNBDE1",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                73732
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 62.8,
+          "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (13m); A,B on 199 (6m) | Delays vs earliest: A +16m, B +16m | Fare: total \u00a312.10 (estimate) [contains an unmeasured street/rail walk; A has 60s spare at 9400ZZLUBND3 (assumed time); A has 21s spare at 490000037S (uncertain time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 21s spare at 490000037S (uncertain time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:31",
+              "extra_min": 16.0,
+              "fare_pence": 715,
+              "baseline_fare_pence": 510,
+              "saving_pence": -205,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 31.4,
+              "tightest_connection": [
+                21,
+                "490000037S",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBND3",
+                  "assumed"
+                ],
+                [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                220,
+                73800
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "199 Canada Water Bus Station 20:06 -> Lower Road / Surrey Quays Stn 20:12",
+                "Windrush Surrey Quays Platform 2 20:22 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "B": {
+              "arrive": "20:28",
+              "extra_min": 16.9,
+              "fare_pence": 495,
+              "baseline_fare_pence": 510,
+              "saving_pence": 15,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 31.4,
+              "tightest_connection": [
+                21,
+                "490000037S",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBND3",
+                  "assumed"
+                ],
+                [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                73732
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "199 Canada Water Bus Station 20:06 -> Deptford High Street 20:24"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 50.0,
+          "explanation": "Shared: A,B on Central (12m); A,B on Jubilee (13m) | Delays vs earliest: A +2m, B +16m | Fare: total \u00a38.05 (estimate) [contains an unmeasured street/rail walk; A has 60s spare at 9400ZZLUBND3 (assumed time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBND3 (assumed time); B has 21s spare at 490000037S (uncertain time)]",
+          "source": "fare_class",
+          "people": {
+            "A": {
+              "arrive": "20:17",
+              "extra_min": 2.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 510,
+              "saving_pence": 200,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 25.0,
+              "tightest_connection": [
+                0,
+                "9100CNDAW3",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBND3",
+                  "assumed"
+                ],
+                [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                220,
+                73800
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+              ]
+            },
+            "B": {
+              "arrive": "20:28",
+              "extra_min": 16.9,
+              "fare_pence": 495,
+              "baseline_fare_pence": 510,
+              "saving_pence": 15,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 25.0,
+              "tightest_connection": [
+                21,
+                "490000037S",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBND3",
+                  "assumed"
+                ],
+                [
+                  21,
+                  "490000037S",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                73732
+              ],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "199 Canada Water Bus Station 20:06 -> Deptford High Street 20:24"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S2_white_city_peckham_deptford_2230",
+      "status": "ok",
+      "status_before": "ok",
+      "planner_seconds": 8.46,
+      "replay_checked": 23,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {
+        "Balanced": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 34.0,
+          "explanation": "Shared: A,B on Central (14m); A,B on Victoria (3m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a310.20 (estimate) [contains an unmeasured street/rail walk; A has 0s spare at 9400ZZLUOXC6 (estimated time); A has 82s spare at 9100VICTRIE8 (uncertain time); B has 0s spare at 9400ZZLUOXC6 (estimated time); B has 60s spare at 9400ZZLUVIC1 (estimated time); B has 36s spare at 9100BLFR1 (uncertain time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "23:15",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510,
+                835
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 17.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUOXC6",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  82,
+                  "9100VICTRIE8",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84660
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "Southeastern London Victoria Platform 8 23:03 -> Peckham Rye Platform 4 23:15"
+              ]
+            },
+            "B": {
+              "arrive": "23:25",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 17.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUOXC6",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  60,
+                  "9400ZZLUVIC1",
+                  "estimated"
+                ],
+                [
+                  36,
+                  "9100BLFR1",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84710
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "District Victoria Underground Station 22:56 -> Blackfriars Underground Station 23:04",
+                "Thameslink London Blackfriars Platform 1 23:11 -> Deptford 23:25"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 34.0,
+          "explanation": "Shared: A,B on Central (14m); A,B on Victoria (3m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a310.20 (estimate) [contains an unmeasured street/rail walk; A has 0s spare at 9400ZZLUOXC6 (estimated time); A has 82s spare at 9100VICTRIE8 (uncertain time); B has 0s spare at 9400ZZLUOXC6 (estimated time); B has 60s spare at 9400ZZLUVIC1 (estimated time); B has 36s spare at 9100BLFR1 (uncertain time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "23:15",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510,
+                835
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 17.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUOXC6",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  82,
+                  "9100VICTRIE8",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84660
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "Southeastern London Victoria Platform 8 23:03 -> Peckham Rye Platform 4 23:15"
+              ]
+            },
+            "B": {
+              "arrive": "23:25",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 17.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUOXC6",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  60,
+                  "9400ZZLUVIC1",
+                  "estimated"
+                ],
+                [
+                  36,
+                  "9100BLFR1",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84710
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "District Victoria Underground Station 22:56 -> Blackfriars Underground Station 23:04",
+                "Thameslink London Blackfriars Platform 1 23:11 -> Deptford 23:25"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 87.8,
+          "explanation": "Shared: A,B on Central (14m); A,B on Victoria (7m); A,B on 436 (22m) | Delays vs earliest: A +16m, B +16m | Fare: total \u00a312.10 (estimate) [contains an unmeasured street/rail walk; A has 0s spare at 9400ZZLUOXC6 (estimated time); A has 83s spare at 490000247C (uncertain time); A has 48s spare at 9100PCKHMQD2 (uncertain time); B has 0s spare at 9400ZZLUOXC6 (estimated time); B has 83s spare at 490000247C (uncertain time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "23:31",
+              "extra_min": 16.0,
+              "fare_pence": 715,
+              "baseline_fare_pence": 510,
+              "saving_pence": -205,
+              "tied_baseline_fares": [
+                510,
+                835
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 43.9,
+              "tightest_connection": [
+                0,
+                "9400ZZLUOXC6",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  83,
+                  "490000247C",
+                  "uncertain"
+                ],
+                [
+                  48,
+                  "9100PCKHMQD2",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84660
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "Victoria Oxford Circus Underground Station 22:49 -> Vauxhall Underground Station 22:56",
+                "436 Vauxhall Bus Station 23:01 -> Queens Road Peckham Station 23:24",
+                "Windrush Queens Road Peckham Platform 2 23:29 -> Peckham Rye Platform 1 23:31"
+              ]
+            },
+            "B": {
+              "arrive": "23:41",
+              "extra_min": 16.8,
+              "fare_pence": 495,
+              "baseline_fare_pence": 510,
+              "saving_pence": 15,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 43.9,
+              "tightest_connection": [
+                0,
+                "9400ZZLUOXC6",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  83,
+                  "490000247C",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84710
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "Victoria Oxford Circus Underground Station 22:49 -> Vauxhall Underground Station 22:56",
+                "436 Vauxhall Bus Station 23:01 -> Marquis Of Granby 23:29"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 68.0,
+          "explanation": "Shared: A,B on Central (22m); A,B on Waterloo & City (3m); A,B on Jubilee (7m); A,B on Windrush (2m) | Delays vs earliest: A +16m, B +6m | Fare: total \u00a36.20 (estimate) [A has 60s spare at 9400ZZLUBNK3 (estimated time); A has 0s spare at 9400ZZLUWLO4 (estimated time); A has 0s spare at 9100CNDAW3 (assumed time); B has 60s spare at 9400ZZLUBNK3 (estimated time); B has 0s spare at 9400ZZLUWLO4 (estimated time); B has 0s spare at 9100CNDAW3 (assumed time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "23:31",
+              "extra_min": 16.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 510,
+              "saving_pence": 200,
+              "tied_baseline_fares": [
+                510,
+                835
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 34.0,
+              "tightest_connection": [
+                0,
+                "9100CNDAW3",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBNK3",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84660
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Bank Underground Station 22:54",
+                "Waterloo & City Bank Underground Station 22:58 -> Waterloo Underground Station 23:01",
+                "Jubilee Waterloo Underground Station 23:04 -> Canada Water Underground Station 23:11",
+                "Windrush Canada Water Platform 3 23:14 -> Surrey Quays Platform 2 23:16",
+                "Windrush Surrey Quays Platform 2 23:22 -> Peckham Rye Platform 1 23:31"
+              ]
+            },
+            "B": {
+              "arrive": "23:31",
+              "extra_min": 6.8,
+              "fare_pence": 310,
+              "baseline_fare_pence": 510,
+              "saving_pence": 200,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 34.0,
+              "tightest_connection": [
+                0,
+                "9100CNDAW3",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBNK3",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                310,
+                84710
+              ],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Bank Underground Station 22:54",
+                "Waterloo & City Bank Underground Station 22:58 -> Waterloo Underground Station 23:01",
+                "Jubilee Waterloo Underground Station 23:04 -> Canada Water Underground Station 23:11",
+                "Windrush Canada Water Platform 3 23:14 -> New Cross Platform D 23:20"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S3_kings_cross_brixton_clapham_herne_hill_1930",
+      "status": "ok",
+      "status_before": "ok",
+      "planner_seconds": 48.36,
+      "replay_checked": 30,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {
+        "Balanced": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 46.0,
+          "explanation": "Shared: A,B,C on Victoria (14m); A,C on Victoria (2m) | Delays vs earliest: A +0m, B +0m, C +1m | Fare: total \u00a311.15 (estimate) [contains an unmeasured street/rail walk; B has 30s spare at 9400ZZLUSKW2 (assumed time); C has 75s spare at 490008919A (uncertain time)]",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "19:46",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B",
+                "C"
+              ],
+              "shared_min": 16.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+              ]
+            },
+            "B": {
+              "arrive": "19:49",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A",
+                "C"
+              ],
+              "shared_min": 14.0,
+              "tightest_connection": [
+                30,
+                "9400ZZLUSKW2",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  30,
+                  "9400ZZLUSKW2",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+                "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+              ]
+            },
+            "C": {
+              "arrive": "20:05",
+              "extra_min": 1.6,
+              "fare_pence": 495,
+              "baseline_fare_pence": 510,
+              "saving_pence": 15,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A",
+                "B"
+              ],
+              "shared_min": 16.0,
+              "tightest_connection": [
+                75,
+                "490008919A",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  75,
+                  "490008919A",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                72337
+              ],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46",
+                "37 Lambeth Town Hall 19:55 -> Herne Hill Station 20:04"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 28.0,
+          "explanation": "Shared: A,B on Victoria (14m) | Delays vs earliest: A +0m, B +0m, C +0m | Fare: total \u00a311.30 (estimate) [contains an unmeasured street/rail walk; B has 30s spare at 9400ZZLUSKW2 (assumed time); C has 25s spare at 9100FRNDNLT3 (uncertain time)]",
+          "source": "fare_class",
+          "people": {
+            "A": {
+              "arrive": "19:46",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 14.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+              ]
+            },
+            "B": {
+              "arrive": "19:49",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 14.0,
+              "tightest_connection": [
+                30,
+                "9400ZZLUSKW2",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  30,
+                  "9400ZZLUSKW2",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+                "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+              ]
+            },
+            "C": {
+              "arrive": "20:04",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [],
+              "shared_min": 0.0,
+              "tightest_connection": [
+                25,
+                "9100FRNDNLT3",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  25,
+                  "9100FRNDNLT3",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                72337
+              ],
+              "legs": [
+                "Hammersmith & City King's Cross St. Pancras Underground Station 19:37 -> Farringdon Underground Station 19:40",
+                "Thameslink Farringdon Platform 3 19:47 -> Herne Hill Platform 4 20:04"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 79.0,
+          "explanation": "Shared: A,B,C on Northern (8m); A,B,C on Central (8m); A,B,C on Victoria (9m); A,C on Victoria (2m) | Delays vs earliest: A +18m, B +18m, C +17m | Fare: total \u00a311.30 (estimate) [A has 0s spare at 9400ZZLUBNK2 (estimated time); A has 0s spare at 9400ZZLUOXC6 (estimated time); B has 0s spare at 9400ZZLUBNK2 (estimated time); B has 0s spare at 9400ZZLUOXC6 (estimated time); B has 30s spare at 9400ZZLUSKW2 (assumed time); C has 0s spare at 9400ZZLUBNK2 (estimated time); C has 0s spare at 9400ZZLUOXC6 (estimated time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:04",
+              "extra_min": 18.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B",
+                "C"
+              ],
+              "shared_min": 27.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUBNK2",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUBNK2",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Northern King's Cross St. Pancras Underground Station 19:31 -> Bank Underground Station 19:39",
+                "Central Bank Underground Station 19:42 -> Oxford Circus Underground Station 19:50",
+                "Victoria Oxford Circus Underground Station 19:53 -> Brixton Underground Station 20:04"
+              ]
+            },
+            "B": {
+              "arrive": "20:07",
+              "extra_min": 18.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A",
+                "C"
+              ],
+              "shared_min": 25.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUBNK2",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUBNK2",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ],
+                [
+                  30,
+                  "9400ZZLUSKW2",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Northern King's Cross St. Pancras Underground Station 19:31 -> Bank Underground Station 19:39",
+                "Central Bank Underground Station 19:42 -> Oxford Circus Underground Station 19:50",
+                "Victoria Oxford Circus Underground Station 19:53 -> Stockwell Underground Station 20:02",
+                "Northern Stockwell Underground Station 20:04 -> Clapham Common Underground Station 20:07"
+              ]
+            },
+            "C": {
+              "arrive": "20:21",
+              "extra_min": 17.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A",
+                "B"
+              ],
+              "shared_min": 27.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUBNK2",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUBNK2",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9400ZZLUOXC6",
+                  "estimated"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                72337
+              ],
+              "legs": [
+                "Northern King's Cross St. Pancras Underground Station 19:31 -> Bank Underground Station 19:39",
+                "Central Bank Underground Station 19:42 -> Oxford Circus Underground Station 19:50",
+                "Victoria Oxford Circus Underground Station 19:53 -> Brixton Underground Station 20:04",
+                "Southeastern Brixton 20:19 -> Herne Hill Platform 3 20:21"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 46.0,
+          "explanation": "Shared: A,B,C on Victoria (14m); A,C on Victoria (2m) | Delays vs earliest: A +0m, B +0m, C +1m | Fare: total \u00a311.15 (estimate) [contains an unmeasured street/rail walk; B has 30s spare at 9400ZZLUSKW2 (assumed time); C has 75s spare at 490008919A (uncertain time)]",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "19:46",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B",
+                "C"
+              ],
+              "shared_min": 16.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+              ]
+            },
+            "B": {
+              "arrive": "19:49",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A",
+                "C"
+              ],
+              "shared_min": 14.0,
+              "tightest_connection": [
+                30,
+                "9400ZZLUSKW2",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  30,
+                  "9400ZZLUSKW2",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+                "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+              ]
+            },
+            "C": {
+              "arrive": "20:05",
+              "extra_min": 1.6,
+              "fare_pence": 495,
+              "baseline_fare_pence": 510,
+              "saving_pence": 15,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "A",
+                "B"
+              ],
+              "shared_min": 16.0,
+              "tightest_connection": [
+                75,
+                "490008919A",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  75,
+                  "490008919A",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                495,
+                72337
+              ],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46",
+                "37 Lambeth Town Hall 19:55 -> Herne Hill Station 20:04"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S4_clapham_junction_brockley_forest_hill_1830",
+      "status": "ok",
+      "status_before": "ok",
+      "planner_seconds": 3.26,
+      "replay_checked": 10,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {
+        "Balanced": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 64.0,
+          "explanation": "Shared: A,B on Windrush (25m); A,B on Windrush (7m) | Delays vs earliest: A +3m, B +3m | Fare: total \u00a34.60 (estimate)",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "19:10",
+              "extra_min": 3.0,
+              "fare_pence": 230,
+              "baseline_fare_pence": 590,
+              "saving_pence": 360,
+              "tied_baseline_fares": [
+                590,
+                665
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 32.0,
+              "tightest_connection": [
+                60,
+                "9100SURREYQ2",
+                "published"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                230,
+                69000
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "Windrush Surrey Quays Platform 2 19:01 -> Brockley Platform 2 19:10"
+              ]
+            },
+            "B": {
+              "arrive": "19:15",
+              "extra_min": 3.0,
+              "fare_pence": 230,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [
+                660,
+                715
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 32.0,
+              "tightest_connection": [
+                60,
+                "9100SURREYQ2",
+                "published"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 3,
+              "cheaper_solo": null,
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "Windrush Surrey Quays Platform 2 19:01 -> Forest Hill Platform 2 19:15"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 51.4,
+          "explanation": "Shared: A,B on Windrush (17m); A,B on 436 (4m); A,B on Southern (4m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a313.80 (estimate) [contains an unmeasured street/rail walk; A has 89s spare at 490001233QN (uncertain time); A has 118s spare at 9100NEWXGTE2 (uncertain time); B has 89s spare at 490001233QN (uncertain time); B has 118s spare at 9100NEWXGTE2 (uncertain time)]",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "19:07",
+              "extra_min": 0.0,
+              "fare_pence": 665,
+              "baseline_fare_pence": 590,
+              "saving_pence": -75,
+              "tied_baseline_fares": [
+                590,
+                665
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 25.7,
+              "tightest_connection": [
+                89,
+                "490001233QN",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  89,
+                  "490001233QN",
+                  "uncertain"
+                ],
+                [
+                  118,
+                  "9100NEWXGTE2",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                230,
+                69000
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Queens Road Peckham Platform 1 18:47",
+                "436 Queens Road Peckham Station 18:52 -> New Cross Gate Station 18:57",
+                "Southern New Cross Gate Platform 2 19:03 -> Brockley Platform 2 19:07"
+              ]
+            },
+            "B": {
+              "arrive": "19:12",
+              "extra_min": 0.0,
+              "fare_pence": 715,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [
+                660,
+                715
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 25.7,
+              "tightest_connection": [
+                89,
+                "490001233QN",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  89,
+                  "490001233QN",
+                  "uncertain"
+                ],
+                [
+                  118,
+                  "9100NEWXGTE2",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 3,
+              "cheaper_solo": null,
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Queens Road Peckham Platform 1 18:47",
+                "436 Queens Road Peckham Station 18:52 -> New Cross Gate Station 18:57",
+                "Southern New Cross Gate Platform 2 19:03 -> Forest Hill Platform 2 19:12"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 74.2,
+          "explanation": "Shared: A,B on Windrush (13m); A,B on 484 (16m); A,B on P12 (8m) | Delays vs earliest: A +16m, B +9m | Fare: total \u00a38.30 (estimate) [contains an unmeasured street/rail walk; A has 11s spare at 490001083H7 (uncertain time); A has 0s spare at 490008493E1 (estimated time); A has 59s spare at 490004399J (uncertain time); B has 11s spare at 490001083H7 (uncertain time); B has 0s spare at 490008493E1 (estimated time); B has 103s spare at 490004399H (uncertain time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "19:23",
+              "extra_min": 16.9,
+              "fare_pence": 415,
+              "baseline_fare_pence": 590,
+              "saving_pence": 175,
+              "tied_baseline_fares": [
+                590,
+                665
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 37.1,
+              "tightest_connection": [
+                0,
+                "490008493E1",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  11,
+                  "490001083H7",
+                  "uncertain"
+                ],
+                [
+                  0,
+                  "490008493E1",
+                  "estimated"
+                ],
+                [
+                  59,
+                  "490004399J",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                230,
+                69000
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Denmark Hill Platform 2 18:43",
+                "484 Denmark Hill Station 18:46 -> Merttins Road 19:03",
+                "P12 Merttins Road 19:04 -> Brockley Rise / Chandos 19:12",
+                "172 Brockley Rise / Chandos 19:14 -> Brockley Station 19:22"
+              ]
+            },
+            "B": {
+              "arrive": "19:21",
+              "extra_min": 9.9,
+              "fare_pence": 415,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [
+                660,
+                715
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 37.1,
+              "tightest_connection": [
+                0,
+                "490008493E1",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  11,
+                  "490001083H7",
+                  "uncertain"
+                ],
+                [
+                  0,
+                  "490008493E1",
+                  "estimated"
+                ],
+                [
+                  103,
+                  "490004399H",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 3,
+              "cheaper_solo": null,
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Denmark Hill Platform 2 18:43",
+                "484 Denmark Hill Station 18:46 -> Merttins Road 19:03",
+                "P12 Merttins Road 19:04 -> Brockley Rise / Chandos 19:12",
+                "122 Brockley Rise / Chandos 19:15 -> Forest Hill Stn /Devonshire Rd 19:21"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 64.0,
+          "explanation": "Shared: A,B on Windrush (25m); A,B on Windrush (7m) | Delays vs earliest: A +3m, B +3m | Fare: total \u00a34.60 (estimate)",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "19:10",
+              "extra_min": 3.0,
+              "fare_pence": 230,
+              "baseline_fare_pence": 590,
+              "saving_pence": 360,
+              "tied_baseline_fares": [
+                590,
+                665
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 32.0,
+              "tightest_connection": [
+                60,
+                "9100SURREYQ2",
+                "published"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                230,
+                69000
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "Windrush Surrey Quays Platform 2 19:01 -> Brockley Platform 2 19:10"
+              ]
+            },
+            "B": {
+              "arrive": "19:15",
+              "extra_min": 3.0,
+              "fare_pence": 230,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [
+                660,
+                715
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 32.0,
+              "tightest_connection": [
+                60,
+                "9100SURREYQ2",
+                "published"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 3,
+              "cheaper_solo": null,
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "Windrush Surrey Quays Platform 2 19:01 -> Forest Hill Platform 2 19:15"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S5_bank_stratford_shepherds_bush_2000",
+      "status": "no_worthwhile_shared_route",
+      "status_before": "no_worthwhile_shared_route",
+      "planner_seconds": 2.14,
+      "replay_checked": 2,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {}
+    },
+    {
+      "id": "S6_victoria_brixton_brixton_2100",
+      "status": "ok",
+      "status_before": "ok",
+      "planner_seconds": 0.74,
+      "replay_checked": 8,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {
+        "Balanced": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 14.0,
+          "explanation": "Shared: A,B on Victoria (7m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a36.20 (estimate)",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "21:07",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 7.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            },
+            "B": {
+              "arrive": "21:07",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 7.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 14.0,
+          "explanation": "Shared: A,B on Victoria (7m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a36.20 (estimate)",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "21:07",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 7.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            },
+            "B": {
+              "arrive": "21:07",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 7.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 31.3,
+          "explanation": "Shared: A,B on Victoria (7m); A,B on 250 (4m); A,B on 333 (4m) | Delays vs earliest: A +17m, B +17m | Fare: total \u00a39.90 (estimate) [contains an unmeasured street/rail walk; A has 3s spare at 490004101N (uncertain time); B has 3s spare at 490004101N (uncertain time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "21:24",
+              "extra_min": 17.9,
+              "fare_pence": 495,
+              "baseline_fare_pence": 310,
+              "saving_pence": -185,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 15.7,
+              "tightest_connection": [
+                3,
+                "490004101N",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  3,
+                  "490004101N",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07",
+                "250 Brixton Station 21:13 -> Blenheim Gardens (SW2) 21:18",
+                "333 Blenheim Gardens (SW2) 21:18 -> Brixton Station 21:23"
+              ]
+            },
+            "B": {
+              "arrive": "21:24",
+              "extra_min": 17.9,
+              "fare_pence": 495,
+              "baseline_fare_pence": 310,
+              "saving_pence": -185,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 15.7,
+              "tightest_connection": [
+                3,
+                "490004101N",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  3,
+                  "490004101N",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07",
+                "250 Brixton Station 21:13 -> Blenheim Gardens (SW2) 21:18",
+                "333 Blenheim Gardens (SW2) 21:18 -> Brixton Station 21:23"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 14.0,
+          "explanation": "Shared: A,B on Victoria (7m) | Delays vs earliest: A +0m, B +0m | Fare: total \u00a36.20 (estimate)",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "21:07",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 7.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            },
+            "B": {
+              "arrive": "21:07",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 7.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S7_oxford_circus_four_south_2000",
+      "status": "ok",
+      "status_before": "ok",
+      "planner_seconds": 19.73,
+      "replay_checked": 101,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {
+        "Balanced": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 38.0,
+          "explanation": "Shared: C,D on Bakerloo (7m); A,B on Victoria (9m); C,D on Jubilee (3m) | Delays vs earliest: A +0m, B +0m, C +0m, D +0m | Fare: total \u00a314.40 (estimate) [C has 0s spare at 9400ZZLUWLO4 (estimated time); C has 0s spare at 9100CNDAW3 (assumed time); D has 0s spare at 9400ZZLUWLO4 (estimated time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:11",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 9.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+              ]
+            },
+            "B": {
+              "arrive": "20:16",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 9.0,
+              "tightest_connection": [
+                150,
+                "9400ZZLUSKW2",
+                "assumed"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Stockwell Underground Station 20:09",
+                "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+              ]
+            },
+            "C": {
+              "arrive": "20:31",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "D"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": [
+                0,
+                "9100CNDAW3",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "Windrush Canada Water Platform 3 20:20 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "D": {
+              "arrive": "20:32",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "C"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUWLO4",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                465,
+                74956
+              ],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "Jubilee Waterloo Underground Station 20:10 -> London Bridge Underground Station 20:13",
+                "Southeastern London Bridge Platform 1 20:27 -> Deptford 20:32"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 38.0,
+          "explanation": "Shared: C,D on Bakerloo (7m); A,B on Victoria (9m); C,D on Jubilee (3m) | Delays vs earliest: A +0m, B +0m, C +0m, D +0m | Fare: total \u00a314.40 (estimate) [C has 0s spare at 9400ZZLUWLO4 (estimated time); C has 0s spare at 9100CNDAW3 (assumed time); D has 0s spare at 9400ZZLUWLO4 (estimated time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:11",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 9.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+              ]
+            },
+            "B": {
+              "arrive": "20:16",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 9.0,
+              "tightest_connection": [
+                150,
+                "9400ZZLUSKW2",
+                "assumed"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Stockwell Underground Station 20:09",
+                "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+              ]
+            },
+            "C": {
+              "arrive": "20:31",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "D"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": [
+                0,
+                "9100CNDAW3",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "Windrush Canada Water Platform 3 20:20 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "D": {
+              "arrive": "20:32",
+              "extra_min": 0.0,
+              "fare_pence": 510,
+              "baseline_fare_pence": 510,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "C"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUWLO4",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                465,
+                74956
+              ],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "Jubilee Waterloo Underground Station 20:10 -> London Bridge Underground Station 20:13",
+                "Southeastern London Bridge Platform 1 20:27 -> Deptford 20:32"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 93.6,
+          "explanation": "Shared: C,D on Bakerloo (11m); A,B on Central (8m); A,B on Northern (11m); C,D on 453 (16m) | Delays vs earliest: A +18m, B +12m, C +15m, D +17m | Fare: total \u00a315.50 (estimate) [contains an unmeasured street/rail walk; A has 60s spare at 9400ZZLUBNK5 (estimated time); A has 30s spare at 9400ZZLUSKW4 (assumed time); B has 60s spare at 9400ZZLUBNK5 (estimated time); C has 41s spare at 490009281E (uncertain time); C has 46s spare at 490014116S (uncertain time); D has 41s spare at 490009281E (uncertain time); D has 22s spare at 490008461ER (estimated time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:29",
+              "extra_min": 18.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 19.0,
+              "tightest_connection": [
+                30,
+                "9400ZZLUSKW4",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBNK5",
+                  "estimated"
+                ],
+                [
+                  30,
+                  "9400ZZLUSKW4",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Central Oxford Circus Underground Station 20:02 -> Bank Underground Station 20:10",
+                "Northern Bank Underground Station 20:14 -> Stockwell Underground Station 20:25",
+                "Victoria Stockwell Underground Station 20:27 -> Brixton Underground Station 20:29"
+              ]
+            },
+            "B": {
+              "arrive": "20:28",
+              "extra_min": 12.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 19.0,
+              "tightest_connection": [
+                60,
+                "9400ZZLUBNK5",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  60,
+                  "9400ZZLUBNK5",
+                  "estimated"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Central Oxford Circus Underground Station 20:02 -> Bank Underground Station 20:10",
+                "Northern Bank Underground Station 20:14 -> Clapham Common Underground Station 20:28"
+              ]
+            },
+            "C": {
+              "arrive": "20:46",
+              "extra_min": 15.8,
+              "fare_pence": 465,
+              "baseline_fare_pence": 310,
+              "saving_pence": -155,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "D"
+              ],
+              "shared_min": 27.8,
+              "tightest_connection": [
+                41,
+                "490009281E",
+                "uncertain"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  41,
+                  "490009281E",
+                  "uncertain"
+                ],
+                [
+                  46,
+                  "490014116S",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Elephant & Castle Underground Station 20:11",
+                "453 Elephant & Castle / London Road 20:15 -> Old Kent Road / Ilderton Road 20:32",
+                "P12 Wagner Street 20:34 -> Peckham Rye Station 20:44"
+              ]
+            },
+            "D": {
+              "arrive": "20:49",
+              "extra_min": 17.3,
+              "fare_pence": 465,
+              "baseline_fare_pence": 510,
+              "saving_pence": 45,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "C"
+              ],
+              "shared_min": 27.8,
+              "tightest_connection": [
+                22,
+                "490008461ER",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  41,
+                  "490009281E",
+                  "uncertain"
+                ],
+                [
+                  22,
+                  "490008461ER",
+                  "estimated"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                465,
+                74956
+              ],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Elephant & Castle Underground Station 20:11",
+                "453 Elephant & Castle / London Road 20:15 -> Old Kent Road / Ilderton Road 20:32",
+                "53 Old Kent Road / Ilderton Road 20:33 -> Deptford High St /New Cross Rd 20:42"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 46.0,
+          "explanation": "Shared: C,D on Bakerloo (7m); A,B on Victoria (9m); C,D on Jubilee (7m) | Delays vs earliest: A +0m, B +0m, C +0m, D +8m | Fare: total \u00a314.25 (estimate) [contains an unmeasured street/rail walk; C has 0s spare at 9400ZZLUWLO4 (estimated time); C has 0s spare at 9100CNDAW3 (assumed time); D has 0s spare at 9400ZZLUWLO4 (estimated time); D has 81s spare at 490000037S (uncertain time)]",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "20:11",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 9.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+              ]
+            },
+            "B": {
+              "arrive": "20:16",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 9.0,
+              "tightest_connection": [
+                150,
+                "9400ZZLUSKW2",
+                "assumed"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Stockwell Underground Station 20:09",
+                "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+              ]
+            },
+            "C": {
+              "arrive": "20:31",
+              "extra_min": 0.0,
+              "fare_pence": 310,
+              "baseline_fare_pence": 310,
+              "saving_pence": 0,
+              "tied_baseline_fares": [
+                310
+              ],
+              "companions": [
+                "D"
+              ],
+              "shared_min": 14.0,
+              "tightest_connection": [
+                0,
+                "9100CNDAW3",
+                "assumed"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ],
+                [
+                  0,
+                  "9100CNDAW3",
+                  "assumed"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": null,
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "Windrush Canada Water Platform 3 20:20 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "D": {
+              "arrive": "20:40",
+              "extra_min": 8.9,
+              "fare_pence": 495,
+              "baseline_fare_pence": 510,
+              "saving_pence": 15,
+              "tied_baseline_fares": [
+                510
+              ],
+              "companions": [
+                "C"
+              ],
+              "shared_min": 14.0,
+              "tightest_connection": [
+                0,
+                "9400ZZLUWLO4",
+                "estimated"
+              ],
+              "fragile": true,
+              "fragile_connections": [
+                [
+                  0,
+                  "9400ZZLUWLO4",
+                  "estimated"
+                ],
+                [
+                  81,
+                  "490000037S",
+                  "uncertain"
+                ]
+              ],
+              "tied_baselines_unpriced": 0,
+              "cheaper_solo": [
+                465,
+                74956
+              ],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "188 Canada Water Bus Station 20:22 -> Deptford High Street 20:36"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "S8_waterloo_wimbledon_earlsfield_2130",
+      "status": "ok",
+      "status_before": "ok",
+      "planner_seconds": 0.94,
+      "replay_checked": 3,
+      "replay_rejected": 0,
+      "replay_reasons": {},
+      "categories_replay_ok": true,
+      "balanced_changes": [],
+      "categories": {
+        "Balanced": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 20.0,
+          "explanation": "Shared: A,B on South Western Railway (10m) | Delays vs earliest: A +0m, B +0m | Fare: partial/unknown fare",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "21:49",
+              "extra_min": 0.0,
+              "fare_pence": null,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 1,
+              "cheaper_solo": null,
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Wimbledon Platform 8 21:49"
+              ]
+            },
+            "B": {
+              "arrive": "21:45",
+              "extra_min": 0.0,
+              "fare_pence": null,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 1,
+              "cheaper_solo": null,
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Earlsfield 21:45"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 20.0,
+          "explanation": "Shared: A,B on South Western Railway (10m) | Delays vs earliest: A +0m, B +0m | Fare: partial/unknown fare",
+          "source": "split_tree+fare_class",
+          "people": {
+            "A": {
+              "arrive": "21:49",
+              "extra_min": 0.0,
+              "fare_pence": null,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 1,
+              "cheaper_solo": null,
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Wimbledon Platform 8 21:49"
+              ]
+            },
+            "B": {
+              "arrive": "21:45",
+              "extra_min": 0.0,
+              "fare_pence": null,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 10.0,
+              "tightest_connection": null,
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 1,
+              "cheaper_solo": null,
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Earlsfield 21:45"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "replay_ok": true,
+          "replay_reasons": [],
+          "accompanied_min": 26.0,
+          "explanation": "Shared: A,B on South Western Railway (10m); A,B on South Western Railway (3m) | Delays vs earliest: A +14m, B +14m | Fare: partial/unknown fare",
+          "source": "split_tree",
+          "people": {
+            "A": {
+              "arrive": "22:03",
+              "extra_min": 14.0,
+              "fare_pence": null,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [],
+              "companions": [
+                "B"
+              ],
+              "shared_min": 13.0,
+              "tightest_connection": [
+                360,
+                "9100CLPHMJM11",
+                "published"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 1,
+              "cheaper_solo": null,
+              "legs": [
+                "South Western Railway London Waterloo Platform 22 21:30 -> Clapham Junction Platform 5 21:40",
+                "South Western Railway Clapham Junction Platform 11 21:56 -> Wimbledon Platform 8 22:03"
+              ]
+            },
+            "B": {
+              "arrive": "21:59",
+              "extra_min": 14.0,
+              "fare_pence": null,
+              "baseline_fare_pence": null,
+              "saving_pence": null,
+              "tied_baseline_fares": [],
+              "companions": [
+                "A"
+              ],
+              "shared_min": 13.0,
+              "tightest_connection": [
+                360,
+                "9100CLPHMJM11",
+                "published"
+              ],
+              "fragile": false,
+              "fragile_connections": [],
+              "tied_baselines_unpriced": 1,
+              "cheaper_solo": null,
+              "legs": [
+                "South Western Railway London Waterloo Platform 22 21:30 -> Clapham Junction Platform 5 21:40",
+                "South Western Railway Clapham Junction Platform 11 21:56 -> Earlsfield 21:59"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -136,20 +136,7 @@ class CompiledTimetableIndex:
         )
 
     def outgoing_transfers_with_self(self, stop_id: str) -> list[TransferEdge]:
-        edges = list(self.graph.transfers_from.get(stop_id, ()))
-        if not any(e.to_stop_id == stop_id for e in edges):
-            edges.append(
-                TransferEdge(
-                    from_stop_id=stop_id,
-                    to_stop_id=stop_id,
-                    min_seconds=self.default_same_stop_transfer_sec,
-                    walk_seconds=0,
-                    provenance="same_platform",
-                    certainty="estimated",
-                    notes="Default same-stop minimum transfer buffer",
-                )
-            )
-        return edges
+        return self.graph.transfer_options(stop_id, self.default_same_stop_transfer_sec)
 
     def incoming_transfers_with_self(self, stop_id: str) -> list[TransferEdge]:
         edges = list(self.incoming_transfers.get(stop_id, ()))

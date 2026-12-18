@@ -2,6 +2,8 @@
 
 18 December 2026 · branch `engineering/journey-integrity` (from `main` at e25f31d, review committed as f04345d) · [Review](02-independent-review.md) · [Roadmap](../../ROADMAP.md) · [Traces](../../experiments/06_journey_integrity/README.md) · [Probes](../../experiments/05_engineering_review/checks.py)
 
+> **Corrected after the second review (Engineering 2.1, [report](04-integrity-closure.md)).** Three claims below were overstated and are marked inline: recommendations were not all unchanged (only Balanced was), replay did not yet check walking minima, shared intervals, events or departure times, and ranking and fallback did not yet share one unknown-fare rule.
+
 ## Summary
 
 Every defect the review reproduced (R1–R5) is fixed and pinned by a regression test. The suite grew from 36 to 67 tests (66 pass; founder Example A remains the one documented expected failure).
@@ -14,7 +16,12 @@ Every defect the review reproduced (R1–R5) is fixed and pinned by a regression
 * **Strict companions.** A requirement can no longer be lost inside large-group combination.
 * **Results state their coverage**, and distinguish proven conflicts from plans not found.
 
-**What changed for users.** Recommendations are unchanged in all eight London scenarios. What changed is honesty:
+**What changed for users.** Statuses and **Balanced** recommendations are unchanged in all eight London scenarios. Other categories did change where they were traced *(corrected in 2.1; the original text said all recommendations were unchanged)*:
+* S1 **Cheapest** moved from the Balanced plan (£8.20) to a fare-class plan at £8.05 that costs B 17 more minutes for 15p.
+* In the new strict-pair S1 trace, **Fastest** is the lock-satisfying plan; there is no earlier result for this case.
+* The sweep compared statuses and Balanced only, so other categories in S2, S3 and S6–S8 were not compared.
+
+What changed beyond those categories is honesty:
 * S1 now flags both travellers' tight changes as fragile. A has 0 s spare at Canada Water and B has 60 s at Bond Street, both on assumed times.
 * S4 now compares the Forest Hill traveller with the direct 18:44 train TfL also returns. Our zone data cannot price that train, so the £4.30 "saving" previously implied is now **withheld**.
 
@@ -35,7 +42,7 @@ Every defect the review reproduced (R1–R5) is fixed and pinned by a regression
 | **R5** · a strict pair lost in compressed combination | One assignment per proxy objective survived before locks were checked | Locked travellers are combined first, keeping only combinations that satisfy their requirements (budget 200,000, reported if hit); the DP runs over these blocks | Legal assignment on both paths |
 | Overstated completeness | `infeasible_constraints` and "relaxing will restore" claims without proof | New statuses: `constraint_conflict_proven` (exact: no connection is viable for all members), `no_plan_found` (not exhaustive), `unsupported_request`, `search_error`. Every result carries `coverage` with `complete` and stated limits. Separate journeys are offered only as a proposed relaxation | Opposite-direction strict pair → proven conflict |
 | Comparator | The earliest-arrival path was an arbitrary, possibly expensive tie (S4) | Tied earliest journeys come from the earliest-departure path, the latest departure per origin stop, a new fewest-rides search and fare-class scans. The baseline is the cheapest when all ties are priced; otherwise the most practical tie with **savings withheld** | S4 B: direct 18:44 Southern (TfL's answer), unpriced, saving withheld. Fewest-rides checked against brute force on 80 random timetables |
-| Ranking defects | Zero fare treated as missing; fallback scored without fare imputation; a short locked ride dropped by the 5-minute threshold | `is None` comparison; one `pessimistic_fares` calculation for ranking and fallback; locks bypass the usefulness threshold and never fall back to separate travel | Tests |
+| Ranking defects | Zero fare treated as missing; fallback scored without fare imputation; a short locked ride dropped by the 5-minute threshold | `is None` comparison; `pessimistic_fares` imputation in ranking and fallback *(2.1: the two still imputed from different plan sets; now one map)*; locks bypass the usefulness threshold and never fall back to separate travel | Tests |
 | Versioning | Graph IDs omitted input and policy details | Graph version includes an all-inputs hash and the schema (v6); the policy tag hashes every policy field and the assumed interchange table | `london-2026-12-18-...-in:a3e3dda2-full-w1020-1440-v6` |
 
 ### Found during this work
@@ -72,13 +79,13 @@ With `--trusted-base` on the v6 snapshot, the six platform rules read 240/240/24
 | S4 baselines | A £5.90, B £6.60 via Waterloo and London Bridge (two changes) | A unchanged (ties £5.90/£6.65, cheapest used). **B: direct 18:44 Southern → Forest Hill 19:12**, the train TfL returns, fare **unknown** (stations without zone data) |
 | S4 Balanced | +3 each; implied savings £3.60 / £4.30 | Same plan; A saves £3.60, **B's saving withheld** (a tied separate journey is unpriced; TfL quotes £3.60 for it) |
 | S5 | No worthwhile shared route | Same. The no-doubling-back re-solve hit its 6-iteration cap (23 bans): logged as a limitation |
-| Sweep, all 8 | Planner 0.6–50 s | Same statuses and Balanced plans in all 8. 187 candidates replayed, 0 rejected. Planner 0.8–51 s (S3 still slowest); S1 5.1 s warm, 11.7 s cold including one-off fare-class masks |
+| Sweep, all 8 | Planner 0.6–50 s | Same statuses and Balanced plans in all 8 (other categories not compared). 187 candidates replayed, 0 rejected. Planner 0.8–51 s (S3 still slowest); S1 5.1 s warm, 11.7 s cold including one-off fare-class masks |
 
 ## 3. What is verified, what is assumed, what is open
 
 | Claim | Status |
 |---|---|
-| Every recommended plan, baseline and fallback is followable on the graph | **Verified** by independent replay for every result. The replay checks the parsed graph, not raw source files (sampling raw calls is 3A) |
+| Every recommended plan, baseline and fallback is followable on the graph | **Verified** by independent replay for every result. The replay checks the parsed graph, not raw source files (sampling raw calls is 3A). *2.1: walking legs could bypass boarding minima, and shared intervals, events and the origin departure time were not fully checked; closed in Engineering 2.1* |
 | Linked trips are applied at the right calls | **Verified** on fixtures and all 53 London links; joins and divisions only where the GTFS row names a coherent station |
 | Earliest arrival, profiles and fewest rides are exact for the graph | **Verified** against brute force on 40 seeds × 2 generators |
 | Split tree reaches every tree-shaped Pareto point (no doubling-back rule off) | **Verified** on 80 random timetables. With the rule on it is conservative: 79/85 (plain) and 66/70 (rich) brute-force points reached |

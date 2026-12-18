@@ -18,6 +18,7 @@ def compare_person(
     replay: ReplayResult | None,
     baseline_tie_fares: tuple[int, ...] = (),
     baseline_ties_unpriced: int = 0,
+    cheaper_solo: tuple[int, int] | None = None,
 ) -> PersonComparison:
     j = plan.journeys[traveller_id]
     base = plan.baselines[traveller_id]
@@ -34,9 +35,11 @@ def compare_person(
     fare = j.fare.amount_pence if j.fare else None
     base_fare = base.fare.amount_pence if base.fare else None
     tight = replay.tightest_connection if replay is not None else None
-    fragile = bool(
-        tight is not None and tight[0] < FRAGILE_MARGIN_SEC and tight[2] in ("assumed", "estimated", "uncertain")
-    )
+    connections = tuple(replay.connections) if replay is not None else ()
+    # Every change is examined: a tight assumed change is fragile even if a tighter published
+    # change exists elsewhere in the journey.
+    weak = tuple(c for c in connections if c[0] < FRAGILE_MARGIN_SEC and c[2] in ("assumed", "estimated", "uncertain"))
+    fragile = bool(weak)
     return PersonComparison(
         traveller_id=traveller_id,
         ready_sec=j.ready_time_sec,
@@ -58,6 +61,9 @@ def compare_person(
         changes=j.vehicle_changes,
         tightest_connection=tight,
         fragile=fragile,
+        connections=connections,
+        fragile_connections=weak,
+        cheaper_solo=cheaper_solo,
     )
 
 
@@ -66,8 +72,10 @@ def compare_plan(
     replays: dict[str, ReplayResult],
     tie_fares: dict[str, tuple[int, ...]] | None = None,
     ties_unpriced: dict[str, int] | None = None,
+    cheaper_solo: dict[str, tuple[int, int]] | None = None,
 ) -> dict[str, PersonComparison]:
     return {
-        t: compare_person(plan, t, replays.get(t), (tie_fares or {}).get(t, ()), (ties_unpriced or {}).get(t, 0))
+        t: compare_person(plan, t, replays.get(t), (tie_fares or {}).get(t, ()), (ties_unpriced or {}).get(t, 0),
+                          (cheaper_solo or {}).get(t))
         for t in sorted(plan.journeys)
     }

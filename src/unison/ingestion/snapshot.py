@@ -20,7 +20,8 @@ from unison.ingestion.manifest import dump_manifest, sha256_file
 from unison.models import TimetableGraph
 
 # v6: named-call stay-aboard links, type-dispatched transfers, ingestion exception counts
-SNAPSHOT_SCHEMA = "unison.base-graph.v6"
+# v7: a linked-trip row naming two different stations is quarantined, not applied
+SNAPSHOT_SCHEMA = "unison.base-graph.v7"
 RAW_INPUTS = ("synd.zip", "gb.zip", "station.zip", "naptan.csv", "naptan940.csv", "adjacent.csv")
 
 

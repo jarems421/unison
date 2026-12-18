@@ -40,7 +40,12 @@ def legs(graph, j) -> list[str]:
             for s in j.steps if isinstance(s, RideLeg)]
 
 
-def summarise(graph, res, reqs) -> dict:
+def summarise(graph, res, reqs, locks=(), default_same_stop_sec: int | None = None) -> dict:
+    """Result summary with every category replayed independently under the same companion
+    requirements and detour deadlines the planner used (corrected in Engineering 2.1: the
+    first version replayed without them, so it could not catch a lock or deadline breach)."""
+    deadlines = {t: res.baselines[t].arrival_sec + reqs[t].max_detour_sec for t in res.baselines}
+    extra = {} if default_same_stop_sec is None else {"default_same_stop_sec": default_same_stop_sec}
     out = {
         "status": res.status,
         "conflicts": list(res.conflicts),
@@ -52,9 +57,10 @@ def summarise(graph, res, reqs) -> dict:
         "categories": {},
     }
     for cat, p in res.recommended_by_category.items():
-        rep = replay_plan(graph, reqs, p)
+        rep = replay_plan(graph, reqs, p, tuple(locks), deadlines, **extra)
         out["categories"][cat] = {
             "replay_ok": rep.ok,
+            "replay_reasons": list(rep.reasons[:3]),
             "accompanied_min": round(p.accompanied_person_moving_sec / 60, 1),
             "explanation": p.explanation,
             "source": p.source,
@@ -70,6 +76,9 @@ def summarise(graph, res, reqs) -> dict:
                     "shared_min": round(c.shared_moving_sec / 60, 1),
                     "tightest_connection": list(c.tightest_connection) if c.tightest_connection else None,
                     "fragile": c.fragile,
+                    "fragile_connections": [list(x) for x in getattr(c, "fragile_connections", ())],
+                    "tied_baselines_unpriced": c.baseline_ties_unpriced,
+                    "cheaper_solo": list(c.cheaper_solo) if getattr(c, "cheaper_solo", None) else None,
                     "legs": legs(graph, p.journeys[t]),
                 }
                 for t, c in sorted(p.comparison.items())
@@ -107,7 +116,8 @@ def main() -> None:
         elapsed = round(time.perf_counter() - t0, 2)
         name = sid + (" lock A+B >= 20 min" if locks else "")
         print(f"== {name}: {res.status} in {elapsed}s", flush=True)
-        report["traces"].append({"id": name, "planner_seconds": elapsed, "after": summarise(graph, res, reqs),
+        after = summarise(graph, res, reqs, locks, index.default_same_stop_transfer_sec)
+        report["traces"].append({"id": name, "planner_seconds": elapsed, "after": after,
                                  "before": None if locks else before(sid)})
     # Product planner once on every Experiment 04 scenario: replay gate, statuses, timing
     report["sweep"] = []

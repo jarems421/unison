@@ -1,0 +1,167 @@
+{
+  "killed": 23,
+  "total": 23,
+  "mutations": [
+    {
+      "id": "M01",
+      "rule": "walk legs keep the edge's boarding minimum",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_walk_leg_cannot_bypass_the_boarding_minimum"
+    },
+    {
+      "id": "M02",
+      "rule": "unreported shared interval rejected",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_missing_shared_interval_and_fabricated_event_are_rejected"
+    },
+    {
+      "id": "M03",
+      "rule": "invented shared interval rejected",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_invalid_shared_interval_and_wrong_accompanied_total"
+    },
+    {
+      "id": "M04",
+      "rule": "unreported coordination event rejected",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_missing_shared_interval_and_fabricated_event_are_rejected"
+    },
+    {
+      "id": "M05",
+      "rule": "invented coordination event rejected",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_missing_shared_interval_and_fabricated_event_are_rejected"
+    },
+    {
+      "id": "M06",
+      "rule": "claimed origin departure must match the first step",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_origin_departure_time_must_match_the_first_step"
+    },
+    {
+      "id": "M07",
+      "rule": "traveller already at a destination is a valid journey",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_traveller_already_at_destination_is_fine"
+    },
+    {
+      "id": "M08",
+      "rule": "leg certainty and provenance claims match the graph",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_leg_claims_must_match_the_graph"
+    },
+    {
+      "id": "M09",
+      "rule": "listed movements match the trip's calls",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_leg_claims_must_match_the_graph"
+    },
+    {
+      "id": "M10",
+      "rule": "comparison connections match the replay",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_fragile_assumed_change_is_not_hidden_by_a_tighter_published_one"
+    },
+    {
+      "id": "M11",
+      "rule": "stated saving follows from the plan's fares",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_fragile_assumed_change_is_not_hidden_by_a_tighter_published_one"
+    },
+    {
+      "id": "M12",
+      "rule": "prohibited change rejected by replay (also enforced by transfer_options)",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_prohibited_change"
+    },
+    {
+      "id": "M13",
+      "rule": "default same-stop change respects prohibitions",
+      "file": "models.py",
+      "killed": true,
+      "failing_tests": "test_prohibited_same_stop_change_is_never_defaulted"
+    },
+    {
+      "id": "M14",
+      "rule": "movement history before the request is not counted",
+      "file": "models.py",
+      "killed": true,
+      "failing_tests": "test_movements_before_the_request_are_dropped_and_the_current_one_clipped"
+    },
+    {
+      "id": "M15",
+      "rule": "the movement in progress is clipped at the request time",
+      "file": "models.py",
+      "killed": true,
+      "failing_tests": "test_future_riding_together_does_satisfy_a_companion_requirement, test_history_does_not_count_as_future_shared_time, test_movements_before_the_request_are_dropped_and_the_current_one_clipped"
+    },
+    {
+      "id": "M16",
+      "rule": "a masked movement cannot be ridden through",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_masked_scan_against_exhaustive_enumeration, test_masked_search_reconstructs_rides_ended_before_the_mask_and_reboardings, test_zone1_mask_is_not_crossed_by_staying_aboard"
+    },
+    {
+      "id": "M17",
+      "rule": "a linked-trip row naming two stations is quarantined",
+      "file": "ingestion/gtfs.py",
+      "killed": true,
+      "failing_tests": "test_linked_trip_between_different_stations_is_quarantined"
+    },
+    {
+      "id": "M18",
+      "rule": "fragility examines every change",
+      "file": "comparison.py",
+      "killed": true,
+      "failing_tests": "test_fragile_assumed_change_is_not_hidden_by_a_tighter_published_one"
+    },
+    {
+      "id": "M19",
+      "rule": "group-found tied journeys join the comparator pool",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison"
+    },
+    {
+      "id": "M20",
+      "rule": "compressed DP counts sharing inside a locked group",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_shared_riding_inside_a_locked_group_counts"
+    },
+    {
+      "id": "M21",
+      "rule": "menu journeys of onboard travellers are not priced",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_group_plans_never_price_an_onboard_traveller"
+    },
+    {
+      "id": "M22",
+      "rule": "parting events are reported",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_extraction_matches_independent_derivation, test_pair_frontier_equals_exhaustive_tree_frontier, test_recovers_individually_dominated_shared_journey_and_rejects_tight_bus"
+    },
+    {
+      "id": "M23",
+      "rule": "one pessimistic fare map for ranking and fallback",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_one_unknown_fare_imputation_for_ranking_and_fallback"
+    }
+  ]
+}

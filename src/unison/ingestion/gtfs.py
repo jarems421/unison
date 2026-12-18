@@ -416,7 +416,8 @@ def _apply_in_seat_link(
 ) -> str | None:
     """Resolve a `transfer_type=4` row to named calls on both trips; return a reason if not.
 
-    The link station is the row's stop (or its parent). The from-call is the last call of the
+    The link station is the row's stop (or its parent); both stops must name the same station.
+    The from-call is the last call of the
     first trip at that station; the to-call is the first call of the second trip there that
     departs no earlier than that arrival. Boundary continuations, divisions (first trip carries
     on) and joins (second trip already running) are supported. Anything else is quarantined.
@@ -431,9 +432,12 @@ def _apply_in_seat_link(
         parent = raw_stops.get(stop_id, {}).get("parent_station", "").strip()
         return parent or stop_id
 
-    link_stations = {station(x) for x in (row.get("from_stop_id", "").strip(), row.get("to_stop_id", "").strip()) if x}
-    if not link_stations:
-        link_stations = {station(a.calls[-1].stop_id)}
+    # One link station: staying seated cannot move a rider between stations, so a row whose
+    # two stops belong to different stations is incoherent and quarantined.
+    named = {station(x) for x in (row.get("from_stop_id", "").strip(), row.get("to_stop_id", "").strip()) if x}
+    if len(named) > 1:
+        return "in_seat_link_stations_differ"
+    link_stations = named or {station(a.calls[-1].stop_id)}
     from_idx = [i for i, c in enumerate(a.calls) if station(c.stop_id) in link_stations]
     if not from_idx:
         return "in_seat_link_call_missing_from_trip"
