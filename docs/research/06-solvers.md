@@ -1,0 +1,38 @@
+# Which searches should Unison compare?
+
+R1 / R3 · GRP-01–15 · [Reference problem](01-literature-and-model.md) · [Code evidence](02-code-and-reuse.md)
+
+**Recommendation for a trial.** Reuse an individual timetable engine, request journeys conditional on specific runs, then optimise compatible choices jointly. Maintain a small independent event-graph solver to catch lost options. The [London grid](09-evaluation.md) shows why simply ranking combinations of three ordinary suggestions is insufficient.
+
+## What each primitive buys
+
+| Approach | Useful operation | What must be checked |
+|---|---|---|
+| Time-expanded graph | Create distinct arrival, departure and onboard events, wait chains and directed feasible transfers. On a time-ordered acyclic graph, a scalar sweep is linear in vertices plus edges. | Split equal-time events into ordered phases, validate zero-time transitions and preserve through service. Connecting every compatible arrival to every departure can grow quadratically at hubs. Use as a small transparent reference. |
+| Time-dependent search | Store departure functions and query the next usable service. Efficient for walking access plus rail on a compact graph. | A scalar earliest-arrival label needs future equivalence and FIFO after allowed waiting. An earlier offboard arrival may lose a stay-seated option. Overtaking can require considering later departures. |
+| [CSA](https://arxiv.org/abs/1703.05997) | Scan time-ordered connections with stop and run state. Profile queries can reveal downstream alternatives for many candidate splits. | A single scan's connection loop is linear in connections inspected plus footpath and label work. Disruptions can reorder departures. A profile can have many breakpoints. One earliest suffix per station loses service identity. |
+| [RAPTOR / McRAPTOR](https://www.microsoft.com/en-us/research/publication/round-based-public-transit-routing/) | Scan marked routes by boarding rounds. Generate time/change frontiers and reconstruct journeys. | Work depends on visited route positions and transfers each round, trip selection and nondominated labels. Group-compatible paths may be dominated on time and changes. Recheck route ordering after delays. |
+| [Trip-based routing](https://arxiv.org/abs/1504.07149), [ULTRA](https://i11www.iti.kit.edu/extra/publications/bbswz-ultra-19.pdf), [transfer patterns](https://ad-publications.cs.uni-freiburg.de/ATMOS_delay_BSS_2013.pdf) | Preprocess useful interchange possibilities to accelerate repeated queries. Trip identity aligns naturally with joining. | A shortcut or transfer removed for scalar optimality may be the only shared option. Compare with unrestricted transfers under updates. [Delay-robust shortcuts](https://epubs.siam.org/doi/10.1137/1.9781611977929.8) motivate explicit bounds on disturbances. |
+
+### Specialise where the query permits it
+
+* Identical starts, ends, readiness and constraints permit a shared copy of a good individual itinerary. Re-evaluate each fare and permission separately.
+* One origin and one split. Enumerate feasible shared arrival **states**, including vehicle, time, platform and ticket history. Join each to compatible suffix profiles. Under complete states and separable post-split costs, enumerating all combinations is exact for that shape. Preserving a single earliest prefix is unsafe when a later one provides a better run or longer meaningful overlap.
+* Different origins and a common destination. Scan joint departures backwards to obtain each person's latest feasible leave time. For a required run compare every platform-ready time with its departure including boarding margin. A traveller already aboard has a distinct continuation transition. Carry departures back to real start locations.
+* Mixed groups. Generate an inverted index from each dated movement to eligible travellers and compatible paths. Intersect reachable-from-origin with can-still-reach-destination sets under a justified horizon. Search overlooked runs by forcing a prefix to board or continue on that run and a suffix to reach home. Preserve subgroup opportunities even if no movement fits everyone. Escort adds an ordered handover event and a feasible return for the escort.
+
+The index provides a useful exact negative test **within complete independent path menus**. If no positive-duration atom occurs for two travellers, shared riding is impossible there. If one does, selecting its two paths witnesses sharing only when remaining travellers have paths and there are no coupling constraints. Extend the test to walking separately. Missing candidates or mandatory pairs invalidate general conclusions.
+
+## Complexity and exactness
+
+A common-origin split-only tree can combine disjoint traveller subsets at a fixed state. Across all subsets, assigning each traveller to left, right or neither and removing empty sides gives (3^k − 2 × 2^k + 1) / 2 unordered partitions. At 12 that is **261,625** before temporal states, frontier products, propagation and reconstruction. This counts possible binary joins for that recurrence. It neither rules out pruning nor covers crossing groups. The [directed network literature](https://arxiv.org/abs/1707.06808) does not transfer a runtime guarantee to the full problem. Even if k+1 scalar searches furnish useful bounds, the collective combination remains.
+
+For tiny networks, compare integral unit paths per traveller with shared-event indicators and explicit coupling constraints. Commodity labels preserve destination identity. Aggregating flows can exchange destinations illegally. For a fixed menu, use one binary selection per path, channel movement incidence, enforce companionship and score compatible combinations. A CP or integer solver can encode incompatible pairs, implication and deadlines, with a bound or proof status where available. A feasible incumbent is evidence of feasibility. A certificate within restricted menus cannot prove timetable-wide optimality. Exhaustive enumeration has product of menu sizes assignments. Branch first on constrained travellers and bound remaining benefit optimistically. Drop only constraints for upper bounds on maximisation.
+
+### A smaller exact calculation
+
+[oracle.py](../../experiments/02_collective_checks/oracle.py) tests one special objective, passenger-minutes moving in company less summed delay. On an atom of duration d, adding a traveller to occupancy zero, one or at least two earns 0, 2d or d respectively. These increments telescope to exactly the intended passenger total. Occupancy capped at two therefore suffices for future contributions. With equal occupancy after i people the lower score cannot recover against the same future choices. One strict pair can be processed first and checked on insertion of the second person.
+
+With m possible shared movement atoms and at most p choices per traveller, dense states occupy O(3^m) entries per layer, with O(k p m 3^m) work including tuple copying. The win comes from a small shared event universe. Large networks defeat this representation. Remove atoms unique to one person and forget events unreachable by remaining people after scoring. Named pairs, continuity and worst-person objectives may need additional state. The prototype tests only the simple case.
+
+For larger cases compare restricted optimisation, adaptive run expansion, group swaps and joint path search. A unilateral local search can stall when neither person benefits until both change. Reopen the candidate set when a strict request fails. Record search bounds, relaxations, and opportunity losses separately from runtime. Choose a more complicated method only if it recovers meaningful missed journeys under realistic data and update constraints.
