@@ -1,5 +1,7 @@
 # Engineering 1 · Routing foundation
 
+> Historical report. The [independent review](02-independent-review.md) qualifies the audit, timing, fare and search claims. The [current roadmap](../../ROADMAP.md) supersedes the original next steps.
+
 18 December 2026 · branch `engineering/routing-foundation` (from `research/collective-routing` at 5ede026) · [Validation results](../../experiments/04_london_collective_validation/README.md) · [Engine trial](../../experiments/03_engine_reuse_and_london_validation/README.md)
 
 ## Summary

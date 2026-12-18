@@ -2,7 +2,7 @@
 
 **Collective public-transport journey planning: find the best way for a group to travel, together for as long as it is worth it.**
 
-> Status: first engineering phase. A working London routing prototype on real timetables, validated against TfL's journey planner and against exhaustive search. Not a product yet: no app, no live data.
+> **Research prototype.** The London CLI finds shared journeys on a dated timetable. The [independent review](docs/engineering/02-independent-review.md) identifies gaps in rail continuity, journey checks, pricing and constraint handling. See the [roadmap](ROADMAP.md) for the next assignment. No app or live service yet.
 
 ## The idea
 
@@ -12,11 +12,11 @@ The confirmed product scope ([decision register](docs/product-discovery/09-decis
 
 ## What exists today
 
-* **A dated, full-London timetable** built from official sources: TfL TransXChange (Underground, DLR, tram, every bus route), National Rail / Overground / Elizabeth line GTFS, NaPTAN and TfL station data. It is cached as a versioned snapshot: 21,909 stops, 47,327 trips and 1.7 M connections for an evening window. Every transfer carries its source and certainty (published, assumed, estimated or uncertain).
-* **Exact earliest-arrival searches** with exact per-traveller arrival profiles. These give common-clock baselines: each person's earliest possible arrival from the moment they are ready. Each search takes about a second per traveller on full London in pure Python.
-* **An exact split-tree solver.** For groups leaving one place together it finds every non-dominated way to ride together and split, including hierarchical splits (A,B,C → A | B,C → B | C). Plans are compared on each person's arrival and on the minutes spent riding together. Randomised tests check it against brute-force enumeration.
-* **A heuristic menu solver** inherited from the first prototype. It covers the other origin/destination patterns, with joins and strict companions.
-* **Provisional recommendations:** Balanced, Fastest, Cheapest and Maximum Time Together. They include per-person delay, whole-journey fare estimates with pink-reader prompts, and the honest "no worthwhile shared route" fallback.
+* A London evening snapshot with 21,909 stops, 47,327 trips and 1.7 million connections. It combines TfL TransXChange, GB Transit rail GTFS, NaPTAN and TfL station data.
+* Earliest-arrival scans and profiles for individual comparisons. Seeded tests compare small scheduled journeys with exhaustive enumeration.
+* A split-tree search for 2–4 travellers starting together. It supports cascading splits and subgroups. Its objectives are individual arrivals and accompanied moving time. Backtracking restrictions and limited suffix choices can lose alternatives.
+* Bounded menus for other patterns, joins and strict companions. A failed search can miss a feasible plan.
+* Provisional Balanced, Fastest, Cheapest and Maximum Time Together recommendations. Prices are estimates where available. The example below depends on an assumed three-minute interchange at Canada Water with no spare time.
 
 ```text
 Balanced (S1: White City -> Peckham Rye + Deptford, 19:30)
@@ -26,14 +26,13 @@ Balanced (S1: White City -> Peckham Rye + Deptford, 19:30)
   21 minutes together each; £8.20 combined
 ```
 
-**Validated on eight London scenarios** ([Experiment 04](experiments/04_london_collective_validation/README.md)):
+**Evidence from eight common-origin scenarios** ([Experiment 04](experiments/04_london_collective_validation/README.md))
 
-* 15 of 19 individual baselines match TfL's own journey planner to the minute. The rest differ only at interchanges Unison estimates.
-* The exact solver found 178 non-dominated group plans that the earlier heuristic missed, including the recommended plan for the case above.
-* There were zero physical violations across 195 audited plans.
-* The biggest remaining uncertainty is interchange and walking times: one unmeasured minute at Canada Water changes the recommendation above.
+* 15 of 19 traveller arrivals matched TfL to the minute across 18 distinct requests. The reasons for the differences remain open.
+* The menu missed 178 arrival and sharing outcomes found by the tree. The tree missed one menu outcome.
+* The original audit flagged no violations across 195 frontier plans. A [follow-up check](experiments/05_engineering_review/checks.py) shows it can accept disconnected rides.
 
-The findings, including where earlier claims did not survive, are in [the engineering report](docs/engineering/01-routing-foundation.md).
+Read [Engineering 1](docs/engineering/01-routing-foundation.md) for the original build and [the review](docs/engineering/02-independent-review.md) for the evidence limits and reproducible defects.
 
 ## Quick start
 
@@ -53,11 +52,11 @@ On Windows PowerShell set `$env:PYTHONPATH = "src"` first (or `pip install -e .`
 ```text
 src/unison/
   ingestion/   acquire, TransXChange, GTFS, NaPTAN, London fusion, snapshot cache, manifests
-  routing/     exact.py (exact scans), split_tree.py (exact group solver),
+  routing/     exact.py (exact scans), split_tree.py (group splits),
                collective.py (planner), individual.py (menu search), oracle.py (brute force)
   fares.py, recommendations.py, validation.py, cli.py, models.py
 tests/         seeded synthetic timetables; exactness checks against brute force
-experiments/   01 TfL API probe · 02 research checks · 03 engine reuse · 04 London validation
+experiments/   01 TfL API probe · 02 research checks · 03 engine reuse · 04 London validation · 05 review checks
 docs/
   engineering/      what was built, validated and decided (start here)
   research/         research bank and roadmap that this phase implements

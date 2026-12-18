@@ -1,5 +1,7 @@
 # Experiment 04 · Collective routing on the full London timetable
 
+> Historical report. The [independent review](../../docs/engineering/02-independent-review.md) qualifies the audit, timing, fare and search claims. The [current roadmap](../../ROADMAP.md) supersedes the original next steps.
+
 18 December 2026 · [Script](run_validation.py) · [Scenarios](scenarios.json) · [Full results](results/validation_summary.json) · [Engineering report](../../docs/engineering/01-routing-foundation.md)
 
 ## Questions
