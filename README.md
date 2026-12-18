@@ -26,6 +26,13 @@ Balanced (S1: White City -> Peckham Rye + Deptford, 19:30)
   21 minutes together each; £8.20 combined
 ```
 
+**Validated on eight London scenarios** ([Experiment 04](experiments/04_london_collective_validation/README.md)):
+
+* 15 of 19 individual baselines match TfL's own journey planner to the minute. The rest differ only at interchanges Unison estimates.
+* The exact solver found 178 non-dominated group plans that the earlier heuristic missed, including the recommended plan for the case above.
+* There were zero physical violations across 195 audited plans.
+* The biggest remaining uncertainty is interchange and walking times: one unmeasured minute at Canada Water changes the recommendation above.
+
 The findings, including where earlier claims did not survive, are in [the engineering report](docs/engineering/01-routing-foundation.md).
 
 ## Quick start

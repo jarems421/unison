@@ -1,0 +1,5307 @@
+{
+  "experiment": "04_london_collective_validation",
+  "executed_at_utc": "2026-12-18T17:34:25Z",
+  "max_detour_min": 18,
+  "scenarios": [
+    {
+      "id": "S1_white_city_peckham_deptford_1930",
+      "why": "Founder reference case: one origin, two homes in south-east London, Canada Water / Surrey Quays split question.",
+      "time": "19:30",
+      "planner_seconds": 7.85,
+      "status": "ok",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 6,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 6,
+        "elapsed_ms": 7840.65
+      },
+      "baselines": {
+        "A": {
+          "leave": "19:32",
+          "arrive": "20:15",
+          "arrival_sec": 72900,
+          "changes": 2,
+          "fare_pence": 510,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Central White City Underground Station 19:32 -> Notting Hill Gate Underground Station 19:38",
+            "[transfer 3m00s estimated]",
+            "Circle Notting Hill Gate Underground Station 19:42 -> Victoria Underground Station 19:51",
+            "[transfer 8m20s uncertain]",
+            "Southeastern London Victoria Platform 8 20:03 -> Peckham Rye Platform 4 20:15"
+          ]
+        },
+        "B": {
+          "leave": "19:32",
+          "arrive": "20:12",
+          "arrival_sec": 72720,
+          "changes": 2,
+          "fare_pence": 510,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+            "[transfer 4m00s assumed]",
+            "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+            "[transfer 7m00s assumed]",
+            "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+          ]
+        }
+      },
+      "recommended": {
+        "Balanced": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Cheapest"
+          ],
+          "accompanied_min": 42.0,
+          "longest_shared_min": 12.0,
+          "delays_min": {
+            "A": 2.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 820,
+          "uncertain_transfer": false,
+          "events": [
+            "19:58 At London Bridge Underground Station (9400ZZLULNB2): B alight(s); A stay(s) seated on Jubilee."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:32",
+              "arrive": "20:17",
+              "arrival_sec": 73020,
+              "changes": 2,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "[transfer 4m00s assumed]",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "[transfer 3m00s assumed]",
+                "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+              ]
+            },
+            "B": {
+              "leave": "19:32",
+              "arrive": "20:12",
+              "arrival_sec": 72720,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "[transfer 4m00s assumed]",
+                "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                "[transfer 7m00s assumed]",
+                "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "source": "split_tree",
+          "categories": [
+            "Fastest"
+          ],
+          "accompanied_min": 24.0,
+          "longest_shared_min": 12.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 1020,
+          "uncertain_transfer": true,
+          "events": [
+            "19:44 At Bond Street Underground Station (9400ZZLUBND1): B alight(s); A stay(s) seated on Central."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:32",
+              "arrive": "20:15",
+              "arrival_sec": 72900,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Oxford Circus Underground Station 19:46",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 19:49 -> Victoria Underground Station 19:52",
+                "[transfer 9m38s uncertain]",
+                "Southeastern London Victoria Platform 8 20:03 -> Peckham Rye Platform 4 20:15"
+              ]
+            },
+            "B": {
+              "leave": "19:32",
+              "arrive": "20:12",
+              "arrival_sec": 72720,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "[transfer 4m00s assumed]",
+                "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                "[transfer 7m00s assumed]",
+                "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "source": "split_tree",
+          "categories": [
+            "Maximum Time Together"
+          ],
+          "accompanied_min": 62.8,
+          "longest_shared_min": 13.0,
+          "delays_min": {
+            "A": 16.0,
+            "B": 16.9
+          },
+          "total_fare_pence": 1210,
+          "uncertain_transfer": true,
+          "events": [
+            "20:12 At Lower Road / Surrey Quays Stn (490000229S): A alight(s); B stay(s) seated on 199."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:32",
+              "arrive": "20:31",
+              "arrival_sec": 73860,
+              "changes": 3,
+              "fare_pence": 715,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "[transfer 4m00s assumed]",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "[transfer 3m39s uncertain]",
+                "199 Canada Water Bus Station 20:06 -> Lower Road / Surrey Quays Stn 20:12",
+                "[transfer 5m53s uncertain]",
+                "Windrush Surrey Quays Platform 2 20:22 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "B": {
+              "leave": "19:32",
+              "arrive": "20:28",
+              "arrival_sec": 73732,
+              "changes": 2,
+              "fare_pence": 495,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "[transfer 4m00s assumed]",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "[transfer 3m39s uncertain]",
+                "199 Canada Water Bus Station 20:06 -> Deptford High Street 20:24",
+                "[egress 4m52s estimated]"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Cheapest"
+          ],
+          "accompanied_min": 42.0,
+          "longest_shared_min": 12.0,
+          "delays_min": {
+            "A": 2.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 820,
+          "uncertain_transfer": false,
+          "events": [
+            "19:58 At London Bridge Underground Station (9400ZZLULNB2): B alight(s); A stay(s) seated on Jubilee."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:32",
+              "arrive": "20:17",
+              "arrival_sec": 73020,
+              "changes": 2,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "[transfer 4m00s assumed]",
+                "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+                "[transfer 3m00s assumed]",
+                "Windrush Canada Water Platform 3 20:05 -> Peckham Rye Platform 1 20:17"
+              ]
+            },
+            "B": {
+              "leave": "19:32",
+              "arrive": "20:12",
+              "arrival_sec": 72720,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+                "[transfer 4m00s assumed]",
+                "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+                "[transfer 7m00s assumed]",
+                "Southeastern London Bridge Platform 1 20:06 -> Deptford 20:12"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts": [],
+      "audit": {
+        "plans_checked": 6,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 0,
+          "assumed": 13,
+          "estimated": 11,
+          "uncertain": 7
+        }
+      },
+      "menu_seconds": 10.22,
+      "split_tree_seconds": 2.76,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 6,
+        "backtrack_iterations": 3,
+        "banned_splits": 2,
+        "bounds_ms": 1973.1,
+        "search_ms": 783.6,
+        "viable_A": 1030,
+        "viable_B": 414,
+        "joint_scans": 3,
+        "split_states": 1869,
+        "labels": 912
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [
+        {
+          "arrivals": [
+            73020,
+            72720
+          ],
+          "accompanied_min": 42.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 24.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 13.0
+        },
+        {
+          "arrivals": [
+            72900,
+            73500
+          ],
+          "accompanied_min": 34.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 30.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 10.0
+        },
+        {
+          "arrivals": [
+            73500,
+            73500
+          ],
+          "accompanied_min": 56.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 54.733333333333334,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.0
+        },
+        {
+          "arrivals": [
+            73800,
+            73500
+          ],
+          "accompanied_min": 60.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 54.733333333333334,
+          "candidate_min_extra_lateness_min_at_same_shared": 1.0
+        },
+        {
+          "arrivals": [
+            73860,
+            73732
+          ],
+          "accompanied_min": 62.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 60.0,
+          "candidate_min_extra_lateness_min_at_same_shared": null
+        }
+      ],
+      "exact_misses_vs_menu": [],
+      "exact_pareto_points": 6,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "19:32",
+          "arrive": "20:17",
+          "fare_pence": 310,
+          "legs": [
+            "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+            "Jubilee Bond Street Underground Station 19:49 -> Canada Water Underground Station 20:02",
+            "Windrush Canada Water Rail Station 20:05 -> Peckham Rye Rail Station 20:17"
+          ],
+          "ours_minus_tfl_min": -2
+        },
+        "B": {
+          "status": "ok",
+          "start": "19:32",
+          "arrive": "20:12",
+          "fare_pence": 510,
+          "legs": [
+            "Central White City Underground Station 19:32 -> Bond Street Underground Station 19:44",
+            "Jubilee Bond Street Underground Station 19:49 -> London Bridge Underground Station 19:58",
+            "Southeastern London Bridge Rail Station 20:06 -> Deptford Rail Station 20:12"
+          ],
+          "ours_minus_tfl_min": 0
+        }
+      }
+    },
+    {
+      "id": "S2_white_city_peckham_deptford_2230",
+      "why": "Same pair late evening: thinner service changes which shared options survive.",
+      "time": "22:30",
+      "planner_seconds": 7.51,
+      "status": "ok",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 21,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 21,
+        "elapsed_ms": 7501.52
+      },
+      "baselines": {
+        "A": {
+          "leave": "22:32",
+          "arrive": "23:15",
+          "arrival_sec": 83700,
+          "changes": 2,
+          "fare_pence": 510,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+            "[transfer 3m00s estimated]",
+            "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+            "[transfer 9m38s uncertain]",
+            "Southeastern London Victoria Platform 8 23:03 -> Peckham Rye Platform 4 23:15"
+          ]
+        },
+        "B": {
+          "leave": "22:32",
+          "arrive": "23:25",
+          "arrival_sec": 84300,
+          "changes": 2,
+          "fare_pence": 510,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+            "[transfer 3m00s estimated]",
+            "Victoria Oxford Circus Underground Station 22:49 -> King's Cross St. Pancras Underground Station 22:54",
+            "[transfer 6m00s assumed]",
+            "Thameslink London St Pancras International Platform A 23:02 -> Deptford 23:25"
+          ]
+        }
+      },
+      "recommended": {
+        "Balanced": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest"
+          ],
+          "accompanied_min": 34.0,
+          "longest_shared_min": 14.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 1020,
+          "uncertain_transfer": true,
+          "events": [
+            "22:52 At Victoria Underground Station (9400ZZLUVIC3): A, B alight together from Victoria and transfer to separate onward services."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "22:32",
+              "arrive": "23:15",
+              "arrival_sec": 83700,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "[transfer 9m38s uncertain]",
+                "Southeastern London Victoria Platform 8 23:03 -> Peckham Rye Platform 4 23:15"
+              ]
+            },
+            "B": {
+              "leave": "22:32",
+              "arrive": "23:25",
+              "arrival_sec": 84300,
+              "changes": 3,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "[transfer 3m00s estimated]",
+                "District Victoria Underground Station 22:56 -> Blackfriars Underground Station 23:04",
+                "[transfer 6m24s uncertain]",
+                "Thameslink London Blackfriars Platform 1 23:11 -> Deptford 23:25"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest"
+          ],
+          "accompanied_min": 34.0,
+          "longest_shared_min": 14.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 1020,
+          "uncertain_transfer": true,
+          "events": [
+            "22:52 At Victoria Underground Station (9400ZZLUVIC3): A, B alight together from Victoria and transfer to separate onward services."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "22:32",
+              "arrive": "23:15",
+              "arrival_sec": 83700,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "[transfer 9m38s uncertain]",
+                "Southeastern London Victoria Platform 8 23:03 -> Peckham Rye Platform 4 23:15"
+              ]
+            },
+            "B": {
+              "leave": "22:32",
+              "arrive": "23:25",
+              "arrival_sec": 84300,
+              "changes": 3,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 22:49 -> Victoria Underground Station 22:52",
+                "[transfer 3m00s estimated]",
+                "District Victoria Underground Station 22:56 -> Blackfriars Underground Station 23:04",
+                "[transfer 6m24s uncertain]",
+                "Thameslink London Blackfriars Platform 1 23:11 -> Deptford 23:25"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "source": "split_tree",
+          "categories": [
+            "Maximum Time Together"
+          ],
+          "accompanied_min": 87.8,
+          "longest_shared_min": 22.9,
+          "delays_min": {
+            "A": 16.0,
+            "B": 16.8
+          },
+          "total_fare_pence": 1210,
+          "uncertain_transfer": true,
+          "events": [
+            "23:24 At Queens Road Peckham Station (490001233QN): A alight(s); B stay(s) seated on 436."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "22:32",
+              "arrive": "23:31",
+              "arrival_sec": 84660,
+              "changes": 3,
+              "fare_pence": 715,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 22:49 -> Vauxhall Underground Station 22:56",
+                "[transfer 4m07s uncertain]",
+                "436 Vauxhall Bus Station 23:01 -> Queens Road Peckham Station 23:24",
+                "[transfer 3m48s uncertain]",
+                "Windrush Queens Road Peckham Platform 2 23:29 -> Peckham Rye Platform 1 23:31"
+              ]
+            },
+            "B": {
+              "leave": "22:32",
+              "arrive": "23:41",
+              "arrival_sec": 85310,
+              "changes": 2,
+              "fare_pence": 495,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Oxford Circus Underground Station 22:46",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 22:49 -> Vauxhall Underground Station 22:56",
+                "[transfer 4m07s uncertain]",
+                "436 Vauxhall Bus Station 23:01 -> Marquis Of Granby 23:29",
+                "[egress 12m22s estimated]"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "source": "split_tree",
+          "categories": [
+            "Cheapest"
+          ],
+          "accompanied_min": 68.0,
+          "longest_shared_min": 22.0,
+          "delays_min": {
+            "A": 16.0,
+            "B": 6.8
+          },
+          "total_fare_pence": 620,
+          "uncertain_transfer": false,
+          "events": [
+            "23:16 At Surrey Quays Platform 2 (9100SURREYQ2): A alight(s); B stay(s) seated on Windrush."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "22:32",
+              "arrive": "23:31",
+              "arrival_sec": 84660,
+              "changes": 4,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Bank Underground Station 22:54",
+                "[transfer 3m00s estimated]",
+                "Waterloo & City Bank Underground Station 22:58 -> Waterloo Underground Station 23:01",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 23:04 -> Canada Water Underground Station 23:11",
+                "[transfer 3m00s assumed]",
+                "Windrush Canada Water Platform 3 23:14 -> Surrey Quays Platform 2 23:16",
+                "Windrush Surrey Quays Platform 2 23:22 -> Peckham Rye Platform 1 23:31"
+              ]
+            },
+            "B": {
+              "leave": "22:32",
+              "arrive": "23:31",
+              "arrival_sec": 84710,
+              "changes": 3,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central White City Underground Station 22:32 -> Bank Underground Station 22:54",
+                "[transfer 3m00s estimated]",
+                "Waterloo & City Bank Underground Station 22:58 -> Waterloo Underground Station 23:01",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 23:04 -> Canada Water Underground Station 23:11",
+                "[transfer 3m00s assumed]",
+                "Windrush Canada Water Platform 3 23:14 -> New Cross Platform D 23:20",
+                "[egress 11m50s estimated]"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts": [],
+      "audit": {
+        "plans_checked": 21,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 0,
+          "assumed": 15,
+          "estimated": 75,
+          "uncertain": 54
+        }
+      },
+      "menu_seconds": 28.67,
+      "split_tree_seconds": 4.45,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 21,
+        "backtrack_iterations": 3,
+        "banned_splits": 7,
+        "bounds_ms": 1867.3,
+        "search_ms": 2568.8,
+        "viable_A": 1050,
+        "viable_B": 2495,
+        "joint_scans": 3,
+        "split_states": 5697,
+        "labels": 3078
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [
+        {
+          "arrivals": [
+            83700,
+            84300
+          ],
+          "accompanied_min": 34.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.0
+        },
+        {
+          "arrivals": [
+            84441,
+            84300
+          ],
+          "accompanied_min": 42.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.65
+        },
+        {
+          "arrivals": [
+            84542,
+            84300
+          ],
+          "accompanied_min": 50.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.833333333333332
+        },
+        {
+          "arrivals": [
+            84600,
+            84300
+          ],
+          "accompanied_min": 54.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.833333333333332
+        },
+        {
+          "arrivals": [
+            84660,
+            84300
+          ],
+          "accompanied_min": 60.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.833333333333332
+        },
+        {
+          "arrivals": [
+            83700,
+            85374
+          ],
+          "accompanied_min": 58.06666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 34.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 14.033333333333333
+        },
+        {
+          "arrivals": [
+            84341,
+            84780
+          ],
+          "accompanied_min": 42.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.316666666666666
+        },
+        {
+          "arrivals": [
+            84660,
+            84604
+          ],
+          "accompanied_min": 63.233333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 11.766666666666667
+        },
+        {
+          "arrivals": [
+            84660,
+            84609
+          ],
+          "accompanied_min": 65.23333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 11.683333333333334
+        },
+        {
+          "arrivals": [
+            84542,
+            84780
+          ],
+          "accompanied_min": 55.233333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.833333333333334
+        },
+        {
+          "arrivals": [
+            84660,
+            84710
+          ],
+          "accompanied_min": 68.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 10.0
+        },
+        {
+          "arrivals": [
+            84441,
+            84932
+          ],
+          "accompanied_min": 65.93333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.3
+        },
+        {
+          "arrivals": [
+            84600,
+            84780
+          ],
+          "accompanied_min": 60.266666666666666,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.833333333333334
+        },
+        {
+          "arrivals": [
+            84542,
+            84932
+          ],
+          "accompanied_min": 69.83333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.3
+        },
+        {
+          "arrivals": [
+            84441,
+            85146
+          ],
+          "accompanied_min": 67.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.7333333333333334
+        },
+        {
+          "arrivals": [
+            84341,
+            85310
+          ],
+          "accompanied_min": 72.03333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 34.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.35
+        },
+        {
+          "arrivals": [
+            84768,
+            84932
+          ],
+          "accompanied_min": 71.46666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.3
+        },
+        {
+          "arrivals": [
+            84398,
+            85310
+          ],
+          "accompanied_min": 79.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 34.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.4
+        },
+        {
+          "arrivals": [
+            84768,
+            85146
+          ],
+          "accompanied_min": 77.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 48.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.7333333333333334
+        }
+      ],
+      "exact_misses_vs_menu": [],
+      "exact_pareto_points": 21,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "22:34",
+          "arrive": "23:27",
+          "fare_pence": 495,
+          "legs": [
+            "Central White City Underground Station 22:34 -> Oxford Circus Underground Station 22:48",
+            "Bakerloo Oxford Circus Underground Station 22:53 -> Elephant & Castle Underground Station 23:04",
+            "363 Elephant & Castle / London Road 23:11 -> Peckham Rye Station 23:27"
+          ],
+          "ours_minus_tfl_min": -12
+        },
+        "B": {
+          "status": "ok",
+          "start": "22:44",
+          "arrive": "23:25",
+          "fare_pence": 510,
+          "legs": [
+            "Central White City Underground Station 22:44 -> Bond Street Underground Station 22:57",
+            "Jubilee Bond Street Underground Station 23:02 -> London Bridge Underground Station 23:10",
+            "Thameslink London Bridge Rail Station 23:18 -> Deptford Rail Station 23:25"
+          ],
+          "ours_minus_tfl_min": 0
+        }
+      }
+    },
+    {
+      "id": "S3_kings_cross_brixton_clapham_herne_hill_1930",
+      "why": "Three travellers; Phase 0 claimed a two-stage split (Stockwell, Brixton). Needs the Northern line, which the inherited build omitted.",
+      "time": "19:30",
+      "planner_seconds": 49.76,
+      "status": "ok",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 49,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 49,
+        "elapsed_ms": 49736.34
+      },
+      "baselines": {
+        "A": {
+          "leave": "19:30",
+          "arrive": "19:46",
+          "arrival_sec": 71160,
+          "changes": 0,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+          ]
+        },
+        "B": {
+          "leave": "19:30",
+          "arrive": "19:49",
+          "arrival_sec": 71340,
+          "changes": 1,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+            "[transfer 1m30s assumed]",
+            "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+          ]
+        },
+        "C": {
+          "leave": "19:30",
+          "arrive": "20:04",
+          "arrival_sec": 72240,
+          "changes": 2,
+          "fare_pence": 510,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria King's Cross St. Pancras Underground Station 19:30 -> Euston Underground Station 19:31",
+            "[transfer 3m00s estimated]",
+            "Northern Euston Underground Station 19:35 -> King's Cross St. Pancras Underground Station 19:36",
+            "[transfer 6m00s assumed]",
+            "Thameslink London St Pancras International Platform A 19:42 -> Herne Hill Platform 4 20:04"
+          ]
+        }
+      },
+      "recommended": {
+        "Balanced": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Cheapest"
+          ],
+          "accompanied_min": 46.0,
+          "longest_shared_min": 14.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 1.6
+          },
+          "total_fare_pence": 1115,
+          "uncertain_transfer": true,
+          "events": [
+            "19:44 At Stockwell Underground Station (9400ZZLUSKW4): B alight(s); A, C stay(s) seated on Victoria.",
+            "19:46 At Brixton Underground Station (9400ZZLUBXN1): A, C alight together from Victoria (A at destination; C continue onward)."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:30",
+              "arrive": "19:46",
+              "arrival_sec": 71160,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+              ]
+            },
+            "B": {
+              "leave": "19:30",
+              "arrive": "19:49",
+              "arrival_sec": 71340,
+              "changes": 1,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+                "[transfer 1m30s assumed]",
+                "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+              ]
+            },
+            "C": {
+              "leave": "19:30",
+              "arrive": "20:05",
+              "arrival_sec": 72337,
+              "changes": 1,
+              "fare_pence": 495,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46",
+                "[transfer 7m45s uncertain]",
+                "37 Lambeth Town Hall 19:55 -> Herne Hill Station 20:04",
+                "[egress 1m37s estimated]"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "source": "split_tree",
+          "categories": [
+            "Fastest"
+          ],
+          "accompanied_min": 29.0,
+          "longest_shared_min": 13.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          },
+          "total_fare_pence": 1130,
+          "uncertain_transfer": false,
+          "events": [
+            "19:31 At Euston Underground Station (9400ZZLUEUS6): C alight(s); A, B stay(s) seated on Victoria.",
+            "19:44 At Stockwell Underground Station (9400ZZLUSKW4): B alight(s); A stay(s) seated on Victoria."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:30",
+              "arrive": "19:46",
+              "arrival_sec": 71160,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+              ]
+            },
+            "B": {
+              "leave": "19:30",
+              "arrive": "19:49",
+              "arrival_sec": 71340,
+              "changes": 1,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+                "[transfer 1m30s assumed]",
+                "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+              ]
+            },
+            "C": {
+              "leave": "19:30",
+              "arrive": "20:04",
+              "arrival_sec": 72240,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Euston Underground Station 19:31",
+                "[transfer 3m00s estimated]",
+                "Northern Euston Underground Station 19:35 -> King's Cross St. Pancras Underground Station 19:36",
+                "[transfer 6m00s assumed]",
+                "Thameslink London St Pancras International Platform A 19:42 -> Herne Hill Platform 4 20:04"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "source": "split_tree",
+          "categories": [
+            "Maximum Time Together"
+          ],
+          "accompanied_min": 79.0,
+          "longest_shared_min": 9.0,
+          "delays_min": {
+            "A": 18.0,
+            "B": 18.0,
+            "C": 17.0
+          },
+          "total_fare_pence": 1130,
+          "uncertain_transfer": false,
+          "events": [
+            "20:02 At Stockwell Underground Station (9400ZZLUSKW4): B alight(s); A, C stay(s) seated on Victoria.",
+            "20:04 At Brixton Underground Station (9400ZZLUBXN1): A, C alight together from Victoria (A at destination; C continue onward)."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:31",
+              "arrive": "20:04",
+              "arrival_sec": 72240,
+              "changes": 2,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Northern King's Cross St. Pancras Underground Station 19:31 -> Bank Underground Station 19:39",
+                "[transfer 3m00s estimated]",
+                "Central Bank Underground Station 19:42 -> Oxford Circus Underground Station 19:50",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 19:53 -> Brixton Underground Station 20:04"
+              ]
+            },
+            "B": {
+              "leave": "19:31",
+              "arrive": "20:07",
+              "arrival_sec": 72420,
+              "changes": 3,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Northern King's Cross St. Pancras Underground Station 19:31 -> Bank Underground Station 19:39",
+                "[transfer 3m00s estimated]",
+                "Central Bank Underground Station 19:42 -> Oxford Circus Underground Station 19:50",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 19:53 -> Stockwell Underground Station 20:02",
+                "[transfer 1m30s assumed]",
+                "Northern Stockwell Underground Station 20:04 -> Clapham Common Underground Station 20:07"
+              ]
+            },
+            "C": {
+              "leave": "19:31",
+              "arrive": "20:21",
+              "arrival_sec": 73260,
+              "changes": 3,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Northern King's Cross St. Pancras Underground Station 19:31 -> Bank Underground Station 19:39",
+                "[transfer 3m00s estimated]",
+                "Central Bank Underground Station 19:42 -> Oxford Circus Underground Station 19:50",
+                "[transfer 3m00s estimated]",
+                "Victoria Oxford Circus Underground Station 19:53 -> Brixton Underground Station 20:04",
+                "[transfer 5m00s estimated]",
+                "Southeastern Brixton 20:19 -> Herne Hill Platform 3 20:21"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Cheapest"
+          ],
+          "accompanied_min": 46.0,
+          "longest_shared_min": 14.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 1.6
+          },
+          "total_fare_pence": 1115,
+          "uncertain_transfer": true,
+          "events": [
+            "19:44 At Stockwell Underground Station (9400ZZLUSKW4): B alight(s); A, C stay(s) seated on Victoria.",
+            "19:46 At Brixton Underground Station (9400ZZLUBXN1): A, C alight together from Victoria (A at destination; C continue onward)."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "19:30",
+              "arrive": "19:46",
+              "arrival_sec": 71160,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+              ]
+            },
+            "B": {
+              "leave": "19:30",
+              "arrive": "19:49",
+              "arrival_sec": 71340,
+              "changes": 1,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+                "[transfer 1m30s assumed]",
+                "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+              ]
+            },
+            "C": {
+              "leave": "19:30",
+              "arrive": "20:05",
+              "arrival_sec": 72337,
+              "changes": 1,
+              "fare_pence": 495,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46",
+                "[transfer 7m45s uncertain]",
+                "37 Lambeth Town Hall 19:55 -> Herne Hill Station 20:04",
+                "[egress 1m37s estimated]"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts": [],
+      "audit": {
+        "plans_checked": 49,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 0,
+          "assumed": 68,
+          "estimated": 123,
+          "uncertain": 122
+        }
+      },
+      "menu_seconds": 57.66,
+      "split_tree_seconds": 46.79,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 49,
+        "backtrack_iterations": 4,
+        "banned_splits": 34,
+        "bounds_ms": 1734.5,
+        "search_ms": 45036.4,
+        "viable_A": 697,
+        "viable_B": 908,
+        "viable_C": 3756,
+        "joint_scans": 7334,
+        "split_states": 187861,
+        "labels": 94417
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [
+        {
+          "arrivals": [
+            71160,
+            71340,
+            72240
+          ],
+          "accompanied_min": 29.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.616666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            71340,
+            72337
+          ],
+          "accompanied_min": 46.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.0
+        },
+        {
+          "arrivals": [
+            71640,
+            71580,
+            72240
+          ],
+          "accompanied_min": 35.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.616666666666666
+        },
+        {
+          "arrivals": [
+            71520,
+            71700,
+            72240
+          ],
+          "accompanied_min": 30.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.616666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            71340,
+            72997
+          ],
+          "accompanied_min": 48.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.066666666666666
+        },
+        {
+          "arrivals": [
+            71837,
+            71340,
+            72360
+          ],
+          "accompanied_min": 48.96666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.783333333333333
+        },
+        {
+          "arrivals": [
+            71864,
+            71340,
+            72360
+          ],
+          "accompanied_min": 54.43333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.333333333333333
+        },
+        {
+          "arrivals": [
+            71640,
+            71580,
+            72360
+          ],
+          "accompanied_min": 55.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.066666666666666
+        },
+        {
+          "arrivals": [
+            71520,
+            71700,
+            72360
+          ],
+          "accompanied_min": 49.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 10.066666666666666
+        },
+        {
+          "arrivals": [
+            71914,
+            71340,
+            72360
+          ],
+          "accompanied_min": 55.7,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.5
+        },
+        {
+          "arrivals": [
+            71945,
+            71340,
+            72360
+          ],
+          "accompanied_min": 57.63333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.9833333333333334
+        },
+        {
+          "arrivals": [
+            71986,
+            71340,
+            72360
+          ],
+          "accompanied_min": 58.166666666666664,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.6166666666666667
+        },
+        {
+          "arrivals": [
+            71760,
+            71700,
+            72240
+          ],
+          "accompanied_min": 52.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.066666666666666
+        },
+        {
+          "arrivals": [
+            72038,
+            71340,
+            72337
+          ],
+          "accompanied_min": 49.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.0
+        },
+        {
+          "arrivals": [
+            71760,
+            71700,
+            72360
+          ],
+          "accompanied_min": 61.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.066666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            72324,
+            72360
+          ],
+          "accompanied_min": 51.03333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 32.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.6166666666666667
+        },
+        {
+          "arrivals": [
+            72177,
+            71340,
+            72337
+          ],
+          "accompanied_min": 50.9,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.0
+        },
+        {
+          "arrivals": [
+            71880,
+            71820,
+            72240
+          ],
+          "accompanied_min": 54.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.616666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            72324,
+            72517
+          ],
+          "accompanied_min": 54.56666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 54.36666666666667,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.066666666666666
+        },
+        {
+          "arrivals": [
+            71880,
+            71820,
+            72360
+          ],
+          "accompanied_min": 67.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 28.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.4
+        },
+        {
+          "arrivals": [
+            72038,
+            71340,
+            72697
+          ],
+          "accompanied_min": 58.833333333333336,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 1.4333333333333333
+        },
+        {
+          "arrivals": [
+            71160,
+            71955,
+            72997
+          ],
+          "accompanied_min": 48.86666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.15
+        },
+        {
+          "arrivals": [
+            72106,
+            71340,
+            72697
+          ],
+          "accompanied_min": 61.833333333333336,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 0.3
+        },
+        {
+          "arrivals": [
+            71160,
+            72324,
+            72697
+          ],
+          "accompanied_min": 56.86666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 54.36666666666667,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.066666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            72052,
+            72997
+          ],
+          "accompanied_min": 50.13333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.533333333333333
+        },
+        {
+          "arrivals": [
+            72237,
+            71340,
+            72697
+          ],
+          "accompanied_min": 64.06666666666666,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 63.833333333333336,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.4
+        },
+        {
+          "arrivals": [
+            71160,
+            71866,
+            73260
+          ],
+          "accompanied_min": 50.166666666666664,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 7.633333333333334
+        },
+        {
+          "arrivals": [
+            71160,
+            72314,
+            72997
+          ],
+          "accompanied_min": 52.13333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 0.16666666666666666
+        },
+        {
+          "arrivals": [
+            71640,
+            71580,
+            73260
+          ],
+          "accompanied_min": 57.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.066666666666666
+        },
+        {
+          "arrivals": [
+            71520,
+            71700,
+            73260
+          ],
+          "accompanied_min": 51.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 10.066666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            72087,
+            73260
+          ],
+          "accompanied_min": 55.766666666666666,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.066666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            72268,
+            73260
+          ],
+          "accompanied_min": 57.56666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.066666666666666
+        },
+        {
+          "arrivals": [
+            71760,
+            71700,
+            73260
+          ],
+          "accompanied_min": 63.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.066666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            72318,
+            73260
+          ],
+          "accompanied_min": 61.1,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.066666666666666
+        },
+        {
+          "arrivals": [
+            71160,
+            72324,
+            73260
+          ],
+          "accompanied_min": 65.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 54.36666666666667,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.066666666666666
+        },
+        {
+          "arrivals": [
+            72124,
+            72324,
+            72337
+          ],
+          "accompanied_min": 54.56666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 38.36666666666667,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.0
+        },
+        {
+          "arrivals": [
+            72240,
+            72420,
+            72240
+          ],
+          "accompanied_min": 58.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 38.36666666666667,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.616666666666666
+        },
+        {
+          "arrivals": [
+            71880,
+            71820,
+            73260
+          ],
+          "accompanied_min": 69.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.4
+        },
+        {
+          "arrivals": [
+            71640,
+            72087,
+            73260
+          ],
+          "accompanied_min": 57.833333333333336,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.066666666666666
+        },
+        {
+          "arrivals": [
+            71760,
+            72087,
+            73260
+          ],
+          "accompanied_min": 63.833333333333336,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.066666666666666
+        },
+        {
+          "arrivals": [
+            71640,
+            72268,
+            73260
+          ],
+          "accompanied_min": 60.36666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.066666666666666
+        },
+        {
+          "arrivals": [
+            71640,
+            72289,
+            73260
+          ],
+          "accompanied_min": 61.93333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.066666666666666
+        },
+        {
+          "arrivals": [
+            72120,
+            72060,
+            73057
+          ],
+          "accompanied_min": 70.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": null
+        },
+        {
+          "arrivals": [
+            71760,
+            72268,
+            73260
+          ],
+          "accompanied_min": 66.36666666666666,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.066666666666666
+        },
+        {
+          "arrivals": [
+            71760,
+            72318,
+            73260
+          ],
+          "accompanied_min": 67.23333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.066666666666666
+        },
+        {
+          "arrivals": [
+            72120,
+            72060,
+            73260
+          ],
+          "accompanied_min": 72.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 46.0,
+          "candidate_min_extra_lateness_min_at_same_shared": null
+        },
+        {
+          "arrivals": [
+            72240,
+            72420,
+            73260
+          ],
+          "accompanied_min": 79.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 69.01666666666667,
+          "candidate_min_extra_lateness_min_at_same_shared": null
+        }
+      ],
+      "exact_misses_vs_menu": [
+        {
+          "arrivals": [
+            71160,
+            72324,
+            72240
+          ],
+          "accompanied_min": 32.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 29.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 1.6166666666666667
+        }
+      ],
+      "exact_pareto_points": 49,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "19:30",
+          "arrive": "19:46",
+          "fare_pence": 310,
+          "legs": [
+            "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "B": {
+          "status": "ok",
+          "start": "19:30",
+          "arrive": "19:49",
+          "fare_pence": 310,
+          "legs": [
+            "Victoria King's Cross St. Pancras Underground Station 19:30 -> Stockwell Underground Station 19:44",
+            "Northern Stockwell Underground Station 19:46 -> Clapham Common Underground Station 19:49"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "C": {
+          "status": "ok",
+          "start": "19:30",
+          "arrive": "19:58",
+          "fare_pence": 495,
+          "legs": [
+            "Victoria King's Cross St. Pancras Underground Station 19:30 -> Brixton Underground Station 19:46",
+            "196 Brixton Station 19:51 -> Herne Hill Station 19:58"
+          ],
+          "ours_minus_tfl_min": 6
+        }
+      }
+    },
+    {
+      "id": "S4_clapham_junction_brockley_forest_hill_1830",
+      "why": "Research rail case (09-evaluation.md): shared Overground ride with a six-minute change that passes a 5-minute and fails an 8-minute rule.",
+      "time": "18:30",
+      "planner_seconds": 2.42,
+      "status": "ok",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 8,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 8,
+        "elapsed_ms": 2413.41
+      },
+      "baselines": {
+        "A": {
+          "leave": "18:31",
+          "arrive": "19:07",
+          "arrival_sec": 68820,
+          "changes": 2,
+          "fare_pence": 590,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "South Western Railway Clapham Junction Platform 10 18:31 -> London Waterloo Platform 3 18:40",
+            "[transfer 6m00s assumed]",
+            "Jubilee Waterloo Underground Station 18:46 -> London Bridge Underground Station 18:49",
+            "[transfer 7m00s assumed]",
+            "Southern London Bridge Platform 11 18:57 -> Brockley Platform 2 19:07"
+          ]
+        },
+        "B": {
+          "leave": "18:31",
+          "arrive": "19:12",
+          "arrival_sec": 69120,
+          "changes": 2,
+          "fare_pence": 660,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "South Western Railway Clapham Junction Platform 10 18:31 -> London Waterloo Platform 3 18:40",
+            "[transfer 6m00s assumed]",
+            "Jubilee Waterloo Underground Station 18:46 -> London Bridge Underground Station 18:49",
+            "[transfer 7m00s assumed]",
+            "Southern London Bridge Platform 11 18:57 -> Forest Hill Platform 2 19:12"
+          ]
+        }
+      },
+      "recommended": {
+        "Balanced": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Cheapest"
+          ],
+          "accompanied_min": 64.0,
+          "longest_shared_min": 25.0,
+          "delays_min": {
+            "A": 3.0,
+            "B": 3.0
+          },
+          "total_fare_pence": 460,
+          "uncertain_transfer": false,
+          "events": [
+            "19:10 At Brockley Platform 2 (9100BROCKLY2): A alight(s); B stay(s) seated on Windrush."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "18:30",
+              "arrive": "19:10",
+              "arrival_sec": 69000,
+              "changes": 1,
+              "fare_pence": 230,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [
+                "Surrey Quays Platform 1"
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "[transfer 5m00s published]",
+                "Windrush Surrey Quays Platform 2 19:01 -> Brockley Platform 2 19:10"
+              ]
+            },
+            "B": {
+              "leave": "18:30",
+              "arrive": "19:15",
+              "arrival_sec": 69300,
+              "changes": 1,
+              "fare_pence": 230,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [
+                "Surrey Quays Platform 1"
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "[transfer 5m00s published]",
+                "Windrush Surrey Quays Platform 2 19:01 -> Forest Hill Platform 2 19:15"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "source": "split_tree",
+          "categories": [
+            "Fastest"
+          ],
+          "accompanied_min": 51.4,
+          "longest_shared_min": 17.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 1380,
+          "uncertain_transfer": true,
+          "events": [
+            "19:07 At Brockley Platform 2 (9100BROCKLY2): A alight(s); B stay(s) seated on Southern."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "18:30",
+              "arrive": "19:07",
+              "arrival_sec": 68820,
+              "changes": 2,
+              "fare_pence": 665,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Queens Road Peckham Platform 1 18:47",
+                "[transfer 3m48s uncertain]",
+                "436 Queens Road Peckham Station 18:52 -> New Cross Gate Station 18:57",
+                "[transfer 4m02s uncertain]",
+                "Southern New Cross Gate Platform 2 19:03 -> Brockley Platform 2 19:07"
+              ]
+            },
+            "B": {
+              "leave": "18:30",
+              "arrive": "19:12",
+              "arrival_sec": 69120,
+              "changes": 2,
+              "fare_pence": 715,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Queens Road Peckham Platform 1 18:47",
+                "[transfer 3m48s uncertain]",
+                "436 Queens Road Peckham Station 18:52 -> New Cross Gate Station 18:57",
+                "[transfer 4m02s uncertain]",
+                "Southern New Cross Gate Platform 2 19:03 -> Forest Hill Platform 2 19:12"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "source": "split_tree",
+          "categories": [
+            "Maximum Time Together"
+          ],
+          "accompanied_min": 74.2,
+          "longest_shared_min": 16.1,
+          "delays_min": {
+            "A": 16.9,
+            "B": 9.9
+          },
+          "total_fare_pence": 830,
+          "uncertain_transfer": true,
+          "events": [
+            "19:12 At Brockley Rise / Chandos (490004397E): A, B alight together from P12 and transfer to separate onward services."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "18:30",
+              "arrive": "19:23",
+              "arrival_sec": 69832,
+              "changes": 3,
+              "fare_pence": 415,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Denmark Hill Platform 2 18:43",
+                "[transfer 3m43s uncertain]",
+                "484 Denmark Hill Station 18:46 -> Merttins Road 19:03",
+                "[transfer 1m00s estimated]",
+                "P12 Merttins Road 19:04 -> Brockley Rise / Chandos 19:12",
+                "[transfer 1m01s uncertain]",
+                "172 Brockley Rise / Chandos 19:14 -> Brockley Station 19:22",
+                "[egress 1m52s estimated]"
+              ]
+            },
+            "B": {
+              "leave": "18:30",
+              "arrive": "19:21",
+              "arrival_sec": 69715,
+              "changes": 3,
+              "fare_pence": 415,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Denmark Hill Platform 2 18:43",
+                "[transfer 3m43s uncertain]",
+                "484 Denmark Hill Station 18:46 -> Merttins Road 19:03",
+                "[transfer 1m00s estimated]",
+                "P12 Merttins Road 19:04 -> Brockley Rise / Chandos 19:12",
+                "[transfer 1m17s uncertain]",
+                "122 Brockley Rise / Chandos 19:15 -> Forest Hill Stn /Devonshire Rd 19:21",
+                "[egress 0m55s estimated]"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Cheapest"
+          ],
+          "accompanied_min": 64.0,
+          "longest_shared_min": 25.0,
+          "delays_min": {
+            "A": 3.0,
+            "B": 3.0
+          },
+          "total_fare_pence": 460,
+          "uncertain_transfer": false,
+          "events": [
+            "19:10 At Brockley Platform 2 (9100BROCKLY2): A alight(s); B stay(s) seated on Windrush."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "18:30",
+              "arrive": "19:10",
+              "arrival_sec": 69000,
+              "changes": 1,
+              "fare_pence": 230,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [
+                "Surrey Quays Platform 1"
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "[transfer 5m00s published]",
+                "Windrush Surrey Quays Platform 2 19:01 -> Brockley Platform 2 19:10"
+              ]
+            },
+            "B": {
+              "leave": "18:30",
+              "arrive": "19:15",
+              "arrival_sec": 69300,
+              "changes": 1,
+              "fare_pence": 230,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [
+                "Surrey Quays Platform 1"
+              ],
+              "legs": [
+                "Windrush Clapham Junction Platform 2 18:30 -> Surrey Quays Platform 1 18:55",
+                "[transfer 5m00s published]",
+                "Windrush Surrey Quays Platform 2 19:01 -> Forest Hill Platform 2 19:15"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts": [],
+      "audit": {
+        "plans_checked": 8,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 4,
+          "assumed": 0,
+          "estimated": 7,
+          "uncertain": 19
+        }
+      },
+      "menu_seconds": 7.87,
+      "split_tree_seconds": 2.27,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 8,
+        "backtrack_iterations": 2,
+        "banned_splits": 2,
+        "bounds_ms": 1845.1,
+        "search_ms": 418.3,
+        "viable_A": 551,
+        "viable_B": 1041,
+        "joint_scans": 2,
+        "split_states": 2538,
+        "labels": 1008
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [
+        {
+          "arrivals": [
+            69480,
+            69120
+          ],
+          "accompanied_min": 54.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 51.43333333333333,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.0
+        },
+        {
+          "arrivals": [
+            69780,
+            69226
+          ],
+          "accompanied_min": 70.96666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 51.43333333333333,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.15
+        },
+        {
+          "arrivals": [
+            69480,
+            69540
+          ],
+          "accompanied_min": 70.2,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 68.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.9166666666666665
+        },
+        {
+          "arrivals": [
+            69780,
+            69480
+          ],
+          "accompanied_min": 72.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 64.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.9166666666666665
+        }
+      ],
+      "exact_misses_vs_menu": [],
+      "exact_pareto_points": 8,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "18:30",
+          "arrive": "19:07",
+          "fare_pence": 635,
+          "legs": [
+            "Windrush Clapham Junction Rail Station 18:30 -> Queens Road Peckham Rail Station 18:47",
+            "136 Queens Road Peckham Station 18:52 -> New Cross Gate Station 18:57",
+            "Southern New Cross Gate Rail Station 19:03 -> Brockley Rail Station 19:07"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "B": {
+          "status": "ok",
+          "start": "18:44",
+          "arrive": "19:12",
+          "fare_pence": 360,
+          "legs": [
+            "Southern Clapham Junction Rail Station 18:44 -> Forest Hill Rail Station 19:12"
+          ],
+          "ours_minus_tfl_min": 0
+        }
+      }
+    },
+    {
+      "id": "S5_bank_stratford_shepherds_bush_2000",
+      "why": "Opposite directions: the honest answer should be no worthwhile shared route (GRP-12).",
+      "time": "20:00",
+      "planner_seconds": 1.95,
+      "status": "no_worthwhile_shared_route",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 2,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 2,
+        "elapsed_ms": 1941.15,
+        "best_balanced_score": -58.0
+      },
+      "baselines": {
+        "A": {
+          "leave": "20:01",
+          "arrive": "20:12",
+          "arrival_sec": 72720,
+          "changes": 0,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Central Bank Underground Station 20:01 -> Stratford Underground Station 20:12"
+          ]
+        },
+        "B": {
+          "leave": "20:01",
+          "arrive": "20:20",
+          "arrival_sec": 73200,
+          "changes": 0,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Central Bank Underground Station 20:01 -> Shepherd's Bush (Central) Underground Station 20:20"
+          ]
+        }
+      },
+      "recommended": {},
+      "conflicts": [
+        "Shared options exist but each costs more than it gives under the provisional Balanced rule; returning fastest separate journeys (shared options listed as alternatives)."
+      ],
+      "audit": {
+        "plans_checked": 2,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 0,
+          "assumed": 0,
+          "estimated": 0,
+          "uncertain": 1
+        }
+      },
+      "menu_seconds": 6.45,
+      "split_tree_seconds": 5.02,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 3,
+        "backtrack_iterations": 6,
+        "banned_splits": 23,
+        "bounds_ms": 3810.8,
+        "search_ms": 1200.4,
+        "viable_A": 281,
+        "viable_B": 455,
+        "joint_scans": 6,
+        "split_states": 336,
+        "labels": 450
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [],
+      "exact_misses_vs_menu": [],
+      "exact_pareto_points": 2,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "20:01",
+          "arrive": "20:12",
+          "fare_pence": 310,
+          "legs": [
+            "Central Bank Underground Station 20:01 -> Stratford Underground Station 20:12"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "B": {
+          "status": "ok",
+          "start": "20:01",
+          "arrive": "20:20",
+          "fare_pence": 310,
+          "legs": [
+            "Central Bank Underground Station 20:01 -> Shepherd's Bush (Central) Underground Station 20:20"
+          ],
+          "ours_minus_tfl_min": 0
+        }
+      }
+    },
+    {
+      "id": "S6_victoria_brixton_brixton_2100",
+      "why": "Same origin and destination (GRP-01): both must be put on the same dated train.",
+      "time": "21:00",
+      "planner_seconds": 0.63,
+      "status": "ok",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 8,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 8,
+        "elapsed_ms": 624.38
+      },
+      "baselines": {
+        "A": {
+          "leave": "21:00",
+          "arrive": "21:07",
+          "arrival_sec": 76020,
+          "changes": 0,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+          ]
+        },
+        "B": {
+          "leave": "21:00",
+          "arrive": "21:07",
+          "arrival_sec": 76020,
+          "changes": 0,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+          ]
+        }
+      },
+      "recommended": {
+        "Balanced": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest",
+            "Cheapest"
+          ],
+          "accompanied_min": 14.0,
+          "longest_shared_min": 7.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 620,
+          "uncertain_transfer": false,
+          "events": [],
+          "journeys": {
+            "A": {
+              "leave": "21:00",
+              "arrive": "21:07",
+              "arrival_sec": 76020,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            },
+            "B": {
+              "leave": "21:00",
+              "arrive": "21:07",
+              "arrival_sec": 76020,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest",
+            "Cheapest"
+          ],
+          "accompanied_min": 14.0,
+          "longest_shared_min": 7.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 620,
+          "uncertain_transfer": false,
+          "events": [],
+          "journeys": {
+            "A": {
+              "leave": "21:00",
+              "arrive": "21:07",
+              "arrival_sec": 76020,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            },
+            "B": {
+              "leave": "21:00",
+              "arrive": "21:07",
+              "arrival_sec": 76020,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "source": "split_tree",
+          "categories": [
+            "Maximum Time Together"
+          ],
+          "accompanied_min": 31.3,
+          "longest_shared_min": 7.0,
+          "delays_min": {
+            "A": 17.9,
+            "B": 17.9
+          },
+          "total_fare_pence": 990,
+          "uncertain_transfer": true,
+          "events": [],
+          "journeys": {
+            "A": {
+              "leave": "21:00",
+              "arrive": "21:24",
+              "arrival_sec": 77097,
+              "changes": 2,
+              "fare_pence": 495,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07",
+                "[transfer 4m46s uncertain]",
+                "250 Brixton Station 21:13 -> Blenheim Gardens (SW2) 21:18",
+                "[transfer 0m28s uncertain]",
+                "333 Blenheim Gardens (SW2) 21:18 -> Brixton Station 21:23",
+                "[egress 1m57s estimated]"
+              ]
+            },
+            "B": {
+              "leave": "21:00",
+              "arrive": "21:24",
+              "arrival_sec": 77097,
+              "changes": 2,
+              "fare_pence": 495,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07",
+                "[transfer 4m46s uncertain]",
+                "250 Brixton Station 21:13 -> Blenheim Gardens (SW2) 21:18",
+                "[transfer 0m28s uncertain]",
+                "333 Blenheim Gardens (SW2) 21:18 -> Brixton Station 21:23",
+                "[egress 1m57s estimated]"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest",
+            "Cheapest"
+          ],
+          "accompanied_min": 14.0,
+          "longest_shared_min": 7.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": 620,
+          "uncertain_transfer": false,
+          "events": [],
+          "journeys": {
+            "A": {
+              "leave": "21:00",
+              "arrive": "21:07",
+              "arrival_sec": 76020,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            },
+            "B": {
+              "leave": "21:00",
+              "arrive": "21:07",
+              "arrival_sec": 76020,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts": [],
+      "audit": {
+        "plans_checked": 8,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 0,
+          "assumed": 0,
+          "estimated": 12,
+          "uncertain": 20
+        }
+      },
+      "menu_seconds": 2.15,
+      "split_tree_seconds": 0.63,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 8,
+        "backtrack_iterations": 1,
+        "banned_splits": 0,
+        "bounds_ms": 512.1,
+        "search_ms": 109.1,
+        "viable_A": 235,
+        "viable_B": 235,
+        "joint_scans": 1,
+        "split_states": 408,
+        "labels": 362
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [
+        {
+          "arrivals": [
+            76320,
+            76320
+          ],
+          "accompanied_min": 16.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 14.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 10.083333333333334
+        },
+        {
+          "arrivals": [
+            76697,
+            76697
+          ],
+          "accompanied_min": 16.966666666666665,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 14.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.8
+        },
+        {
+          "arrivals": [
+            76774,
+            76774
+          ],
+          "accompanied_min": 17.166666666666668,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 14.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.5166666666666666
+        },
+        {
+          "arrivals": [
+            76786,
+            76786
+          ],
+          "accompanied_min": 26.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 14.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 2.316666666666667
+        }
+      ],
+      "exact_misses_vs_menu": [],
+      "exact_pareto_points": 8,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "21:00",
+          "arrive": "21:07",
+          "fare_pence": 310,
+          "legs": [
+            "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "B": {
+          "status": "ok",
+          "start": "21:00",
+          "arrive": "21:07",
+          "fare_pence": 310,
+          "legs": [
+            "Victoria Victoria Underground Station 21:00 -> Brixton Underground Station 21:07"
+          ],
+          "ours_minus_tfl_min": 0
+        }
+      }
+    },
+    {
+      "id": "S7_oxford_circus_four_south_2000",
+      "why": "Four travellers with nested branches; exercises hierarchical splitting at k=4.",
+      "time": "20:00",
+      "planner_seconds": 19.43,
+      "status": "ok",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 98,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 98,
+        "elapsed_ms": 19376.72
+      },
+      "baselines": {
+        "A": {
+          "leave": "20:00",
+          "arrive": "20:11",
+          "arrival_sec": 72660,
+          "changes": 0,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+          ]
+        },
+        "B": {
+          "leave": "20:00",
+          "arrive": "20:16",
+          "arrival_sec": 72960,
+          "changes": 1,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria Oxford Circus Underground Station 20:00 -> Stockwell Underground Station 20:09",
+            "[transfer 1m30s assumed]",
+            "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+          ]
+        },
+        "C": {
+          "leave": "20:00",
+          "arrive": "20:31",
+          "arrival_sec": 73860,
+          "changes": 2,
+          "fare_pence": 310,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Victoria Oxford Circus Underground Station 20:00 -> Green Park Underground Station 20:02",
+            "[transfer 3m00s estimated]",
+            "Jubilee Green Park Underground Station 20:06 -> Canada Water Underground Station 20:17",
+            "[transfer 3m00s assumed]",
+            "Windrush Canada Water Platform 3 20:20 -> Peckham Rye Platform 1 20:31"
+          ]
+        },
+        "D": {
+          "leave": "20:02",
+          "arrive": "20:32",
+          "arrival_sec": 73920,
+          "changes": 1,
+          "fare_pence": 510,
+          "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+          "pink_reader": [],
+          "legs": [
+            "Central Oxford Circus Underground Station 20:02 -> Bank Underground Station 20:10",
+            "[transfer 10m10s uncertain]",
+            "Southeastern London Cannon Street Platform 5 20:22 -> Deptford 20:32"
+          ]
+        }
+      },
+      "recommended": {
+        "Balanced": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest"
+          ],
+          "accompanied_min": 38.0,
+          "longest_shared_min": 9.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0,
+            "D": 0.0
+          },
+          "total_fare_pence": 1440,
+          "uncertain_transfer": false,
+          "events": [
+            "20:09 At Stockwell Underground Station (9400ZZLUSKW4): B alight(s); A stay(s) seated on Victoria.",
+            "20:13 At London Bridge Underground Station (9400ZZLULNB2): D alight(s); C stay(s) seated on Jubilee."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "20:00",
+              "arrive": "20:11",
+              "arrival_sec": 72660,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+              ]
+            },
+            "B": {
+              "leave": "20:00",
+              "arrive": "20:16",
+              "arrival_sec": 72960,
+              "changes": 1,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Stockwell Underground Station 20:09",
+                "[transfer 1m30s assumed]",
+                "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+              ]
+            },
+            "C": {
+              "leave": "20:00",
+              "arrive": "20:31",
+              "arrival_sec": 73860,
+              "changes": 2,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "[transfer 3m00s assumed]",
+                "Windrush Canada Water Platform 3 20:20 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "D": {
+              "leave": "20:00",
+              "arrive": "20:32",
+              "arrival_sec": 73920,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 20:10 -> London Bridge Underground Station 20:13",
+                "[transfer 7m00s assumed]",
+                "Southeastern London Bridge Platform 1 20:27 -> Deptford 20:32"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest"
+          ],
+          "accompanied_min": 38.0,
+          "longest_shared_min": 9.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0,
+            "D": 0.0
+          },
+          "total_fare_pence": 1440,
+          "uncertain_transfer": false,
+          "events": [
+            "20:09 At Stockwell Underground Station (9400ZZLUSKW4): B alight(s); A stay(s) seated on Victoria.",
+            "20:13 At London Bridge Underground Station (9400ZZLULNB2): D alight(s); C stay(s) seated on Jubilee."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "20:00",
+              "arrive": "20:11",
+              "arrival_sec": 72660,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+              ]
+            },
+            "B": {
+              "leave": "20:00",
+              "arrive": "20:16",
+              "arrival_sec": 72960,
+              "changes": 1,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Stockwell Underground Station 20:09",
+                "[transfer 1m30s assumed]",
+                "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+              ]
+            },
+            "C": {
+              "leave": "20:00",
+              "arrive": "20:31",
+              "arrival_sec": 73860,
+              "changes": 2,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "[transfer 3m00s assumed]",
+                "Windrush Canada Water Platform 3 20:20 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "D": {
+              "leave": "20:00",
+              "arrive": "20:32",
+              "arrival_sec": 73920,
+              "changes": 2,
+              "fare_pence": 510,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 20:10 -> London Bridge Underground Station 20:13",
+                "[transfer 7m00s assumed]",
+                "Southeastern London Bridge Platform 1 20:27 -> Deptford 20:32"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "source": "split_tree",
+          "categories": [
+            "Maximum Time Together"
+          ],
+          "accompanied_min": 93.6,
+          "longest_shared_min": 16.8,
+          "delays_min": {
+            "A": 18.0,
+            "B": 12.0,
+            "C": 15.8,
+            "D": 17.3
+          },
+          "total_fare_pence": 1550,
+          "uncertain_transfer": true,
+          "events": [
+            "20:25 At Stockwell Underground Station (9400ZZLUSKW2): A alight(s); B stay(s) seated on Northern.",
+            "20:32 At Old Kent Road / Ilderton Road (490008461ER): C, D alight together from 453 and transfer to separate onward services."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "20:02",
+              "arrive": "20:29",
+              "arrival_sec": 73740,
+              "changes": 2,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central Oxford Circus Underground Station 20:02 -> Bank Underground Station 20:10",
+                "[transfer 3m00s estimated]",
+                "Northern Bank Underground Station 20:14 -> Stockwell Underground Station 20:25",
+                "[transfer 1m30s assumed]",
+                "Victoria Stockwell Underground Station 20:27 -> Brixton Underground Station 20:29"
+              ]
+            },
+            "B": {
+              "leave": "20:02",
+              "arrive": "20:28",
+              "arrival_sec": 73680,
+              "changes": 1,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Central Oxford Circus Underground Station 20:02 -> Bank Underground Station 20:10",
+                "[transfer 3m00s estimated]",
+                "Northern Bank Underground Station 20:14 -> Clapham Common Underground Station 20:28"
+              ]
+            },
+            "C": {
+              "leave": "20:00",
+              "arrive": "20:46",
+              "arrival_sec": 74807,
+              "changes": 2,
+              "fare_pence": 465,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Elephant & Castle Underground Station 20:11",
+                "[transfer 3m33s uncertain]",
+                "453 Elephant & Castle / London Road 20:15 -> Old Kent Road / Ilderton Road 20:32",
+                "[transfer 2m08s uncertain]",
+                "P12 Wagner Street 20:34 -> Peckham Rye Station 20:44",
+                "[egress 2m12s estimated]"
+              ]
+            },
+            "D": {
+              "leave": "20:00",
+              "arrive": "20:49",
+              "arrival_sec": 74956,
+              "changes": 2,
+              "fare_pence": 465,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Elephant & Castle Underground Station 20:11",
+                "[transfer 3m33s uncertain]",
+                "453 Elephant & Castle / London Road 20:15 -> Old Kent Road / Ilderton Road 20:32",
+                "53 Old Kent Road / Ilderton Road 20:33 -> Deptford High St /New Cross Rd 20:42",
+                "[egress 7m13s estimated]"
+              ]
+            }
+          }
+        },
+        "Cheapest": {
+          "source": "split_tree",
+          "categories": [
+            "Cheapest"
+          ],
+          "accompanied_min": 46.0,
+          "longest_shared_min": 9.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0,
+            "D": 8.9
+          },
+          "total_fare_pence": 1425,
+          "uncertain_transfer": true,
+          "events": [
+            "20:09 At Stockwell Underground Station (9400ZZLUSKW4): B alight(s); A stay(s) seated on Victoria.",
+            "20:17 At Canada Water Underground Station (9400ZZLUCWR2): C, D alight together from Jubilee and transfer to separate onward services."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "20:00",
+              "arrive": "20:11",
+              "arrival_sec": 72660,
+              "changes": 0,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+              ]
+            },
+            "B": {
+              "leave": "20:00",
+              "arrive": "20:16",
+              "arrival_sec": 72960,
+              "changes": 1,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Victoria Oxford Circus Underground Station 20:00 -> Stockwell Underground Station 20:09",
+                "[transfer 1m30s assumed]",
+                "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+              ]
+            },
+            "C": {
+              "leave": "20:00",
+              "arrive": "20:31",
+              "arrival_sec": 73860,
+              "changes": 2,
+              "fare_pence": 310,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "[transfer 3m00s assumed]",
+                "Windrush Canada Water Platform 3 20:20 -> Peckham Rye Platform 1 20:31"
+              ]
+            },
+            "D": {
+              "leave": "20:00",
+              "arrive": "20:40",
+              "arrival_sec": 74452,
+              "changes": 2,
+              "fare_pence": 495,
+              "fare_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+              "pink_reader": [],
+              "legs": [
+                "Bakerloo Oxford Circus Underground Station 20:00 -> Waterloo Underground Station 20:07",
+                "[transfer 3m00s estimated]",
+                "Jubilee Waterloo Underground Station 20:10 -> Canada Water Underground Station 20:17",
+                "[transfer 3m39s uncertain]",
+                "188 Canada Water Bus Station 20:22 -> Deptford High Street 20:36",
+                "[egress 4m52s estimated]"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts": [],
+      "audit": {
+        "plans_checked": 98,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 0,
+          "assumed": 192,
+          "estimated": 414,
+          "uncertain": 259
+        }
+      },
+      "menu_seconds": 44.71,
+      "split_tree_seconds": 22.15,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 98,
+        "backtrack_iterations": 6,
+        "banned_splits": 25,
+        "bounds_ms": 2701.8,
+        "search_ms": 19412.4,
+        "viable_A": 418,
+        "viable_B": 789,
+        "viable_C": 1416,
+        "viable_D": 803,
+        "joint_scans": 3985,
+        "split_states": 85549,
+        "labels": 61655
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [
+        {
+          "arrivals": [
+            72660,
+            72960,
+            73860,
+            73920
+          ],
+          "accompanied_min": 38.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            73860,
+            73920
+          ],
+          "accompanied_min": 40.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            73860,
+            74452
+          ],
+          "accompanied_min": 46.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            74460,
+            73920
+          ],
+          "accompanied_min": 48.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            73860,
+            74573
+          ],
+          "accompanied_min": 50.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            73860,
+            74452
+          ],
+          "accompanied_min": 48.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            74460,
+            73920
+          ],
+          "accompanied_min": 50.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            73860,
+            74573
+          ],
+          "accompanied_min": 52.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            73860,
+            73920
+          ],
+          "accompanied_min": 48.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            74460,
+            74520
+          ],
+          "accompanied_min": 56.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            72660,
+            73500,
+            74700,
+            73920
+          ],
+          "accompanied_min": 49.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            74820,
+            74452
+          ],
+          "accompanied_min": 55.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            73860,
+            73920
+          ],
+          "accompanied_min": 54.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            73860,
+            73920
+          ],
+          "accompanied_min": 52.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            73680,
+            74700,
+            73920
+          ],
+          "accompanied_min": 51.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            74820,
+            74573
+          ],
+          "accompanied_min": 63.43333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            74460,
+            74520
+          ],
+          "accompanied_min": 58.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 12.45
+        },
+        {
+          "arrivals": [
+            72780,
+            73655,
+            74700,
+            73920
+          ],
+          "accompanied_min": 50.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            73860,
+            74452
+          ],
+          "accompanied_min": 56.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            73860,
+            73920
+          ],
+          "accompanied_min": 43.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            74460,
+            73920
+          ],
+          "accompanied_min": 58.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            73860,
+            73920
+          ],
+          "accompanied_min": 45.63333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            73887,
+            74700,
+            73920
+          ],
+          "accompanied_min": 52.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            73860,
+            74573
+          ],
+          "accompanied_min": 60.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            73860,
+            73920
+          ],
+          "accompanied_min": 58.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            73980,
+            74700,
+            73920
+          ],
+          "accompanied_min": 54.833333333333336,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            74807,
+            74836
+          ],
+          "accompanied_min": 58.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            72660,
+            74009,
+            74700,
+            73920
+          ],
+          "accompanied_min": 57.86666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            74726,
+            74956
+          ],
+          "accompanied_min": 68.16666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            74820,
+            74452
+          ],
+          "accompanied_min": 57.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 12.45
+        },
+        {
+          "arrivals": [
+            73200,
+            73500,
+            74700,
+            73920
+          ],
+          "accompanied_min": 51.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72780,
+            73980,
+            74700,
+            73920
+          ],
+          "accompanied_min": 55.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72660,
+            72960,
+            74807,
+            74956
+          ],
+          "accompanied_min": 73.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            73860,
+            74452
+          ],
+          "accompanied_min": 62.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            73860,
+            74452
+          ],
+          "accompanied_min": 60.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            74820,
+            74573
+          ],
+          "accompanied_min": 65.43333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 12.45
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74460,
+            73920
+          ],
+          "accompanied_min": 64.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            74460,
+            73920
+          ],
+          "accompanied_min": 62.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            73860,
+            74573
+          ],
+          "accompanied_min": 66.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            73860,
+            74573
+          ],
+          "accompanied_min": 64.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            72660,
+            73680,
+            74700,
+            74520
+          ],
+          "accompanied_min": 60.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            73860,
+            74452
+          ],
+          "accompanied_min": 51.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            74807,
+            74836
+          ],
+          "accompanied_min": 60.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 12.45
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            73860,
+            74452
+          ],
+          "accompanied_min": 53.63333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            74460,
+            73920
+          ],
+          "accompanied_min": 53.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73200,
+            73887,
+            74700,
+            73920
+          ],
+          "accompanied_min": 54.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            74726,
+            74956
+          ],
+          "accompanied_min": 70.16666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 12.45
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            73860,
+            74452
+          ],
+          "accompanied_min": 66.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            74460,
+            74520
+          ],
+          "accompanied_min": 66.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 9.45
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74700,
+            73920
+          ],
+          "accompanied_min": 66.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            74460,
+            73920
+          ],
+          "accompanied_min": 55.63333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            73860,
+            74573
+          ],
+          "accompanied_min": 55.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74460,
+            73920
+          ],
+          "accompanied_min": 68.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            72900,
+            73680,
+            74700,
+            74520
+          ],
+          "accompanied_min": 62.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 12.0
+        },
+        {
+          "arrivals": [
+            72900,
+            73140,
+            74807,
+            74956
+          ],
+          "accompanied_min": 75.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 12.45
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            73860,
+            74573
+          ],
+          "accompanied_min": 57.63333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            73344,
+            73860,
+            74700,
+            73920
+          ],
+          "accompanied_min": 51.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73364,
+            73860,
+            74700,
+            73920
+          ],
+          "accompanied_min": 53.63333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            73860,
+            74573
+          ],
+          "accompanied_min": 70.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 15.783333333333333
+        },
+        {
+          "arrivals": [
+            72660,
+            73980,
+            74700,
+            74520
+          ],
+          "accompanied_min": 63.833333333333336,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            72660,
+            74009,
+            74700,
+            74520
+          ],
+          "accompanied_min": 64.86666666666666,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 16.0
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            74820,
+            74452
+          ],
+          "accompanied_min": 65.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 9.45
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74700,
+            73920
+          ],
+          "accompanied_min": 70.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74460,
+            74520
+          ],
+          "accompanied_min": 72.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 7.266666666666667
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            74460,
+            74520
+          ],
+          "accompanied_min": 70.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 7.266666666666667
+        },
+        {
+          "arrivals": [
+            73620,
+            73887,
+            74700,
+            73920
+          ],
+          "accompanied_min": 69.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73516,
+            74009,
+            74700,
+            73920
+          ],
+          "accompanied_min": 62.21666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 17.266666666666666
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            74820,
+            74573
+          ],
+          "accompanied_min": 73.43333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 9.45
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            74460,
+            74520
+          ],
+          "accompanied_min": 61.4,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 7.266666666666667
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            74460,
+            74520
+          ],
+          "accompanied_min": 63.63333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 7.266666666666667
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74820,
+            74452
+          ],
+          "accompanied_min": 71.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.4
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            74820,
+            74452
+          ],
+          "accompanied_min": 69.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.4
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74460,
+            74520
+          ],
+          "accompanied_min": 76.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 7.266666666666667
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            74807,
+            74836
+          ],
+          "accompanied_min": 68.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 9.45
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            74726,
+            74956
+          ],
+          "accompanied_min": 78.16666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 9.45
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74820,
+            74573
+          ],
+          "accompanied_min": 79.43333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.45
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            74820,
+            74573
+          ],
+          "accompanied_min": 77.43333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.383333333333334
+        },
+        {
+          "arrivals": [
+            73440,
+            73320,
+            74807,
+            74956
+          ],
+          "accompanied_min": 83.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 9.45
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            74820,
+            74452
+          ],
+          "accompanied_min": 61.2,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.4
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            74820,
+            74452
+          ],
+          "accompanied_min": 63.43333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.4
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74820,
+            74452
+          ],
+          "accompanied_min": 75.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 8.4
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            74820,
+            74573
+          ],
+          "accompanied_min": 68.83333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.383333333333334
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74807,
+            74836
+          ],
+          "accompanied_min": 74.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.45
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            74807,
+            74836
+          ],
+          "accompanied_min": 72.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.45
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            74820,
+            74573
+          ],
+          "accompanied_min": 71.06666666666666,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.383333333333334
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74726,
+            74956
+          ],
+          "accompanied_min": 84.16666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.45
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            74726,
+            74956
+          ],
+          "accompanied_min": 82.16666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.45
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74820,
+            74573
+          ],
+          "accompanied_min": 83.43333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.383333333333334
+        },
+        {
+          "arrivals": [
+            73620,
+            73500,
+            74807,
+            74956
+          ],
+          "accompanied_min": 89.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 6.45
+        },
+        {
+          "arrivals": [
+            73440,
+            73680,
+            74807,
+            74956
+          ],
+          "accompanied_min": 87.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.45
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            74726,
+            74956
+          ],
+          "accompanied_min": 73.56666666666666,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.6
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            74807,
+            74836
+          ],
+          "accompanied_min": 65.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.266666666666667
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            74726,
+            74956
+          ],
+          "accompanied_min": 75.8,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.266666666666667
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74807,
+            74836
+          ],
+          "accompanied_min": 78.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.45
+        },
+        {
+          "arrivals": [
+            73344,
+            73980,
+            74807,
+            74956
+          ],
+          "accompanied_min": 79.03333333333333,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.6
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74726,
+            74956
+          ],
+          "accompanied_min": 88.16666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 3.45
+        },
+        {
+          "arrivals": [
+            73364,
+            74009,
+            74807,
+            74956
+          ],
+          "accompanied_min": 81.26666666666667,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 4.266666666666667
+        },
+        {
+          "arrivals": [
+            73740,
+            73680,
+            74807,
+            74956
+          ],
+          "accompanied_min": 93.63333333333334,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 36.0,
+          "candidate_min_extra_lateness_min_at_same_shared": null
+        }
+      ],
+      "exact_misses_vs_menu": [],
+      "exact_pareto_points": 98,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "20:00",
+          "arrive": "20:11",
+          "fare_pence": 310,
+          "legs": [
+            "Victoria Oxford Circus Underground Station 20:00 -> Brixton Underground Station 20:11"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "B": {
+          "status": "ok",
+          "start": "20:02",
+          "arrive": "20:16",
+          "fare_pence": 310,
+          "legs": [
+            "Victoria Oxford Circus Underground Station 20:02 -> Stockwell Underground Station 20:11",
+            "Northern Stockwell Underground Station 20:13 -> Clapham Common Underground Station 20:16"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "C": {
+          "status": "ok",
+          "start": "20:04",
+          "arrive": "20:41",
+          "fare_pence": 510,
+          "legs": [
+            "Central Oxford Circus Underground Station 20:04 -> Bond Street Underground Station 20:05",
+            "Jubilee Bond Street Underground Station 20:11 -> London Bridge Underground Station 20:20",
+            "Southern London Bridge Rail Station 20:30 -> Peckham Rye Rail Station 20:41"
+          ],
+          "ours_minus_tfl_min": -10
+        },
+        "D": {
+          "status": "ok",
+          "start": "20:02",
+          "arrive": "20:32",
+          "fare_pence": 510,
+          "legs": [
+            "Victoria Oxford Circus Underground Station 20:02 -> Green Park Underground Station 20:04",
+            "Jubilee Green Park Underground Station 20:11 -> London Bridge Underground Station 20:18",
+            "Southeastern London Bridge Rail Station 20:27 -> Deptford Rail Station 20:32"
+          ],
+          "ours_minus_tfl_min": 0
+        }
+      }
+    },
+    {
+      "id": "S8_waterloo_wimbledon_earlsfield_2130",
+      "why": "National Rail only, stations outside TfL station data: exposes fare-zone gaps (fares must show unknown, not guess).",
+      "time": "21:30",
+      "planner_seconds": 4.13,
+      "status": "ok",
+      "diagnostics": {
+        "menu_plans": 0,
+        "split_tree_plans": 3,
+        "split_tree_status": "ok",
+        "dropped_backtracking_plans": 0,
+        "search_mode": "exact_split_tree",
+        "shared_viable_atoms": 0,
+        "menu_product_size": 0,
+        "candidate_plans_evaluated": 3,
+        "elapsed_ms": 4124.99
+      },
+      "baselines": {
+        "A": {
+          "leave": "21:33",
+          "arrive": "21:49",
+          "arrival_sec": 78540,
+          "changes": 0,
+          "fare_pence": null,
+          "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+          "pink_reader": [],
+          "legs": [
+            "South Western Railway London Waterloo Platform 4 21:33 -> Wimbledon Platform 8 21:49"
+          ]
+        },
+        "B": {
+          "leave": "21:33",
+          "arrive": "21:45",
+          "arrival_sec": 78300,
+          "changes": 0,
+          "fare_pence": null,
+          "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+          "pink_reader": [],
+          "legs": [
+            "South Western Railway London Waterloo Platform 4 21:33 -> Earlsfield 21:45"
+          ]
+        }
+      },
+      "recommended": {
+        "Balanced": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest"
+          ],
+          "accompanied_min": 20.0,
+          "longest_shared_min": 10.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": null,
+          "uncertain_transfer": false,
+          "events": [
+            "21:45 At Earlsfield (9100ERLFLD): B alight(s); A stay(s) seated on South Western Railway."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "21:33",
+              "arrive": "21:49",
+              "arrival_sec": 78540,
+              "changes": 0,
+              "fare_pence": null,
+              "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+              "pink_reader": [],
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Wimbledon Platform 8 21:49"
+              ]
+            },
+            "B": {
+              "leave": "21:33",
+              "arrive": "21:45",
+              "arrival_sec": 78300,
+              "changes": 0,
+              "fare_pence": null,
+              "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+              "pink_reader": [],
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Earlsfield 21:45"
+              ]
+            }
+          }
+        },
+        "Fastest": {
+          "source": "split_tree",
+          "categories": [
+            "Balanced",
+            "Fastest"
+          ],
+          "accompanied_min": 20.0,
+          "longest_shared_min": 10.0,
+          "delays_min": {
+            "A": 0.0,
+            "B": 0.0
+          },
+          "total_fare_pence": null,
+          "uncertain_transfer": false,
+          "events": [
+            "21:45 At Earlsfield (9100ERLFLD): B alight(s); A stay(s) seated on South Western Railway."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "21:33",
+              "arrive": "21:49",
+              "arrival_sec": 78540,
+              "changes": 0,
+              "fare_pence": null,
+              "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+              "pink_reader": [],
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Wimbledon Platform 8 21:49"
+              ]
+            },
+            "B": {
+              "leave": "21:33",
+              "arrive": "21:45",
+              "arrival_sec": 78300,
+              "changes": 0,
+              "fare_pence": null,
+              "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+              "pink_reader": [],
+              "legs": [
+                "South Western Railway London Waterloo Platform 4 21:33 -> Earlsfield 21:45"
+              ]
+            }
+          }
+        },
+        "Maximum Time Together": {
+          "source": "split_tree",
+          "categories": [
+            "Maximum Time Together"
+          ],
+          "accompanied_min": 26.0,
+          "longest_shared_min": 10.0,
+          "delays_min": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "total_fare_pence": null,
+          "uncertain_transfer": false,
+          "events": [
+            "21:59 At Earlsfield (9100ERLFLD): B alight(s); A stay(s) seated on South Western Railway."
+          ],
+          "journeys": {
+            "A": {
+              "leave": "21:30",
+              "arrive": "22:03",
+              "arrival_sec": 79380,
+              "changes": 1,
+              "fare_pence": null,
+              "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+              "pink_reader": [],
+              "legs": [
+                "South Western Railway London Waterloo Platform 22 21:30 -> Clapham Junction Platform 5 21:40",
+                "[transfer 10m00s published]",
+                "South Western Railway Clapham Junction Platform 11 21:56 -> Wimbledon Platform 8 22:03"
+              ]
+            },
+            "B": {
+              "leave": "21:30",
+              "arrive": "21:59",
+              "arrival_sec": 79140,
+              "changes": 1,
+              "fare_pence": null,
+              "fare_basis": "Incomplete fare-zone metadata on one or more rail stops",
+              "pink_reader": [],
+              "legs": [
+                "South Western Railway London Waterloo Platform 22 21:30 -> Clapham Junction Platform 5 21:40",
+                "[transfer 10m00s published]",
+                "South Western Railway Clapham Junction Platform 11 21:56 -> Earlsfield 21:59"
+              ]
+            }
+          }
+        }
+      },
+      "conflicts": [],
+      "audit": {
+        "plans_checked": 3,
+        "violations": [],
+        "transfers_by_certainty": {
+          "verified": 0,
+          "published": 4,
+          "assumed": 0,
+          "estimated": 0,
+          "uncertain": 0
+        }
+      },
+      "menu_seconds": 2.03,
+      "split_tree_seconds": 0.92,
+      "split_tree_diagnostics": {
+        "search_mode": "exact_split_tree",
+        "pareto_outcomes": 3,
+        "backtrack_iterations": 3,
+        "banned_splits": 6,
+        "bounds_ms": 808.7,
+        "search_ms": 102.7,
+        "viable_A": 106,
+        "viable_B": 80,
+        "joint_scans": 3,
+        "split_states": 348,
+        "labels": 318
+      },
+      "split_tree_consistency_errors": [],
+      "split_tree_audit_violations": [],
+      "menu_misses_vs_exact": [
+        {
+          "arrivals": [
+            78720,
+            78480
+          ],
+          "accompanied_min": 22.0,
+          "candidate_best_shared_min_at_same_or_better_arrivals": 20.0,
+          "candidate_min_extra_lateness_min_at_same_shared": 10.05
+        }
+      ],
+      "exact_misses_vs_menu": [],
+      "exact_pareto_points": 3,
+      "tfl": {
+        "A": {
+          "status": "ok",
+          "start": "21:33",
+          "arrive": "21:49",
+          "fare_pence": 370,
+          "legs": [
+            "South Western Railway London Waterloo Rail Station 21:33 -> Wimbledon Rail Station 21:49"
+          ],
+          "ours_minus_tfl_min": 0
+        },
+        "B": {
+          "status": "ok",
+          "start": "21:33",
+          "arrive": "21:45",
+          "fare_pence": 370,
+          "legs": [
+            "South Western Railway London Waterloo Rail Station 21:33 -> Earlsfield Rail Station 21:45"
+          ],
+          "ours_minus_tfl_min": 0
+        }
+      }
+    }
+  ],
+  "sensitivity": {
+    "S1_white_city_peckham_deptford_1930": {
+      "access180_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "20:15",
+          "B": "20:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 2.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          },
+          "Fastest": {
+            "signature": "A:Central@1172/Victoria@1189/Southeastern@1203=1215 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 24.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Central@1172/Jubilee@1189/199@1206/Windrush@1222=1231 | B:Central@1172/Jubilee@1189/199@1206=1228",
+            "delays_min": {
+              "A": 16.0,
+              "B": 16.9
+            },
+            "accompanied_min": 62.8
+          },
+          "Cheapest": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 2.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          }
+        }
+      },
+      "access120_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "20:15",
+          "B": "20:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 2.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          },
+          "Fastest": {
+            "signature": "A:Central@1172/Victoria@1189/Southeastern@1203=1215 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 24.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Central@1174/Jubilee@1191/Windrush@1208/171@1219/Windrush@1229=1231 | B:Central@1174/Jubilee@1191/Windrush@1208/453@1218=1229",
+            "delays_min": {
+              "A": 16.0,
+              "B": 17.5
+            },
+            "accompanied_min": 64.0
+          },
+          "Cheapest": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Windrush@1205/199@1211=1228",
+            "delays_min": {
+              "A": 2.0,
+              "B": 16.9
+            },
+            "accompanied_min": 54.0
+          }
+        }
+      },
+      "access300_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "20:17",
+          "B": "20:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          },
+          "Fastest": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Central@1172/Victoria@1189/Northern@1200/Thameslink@1220=1230 | B:Central@1172/Victoria@1189/Northern@1200/Thameslink@1218=1225",
+            "delays_min": {
+              "A": 13.0,
+              "B": 13.0
+            },
+            "accompanied_min": 60.0
+          },
+          "Cheapest": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          }
+        }
+      },
+      "samestation240_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "20:15",
+          "B": "20:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 2.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          },
+          "Fastest": {
+            "signature": "A:Central@1172/Circle@1182/Southeastern@1203=1215 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 12.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Central@1172/Jubilee@1189/199@1206/Windrush@1222=1231 | B:Central@1172/Jubilee@1189/199@1206=1228",
+            "delays_min": {
+              "A": 16.0,
+              "B": 16.9
+            },
+            "accompanied_min": 62.8
+          },
+          "Cheapest": {
+            "signature": "A:Central@1172/Jubilee@1189/Windrush@1205=1217 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 2.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          }
+        }
+      },
+      "access180_cw240": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "20:15",
+          "B": "20:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Central@1172/Victoria@1189/Southeastern@1203=1215 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 24.0
+          },
+          "Fastest": {
+            "signature": "A:Central@1172/Victoria@1189/Southeastern@1203=1215 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 24.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Central@1172/Jubilee@1189/199@1206/Windrush@1222=1231 | B:Central@1172/Jubilee@1189/199@1206=1228",
+            "delays_min": {
+              "A": 16.0,
+              "B": 16.9
+            },
+            "accompanied_min": 62.8
+          },
+          "Cheapest": {
+            "signature": "A:Central@1172/Victoria@1189/Southeastern@1203=1215 | B:Central@1172/Jubilee@1189/Southeastern@1206=1212",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 24.0
+          }
+        }
+      }
+    },
+    "S2_white_city_peckham_deptford_2230": {
+      "access180_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "23:15",
+          "B": "23:25"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Central@1352/Victoria@1369/Southeastern@1383=1395 | B:Central@1352/Victoria@1369/District@1376/Thameslink@1391=1405",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 34.0
+          },
+          "Fastest": {
+            "signature": "A:Central@1352/Victoria@1369/Southeastern@1383=1395 | B:Central@1352/Victoria@1369/District@1376/Thameslink@1391=1405",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 34.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Central@1352/Victoria@1369/436@1381/Windrush@1409=1411 | B:Central@1352/Victoria@1369/436@1381=1421",
+            "delays_min": {
+              "A": 16.0,
+              "B": 16.8
+            },
+            "accompanied_min": 87.8
+          },
+          "Cheapest": {
+            "signature": "A:Central@1352/Waterloo & City@1378/Jubilee@1384/Windrush@1394/Windrush@1402=1411 | B:Central@1352/Waterloo & City@1378/Jubilee@1384/Windrush@1394=1411",
+            "delays_min": {
+              "A": 16.0,
+              "B": 6.8
+            },
+            "accompanied_min": 68.0
+          }
+        }
+      }
+    },
+    "S3_kings_cross_brixton_clapham_herne_hill_1930": {
+      "access180_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "19:46",
+          "B": "19:49",
+          "C": "20:04"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Victoria@1170=1186 | B:Victoria@1170/Northern@1186=1189 | C:Victoria@1170/37@1195=1205",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0,
+              "C": 1.6
+            },
+            "accompanied_min": 46.0
+          },
+          "Fastest": {
+            "signature": "A:Victoria@1170=1186 | B:Victoria@1170/Northern@1186=1189 | C:Victoria@1170/Northern@1175/Thameslink@1182=1204",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0,
+              "C": 0.0
+            },
+            "accompanied_min": 29.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Northern@1171/Central@1182/Victoria@1193=1204 | B:Northern@1171/Central@1182/Victoria@1193/Northern@1204=1207 | C:Northern@1171/Central@1182/Victoria@1193/Southeastern@1219=1221",
+            "delays_min": {
+              "A": 18.0,
+              "B": 18.0,
+              "C": 17.0
+            },
+            "accompanied_min": 79.0
+          },
+          "Cheapest": {
+            "signature": "A:Victoria@1170=1186 | B:Victoria@1170/Northern@1186=1189 | C:Victoria@1170/37@1195=1205",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0,
+              "C": 1.6
+            },
+            "accompanied_min": 46.0
+          }
+        }
+      }
+    },
+    "S4_clapham_junction_brockley_forest_hill_1830": {
+      "access180_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "19:07",
+          "B": "19:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          },
+          "Fastest": {
+            "signature": "A:Windrush@1110/436@1132/Southern@1143=1147 | B:Windrush@1110/436@1132/Southern@1143=1152",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 51.4
+          },
+          "Maximum Time Together": {
+            "signature": "A:Windrush@1110/484@1126/P12@1144/172@1154=1163 | B:Windrush@1110/484@1126/P12@1144/122@1155=1161",
+            "delays_min": {
+              "A": 16.9,
+              "B": 9.9
+            },
+            "accompanied_min": 74.2
+          },
+          "Cheapest": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          }
+        }
+      },
+      "access120_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "19:07",
+          "B": "19:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          },
+          "Fastest": {
+            "signature": "A:Windrush@1110/436@1132/Southern@1143=1147 | B:Windrush@1110/436@1132/Southern@1143=1152",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 51.4
+          },
+          "Maximum Time Together": {
+            "signature": "A:Windrush@1110/176@1128/P4@1148/Windrush@1160=1163 | B:Windrush@1110/176@1128/P4@1148/P4@1154=1165",
+            "delays_min": {
+              "A": 16.0,
+              "B": 13.8
+            },
+            "accompanied_min": 75.5
+          },
+          "Cheapest": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          }
+        }
+      },
+      "access300_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "19:07",
+          "B": "19:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          },
+          "Fastest": {
+            "signature": "A:South Western Railway@1111/Jubilee@1126/Southern@1137=1147 | B:South Western Railway@1111/Jubilee@1126/Southern@1137=1152",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 42.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Windrush@1110/Windrush@1144=1154 | B:Windrush@1110/Windrush@1144=1159",
+            "delays_min": {
+              "A": 7.0,
+              "B": 7.0
+            },
+            "accompanied_min": 68.0
+          },
+          "Cheapest": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          }
+        }
+      },
+      "samestation240_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "19:07",
+          "B": "19:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          },
+          "Fastest": {
+            "signature": "A:Windrush@1110/436@1132/Southern@1143=1147 | B:Windrush@1110/436@1132/Southern@1143=1152",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 51.4
+          },
+          "Maximum Time Together": {
+            "signature": "A:Windrush@1110/484@1126/P12@1144/172@1154=1163 | B:Windrush@1110/484@1126/P12@1144/122@1155=1161",
+            "delays_min": {
+              "A": 16.9,
+              "B": 9.9
+            },
+            "accompanied_min": 74.2
+          },
+          "Cheapest": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          }
+        }
+      },
+      "access180_cw240": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "19:07",
+          "B": "19:12"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          },
+          "Fastest": {
+            "signature": "A:Windrush@1110/436@1132/Southern@1143=1147 | B:Windrush@1110/436@1132/Southern@1143=1152",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 51.4
+          },
+          "Maximum Time Together": {
+            "signature": "A:Windrush@1110/484@1126/P12@1144/172@1154=1163 | B:Windrush@1110/484@1126/P12@1144/122@1155=1161",
+            "delays_min": {
+              "A": 16.9,
+              "B": 9.9
+            },
+            "accompanied_min": 74.2
+          },
+          "Cheapest": {
+            "signature": "A:Windrush@1110/Windrush@1141=1150 | B:Windrush@1110/Windrush@1141=1155",
+            "delays_min": {
+              "A": 3.0,
+              "B": 3.0
+            },
+            "accompanied_min": 64.0
+          }
+        }
+      }
+    },
+    "S5_bank_stratford_shepherds_bush_2000": {
+      "access180_cw180": {
+        "status": "no_worthwhile_shared_route",
+        "baseline_arrivals": {
+          "A": "20:12",
+          "B": "20:20"
+        },
+        "categories": {}
+      }
+    },
+    "S6_victoria_brixton_brixton_2100": {
+      "access180_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:07",
+          "B": "21:07"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Fastest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Victoria@1260/250@1273/333@1278=1284 | B:Victoria@1260/250@1273/333@1278=1284",
+            "delays_min": {
+              "A": 17.9,
+              "B": 17.9
+            },
+            "accompanied_min": 31.3
+          },
+          "Cheapest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          }
+        }
+      },
+      "access120_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:07",
+          "B": "21:07"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Fastest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Victoria@1260/133@1271/3@1276/2@1280=1284 | B:Victoria@1260/133@1271/3@1276/2@1280=1284",
+            "delays_min": {
+              "A": 17.9,
+              "B": 17.9
+            },
+            "accompanied_min": 35.0
+          },
+          "Cheapest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          }
+        }
+      },
+      "access300_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:07",
+          "B": "21:07"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Fastest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Victoria@1260/250@1273/333@1278=1284 | B:Victoria@1260/250@1273/333@1278=1284",
+            "delays_min": {
+              "A": 17.9,
+              "B": 17.9
+            },
+            "accompanied_min": 31.3
+          },
+          "Cheapest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          }
+        }
+      },
+      "samestation240_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:07",
+          "B": "21:07"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Fastest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Victoria@1260/250@1273/333@1278=1284 | B:Victoria@1260/250@1273/333@1278=1284",
+            "delays_min": {
+              "A": 17.9,
+              "B": 17.9
+            },
+            "accompanied_min": 31.3
+          },
+          "Cheapest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          }
+        }
+      },
+      "access180_cw240": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:07",
+          "B": "21:07"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Fastest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Victoria@1260/250@1273/333@1278=1284 | B:Victoria@1260/250@1273/333@1278=1284",
+            "delays_min": {
+              "A": 17.9,
+              "B": 17.9
+            },
+            "accompanied_min": 31.3
+          },
+          "Cheapest": {
+            "signature": "A:Victoria@1260=1267 | B:Victoria@1260=1267",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 14.0
+          }
+        }
+      }
+    },
+    "S7_oxford_circus_four_south_2000": {
+      "access180_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "20:11",
+          "B": "20:16",
+          "C": "20:31",
+          "D": "20:32"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:Victoria@1200=1211 | B:Victoria@1200/Northern@1213=1216 | C:Bakerloo@1200/Jubilee@1210/Windrush@1220=1231 | D:Bakerloo@1200/Jubilee@1210/Southeastern@1227=1232",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0,
+              "C": 0.0,
+              "D": 0.0
+            },
+            "accompanied_min": 38.0
+          },
+          "Fastest": {
+            "signature": "A:Victoria@1200=1211 | B:Victoria@1200/Northern@1213=1216 | C:Bakerloo@1200/Jubilee@1210/Windrush@1220=1231 | D:Bakerloo@1200/Jubilee@1210/Southeastern@1227=1232",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0,
+              "C": 0.0,
+              "D": 0.0
+            },
+            "accompanied_min": 38.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:Central@1202/Northern@1214/Victoria@1227=1229 | B:Central@1202/Northern@1214=1228 | C:Bakerloo@1200/453@1215/P12@1234=1246 | D:Bakerloo@1200/453@1215/53@1233=1249",
+            "delays_min": {
+              "A": 18.0,
+              "B": 12.0,
+              "C": 15.8,
+              "D": 17.3
+            },
+            "accompanied_min": 93.6
+          },
+          "Cheapest": {
+            "signature": "A:Victoria@1200=1211 | B:Victoria@1200/Northern@1213=1216 | C:Bakerloo@1200/Jubilee@1210/Windrush@1220=1231 | D:Bakerloo@1200/Jubilee@1210/188@1222=1240",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0,
+              "C": 0.0,
+              "D": 8.9
+            },
+            "accompanied_min": 46.0
+          }
+        }
+      }
+    },
+    "S8_waterloo_wimbledon_earlsfield_2130": {
+      "access180_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:49",
+          "B": "21:45"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Fastest": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:South Western Railway@1290/South Western Railway@1316=1323 | B:South Western Railway@1290/South Western Railway@1316=1319",
+            "delays_min": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "accompanied_min": 26.0
+          }
+        }
+      },
+      "access120_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:49",
+          "B": "21:45"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Fastest": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:South Western Railway@1290/South Western Railway@1316=1323 | B:South Western Railway@1290/South Western Railway@1316=1319",
+            "delays_min": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "accompanied_min": 26.0
+          }
+        }
+      },
+      "access300_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:49",
+          "B": "21:45"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Fastest": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:South Western Railway@1290/South Western Railway@1316=1323 | B:South Western Railway@1290/South Western Railway@1316=1319",
+            "delays_min": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "accompanied_min": 26.0
+          }
+        }
+      },
+      "samestation240_cw180": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:49",
+          "B": "21:45"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Fastest": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:South Western Railway@1290/South Western Railway@1316=1323 | B:South Western Railway@1290/South Western Railway@1316=1319",
+            "delays_min": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "accompanied_min": 26.0
+          }
+        }
+      },
+      "access180_cw240": {
+        "status": "ok",
+        "baseline_arrivals": {
+          "A": "21:49",
+          "B": "21:45"
+        },
+        "categories": {
+          "Balanced": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Fastest": {
+            "signature": "A:South Western Railway@1293=1309 | B:South Western Railway@1293=1305",
+            "delays_min": {
+              "A": 0.0,
+              "B": 0.0
+            },
+            "accompanied_min": 20.0
+          },
+          "Maximum Time Together": {
+            "signature": "A:South Western Railway@1290/South Western Railway@1316=1323 | B:South Western Railway@1290/South Western Railway@1316=1319",
+            "delays_min": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "accompanied_min": 26.0
+          }
+        }
+      }
+    }
+  },
+  "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-full-w1020-1440-acc180-stn180-w1.25x1.3-r400.500.800",
+  "graph": {
+    "stops": 21909,
+    "trips": 47327,
+    "connections": 1706675,
+    "transfers": 269979,
+    "superseded_timetable_files": [
+      "Superseded tfl_1-CIR-_-y05-400210.xml (2026-12-11..2027-12-23, 98 trips, 96 identical in the kept version) by a narrower version of family 1-CIR-_",
+      "Superseded tfl_1-DIS-_-y05-1335100.xml (2026-12-11..2027-12-23, 424 trips, 375 identical in the kept version) by a narrower version of family 1-DIS-_",
+      "Superseded tfl_1-HAM-_-y05-400210.xml (2026-12-11..2027-12-23, 99 trips, 99 identical in the kept version) by a narrower version of family 1-HAM-_",
+      "Superseded tfl_1-PIC-_-y05-1325200.xml (2026-12-11..2027-12-23, 343 trips, 343 identical in the kept version) by a narrower version of family 1-PIC-_",
+      "Superseded tfl_21-119-_-y05-61833.xml (2026-12-14..2027-12-23, 75 trips, 4 identical in the kept version) by a narrower version of family 21-119-_",
+      "Superseded tfl_21-427-_-y05-60215.xml (2026-12-11..2027-12-23, 91 trips, 0 identical in the kept version) by a narrower version of family 21-427-_",
+      "Superseded tfl_21-482-_-y05-61833.xml (2026-12-11..2027-12-23, 40 trips, 0 identical in the kept version) by a narrower version of family 21-482-_",
+      "Superseded tfl_21-E5-_-y05-61614.xml (2026-12-11..2027-12-23, 63 trips, 0 identical in the kept version) by a narrower version of family 21-E5-_",
+      "Superseded tfl_49-105-_-y05-61940.xml (2026-12-12..2027-12-23, 73 trips, 0 identical in the kept version) by a narrower version of family 49-105-_",
+      "Superseded tfl_54-120-_-y05-60621.xml (2026-12-11..2027-12-23, 94 trips, 0 identical in the kept version) by a narrower version of family 54-120-_",
+      "Superseded tfl_54-H32-_-y05-4.xml (2026-12-11..2027-12-23, 59 trips, 0 identical in the kept version) by a narrower version of family 54-H32-_",
+      "Superseded tfl_8-329-_-y05-60395.xml (2026-12-11..2027-12-23, 107 trips, 0 identical in the kept version) by a narrower version of family 8-329-_"
+    ]
+  },
+  "sensitivity_note": "Sensitivity variants rerun for S1, S4, S6 and S8 only. S2-S3, S5 and S7 were not rerun: under some walking assumptions the no-doubling-back re-solve exceeded 40 minutes."
+}
