@@ -1,0 +1,53 @@
+latest_summary.json 809e63988dbd72c10949b83c91e04d902326a63b4ca06d56b98d299f396c5ed7 2026-12-18T01:38:40Z {'authenticated': False, 'http_requests_made': 53, 'total_wall_time_sec': 119.91, 'sum_http_latency_sec': 54.89, 'median_request_latency_sec': 0.716, 'p95_request_latency_sec': 3.219, 'total_journeys_parsed': 173, 'journeys_missing_fare_data': 32, 'missing_fare_rate': 0.185}
+west_to_southeast_pair minutes after 19:30 {'A': 47, 'B': 42}
+London Bridge 1 [-6, 0]
+Canada Water 1 [0, 10]
+Surrey Quays 1 [0, 8]
+Queens Road Peckham 1 [0, 20]
+Queens Road Peckham 2 [8, 33]
+Peckham Rye (Accompany A Home) 1 [0, 33]
+Peckham Rye (Accompany A Home) 2 [8, 43]
+New Cross 1 [18, 9]
+New Cross 2 [26, 15]
+Clapham Junction (Orbital Overground) 1 [-2, 20]
+Whitechapel 1 [14, 18]
+Whitechapel 2 [14, 25]
+west_to_southeast_dlr_sensitivity minutes after 19:30 {'A': 47, 'B': 47}
+London Bridge 1 [-6, -3]
+Canada Water 1 [0, 3]
+Surrey Quays 1 [0, 1]
+New Cross 1 [18, 2]
+New Cross 2 [26, 7]
+Bank 1 [8, 0]
+north_to_south_trio minutes after 19:30 {'A': 16, 'B': 19, 'C': 28}
+Stockwell 1 [0, 0, 0]
+Vauxhall 1 [0, 0, 0]
+Brixton (Accompany A Home) 1 [0, 6, -6]
+{'plans': 21, 'traveller outcomes': 45, 'changed': 13, 'earlier than returned': 5, 'zero gap mode change': 5, 'zero gap same line label': 9, 'negative gap': 0}
+latest_summary.json fbb787c5c1049d0c838a79e444cc24b235997fc1e94336522b6cac688d6d865f 2026-12-18T03:17:32Z {'authenticated': False, 'http_requests_made': 53, 'total_wall_time_sec': 304.42, 'sum_http_latency_sec': 239.34, 'median_request_latency_sec': 3.676, 'p95_request_latency_sec': 10.331, 'total_journeys_parsed': 173, 'journeys_missing_fare_data': 32, 'missing_fare_rate': 0.185}
+west_to_southeast_pair minutes after 19:30 {'A': 47, 'B': 42}
+London Bridge 1 [-6, 0]
+Canada Water 1 [0, 10]
+Surrey Quays 1 [0, 8]
+Queens Road Peckham 1 [0, 20]
+Queens Road Peckham 2 [8, 33]
+Peckham Rye (Accompany A Home) 1 [0, 33]
+Peckham Rye (Accompany A Home) 2 [8, 43]
+New Cross 1 [18, 9]
+New Cross 2 [26, 15]
+Clapham Junction (Orbital Overground) 1 [-2, 20]
+Whitechapel 1 [14, 18]
+Whitechapel 2 [14, 25]
+west_to_southeast_dlr_sensitivity minutes after 19:30 {'A': 47, 'B': 47}
+London Bridge 1 [-6, -3]
+Canada Water 1 [0, 3]
+Surrey Quays 1 [0, 1]
+New Cross 1 [18, 2]
+New Cross 2 [26, 7]
+Bank 1 [8, 0]
+north_to_south_trio minutes after 19:30 {'A': 16, 'B': 19, 'C': 28}
+Stockwell 1 [0, 0, 0]
+Vauxhall 1 [0, 0, 0]
+Brixton (Accompany A Home) 1 [0, 6, -6]
+{'plans': 21, 'traveller outcomes': 45, 'changed': 13, 'earlier than returned': 5, 'zero gap mode change': 5, 'zero gap same line label': 9, 'negative gap': 0}
+same scenario objects True
