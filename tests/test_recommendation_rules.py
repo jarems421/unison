@@ -22,7 +22,6 @@ from unison.models import (
     Trip,
 )
 from unison.recommendations import _balanced_utility, extract_shared_intervals_and_events
-from unison.validation import AuditReport, audit_journey, revisits_station
 
 G = TimetableGraph("syn", "2026-12-18")
 for _s in ("O", "M", "DA", "DB"):
@@ -77,47 +76,6 @@ class FounderComparisonTests(unittest.TestCase):
     def test_example_a_still_rejects_the_fourteen_minute_detour(self) -> None:
         a, d = _plan(25, 50, 50, 50, tag="a"), _plan(50, 64, 50, 50, tag="d")
         self.assertGreater(_balanced_utility(a)[0], _balanced_utility(d)[0])
-
-
-class AuditTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.g = TimetableGraph("audit", "2026-12-18")
-        for s in ("A", "B", "C"):
-            self.g.add_stop(Stop(s, s))
-        self.g.add_trip(Trip("T1", "2026-12-18", "R", "L1", "underground", "T",
-                             (StopCall(1, "A", 0, 0), StopCall(2, "B", 600, 600))))
-        self.g.add_trip(Trip("T2", "2026-12-18", "R", "L2", "underground", "T",
-                             (StopCall(1, "B", 660, 660), StopCall(2, "C", 1200, 1200))))
-        from unison.routing.individual import build_ride_leg
-        self.l1 = build_ride_leg(self.g, self.g.trips["T1"], 0, 1)
-        self.l2 = build_ride_leg(self.g, self.g.trips["T2"], 0, 1)
-
-    def test_transfer_below_its_minimum_is_flagged(self) -> None:
-        xfer = TransferLeg("transfer", "B", "B", 600, 660, 0, 180)
-        report = AuditReport()
-        audit_journey(self.g, IndividualJourney("X", 0, 0, 1200, (self.l1, xfer, self.l2)), report)
-        self.assertTrue(any("below its minimum" in v for v in report.violations))
-
-    def test_feasible_journey_passes(self) -> None:
-        xfer = TransferLeg("transfer", "B", "B", 600, 660, 0, 60)
-        report = AuditReport()
-        audit_journey(self.g, IndividualJourney("X", 0, 0, 1200, (self.l1, xfer, self.l2)), report)
-        self.assertEqual(report.violations, [])
-
-    def test_riding_past_a_station_and_returning_is_a_revisit(self) -> None:
-        self.g.add_trip(Trip("T3", "2026-12-18", "R", "L3", "underground", "T",
-                             (StopCall(1, "C", 1300, 1300), StopCall(2, "B", 1400, 1400))))
-        from unison.routing.individual import build_ride_leg
-        back = build_ride_leg(self.g, self.g.trips["T3"], 0, 1)
-        loop = IndividualJourney("X", 0, 0, 1400, (self.l1, self.l2, back))
-        self.assertTrue(revisits_station(self.g, loop))
-        self.assertFalse(revisits_station(self.g, IndividualJourney("X", 0, 0, 1200, (self.l1, self.l2))))
-
-    def test_leg_times_must_match_the_timetable(self) -> None:
-        fake = replace(self.l2, departure_sec=630)
-        report = AuditReport()
-        audit_journey(self.g, IndividualJourney("X", 0, 0, 1200, (self.l1, fake)), report)
-        self.assertTrue(any("time mismatch" in v for v in report.violations))
 
 
 if __name__ == "__main__":

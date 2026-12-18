@@ -48,7 +48,7 @@ from unison.models import (  # noqa: E402
 from unison.routing.collective import _split_tree_eligible, plan_collective_journey  # noqa: E402
 from unison.routing.individual import CompiledTimetableIndex  # noqa: E402
 from unison.routing.split_tree import SplitTreeSolver  # noqa: E402
-from unison.validation import audit_plan, lost_alternatives  # noqa: E402
+from unison.validation import PlanPoint, audit_plan, lost_alternatives, pareto_points  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
@@ -165,11 +165,13 @@ def tfl_earliest(payload: dict | None, ready_hhmm: str) -> dict:
         return {"status": f"http_{payload['_http_error']}"}
     best = None
     for j in payload.get("journeys", []):
-        start = j["startDateTime"][11:16]
-        if start < ready_hhmm:
+        # Compare full timestamps: slicing HH:MM loses the date and reverses order across midnight
+        start_full, arr_full = j["startDateTime"][:16], j["arrivalDateTime"][:16]
+        start = start_full[11:16]
+        if start_full < f"{start_full[:10]}T{ready_hhmm}" and start_full[:10] == arr_full[:10]:
             continue
-        arr = j["arrivalDateTime"][11:16]
-        if best is None or arr < best["arrive"]:
+        arr = arr_full[11:16]
+        if best is None or arr_full < best["arrive_full"]:
             legs = []
             for leg in j.get("legs", []):
                 mode = leg.get("mode", {}).get("name", "")
@@ -180,7 +182,8 @@ def tfl_earliest(payload: dict | None, ready_hhmm: str) -> dict:
                             f"{leg.get('departureTime', '')[11:16]} -> "
                             f"{leg.get('arrivalPoint', {}).get('commonName', '')} {leg.get('arrivalTime', '')[11:16]}")
             fare = (j.get("fare") or {}).get("totalCost")
-            best = {"status": "ok", "start": start, "arrive": arr, "fare_pence": fare, "legs": legs}
+            best = {"status": "ok", "start": start, "arrive": arr, "arrive_full": arr_full,
+                    "fare_pence": fare, "legs": legs}
     return best or {"status": "no_journey_after_ready"}
 
 
@@ -214,7 +217,8 @@ def full_analysis(graph, index, sc, max_detour, policy, fetch_tfl, date) -> dict
     out["recommended"] = {cat: plan_summary(graph, p) for cat, p in merged.recommended_by_category.items()}
     out["conflicts"] = list(merged.conflicts)
 
-    audits = [audit_plan(graph, p) for p in merged.frontier]
+    reqs = {t.traveller_id: t for t in trav}
+    audits = [audit_plan(graph, p, reqs) for p in merged.frontier]
     out["audit"] = {
         "plans_checked": len(audits),
         "violations": sorted({v for a in audits for v in a.violations}),
@@ -234,11 +238,17 @@ def full_analysis(graph, index, sc, max_detour, policy, fetch_tfl, date) -> dict
         out["split_tree_seconds"] = round(time.perf_counter() - t0, 2)
         out["split_tree_diagnostics"] = exact.diagnostics
         out["split_tree_consistency_errors"] = exact.consistency_errors
-        exact_audits = [audit_plan(graph, p) for p in exact.plans]
+        exact_audits = [audit_plan(graph, p, reqs) for p in exact.plans]
         out["split_tree_audit_violations"] = sorted({v for a in exact_audits for v in a.violations})
         out["menu_misses_vs_exact"] = lost_alternatives(exact.plans, menu_plans, order)
         out["exact_misses_vs_menu"] = lost_alternatives(menu_plans, exact.plans, order)
-        out["exact_pareto_points"] = len(exact.plans)
+        out["exact_pareto_points"] = len(pareto_points([PlanPoint.of(p, order) for p in exact.plans]))
+        out["exact_plans_returned"] = len(exact.plans)
+        # Store both projected frontiers so recall can be recomputed independently (review)
+        out["projected_frontier_exact"] = [[list(x.arrivals), x.accompanied_sec]
+                                           for x in pareto_points([PlanPoint.of(p, order) for p in exact.plans])]
+        out["projected_frontier_menu"] = [[list(x.arrivals), x.accompanied_sec]
+                                          for x in pareto_points([PlanPoint.of(p, order) for p in menu_plans])]
     else:
         out["split_tree"] = "not applicable"
 

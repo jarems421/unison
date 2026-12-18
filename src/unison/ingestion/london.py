@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+import hashlib
+import json
 import math
 from pathlib import Path
 
@@ -87,11 +89,13 @@ class TransferPolicy:
         return int(math.ceil(street)) + rail_ends * self.station_access_sec
 
     def tag(self) -> str:
-        return (
-            f"acc{self.station_access_sec}-stn{self.default_same_station_sec}"
-            f"-w{self.walk_speed_mps:g}x{self.walk_detour_factor:g}"
-            f"-r{int(self.max_street_walk_m)}.{int(self.max_rail_street_walk_m)}.{int(self.max_rail_rail_walk_m)}"
-        )
+        """Short, complete identity of every policy input, including the assumed interchange
+        table, so two graphs built under different assumptions never share a version."""
+        payload = json.dumps({"policy": self.__dict__,
+                              "assumed": sorted((list(k), v) for k, v in ASSUMED_INTERCHANGE_SECONDS.items())},
+                             sort_keys=True, default=str)
+        digest = hashlib.sha256(payload.encode()).hexdigest()[:8]
+        return f"acc{self.station_access_sec}-stn{self.default_same_station_sec}-pol:{digest}"
 
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -374,9 +378,12 @@ def build_london_base_graph(
     tfl_stations, atco_to_station = load_tfl_station_hierarchy(station_path)
 
     scope = "full" if lul_lines is None and bus_lines is None else "restricted"
+    from unison.ingestion.snapshot import SNAPSHOT_SCHEMA
+
+    inputs = hashlib.sha256("".join(r.sha256 for r in manifest).encode()).hexdigest()[:8]
     version = (
-        f"london-{service_date}-synd:{manifest[0].sha256[:8]}-gb:{manifest[1].sha256[:8]}"
-        f"-{scope}-w{time_window_sec[0]//60}-{time_window_sec[1]//60}"
+        f"london-{service_date}-synd:{manifest[0].sha256[:8]}-gb:{manifest[1].sha256[:8]}-in:{inputs}"
+        f"-{scope}-w{time_window_sec[0]//60}-{time_window_sec[1]//60}-{SNAPSHOT_SCHEMA.rsplit('.', 1)[-1]}"
     )
     graph = TimetableGraph(
         graph_version=version,

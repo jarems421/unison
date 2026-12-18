@@ -26,7 +26,7 @@ because the profile gives the earliest arrival over every continuation.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import product
 import time
 
@@ -256,10 +256,10 @@ class SplitTreeSolver:
                 _insert(aboard.setdefault(ti, []),
                         _AboardLabel(-cum[ci + 1], 1, visited, ci + 1, ("split_stay", pos0)),
                         _dominates_aboard)
-            else:
-                for nti in ct.inseat_next.get(ti, ()):
-                    _insert(aboard.setdefault(nti, []),
-                            _AboardLabel(0, 1, visited, 0, ("split_stay", pos0)), _dominates_aboard)
+            for nti, k in ct.links.get((ti, ci + 1), ()):
+                _insert(aboard.setdefault(nti, []),
+                        _AboardLabel(-self._cumulative(nti)[k], 1, visited, k, ("split_stay", pos0)),
+                        _dominates_aboard)
             if ct.drop[pos0]:
                 for w, m_, wk in ct.out_edges[v]:
                     gw = ct.group_of[w]
@@ -364,11 +364,11 @@ class SplitTreeSolver:
                                 _StopLabel(a + m_, shared_now, A2.rides, A2.visited | {gw},
                                            ("alight", A2, pos, w, m_, wk)),
                                 _dominates_stop)
-                if ci == len(ct.trip_conn_pos[ti]) - 1:
-                    for nti in ct.inseat_next.get(ti, ()):
-                        _insert(aboard.setdefault(nti, []),
-                                _AboardLabel(shared_now, A2.rides, A2.visited, 0, ("inseat", A2, pos)),
-                                _dominates_aboard)
+                for nti, k in ct.links.get((ti, ci + 1), ()):
+                    _insert(aboard.setdefault(nti, []),
+                            _AboardLabel(shared_now - self._cumulative(nti)[k], A2.rides, A2.visited, k,
+                                         ("inseat", A2, pos)),
+                            _dominates_aboard)
             aboard[ti] = survivors
 
         result = _pareto(outcomes)
@@ -435,8 +435,7 @@ class SplitTreeSolver:
             starts = []
             if ci + 1 < len(ct.trip_conn_pos[ti]):
                 starts.append(Aboard(tid, ci + 1))
-            else:
-                starts.extend(Aboard(ct.trip_ids[n], 0) for n in ct.inseat_next.get(ti, ()))
+            starts.extend(Aboard(ct.trip_ids[n], k) for n, k in ct.links.get((ti, ci + 1), ()))
             if ct.drop[split_pos]:
                 starts.append(Alighted(ct.stop_ids[ct.to[split_pos]], ct.arr[split_pos]))
             t0 = ct.arr[split_pos]
@@ -465,7 +464,7 @@ class SplitTreeSolver:
         self._leaf_pos = {}
         self._journeys_from_node(o.node, [], steps_by, ends)
         journeys = {
-            m: finalise_journey(m, self.ready, ends.get(m, INF), tuple(merge_same_trip_legs(steps_by[m])))
+            m: finalise_journey(m, self.ready, ends.get(m, INF), tuple(merge_same_trip_legs(steps_by[m], self.index.graph)))
             for m in self.ids
         }
         return journeys, ends, dict(self._leaf_pos)
@@ -574,11 +573,26 @@ def _uses_split(node, splits: set[tuple[str, int]]) -> bool:
     return any(_uses_split(n, splits) for n in node.children)
 
 
-def merge_same_trip_legs(steps: list[JourneyStep]) -> list[JourneyStep]:
-    """Join consecutive legs on the same dated trip (a split where this traveller stays seated)."""
+def merge_same_trip_legs(steps: list[JourneyStep], graph=None) -> list[JourneyStep]:
+    """Join consecutive legs on the same dated trip (a split where this traveller stays seated).
+
+    With `graph`, a leg that directly follows another trip through a published stay-aboard
+    link (continuation, division or join) is marked as stay-seated, since prefix and suffix
+    legs are built separately at a split.
+    """
     out: list[JourneyStep] = []
     for s in steps:
         prev = out[-1] if out else None
+        if (
+            graph is not None
+            and isinstance(s, RideLeg)
+            and isinstance(prev, RideLeg)
+            and prev.trip_id != s.trip_id
+            and not s.in_seat_from_previous
+            and any(l.to_trip_id == s.trip_id and l.to_seq == s.from_seq
+                    for l in graph.in_seat_links.get((prev.trip_id, prev.to_seq), ()))
+        ):
+            s = replace(s, in_seat_from_previous=True)
         if (
             isinstance(s, RideLeg)
             and isinstance(prev, RideLeg)

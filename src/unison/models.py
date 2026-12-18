@@ -25,6 +25,8 @@ TransferProvenance = Literal[
 # - uncertain: derived from straight-line geometry; needs measurement before it is trusted
 TransferCertainty = Literal["verified", "published", "assumed", "estimated", "uncertain"]
 
+CERTAINTY_RANK: dict[str, int] = {"verified": 0, "published": 1, "assumed": 2, "estimated": 3, "uncertain": 4}
+
 # When two sources describe the same directed stop pair, the more authoritative one wins,
 # even if it is slower. A hand-entered guess must never shorten a published minimum.
 PROVENANCE_PRECEDENCE: dict[str, int] = {
@@ -123,20 +125,34 @@ class Trip:
     headsign: str = ""
 
 
+InSeatKind = Literal["continuation", "division", "join"]
+
+
 @dataclass(frozen=True)
-class InSeatContinuation:
+class InSeatLink:
+    """Stay aboard from a named call of one dated trip onto a named call of another
+    (GTFS `transfer_type=4`). Both calls are at the same station and the onward call
+    departs no earlier than the arrival.
+
+    * continuation: the first trip ends and the second starts at that call
+    * division: the first trip carries on elsewhere; a portion becomes the second trip
+    * join: the first trip ends; its portion couples to the second, already running
+    """
+
     from_trip_id: str
+    from_seq: int
     to_trip_id: str
-    at_stop_id: str
+    to_seq: int
+    kind: InSeatKind = "continuation"
 
 
 @dataclass(frozen=True, slots=True)
 class RideAtom:
     """An elementary vehicle movement between two consecutive calls of a dated trip.
 
-    If two trips are joined by a GTFS `transfer_type=4` in-seat continuation,
-    `physical_run_id` canonicalises their shared carriage identity while
-    preserving individual `trip_id` provenance.
+    The canonical movement identity is (trip_id, from_seq). `physical_run_id` equals
+    the trip id: portions that join or divide are separate trips, so two travellers
+    only "share" a movement when they are on the same trip between the same calls.
     """
 
     service_date: str
@@ -165,9 +181,12 @@ class TimetableGraph:
     stops: dict[str, Stop] = field(default_factory=dict)
     trips: dict[str, Trip] = field(default_factory=dict)
     transfers_from: dict[str, list[TransferEdge]] = field(default_factory=dict)
-    in_seat_next: dict[tuple[str, str], list[str]] = field(default_factory=dict)
-    in_seat_prev: dict[tuple[str, str], list[str]] = field(default_factory=dict)
-    physical_run_map: dict[str, str] = field(default_factory=dict)
+    # (from_trip_id, from_seq) -> stay-aboard links leaving that call
+    in_seat_links: dict[tuple[str, int], list[InSeatLink]] = field(default_factory=dict)
+    # Directed stop pairs where a source forbids changing (GTFS transfer_type=3)
+    prohibited_transfers: set[tuple[str, str]] = field(default_factory=set)
+    # Source rows deliberately not applied, by reason (never silently defaulted)
+    ingestion_exceptions: dict[str, int] = field(default_factory=dict)
     unresolved_stops: set[str] = field(default_factory=set)
     conflict_log: list[str] = field(default_factory=list)
     manifest_summary: dict[str, str] = field(default_factory=dict)
@@ -176,44 +195,44 @@ class TimetableGraph:
         self.stops[stop.stop_id] = stop
 
     def add_transfer(self, edge: TransferEdge) -> None:
+        """Insert a directed transfer; when two describe the same pair, keep the stronger.
+
+        Stronger means more authoritative provenance, then stronger certainty. Two published
+        minima for the same pair are both constraints, so the larger one binds. Otherwise a
+        tie keeps the slower value: a guess must never shorten a stronger rule.
+        """
+        if (edge.from_stop_id, edge.to_stop_id) in self.prohibited_transfers:
+            self.note_exception("transfer_blocked_by_prohibition")
+            return
         existing = self.transfers_from.setdefault(edge.from_stop_id, [])
         for idx, cur in enumerate(existing):
-            if cur.to_stop_id == edge.to_stop_id:
-                rank = PROVENANCE_PRECEDENCE
-                if (rank[edge.provenance], edge.min_seconds) < (
-                    rank[cur.provenance],
-                    cur.min_seconds,
-                ):
+            if cur.to_stop_id != edge.to_stop_id:
+                continue
+            if edge.certainty == cur.certainty == "published" and edge.provenance == cur.provenance:
+                if edge.min_seconds > cur.min_seconds:
                     existing[idx] = edge
                 return
+            new_key = (PROVENANCE_PRECEDENCE[edge.provenance], CERTAINTY_RANK[edge.certainty], -edge.min_seconds)
+            cur_key = (PROVENANCE_PRECEDENCE[cur.provenance], CERTAINTY_RANK[cur.certainty], -cur.min_seconds)
+            if new_key < cur_key:
+                existing[idx] = edge
+            return
         existing.append(edge)
+
+    def note_exception(self, reason: str, count: int = 1) -> None:
+        self.ingestion_exceptions[reason] = self.ingestion_exceptions.get(reason, 0) + count
 
     def add_trip(self, trip: Trip) -> None:
         if len(trip.calls) < 2:
             return
         self.trips[trip.trip_id] = trip
-        self.physical_run_map.setdefault(trip.trip_id, trip.trip_id)
 
-    def add_in_seat_continuation(self, cont: InSeatContinuation) -> None:
-        self.in_seat_next.setdefault((cont.from_trip_id, cont.at_stop_id), []).append(
-            cont.to_trip_id
-        )
-        self.in_seat_prev.setdefault((cont.to_trip_id, cont.at_stop_id), []).append(
-            cont.from_trip_id
-        )
-        root_id = self.physical_run_map.get(cont.from_trip_id, cont.from_trip_id)
-        self.physical_run_map[cont.from_trip_id] = root_id
-        self.physical_run_map[cont.to_trip_id] = root_id
+    def add_in_seat_link(self, link: InSeatLink) -> None:
+        self.in_seat_links.setdefault((link.from_trip_id, link.from_seq), []).append(link)
 
     def physical_run_id(self, trip_id: str) -> str:
-        cur = trip_id
-        seen: set[str] = set()
-        while cur in self.physical_run_map and self.physical_run_map[cur] != cur:
-            if cur in seen:
-                break
-            seen.add(cur)
-            cur = self.physical_run_map[cur]
-        return cur
+        """Movement identity is the trip itself (see RideAtom)."""
+        return trip_id
 
     def hub_or_parent(self, stop_id: str) -> str:
         st = self.stops.get(stop_id)
@@ -429,7 +448,8 @@ class CollectivePlan:
     events: tuple[CoordinationEvent, ...]
     categories: tuple[str, ...] = ()
     explanation: str = ""
-    source: str = ""  # which search produced it: "menu", "split_tree", or both joined by "+"
+    source: str = ""  # which search produced it: "menu", "split_tree", "fare_class", joined by "+"
+    comparison: dict[str, "PersonComparison"] = field(default_factory=dict)
 
     def delay_vs_earliest_sec(self, traveller_id: str) -> int:
         return self.journeys[traveller_id].arrival_sec - self.baselines[traveller_id].arrival_sec
@@ -512,12 +532,63 @@ class CollectivePlan:
 
 
 @dataclass(frozen=True)
+class PersonComparison:
+    """What one traveller gets from a plan, against their own best separate journey.
+
+    Extra time is arrival minus the independent earliest arrival (same readiness, same
+    graph). Saving is the independent fare minus the proposed fare in pence; negative means
+    extra cost; None when either price is unknown or when a tied earliest journey has no price
+    (it could be cheaper). The comparator is the cheapest of the tied earliest journeys found
+    when all are priced, so an expensive tie never inflates a saving.
+    """
+
+    traveller_id: str
+    ready_sec: int
+    leave_sec: int
+    arrive_sec: int
+    baseline_arrive_sec: int
+    extra_time_sec: int
+    fare_pence: int | None
+    baseline_fare_pence: int | None
+    saving_pence: int | None
+    fare_basis: str
+    baseline_tie_fares: tuple[int, ...]  # known fares of every tied earliest journey found
+    baseline_ties_unpriced: int  # tied earliest journeys found without a price (saving withheld if > 0)
+    companions: tuple[str, ...]
+    shared_moving_sec: int
+    alone_moving_sec: int
+    walking_sec: int
+    waiting_sec: int
+    changes: int
+    tightest_connection: tuple[int, str, str] | None  # (spare seconds, stop, certainty)
+    fragile: bool  # tight change resting on an estimated or assumed time
+
+
+@dataclass(frozen=True)
 class CollectiveResult:
+    """Outcome of a group request.
+
+    status:
+      ok                          plans found (see coverage for how complete the search was)
+      no_worthwhile_shared_route  sharing exists but none is worth it under the stated policy,
+                                  or none of at least 5 minutes; separate journeys returned
+      constraint_conflict_proven  a companion requirement is impossible: no single vehicle can
+                                  carry the members together and still get each home in time
+      no_plan_found               the searched candidates contain no plan meeting the
+                                  requirements; the search was not exhaustive, so one may exist
+      unreachable_traveller       a traveller has no journey within the horizon (exact scan)
+      unsupported_request         the request cannot be represented (e.g. unknown onboard trip)
+      search_error                an internal result failed independent replay
+    """
+
     status: Literal[
         "ok",
         "no_worthwhile_shared_route",
-        "infeasible_constraints",
+        "constraint_conflict_proven",
+        "no_plan_found",
         "unreachable_traveller",
+        "unsupported_request",
+        "search_error",
     ]
     graph_version: str
     service_date: str
@@ -528,3 +599,5 @@ class CollectiveResult:
     conflicts: tuple[str, ...] = ()
     search_diagnostics: dict[str, int | float | str] = field(default_factory=dict)
     frontier: tuple[CollectivePlan, ...] = ()  # every non-dominated candidate, sharing or not
+    # How complete the search was and what its categories mean; see routing.collective
+    coverage: dict[str, object] = field(default_factory=dict)

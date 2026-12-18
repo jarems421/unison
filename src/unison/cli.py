@@ -61,8 +61,44 @@ def _journey_line(j: IndividualJourney, delay: int | None = None) -> str:
     )
 
 
+def _money(pence: int | None) -> str:
+    return "unknown" if pence is None else f"£{pence / 100:.2f}"
+
+
+def _comparison_lines(graph: TimetableGraph, plan: CollectivePlan) -> list[str]:
+    """Per-person comparison against each traveller's own best separate journey."""
+    if not plan.comparison:
+        return []
+    lines = ["  Per person (vs their own fastest separate journey):"]
+    for t, c in sorted(plan.comparison.items()):
+        if c.baseline_ties_unpriced:
+            money = "saving withheld (a tied separate journey has no price)"
+        elif c.saving_pence is None:
+            money = "saving unknown"
+        elif c.saving_pence >= 0:
+            money = f"saves {_money(c.saving_pence)}"
+        else:
+            money = f"costs {_money(-c.saving_pence)} more"
+        ties = f"; tied separate fares {', '.join(_money(x) for x in c.baseline_tie_fares)}"             if len(c.baseline_tie_fares) > 1 else ""
+        tight = ""
+        if c.tightest_connection is not None:
+            spare, stop, cert = c.tightest_connection
+            name = graph.stops[stop].name if stop in graph.stops else stop
+            tight = f"; tightest change {spare // 60}m{spare % 60:02d}s spare at {name} ({cert})"
+            if c.fragile:
+                tight += " FRAGILE"
+        lines.append(
+            f"    {t}: arrive {format_clock_hhmm(c.arrive_sec)} ({c.extra_time_sec // 60:+d} min vs "
+            f"{format_clock_hhmm(c.baseline_arrive_sec)}), {_money(c.fare_pence)} vs {_money(c.baseline_fare_pence)} "
+            f"-> {money}{ties}; with {', '.join(c.companions) or 'nobody'} for {c.shared_moving_sec // 60} min, "
+            f"alone {c.alone_moving_sec // 60} min{tight}"
+        )
+    return lines
+
+
 def _plan_block(graph: TimetableGraph, plan: CollectivePlan) -> list[str]:
     lines = [f"  {plan.explanation}", f"  Found by: {plan.source or 'unknown'}"]
+    lines.extend(_comparison_lines(graph, plan))
     for ev in plan.events:
         lines.append(f"  {format_clock_hhmm(ev.time_sec)}  {ev.description}")
     for tid, j in sorted(plan.journeys.items()):
@@ -76,6 +112,7 @@ def format_result_report(graph: TimetableGraph, result: CollectiveResult) -> str
         f"Unison collective routing | graph {result.graph_version}",
         f"Status: {result.status}",
         f"Search: {result.search_diagnostics}",
+        *(f"Coverage: {x}" for x in result.coverage.get("limits", [])),
         "",
         "Earliest individual arrivals (same readiness clock):",
     ]
@@ -91,7 +128,10 @@ def format_result_report(graph: TimetableGraph, result: CollectiveResult) -> str
         if plan is None or id(plan) in shown:
             continue
         shown.append(id(plan))
-        lines += ["", f"=== {', '.join(plan.categories) or cat} ==="] + _plan_block(graph, plan)
+        notes = result.coverage.get("category_notes", {})
+        lines += ["", f"=== {', '.join(plan.categories) or cat} ==="]
+        lines += [f"  ({notes[c]})" for c in plan.categories if c in notes]
+        lines += _plan_block(graph, plan)
     if result.alternatives:
         lines += ["", "All non-dominated shared plans (accompanied passenger-minutes; delay per traveller):"]
         for p in result.alternatives:

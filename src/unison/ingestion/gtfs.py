@@ -14,7 +14,7 @@ from unison.ingestion.naptan import (
     normalize_station_name,
 )
 from unison.models import (
-    InSeatContinuation,
+    InSeatLink,
     Stop,
     StopCall,
     TimetableGraph,
@@ -276,69 +276,95 @@ def load_gtfs_into_graph(
                 )
             )
 
-        # Transfers & in-seat continuations
+        # Transfers & in-seat links. Every row is dispatched by type; a row that cannot be
+        # applied is counted in graph.ingestion_exceptions and never becomes a default edge.
         children_of: dict[str, list[str]] = {}
         for sid, st in graph.stops.items():
             if st.parent_station and st.parent_station != sid:
                 children_of.setdefault(st.parent_station, []).append(sid)
+        rows = _csv_rows(zf, "transfers.txt")
         added_xfers = 0
         rejected_fixed_links = 0
         added_in_seat = 0
-        for row in _csv_rows(zf, "transfers.txt"):
+        weekday_col = date.fromisoformat(service_date).strftime("%A").lower()
+
+        def expand(stop: str) -> list[str]:
+            return [stop] + children_of.get(stop, [])
+
+        def active_today(row: dict[str, str]) -> bool:
+            s_date, e_date = row.get("start_date", "").strip(), row.get("end_date", "").strip()
+            if (s_date and compact_date < s_date.replace("-", "")) or (e_date and compact_date > e_date.replace("-", "")):
+                return False
+            return row.get(weekday_col, "").strip() != "0"
+
+        compact_date = service_date.replace("-", "")
+
+        # 1. Prohibitions first, so nothing later (feed rows or synthesised walks) can override them
+        for row in rows:
+            if row.get("transfer_type", "").strip() != "3":
+                continue
+            if row.get("from_trip_id", "").strip() or row.get("to_trip_id", "").strip():
+                graph.note_exception("gtfs_trip_specific_prohibition_unsupported")
+                continue
+            u, v = row.get("from_stop_id", "").strip(), row.get("to_stop_id", "").strip()
+            for us in expand(u):
+                for vs in expand(v):
+                    graph.prohibited_transfers.add((us, vs))
+
+        for row in rows:
             ttype = row.get("transfer_type", "0").strip()
             u = row.get("from_stop_id", "").strip()
             v = row.get("to_stop_id", "").strip()
             from_tid = row.get("from_trip_id", "").strip()
             to_tid = row.get("to_trip_id", "").strip()
 
-            if ttype == "4" and from_tid in graph.trips and to_tid in graph.trips:
-                at_stop = u or graph.trips[from_tid].calls[-1].stop_id
-                graph.add_in_seat_continuation(
-                    InSeatContinuation(
-                        from_trip_id=from_tid,
-                        to_trip_id=to_tid,
-                        at_stop_id=at_stop,
-                    )
-                )
-                added_in_seat += 1
+            if ttype == "3":
                 continue
-
+            if ttype == "4":
+                reason = _apply_in_seat_link(graph, row, raw_stops)
+                if reason is None:
+                    added_in_seat += 1
+                else:
+                    graph.note_exception(reason)
+                continue
+            if ttype in ("0", "1", ""):
+                graph.note_exception(f"gtfs_transfer_type_{ttype or 'blank'}_not_modelled")
+                continue
+            if ttype != "2":
+                graph.note_exception(f"gtfs_transfer_type_{ttype}_unknown")
+                continue
+            if from_tid or to_tid:
+                graph.note_exception("gtfs_trip_specific_minimum_unsupported")
+                continue
             if u not in graph.stops or v not in graph.stops:
+                graph.note_exception("gtfs_transfer_stop_outside_graph")
                 continue
 
-            # Reject ATOC fixed-link pseudo-transfers (`mode=TUBE`, `TRANSFER|TUBE`, `BUS`, `METRO`)
+            # ATOC fixed links that stand for a Tube/bus/ferry journey are not walks
             xfer_mode = row.get("mode", "").strip().upper()
             if reject_fixed_tube_links and any(
                 tok in xfer_mode for tok in ("TUBE", "METRO", "BUS", "COACH", "FERRY")
             ):
                 rejected_fixed_links += 1
                 continue
-
-            # Check date validity on extended transfers.txt columns if populated
-            s_date = row.get("start_date", "").strip()
-            e_date = row.get("end_date", "").strip()
-            if s_date and service_date < s_date:
+            if not active_today(row):
+                graph.note_exception("gtfs_transfer_not_valid_on_date")
                 continue
-            if e_date and service_date > e_date:
+            if not _window_covers(row, time_window_sec):
+                graph.note_exception("gtfs_transfer_time_window_partial")
                 continue
-            wkday_col = date.fromisoformat(service_date).strftime("%A").lower()
-            if row.get(wkday_col, "").strip() == "0":
-                continue
-
-            if ttype == "3":
-                continue  # transfer not possible
             raw_min = row.get("min_transfer_time", "").strip()
-            min_sec = int(raw_min) if raw_min.isdigit() else 120
+            if not raw_min.isdigit():
+                graph.note_exception("gtfs_minimum_missing")
+                continue
+            min_sec = int(raw_min)
 
-            # Expand between child stops if u or v is a parent station
-            u_targets = [u] + children_of.get(u, [])
-            v_targets = [v] + children_of.get(v, [])
             # A row between two different stations is an industry "fixed link": its time is
             # the walk between stations, not platform to platform (Waterloo -> Waterloo East
             # is listed as 60 s). Only same-station rows are minimum connection times.
             inter_station = u != v
-            for us in u_targets:
-                for vs in v_targets:
+            for us in expand(u):
+                for vs in expand(v):
                     graph.add_transfer(
                         TransferEdge(
                             from_stop_id=us,
@@ -346,7 +372,7 @@ def load_gtfs_into_graph(
                             min_seconds=min_sec,
                             walk_seconds=min_sec,
                             provenance="feed_transfer_rule",
-                            certainty="uncertain" if inter_station or not raw_min.isdigit() else "published",
+                            certainty="uncertain" if inter_station else "published",
                             notes=(
                                 f"{source_tag}:transfers.txt fixed link ({xfer_mode or 'unspecified'}), "
                                 "station access not included"
@@ -363,6 +389,75 @@ def load_gtfs_into_graph(
         "gtfs_in_seat_continuations": added_in_seat,
         "rejected_fixed_tube_links": rejected_fixed_links,
     }
+
+
+def _window_covers(row: dict[str, str], window: tuple[int, int] | None) -> bool:
+    """A time-limited transfer row is kept only if it is valid across the whole snapshot window.
+
+    Transfers are not time-dependent in the routing model, so a partial window cannot be
+    represented; dropping the row is conservative (it never invents a connection). The
+    common 23:59 end is treated as running to the end of the service day.
+    """
+    st, et = row.get("start_time", "").strip(), row.get("end_time", "").strip()
+    if not st and not et:
+        return True
+    if window is None:
+        return False
+    lo, hi = window
+    start = parse_hhmmss(st) if st else 0
+    end = parse_hhmmss(et) if et else 24 * 3600
+    if end >= 23 * 3600 + 59 * 60:
+        end = max(end, 48 * 3600)
+    return start <= lo and end >= hi
+
+
+def _apply_in_seat_link(
+    graph: TimetableGraph, row: dict[str, str], raw_stops: dict[str, dict[str, str]]
+) -> str | None:
+    """Resolve a `transfer_type=4` row to named calls on both trips; return a reason if not.
+
+    The link station is the row's stop (or its parent). The from-call is the last call of the
+    first trip at that station; the to-call is the first call of the second trip there that
+    departs no earlier than that arrival. Boundary continuations, divisions (first trip carries
+    on) and joins (second trip already running) are supported. Anything else is quarantined.
+    """
+    from_tid = row.get("from_trip_id", "").strip()
+    to_tid = row.get("to_trip_id", "").strip()
+    a, b = graph.trips.get(from_tid), graph.trips.get(to_tid)
+    if a is None or b is None:
+        return "in_seat_link_trip_not_in_graph"
+
+    def station(stop_id: str) -> str:
+        parent = raw_stops.get(stop_id, {}).get("parent_station", "").strip()
+        return parent or stop_id
+
+    link_stations = {station(x) for x in (row.get("from_stop_id", "").strip(), row.get("to_stop_id", "").strip()) if x}
+    if not link_stations:
+        link_stations = {station(a.calls[-1].stop_id)}
+    from_idx = [i for i, c in enumerate(a.calls) if station(c.stop_id) in link_stations]
+    if not from_idx:
+        return "in_seat_link_call_missing_from_trip"
+    j = from_idx[-1]
+    arrive = a.calls[j].arrival_sec
+    to_idx = [k for k, c in enumerate(b.calls) if station(c.stop_id) in link_stations and c.departure_sec >= arrive]
+    if not to_idx:
+        if any(station(c.stop_id) in link_stations for c in b.calls):
+            return "in_seat_link_not_chronological"
+        return "in_seat_link_call_missing_to_trip"
+    k = to_idx[0]
+    if k == len(b.calls) - 1:
+        return "in_seat_link_nothing_after_link"
+    a_last, b_first = j == len(a.calls) - 1, k == 0
+    if a_last and b_first:
+        kind = "continuation"
+    elif b_first:
+        kind = "division"
+    elif a_last:
+        kind = "join"
+    else:
+        return "in_seat_link_mid_to_mid_unsupported"
+    graph.add_in_seat_link(InSeatLink(from_tid, a.calls[j].seq, to_tid, b.calls[k].seq, kind))
+    return None
 
 
 def export_graph_to_gtfs(graph: TimetableGraph, output_zip_path: Path) -> None:
@@ -439,9 +534,11 @@ def export_graph_to_gtfs(graph: TimetableGraph, output_zip_path: Path) -> None:
     for u, edges in sorted(graph.transfers_from.items()):
         for e in sorted(edges, key=lambda x: x.to_stop_id):
             xfer_rows.append([e.from_stop_id, e.to_stop_id, "", "", "2", str(e.min_seconds)])
-    for (from_tid, at_stop), to_tids in sorted(graph.in_seat_next.items()):
-        for to_tid in sorted(to_tids):
-            xfer_rows.append([at_stop, at_stop, from_tid, to_tid, "4", ""])
+    for (from_tid, from_seq), links in sorted(graph.in_seat_links.items()):
+        for link in links:
+            u = next(c.stop_id for c in graph.trips[from_tid].calls if c.seq == from_seq)
+            v = next(c.stop_id for c in graph.trips[link.to_trip_id].calls if c.seq == link.to_seq)
+            xfer_rows.append([u, v, from_tid, link.to_trip_id, "4", ""])
     transfers_txt = write_csv(
         ["from_stop_id", "to_stop_id", "from_trip_id", "to_trip_id", "transfer_type", "min_transfer_time"],
         xfer_rows,

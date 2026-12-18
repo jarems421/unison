@@ -1,5 +1,7 @@
 # Engineering review · 18 December 2026
 
+> Status: R1–R5 were addressed in [Engineering 2](03-journey-integrity.md); this review is kept as written.
+
 Reviewed revision `e25f31d`. [Roadmap and next assignment](../../ROADMAP.md) · [Engineering 1](01-routing-foundation.md) · [Founder requirements](../product-discovery/06-requirements-register.md) · [Review probes](../../experiments/05_engineering_review/checks.py)
 
 **Verdict.** Keep the event graph and collective search. Unison has shown that coordinated search can recover valuable alternatives lost by individual pruning. It has yet to establish how often real groups benefit, whether they can reliably execute those alternatives, or whether the price comparison holds. A plausible split and a correct individual comparison are both necessary. Fix the chain of evidence for one complete group journey before extending search.

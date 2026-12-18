@@ -31,3 +31,12 @@ When operating in this repository, adhere strictly to the following rules:
 - **Keep the exact solvers as the reference.** `routing/exact.py` and `routing/split_tree.py` are checked against brute force (`routing/oracle.py`) in `tests/test_exact_and_split_tree.py`. Any new pruning rule, search shape or speed-up needs the same kind of test before it is used for recommendations.
 - **Line filters use archive tokens, not names.** In the TfL archive the Northern line is `NTN`. Prefer "all lines" plus explicit exclusions over hand-picked lists, and never pick lines because a reference scenario needs them.
 - Recommendation weights in `recommendations.py` are provisional (OPEN-R02). Do not tune them to make a scenario look better. Change them only with preference evidence and update the founder-comparison tests.
+
+## 5. Journey Integrity Rules (from engineering assignment 2)
+
+- Read [`docs/engineering/03-journey-integrity.md`](docs/engineering/03-journey-integrity.md) before changing routing, ingestion or ranking.
+- **Every result must survive replay.** `validation.replay_journey` / `replay_plan` re-read the graph from request to destination. The planner drops candidates that fail and returns `search_error` if a baseline fails. Never bypass the gate, and never rank or display a journey that has not been replayed.
+- **Movement identity is `(trip_id, from_seq)`.** Stay-aboard links (`InSeatLink`) connect named calls on two trips (continuation, division or join). Never merge trips into one run ID.
+- **No silent defaults in ingestion.** A source row that cannot be applied is counted in `graph.ingestion_exceptions` with a reason. It must never become a default edge. Prohibitions are applied before anything else.
+- **Say what was searched.** Use the explicit statuses (`constraint_conflict_proven` only with an exact proof, `no_plan_found` otherwise) and fill `coverage` honestly. Never relax a companion requirement automatically.
+- **Compare people fairly.** Savings are measured against the cheapest tied earliest journey and are withheld when a tied journey or either side is unpriced. A missing price is never zero.

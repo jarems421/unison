@@ -132,7 +132,8 @@ class CollectivePatternsTests(unittest.TestCase):
         )
         res = plan_collective_journey(idx, party, cartesian_exact_limit=64)
         self.assertEqual(res.status, "ok")
-        self.assertEqual(res.search_diagnostics["search_mode"], "compressed_occupancy_dp")
+        self.assertTrue(any("dynamic programming" in x for x in res.coverage["limits"]))
+        self.assertFalse(res.coverage["complete"])
         plan = res.recommended_by_category["Balanced"]
         self.assertGreater(plan.accompanied_person_moving_sec, 0)
 
@@ -148,10 +149,11 @@ class CollectivePatternsTests(unittest.TestCase):
         self.assertEqual(res_free.fallback_separate["A"].arrival_sec, parse_hhmmss("09:25:00"))
         self.assertEqual(res_free.fallback_separate["B"].arrival_sec, parse_hhmmss("09:25:00"))
 
-        # With strict companion lock -> explicit conflict explanation (never silently ignored!)
+        # With a strict companion lock -> a proven conflict: no vehicle carries both (never silently ignored)
         lock = CompanionConstraint(traveller_ids=("A", "B"), mode="shared_segment")
         res_locked = plan_collective_journey(idx, (east, west), companion_constraints=(lock,))
-        self.assertEqual(res_locked.status, "infeasible_constraints")
+        self.assertEqual(res_locked.status, "constraint_conflict_proven")
+        self.assertEqual(res_locked.recommended_by_category, {})
         self.assertTrue(res_locked.conflicts)
 
 
