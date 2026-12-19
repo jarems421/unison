@@ -143,7 +143,7 @@ class ChainedChangeTests(unittest.TestCase):
         self.assertTrue(rep.ok, rep.reasons)
 
 
-def locked_choice(tight: str = "a", slack: str = "z"):
+def locked_choice(tight: str = "a", slack: str = "z", menu_search: str = "runs"):
     """A locked pair shares a 400 s trunk; B alights at X. A continues on one of two trains
     arriving together after identical estimated 180 s changes: one leaves no spare time, the
     other 180 s (review, test_transfer_margin_stable_under_trip_renaming)."""
@@ -154,8 +154,23 @@ def locked_choice(tight: str = "a", slack: str = "z"):
         g.add_transfer(TransferEdge("X", d, 180, 180, "hub_interchange_policy", "estimated"))
     rs = (req("A", "O", "D"), req("B", "O", "X"))
     locks = (CompanionConstraint(("A", "B")),)
-    res = plan_collective_journey(CompiledTimetableIndex.build(g), rs, locks)
+    res = plan_collective_journey(CompiledTimetableIndex.build(g), rs, locks, menu_search=menu_search)
     return g, dict(zip("AB", rs)), locks, res
+
+
+class RobustChoiceTests(unittest.TestCase):
+    """Review A: with arrivals, fares and sharing equal, Balanced takes the change with spare time,
+    whatever the trips are called and whichever menus built the candidates (the run-anchored
+    menus once offered only the scan's first, tight, continuation)."""
+
+    def test_balanced_takes_the_roomier_change(self) -> None:
+        for mode in ("runs", "auto"):
+            for tight, slack in (("a", "z"), ("z", "a")):
+                g, reqs, locks, res = locked_choice(tight, slack, mode)
+                a = res.recommended_by_category["Balanced"].journeys["A"]
+                rides = [s.trip_id for s in a.steps if isinstance(s, RideLeg)]
+                self.assertEqual(rides, ["trunk", slack], f"{mode} {tight}/{slack}")
+                self.assertFalse(res.recommended_by_category["Balanced"].comparison["A"].fragile)
 
 
 class ReplayedSummaryTests(unittest.TestCase):

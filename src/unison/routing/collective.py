@@ -59,6 +59,7 @@ from unison.routing.exact import (
     fewest_rides_journey,
     forward_earliest,
     journeys_via_trip,
+    ride_key,
     origin_states,
     traveller_bounds,
 )
@@ -620,10 +621,11 @@ def _plan_collective_journey(
                 base_candidates = list(tie_pool[tid]) + list(class_journeys[tid].values())
                 guided_candidates = []
                 anchored_candidates = []
+                roomy: dict[tuple, IndividualJourney] = {}
                 for phys_run in candidate_shared_runs_by_traveller[tid]:
                     budget.check()
                     anchored_candidates.extend(journeys_via_trip(index, tid, b, b.reach, phys_run, dest_t,
-                                                                 req.ready_time_sec))
+                                                                 req.ready_time_sec, siblings=roomy))
             else:
                 # 3a. Unconstrained individual journeys (retaining earliest ties + Zone-1-free options)
                 base_candidates = find_individual_journeys(
@@ -725,6 +727,16 @@ def _plan_collective_journey(
                     for j in (earliest_ties + cheapest_opts + shared_rich)
                 }
                 menu_list = list(keep_map.values())
+            if menu_search == "runs":
+                # A kept journey's roomier sibling (same rides to its alighting point, same arrival,
+                # more spare time at the next change) joins outside the cap, so offering a robust
+                # continuation never displaces another journey (review A).
+                kept = {ride_key(j) for j in menu_list}
+                for j in list(menu_list):
+                    r = roomy.get(ride_key(j))
+                    if r is not None and ride_key(r) not in kept:
+                        kept.add(ride_key(r))
+                        menu_list.append(_priced(graph, r, req))
             menus[tid] = menu_list
 
         t_ids = [r.traveller_id for r in travellers]

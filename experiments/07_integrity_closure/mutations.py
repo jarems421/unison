@@ -126,7 +126,7 @@ MUTATIONS = [
     ("M42", "member profiles cover every reachable connection", "routing/exact.py",
      "if bc.get(trip_of[pos], INF) <= call_of[pos]]", "if bc.get(trip_of[pos], INF) < call_of[pos]]"),
     ("M43", "a stop's latest ready time is the exact profile threshold", "routing/exact.py",
-     "                if arrs[mid] <= limit:", "                if arrs[mid] < limit:"),
+     "            if arrs[mid] <= limit:", "            if arrs[mid] < limit:"),
     ("M44", "split-tree stop pruning removes only states that cannot meet a deadline", "routing/split_tree.py",
      "        return t <= lim", "        return t + 60 <= lim"),
     ("M45", "the planner budget stops the search", "routing/budget.py",
@@ -142,7 +142,9 @@ MUTATIONS = [
     ("M49", "a label's future includes staying aboard", "routing/split_tree.py",
      "            acc = self.next_on_trip(ti, ci + 1)\n", "            acc = 0\n"),
     ("M50", "a label's future includes the station the next ride reaches", "routing/split_tree.py",
-     "            rc[pos] = acc | sbit[v]", "            rc[pos] = acc"),
+     "            rc[pos] = acc | sbit[v]", "            rc[pos] = acc"),    ("M51", "run-anchored menus offer the roomiest first change at the same arrival", "routing/exact.py",
+     "        robust = _roomiest_first_change(index, ct, traveller_id, bounds, ct.to[pos], arr, suffix, dest_egress, "
+     "ready_sec)", "        robust = None"),
 ]
 
 
