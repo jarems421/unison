@@ -12,12 +12,19 @@ is rewritten. `summarise.py` reports completion within budget and censored perce
 Usage (repository root, snapshot built):
     python experiments/14_performance/run.py --label baseline --budget 120
     python experiments/14_performance/run.py --label baseline --budget 120 --only G01,G02
+    python experiments/14_performance/run.py --label base --src ../wt_base/src   # another source tree
+
+`--src` benchmarks another checkout's planner with this runner and this snapshot (the revision
+recorded is that checkout's). `--gc-freeze` moves the loaded graph out of Python's cyclic
+garbage collector before planning (a runtime setting a long-lived service would use; full
+collections otherwise walk ~5.5 million graph objects and pause for seconds).
 """
 
 from __future__ import annotations
 
 import argparse
 import ctypes
+import gc
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -28,21 +35,32 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "experiments/12_group_benchmark"))
+
+
+def _src_arg() -> Path:
+    """The planner source tree, chosen before anything imports `unison`."""
+    if "--src" in sys.argv:
+        return Path(sys.argv[sys.argv.index("--src") + 1]).resolve()
+    return ROOT / "src"
+
+
+SRC = _src_arg()
+sys.path.insert(0, str(SRC))
 
 import importlib.util  # noqa: E402
-
-_spec = importlib.util.spec_from_file_location("g12", ROOT / "experiments/12_group_benchmark/run.py")
-g12 = importlib.util.module_from_spec(_spec)
-sys.path.insert(0, str(ROOT / "experiments/09_tfl_comparator"))
-_spec.loader.exec_module(g12)  # type: ignore[union-attr]
 
 from unison.ingestion.london import CALIBRATED_POLICY, boardable_grid  # noqa: E402
 from unison.ingestion.snapshot import load_london_graph  # noqa: E402
 from unison.routing.collective import plan_collective_journey  # noqa: E402
 from unison.routing.individual import CompiledTimetableIndex  # noqa: E402
 from unison.validation import replay_plan  # noqa: E402
+import unison  # noqa: E402
+
+assert SRC in Path(unison.__file__).resolve().parents, f"unison imported from {unison.__file__}, not {SRC}"
+sys.path.insert(0, str(ROOT / "experiments/09_tfl_comparator"))
+_spec = importlib.util.spec_from_file_location("g12", ROOT / "experiments/12_group_benchmark/run.py")
+g12 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(g12)  # type: ignore[union-attr]  (its own `unison` imports reuse the loaded modules)
 
 HERE = Path(__file__).resolve().parent
 REGISTRY = ROOT / "experiments/08_benchmark/registry.json"
@@ -70,15 +88,17 @@ def peak_working_set_mb() -> float | None:
 
 
 def code_revision() -> tuple[str, bool]:
-    rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "src"], cwd=ROOT, capture_output=True,
+    """Revision of the checkout holding the planner source, and whether its `src` is modified."""
+    tree = SRC.parent
+    rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tree, capture_output=True, text=True).stdout.strip()
+    dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "src"], cwd=tree, capture_output=True,
                                 text=True).stdout.strip())
     return rev, dirty
 
 
 def config_key(cfg: dict) -> str:
     keep = {k: cfg.get(k) for k in ("code_revision", "code_dirty", "graph_version", "policy_tag", "registry_sha256",
-                                    "budget_sec", "group", "variant", "menu_search")}
+                                    "budget_sec", "group", "variant", "menu_search", "gc_freeze")}
     return hashlib.sha256(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -89,6 +109,8 @@ def main() -> None:
     ap.add_argument("--only", default="")
     ap.add_argument("--variant", default="default", help="free-form tag for an experimental planner setting")
     ap.add_argument("--menu-search", default="auto", help="planner menu_search mode (auto or runs)")
+    ap.add_argument("--src", default=str(ROOT / "src"), help="planner source tree (default: this checkout)")
+    ap.add_argument("--gc-freeze", action="store_true", help="freeze the loaded graph out of the cyclic GC")
     args = ap.parse_args()
     rev, dirty = code_revision()
     reg_bytes = REGISTRY.read_bytes()
@@ -101,9 +123,13 @@ def main() -> None:
     index = CompiledTimetableIndex.build(graph)
     grid = boardable_grid(graph)
     index_ms = (time.perf_counter() - t0) * 1000
+    if args.gc_freeze:
+        gc.collect()
+        gc.freeze()
     base = {"label": args.label, "code_revision": rev, "code_dirty": dirty, "graph_version": graph.graph_version,
             "policy_tag": policy.tag(), "registry_sha256": hashlib.sha256(reg_bytes).hexdigest()[:16],
-            "budget_sec": args.budget, "variant": args.variant, "menu_search": args.menu_search, "python": sys.version.split()[0],
+            "budget_sec": args.budget, "variant": args.variant, "menu_search": args.menu_search,
+            "gc_freeze": args.gc_freeze, "python": sys.version.split()[0],
             "machine": os.environ.get("COMPUTERNAME", "unknown"), "process_load_ms": round(load_ms),
             "process_index_ms": round(index_ms)}
     OUT.parent.mkdir(parents=True, exist_ok=True)

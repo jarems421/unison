@@ -266,12 +266,21 @@ def forward_earliest(
     reconstruct: bool = True,
     mask: bytearray | None = None,
     cutoff_sec: int | None = None,
+    positions: list[int] | None = None,
+    scan_past_arrival_sec: int | None = None,
 ) -> ForwardResult:
     """Earliest-arrival Connection Scan from mixed start states.
 
     `start_time_sec` bounds the scan from below (departures earlier than every start are
     skipped). If `scan_until_sec` is given the scan runs to that time even after the
     destination is reached, so `boarded_call` describes forward reachability up to it.
+    `scan_past_arrival_sec` instead runs on until that long after the earliest arrival (capped
+    by `scan_until_sec`): one scan gives the journey and reachability up to the deadline.
+
+    `positions` (sorted) restricts the scan to those connections. Passing a traveller's viable
+    connections (`TravellerBounds.viable_sorted`) is exact for any journey that must arrive by
+    their deadline: every connection on such a journey is viable, and so is every connection
+    that could tie with one (Engineering 4; tested against the full scan).
     """
     ct = compact(index)
     graph = index.graph
@@ -373,9 +382,19 @@ def forward_earliest(
     dep, arr_, frm, to, trip, call, pick, drop = (
         ct.dep, ct.arr, ct.frm, ct.to, ct.trip, ct.call, ct.pick, ct.drop
     )
-    for pos in range(bisect_left(dep, start_time_sec), len(dep)):
+    if positions is None:
+        scan = range(bisect_left(dep, start_time_sec), len(dep))
+    else:
+        scan = positions[bisect_left(positions, start_time_sec, key=dep.__getitem__):]
+    past = scan_past_arrival_sec
+    for pos in scan:
         d = dep[pos]
-        if d > upper or (scan_until_sec is None and d >= best_arr):
+        if d > upper:
+            break
+        if past is not None:
+            if d > best_arr + past:
+                break
+        elif scan_until_sec is None and d >= best_arr:
             break
         if mask is not None and not mask[pos]:
             # An excluded movement cannot be ridden through: anyone aboard this trip before it
@@ -725,6 +744,7 @@ class TravellerBounds:
     viable: set[int]  # fwd positions usable by a journey arriving <= deadline
     baseline: IndividualJourney | None
     reach: ForwardResult | None = None  # forward scan to the deadline, with back-pointers
+    viable_sorted: list[int] | None = None  # `viable` in scan order, for restricted scans
 
 
 def traveller_bounds(
@@ -738,15 +758,17 @@ def traveller_bounds(
 ) -> TravellerBounds:
     """Earliest arrival, detour deadline, exact profile and viable connection set."""
     ct = compact(index)
-    fwd = forward_earliest(index, traveller_id, starts, dest_egress, ready_sec,
-                           ready_time_sec=ready_sec, scan_until_sec=None, reconstruct=True)
+    # One scan: the earliest journey, then on to the deadline for forward reachability (the
+    # back-pointers on the journey cannot change after it arrives; Engineering 4).
+    reach = forward_earliest(index, traveller_id, starts, dest_egress, ready_sec, ready_time_sec=ready_sec,
+                             scan_until_sec=ready_sec + horizon_sec + max_detour_sec,
+                             scan_past_arrival_sec=max_detour_sec, reconstruct=True)
+    fwd = reach
     if fwd.arrival_sec >= INF or fwd.arrival_sec > ready_sec + horizon_sec:
         empty = ArrivalProfile(ct=ct, egress={}, deadline=ready_sec, t_lo=ready_sec,
                                negdeps=[[] for _ in ct.stop_ids], arrs=[[] for _ in ct.stop_ids])
-        return TravellerBounds(traveller_id, INF, INF, empty, set(), None)
+        return TravellerBounds(traveller_id, INF, INF, empty, set(), None, viable_sorted=[])
     deadline = fwd.arrival_sec + max_detour_sec
-    reach = forward_earliest(index, traveller_id, starts, dest_egress, ready_sec,
-                             scan_until_sec=deadline, reconstruct=False)
     # The profile is only queried at states this traveller (or a group containing them) can
     # reach, and every such state is forward-reachable, so scanning only connections the
     # traveller can be aboard keeps it exact there (Engineering 4: the full-window profile was
@@ -758,7 +780,8 @@ def traveller_bounds(
     for pos, t in prof.aboard_arr.items():
         if t <= deadline and reach.boarded_call.get(ct.trip[pos], INF) <= ct.call[pos]:
             viable.add(pos)
-    return TravellerBounds(traveller_id, fwd.arrival_sec, deadline, prof, viable, fwd.journey, reach)
+    return TravellerBounds(traveller_id, fwd.arrival_sec, deadline, prof, viable, fwd.journey, reach,
+                           sorted(viable))
 
 
 def earliest_tie_alternatives(
@@ -791,7 +814,7 @@ def earliest_tie_alternatives(
         if latest is None or latest == earliest_ready:
             continue
         res = forward_earliest(index, traveller_id, [ReadyAt(a.stop_id, latest, a.walk_seconds, "access")],
-                               dest_egress, latest, ready_time_sec=ready_sec)
+                               dest_egress, latest, ready_time_sec=ready_sec, positions=bounds.viable_sorted)
         if res.journey is not None and res.arrival_sec == target:
             out.append(res.journey)
     return out
@@ -805,13 +828,15 @@ def fewest_rides_journey(
     ready_sec: int,
     target_arrival: int,
     max_rides: int = 6,
+    positions: list[int] | None = None,
 ) -> IndividualJourney | None:
     """A journey reaching the destination by `target_arrival` with the fewest vehicle boardings.
 
     Round-based connection scan: round r may board only from stops reachable with r-1 rides
     (stay-aboard links do not count as a ride). A direct train that leaves later than a
     faster-starting path with changes, but arrives at the same time, is found here even though
-    the arrival profile hides it behind the later path.
+    the arrival profile hides it behind the later path. `positions` as in `forward_earliest`
+    (the target is at most the deadline, so viable connections suffice).
     """
     ct = compact(index)
     graph = index.graph
@@ -848,11 +873,14 @@ def fewest_rides_journey(
                                              egress[w], egress[w]))
                 return finalise_journey(traveller_id, ready_sec, t + egress[w], tuple(steps))
     lo, hi = bisect_left(ct.dep, ready_sec), bisect_right(ct.dep, target_arrival)
+    window = (range(lo, hi) if positions is None else
+              positions[bisect_left(positions, ready_sec, key=ct.dep.__getitem__):
+                        bisect_right(positions, target_arrival, key=ct.dep.__getitem__)])
     for r in range(1, max_rides + 1):
         boarded: dict[int, tuple] = {}  # trip -> (board call, ("board", stop) | ("inseat", trip, call))
         cur = dict(prev)
         best: tuple | None = None
-        for pos in range(lo, hi):
+        for pos in window:
             ti, ci, d = ct.trip[pos], ct.call[pos], ct.dep[pos]
             b = boarded.get(ti)
             if b is None or b[0] > ci:
@@ -970,7 +998,7 @@ def journeys_via_trip(
         pos = positions[j - 1]
         stop_id, arr = ct.stop_ids[ct.to[pos]], ct.arr[pos]
         suffix = forward_earliest(index, traveller_id, [Alighted(stop_id, arr)], dest_egress, arr,
-                                  ready_time_sec=ready_sec)
+                                  ready_time_sec=ready_sec, positions=bounds.viable_sorted)
         if suffix.journey is None or suffix.arrival_sec > bounds.deadline:
             continue
         steps = tuple(prefix) + tuple(suffix.journey.steps)

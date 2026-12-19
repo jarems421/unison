@@ -5,12 +5,26 @@ Each speed-up here must return exactly what the reference returns (AGENTS.md sec
 
 from __future__ import annotations
 
+from dataclasses import replace
 import itertools
 import random
 import unittest
 
+from test_exact_and_split_tree import random_graph
 from test_recommendation_rules import _plan
 
+from unison.models import AccessStop
+from unison.routing.exact import (
+    INF,
+    Alighted,
+    compact,
+    earliest_tie_alternatives,
+    fewest_rides_journey,
+    forward_earliest,
+    origin_states,
+    traveller_bounds,
+)
+from unison.routing.individual import CompiledTimetableIndex
 from unison.recommendations import (
     _non_dominated,
     _plan_dominates,
@@ -77,6 +91,62 @@ class ParetoFrontierTests(unittest.TestCase):
         kept = filter_pareto_plans(plans)
         self.assertEqual([p for p in plans if p in kept], kept)
         self.assertNotIn(plans[2], kept)  # later and less shared than the shared plan
+
+
+class RestrictedScanTests(unittest.TestCase):
+    """Scans whose journeys must arrive by the deadline may visit only the traveller's viable
+    connections; they must return exactly the journeys of the full scans."""
+
+    def test_restricted_scans_return_the_full_scans_journeys(self) -> None:
+        cases = restricted = 0
+        for seed in range(60):
+            rich = seed % 2 == 1
+            g = random_graph(seed, n_stops=9, n_trips=30, rich=rich)
+            idx = CompiledTimetableIndex.build(g)
+            ct = compact(idx)
+            rng = random.Random(seed + 7)
+            o, d = rng.sample(sorted(g.stops), 2)
+            starts = origin_states((AccessStop(o, 0), AccessStop(rng.choice(sorted(g.stops)), 90)), 0)
+            dest = {d: 0, rng.choice(sorted(g.stops)): 120}
+            b = traveller_bounds(idx, "X", starts, dest, 0, rng.choice((300, 600, 1200)))
+            if b.baseline is None:
+                continue
+            cases += 1
+            window = [p for p in range(len(ct.dep)) if ct.dep[p] <= b.deadline]
+            restricted += len(b.viable_sorted) < len(window)
+
+            # One scan to the deadline replaces the arrival scan plus the reachability scan
+            fwd = forward_earliest(idx, "X", starts, dest, 0, ready_time_sec=0)
+            reach = forward_earliest(idx, "X", starts, dest, 0, scan_until_sec=b.deadline, reconstruct=False)
+            self.assertEqual((b.earliest_arrival, b.baseline.steps), (fwd.arrival_sec, fwd.journey.steps))
+            self.assertEqual(b.reach.boarded_call, reach.boarded_call, f"seed {seed}")
+
+            full = replace(b, viable_sorted=None)
+            self.assertEqual([j.steps for j in earliest_tie_alternatives(idx, "X", (AccessStop(o, 0),), 0, b, dest)],
+                             [j.steps for j in earliest_tie_alternatives(idx, "X", (AccessStop(o, 0),), 0, full, dest)])
+            a = fewest_rides_journey(idx, "X", starts, dest, 0, b.earliest_arrival, positions=b.viable_sorted)
+            f = fewest_rides_journey(idx, "X", starts, dest, 0, b.earliest_arrival)
+            self.assertEqual(a.steps if a else None, f.steps if f else None, f"seed {seed}")
+
+            for _ in range(3):  # masked scans with a cutoff, like the fare classes
+                mask = bytearray(rng.random() < 0.75 for _ in ct.dep)
+                a = forward_earliest(idx, "X", starts, dest, 0, ready_time_sec=0, mask=mask, cutoff_sec=b.deadline,
+                                     positions=b.viable_sorted)
+                f = forward_earliest(idx, "X", starts, dest, 0, ready_time_sec=0, mask=mask, cutoff_sec=b.deadline)
+                if f.arrival_sec <= b.deadline:
+                    self.assertEqual((a.arrival_sec, a.journey.steps), (f.arrival_sec, f.journey.steps))
+                else:
+                    self.assertTrue(a.arrival_sec > b.deadline or a.arrival_sec >= INF)
+            for pos in b.viable_sorted[::3]:  # suffixes after alighting, like run-anchored menus
+                if not ct.drop[pos]:
+                    continue
+                st = [Alighted(ct.stop_ids[ct.to[pos]], ct.arr[pos])]
+                a = forward_earliest(idx, "X", st, dest, ct.arr[pos], ready_time_sec=0, positions=b.viable_sorted)
+                f = forward_earliest(idx, "X", st, dest, ct.arr[pos], ready_time_sec=0)
+                if f.arrival_sec <= b.deadline:
+                    self.assertEqual((a.arrival_sec, a.journey.steps), (f.arrival_sec, f.journey.steps))
+        self.assertGreater(cases, 30)
+        self.assertGreater(restricted, cases // 2)  # the restriction must actually bite
 
 
 if __name__ == "__main__":
