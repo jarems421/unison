@@ -10,3 +10,5 @@ meta.json https://github.com/planarnetwork/gb-transit/releases/download/feed-202
 naptan.csv https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=490
 naptan940.csv https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=940
 adjacent.csv https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=400,150,240,210,159,037,040
+# tfl_zones.json is generated, not downloaded: PYTHONPATH=src python -m unison.ingestion.zones
+# (TfL StopPoint 'Zone' for stations the station export omits; OGL v3.0 / TfL)

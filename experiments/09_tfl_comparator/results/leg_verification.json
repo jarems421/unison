@@ -1,0 +1,3006 @@
+{
+ "experiment": "09b_leg_verification",
+ "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:7ee545c3-full-w1020-1440-v9-acc180-stn180-pol:8c806954",
+ "verdicts": {
+  "no_matching_schedule": 163,
+  "confirmed": 126,
+  "skipped_national_rail": 50,
+  "no_tfl_timetable": 8
+ },
+ "by_mode": {
+  "underground": {
+   "no_matching_schedule": 122,
+   "confirmed": 9,
+   "no_tfl_timetable": 1
+  },
+  "bus": {
+   "confirmed": 114,
+   "no_matching_schedule": 10,
+   "no_tfl_timetable": 2
+  },
+  "elizabeth-line": {
+   "no_matching_schedule": 5,
+   "no_tfl_timetable": 3
+  },
+  "dlr": {
+   "no_matching_schedule": 8,
+   "confirmed": 3
+  },
+  "overground": {
+   "no_matching_schedule": 18,
+   "no_tfl_timetable": 2
+  }
+ },
+ "rows": [
+  {
+   "request": "I001",
+   "split": "dev",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUBLG",
+   "departure": "18:28",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I002",
+   "split": "dev",
+   "mode": "bus",
+   "line": "s1",
+   "stop": "490013082R",
+   "departure": "17:19",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I002",
+   "split": "dev",
+   "mode": "bus",
+   "line": "157",
+   "stop": "490011149S",
+   "departure": "17:33",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I003",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "154",
+   "stop": "490013586E",
+   "departure": "18:43",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I004",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUHSK",
+   "departure": "17:36",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I004",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUNHG",
+   "departure": "17:41",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I006",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUCST",
+   "departure": "17:40",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I006",
+   "split": "dev",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUBNK",
+   "departure": "17:46",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I007",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLURBG",
+   "departure": "17:34",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I007",
+   "split": "heldout",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GSTFD",
+   "departure": "17:49",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I008",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "77",
+   "stop": "490000247G1",
+   "departure": "17:39",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I010",
+   "split": "dev",
+   "mode": "bus",
+   "line": "9",
+   "stop": "490000119M",
+   "departure": "19:29",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I011",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "k3",
+   "stop": "40004405164B",
+   "departure": "20:18",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I012",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "29",
+   "stop": "490001139HF",
+   "departure": "19:06",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I013",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUBXN",
+   "departure": "20:14",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I013",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUSKW",
+   "departure": "20:18",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I014",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUCHL",
+   "departure": "20:32",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I014",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUOXC",
+   "departure": "20:40",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I015",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUWWL",
+   "departure": "20:41",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I016",
+   "split": "dev",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUASG",
+   "departure": "19:47",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I016",
+   "split": "dev",
+   "mode": "bus",
+   "line": "184",
+   "stop": "490015471A",
+   "departure": "19:57",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I017",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "k3",
+   "stop": "40004405164B",
+   "departure": "19:18",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I018",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "179",
+   "stop": "490000217E",
+   "departure": "20:37",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I018",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "sl2",
+   "stop": "490007137P",
+   "departure": "20:44",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I018",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "212",
+   "stop": "490005415N",
+   "departure": "20:51",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I019",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "281",
+   "stop": "490001156B",
+   "departure": "22:23",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I019",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "222",
+   "stop": "490013777R",
+   "departure": "22:25",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I020",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "192",
+   "stop": "490006449W",
+   "departure": "22:06",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I020",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "231",
+   "stop": "490004632S1",
+   "departure": "22:15",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I020",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "34",
+   "stop": "490013440W",
+   "departure": "22:22",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I020",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "121",
+   "stop": "490015399L",
+   "departure": "22:28",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I021",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUWJN",
+   "departure": "21:23",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I021",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "31",
+   "stop": "490000127KA",
+   "departure": "21:35",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I022",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "metropolitan",
+   "stop": "940GZZLUWHW",
+   "departure": "22:06",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I022",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUKEN",
+   "departure": "22:25",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I023",
+   "split": "dev",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLCUS",
+   "departure": "21:08",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I024",
+   "split": "dev",
+   "mode": "bus",
+   "line": "46",
+   "stop": "490011760D",
+   "departure": "22:13",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I024",
+   "split": "dev",
+   "mode": "bus",
+   "line": "98",
+   "stop": "490007679R",
+   "departure": "22:30",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I025",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "134",
+   "stop": "490004713D",
+   "departure": "21:42",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I025",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "18",
+   "stop": "4900020147W",
+   "departure": "21:54",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I027",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "314",
+   "stop": "490011044W",
+   "departure": "22:08",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I027",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "227",
+   "stop": "490001036E",
+   "departure": "22:15",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I028",
+   "split": "dev",
+   "mode": "bus",
+   "line": "266",
+   "stop": "490001003J",
+   "departure": "18:58",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I028",
+   "split": "dev",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUNAN",
+   "departure": "19:12",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I029",
+   "split": "dev",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUOSY",
+   "departure": "18:16",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I029",
+   "split": "dev",
+   "mode": "bus",
+   "line": "65",
+   "stop": "490000208A",
+   "departure": "18:29",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I029",
+   "split": "dev",
+   "mode": "bus",
+   "line": "297",
+   "stop": "490007913Z4",
+   "departure": "18:45",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I030",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "254",
+   "stop": "490001044P",
+   "departure": "18:24",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I030",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUBLG",
+   "departure": "18:33",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I030",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUOXC",
+   "departure": "18:50",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I031",
+   "split": "dev",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUSKT",
+   "departure": "17:34",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I031",
+   "split": "dev",
+   "mode": "bus",
+   "line": "92",
+   "stop": "490000256H",
+   "departure": "17:49",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I032",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GCLDNNRB",
+   "departure": "17:26",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I032",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUSTD",
+   "departure": "17:51",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I033",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GCSEAH",
+   "departure": "18:38",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I033",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "260",
+   "stop": "490000203C",
+   "departure": "18:50",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I034",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "62",
+   "stop": "490001055B",
+   "departure": "18:58",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I034",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "173",
+   "stop": "490009246E2",
+   "departure": "19:22",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I034",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "129",
+   "stop": "490002011H",
+   "departure": "19:38",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I036",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "sl10",
+   "stop": "490001148B",
+   "departure": "18:11",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I037",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUODS",
+   "departure": "21:01",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I038",
+   "split": "dev",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUCGT",
+   "departure": "20:53",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I038",
+   "split": "dev",
+   "mode": "underground",
+   "line": "hammersmith-city",
+   "stop": "940GZZLUWHM",
+   "departure": "20:58",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I039",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "132",
+   "stop": "490001024E",
+   "departure": "19:29",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I039",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "269",
+   "stop": "490003988E",
+   "departure": "19:32",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I040",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUCST",
+   "departure": "19:11",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I042",
+   "split": "dev",
+   "mode": "bus",
+   "line": "161",
+   "stop": "490001097C",
+   "departure": "20:59",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I042",
+   "split": "dev",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLWLA",
+   "departure": "21:19",
+   "schedule": "Monday - Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I042",
+   "split": "dev",
+   "mode": "bus",
+   "line": "474",
+   "stop": "490010438NC",
+   "departure": "21:30",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I043",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUWHP",
+   "departure": "20:04",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I043",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUBST",
+   "departure": "20:15",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I043",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUPAC",
+   "departure": "20:23",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I044",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "106",
+   "stop": "490009208A",
+   "departure": "20:36",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I044",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUFPK",
+   "departure": "20:51",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I044",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GHGHI",
+   "departure": "20:59",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I045",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUEPY",
+   "departure": "19:38",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I045",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUECT",
+   "departure": "19:53",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I046",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "483",
+   "stop": "490001320A",
+   "departure": "21:15",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I046",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUEBY",
+   "departure": "21:50",
+   "schedule": "Monday - Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I048",
+   "split": "heldout",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLEIN",
+   "departure": "22:01",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I048",
+   "split": "heldout",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLCGT",
+   "departure": "22:08",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I048",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "69",
+   "stop": "490012904A",
+   "departure": "22:20",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I049",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "h26",
+   "stop": "490000103Z",
+   "departure": "21:22",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I051",
+   "split": "dev",
+   "mode": "overground",
+   "line": "weaver",
+   "stop": "910GCLAPTON",
+   "departure": "21:22",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I051",
+   "split": "dev",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLULVT",
+   "departure": "21:41",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I052",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "h17",
+   "stop": "490015347M",
+   "departure": "21:59",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I052",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "92",
+   "stop": "490007863S",
+   "departure": "22:09",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I053",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GHGHI",
+   "departure": "22:05",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I053",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUSTD",
+   "departure": "22:24",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I054",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUGTR",
+   "departure": "22:13",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I055",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "111",
+   "stop": "490001132B",
+   "departure": "18:57",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I055",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUHWE",
+   "departure": "19:43",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I055",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUACT",
+   "departure": "20:05",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I055",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "95",
+   "stop": "490000176M",
+   "departure": "20:17",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I057",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "metropolitan",
+   "stop": "940GZZLUMGT",
+   "departure": "18:53",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I057",
+   "split": "heldout",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GFRNDNLT",
+   "departure": "19:00",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I057",
+   "split": "heldout",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLCUS",
+   "departure": "19:19",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I058",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUVXL",
+   "departure": "19:04",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I058",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUGPK",
+   "departure": "19:12",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I059",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUCND",
+   "departure": "17:26",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I059",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUEUS",
+   "departure": "17:52",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I059",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUOXC",
+   "departure": "17:59",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I060",
+   "split": "dev",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUBXN",
+   "departure": "18:28",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I060",
+   "split": "dev",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUEUS",
+   "departure": "18:46",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I061",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUWYC",
+   "departure": "19:01",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I061",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GWLSDJHL",
+   "departure": "19:14",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I062",
+   "split": "dev",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUWOF",
+   "departure": "18:51",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I062",
+   "split": "dev",
+   "mode": "underground",
+   "line": "metropolitan",
+   "stop": "940GZZLULVT",
+   "departure": "19:16",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I063",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "windrush",
+   "stop": "910GBROCKLY",
+   "departure": "18:37",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I063",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUCWR",
+   "departure": "18:52",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I063",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUBST",
+   "departure": "19:10",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I064",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GKEWGRDN",
+   "departure": "19:36",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I064",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUWHP",
+   "departure": "20:04",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I064",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUBST",
+   "departure": "20:15",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I065",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUWWL",
+   "departure": "20:30",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I065",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUEUS",
+   "departure": "20:49",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I066",
+   "split": "heldout",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GFRSTGT",
+   "departure": "20:26",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I066",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUSTD",
+   "departure": "20:40",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I067",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "hammersmith-city",
+   "stop": "940GZZLUBBN",
+   "departure": "21:01",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I067",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUKSX",
+   "departure": "21:11",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I068",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "sl7",
+   "stop": "490005800A1",
+   "departure": "20:09",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I069",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUWLO",
+   "departure": "21:02",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I069",
+   "split": "heldout",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLCGT",
+   "departure": "21:24",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I070",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUWIG",
+   "departure": "20:31",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I070",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUBST",
+   "departure": "20:45",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I071",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUCHL",
+   "departure": "19:05",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I071",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "237",
+   "stop": "490000203C",
+   "departure": "19:26",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I072",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "85",
+   "stop": "490000184Z",
+   "departure": "21:05",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I073",
+   "split": "dev",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUKSH",
+   "departure": "21:52",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I073",
+   "split": "dev",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUEUS",
+   "departure": "22:01",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I073",
+   "split": "dev",
+   "mode": "overground",
+   "line": "weaver",
+   "stop": "910GSEVNSIS",
+   "departure": "22:16",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I074",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "93",
+   "stop": "490001197A",
+   "departure": "22:16",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I074",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUMDN",
+   "departure": "22:24",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I075",
+   "split": "dev",
+   "mode": "overground",
+   "line": "windrush",
+   "stop": "910GHOXTON",
+   "departure": "21:47",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I075",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUWPL",
+   "departure": "21:56",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I075",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUECT",
+   "departure": "22:25",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I077",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "156",
+   "stop": "490001016A",
+   "departure": "22:02",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I077",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "9400ZZBPSUST",
+   "departure": "22:08",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I077",
+   "split": "heldout",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GTOTCTRD",
+   "departure": "22:25",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I078",
+   "split": "dev",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLCAN",
+   "departure": "21:52",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I078",
+   "split": "dev",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUSTD",
+   "departure": "22:15",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I079",
+   "split": "dev",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLLIM",
+   "departure": "21:46",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I080",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUMBA",
+   "departure": "22:03",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I080",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUOXC",
+   "departure": "22:09",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I081",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GBRBY",
+   "departure": "21:38",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I081",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "237",
+   "stop": "490000203C",
+   "departure": "22:00",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I081",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "e3",
+   "stop": "490000240KK",
+   "departure": "22:15",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I082",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUVIC",
+   "departure": "19:55",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I082",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUSKS",
+   "departure": "20:02",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I083",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "16",
+   "stop": "490000126A",
+   "departure": "17:20",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I083",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUKBN",
+   "departure": "17:28",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I083",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUWLO",
+   "departure": "17:49",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I083",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUKNG",
+   "departure": "17:53",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I083",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "154",
+   "stop": "490000151C",
+   "departure": "18:19",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I084",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "29",
+   "stop": "490006574HB",
+   "departure": "18:59",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I084",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUMRH",
+   "departure": "19:09",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I084",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "209",
+   "stop": "490007705K",
+   "departure": "19:50",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I085",
+   "split": "dev",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GACTNCTL",
+   "departure": "18:44",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I085",
+   "split": "dev",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUWHP",
+   "departure": "19:04",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I085",
+   "split": "dev",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLCAN",
+   "departure": "19:40",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I086",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUQBY",
+   "departure": "17:47",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I086",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "metropolitan",
+   "stop": "940GZZLUWYP",
+   "departure": "17:58",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I087",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "windrush",
+   "stop": "910GWNDSWRD",
+   "departure": "18:06",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I087",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUCWR",
+   "departure": "18:31",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I087",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUWHM",
+   "departure": "18:47",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I088",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUKEN",
+   "departure": "17:59",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I088",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUEUS",
+   "departure": "18:28",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I088",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "weaver",
+   "stop": "910GSEVNSIS",
+   "departure": "18:50",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I089",
+   "split": "dev",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUASG",
+   "departure": "18:48",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I089",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUSKS",
+   "departure": "19:29",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I090",
+   "split": "heldout",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GFRNDNLT",
+   "departure": "18:51",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I091",
+   "split": "dev",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLULGT",
+   "departure": "19:25",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I091",
+   "split": "dev",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GBONDST",
+   "departure": "19:34",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I092",
+   "split": "dev",
+   "mode": "overground",
+   "line": "windrush",
+   "stop": "910GWAPPING",
+   "departure": "20:35",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I092",
+   "split": "dev",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUCWR",
+   "departure": "20:42",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I092",
+   "split": "dev",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUGPK",
+   "departure": "20:57",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I093",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUWHP",
+   "departure": "20:52",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I093",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUBST",
+   "departure": "21:04",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I094",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUWHM",
+   "departure": "19:18",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I094",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUGPK",
+   "departure": "19:43",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I095",
+   "split": "dev",
+   "mode": "bus",
+   "line": "393",
+   "stop": "490000123A",
+   "departure": "20:27",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I096",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "windrush",
+   "stop": "910GPCKHMRY",
+   "departure": "20:30",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I096",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUCWR",
+   "departure": "20:46",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I097",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "290",
+   "stop": "40004402059B",
+   "departure": "19:40",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I097",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUVXL",
+   "departure": "20:34",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I097",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUGPK",
+   "departure": "20:42",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I098",
+   "split": "dev",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUVXL",
+   "departure": "20:25",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I099",
+   "split": "dev",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLULNB",
+   "departure": "20:55",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I100",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUFYR",
+   "departure": "21:59",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I100",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUWHM",
+   "departure": "22:32",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I101",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLULNB",
+   "departure": "22:07",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I102",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUBNK",
+   "departure": "21:06",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I102",
+   "split": "heldout",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GTOTCTRD",
+   "departure": "21:18",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I103",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUCPC",
+   "departure": "21:45",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I103",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUSKW",
+   "departure": "21:50",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I103",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "182",
+   "stop": "490015249M",
+   "departure": "22:24",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I103",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "114",
+   "stop": "490007868R",
+   "departure": "22:29",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I104",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUSFS",
+   "departure": "21:29",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I105",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUHPK",
+   "departure": "21:54",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I105",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUOXC",
+   "departure": "22:06",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I106",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUKSX",
+   "departure": "21:39",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I107",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUBTX",
+   "departure": "21:00",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I108",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUUPY",
+   "departure": "21:33",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I108",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUBNK",
+   "departure": "22:07",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I109",
+   "split": "dev",
+   "mode": "bus",
+   "line": "72",
+   "stop": "490009257E",
+   "departure": "18:51",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I109",
+   "split": "dev",
+   "mode": "bus",
+   "line": "295",
+   "stop": "490015036K",
+   "departure": "18:58",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I109",
+   "split": "dev",
+   "mode": "bus",
+   "line": "11",
+   "stop": "490007057R",
+   "departure": "19:24",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I110",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUPAC",
+   "departure": "20:03",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I110",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "p5",
+   "stop": "490000073H",
+   "departure": "20:29",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I111",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "b16",
+   "stop": "490004694W",
+   "departure": "21:44",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I111",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "51",
+   "stop": "490004227N",
+   "departure": "21:49",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I111",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "b15",
+   "stop": "490004922C",
+   "departure": "21:56",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I112",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "110",
+   "stop": "490000125B",
+   "departure": "18:21",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I112",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "265",
+   "stop": "490001014B",
+   "departure": "18:48",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I113",
+   "split": "dev",
+   "mode": "bus",
+   "line": "h12",
+   "stop": "490013274EB",
+   "departure": "20:47",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I113",
+   "split": "dev",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUSTM",
+   "departure": "20:54",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I113",
+   "split": "dev",
+   "mode": "bus",
+   "line": "288",
+   "stop": "490000185AA",
+   "departure": "21:07",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I114",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "w14",
+   "stop": "1500IM1938",
+   "departure": "21:35",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I114",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "167",
+   "stop": "150042017009",
+   "departure": "21:44",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I115",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUWKA",
+   "departure": "18:20",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I115",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUBST",
+   "departure": "18:30",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I116",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUBKG",
+   "departure": "19:08",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I116",
+   "split": "dev",
+   "mode": "bus",
+   "line": "103",
+   "stop": "490000058A",
+   "departure": "19:23",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I117",
+   "split": "dev",
+   "mode": "bus",
+   "line": "386",
+   "stop": "490007510S",
+   "departure": "21:35",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I118",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "hammersmith-city",
+   "stop": "940GZZLUGPS",
+   "departure": "18:33",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I118",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUKSX",
+   "departure": "18:40",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I118",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "55",
+   "stop": "490000169K",
+   "departure": "18:50",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I118",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "149",
+   "stop": "490016267N",
+   "departure": "18:58",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I119",
+   "split": "dev",
+   "mode": "bus",
+   "line": "170",
+   "stop": "490014475N",
+   "departure": "19:10",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I119",
+   "split": "dev",
+   "mode": "bus",
+   "line": "44",
+   "stop": "490014195M",
+   "departure": "19:21",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I120",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GSACTON",
+   "departure": "21:21",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I120",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUGBY",
+   "departure": "21:31",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I120",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "circle",
+   "stop": "940GZZLUHSC",
+   "departure": "21:45",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I121",
+   "split": "dev",
+   "mode": "bus",
+   "line": "380",
+   "stop": "490016806W",
+   "departure": "18:26",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I121",
+   "split": "dev",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLWLA",
+   "departure": "18:44",
+   "schedule": "Monday - Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I121",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUWHM",
+   "departure": "19:07",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I121",
+   "split": "dev",
+   "mode": "bus",
+   "line": "287",
+   "stop": "490004086E",
+   "departure": "19:29",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I122",
+   "split": "heldout",
+   "mode": "elizabeth-line",
+   "line": "elizabeth",
+   "stop": "910GABWD",
+   "departure": "19:00",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I122",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "147",
+   "stop": "490004322E",
+   "departure": "19:15",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I123",
+   "split": "dev",
+   "mode": "bus",
+   "line": "h12",
+   "stop": "490012953W1",
+   "departure": "21:35",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I123",
+   "split": "dev",
+   "mode": "bus",
+   "line": "h11",
+   "stop": "490014435N",
+   "departure": "21:42",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I123",
+   "split": "dev",
+   "mode": "bus",
+   "line": "282",
+   "stop": "490005292E",
+   "departure": "21:50",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I124",
+   "split": "dev",
+   "mode": "underground",
+   "line": "metropolitan",
+   "stop": "940GZZLUMGT",
+   "departure": "18:21",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I124",
+   "split": "dev",
+   "mode": "overground",
+   "line": "weaver",
+   "stop": "910GLIVST",
+   "departure": "18:29",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I125",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "493",
+   "stop": "490012203N",
+   "departure": "20:40",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I125",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "44",
+   "stop": "490008430W",
+   "departure": "20:45",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I126",
+   "split": "dev",
+   "mode": "bus",
+   "line": "474",
+   "stop": "490013355W",
+   "departure": "22:03",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I126",
+   "split": "dev",
+   "mode": "underground",
+   "line": "district",
+   "stop": "940GZZLUEHM",
+   "departure": "22:24",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I127",
+   "split": "dev",
+   "mode": "bus",
+   "line": "257",
+   "stop": "490006342E",
+   "departure": "18:59",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I127",
+   "split": "dev",
+   "mode": "bus",
+   "line": "145",
+   "stop": "490007490N",
+   "departure": "19:08",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I127",
+   "split": "dev",
+   "mode": "bus",
+   "line": "366",
+   "stop": "490000190B",
+   "departure": "19:25",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I128",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "101",
+   "stop": "490007200Y",
+   "departure": "20:21",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I129",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "b16",
+   "stop": "490006545N",
+   "departure": "22:25",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I129",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "51",
+   "stop": "490004227N",
+   "departure": "22:45",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I130",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "106",
+   "stop": "490011519W",
+   "departure": "18:24",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I130",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUFPK",
+   "departure": "18:52",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I130",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "221",
+   "stop": "490000028B",
+   "departure": "19:07",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I131",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "326",
+   "stop": "490002263Z",
+   "departure": "21:09",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I131",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "13",
+   "stop": "490006642S",
+   "departure": "21:19",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I131",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "102",
+   "stop": "490008069E",
+   "departure": "21:30",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I132",
+   "split": "dev",
+   "mode": "underground",
+   "line": "piccadilly",
+   "stop": "940GZZLUPCC",
+   "departure": "21:33",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I132",
+   "split": "dev",
+   "mode": "underground",
+   "line": "jubilee",
+   "stop": "940GZZLUGPK",
+   "departure": "21:38",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I132",
+   "split": "dev",
+   "mode": "bus",
+   "line": "139",
+   "stop": "490012082A",
+   "departure": "21:55",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I133",
+   "split": "dev",
+   "mode": "bus",
+   "line": "364",
+   "stop": "490013542S",
+   "departure": "17:57",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I133",
+   "split": "dev",
+   "mode": "bus",
+   "line": "5",
+   "stop": "490003535W",
+   "departure": "18:06",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I134",
+   "split": "heldout",
+   "mode": "overground",
+   "line": "lioness",
+   "stop": "910GEUSTON",
+   "departure": "19:30",
+   "schedule": null,
+   "verdict": "no_tfl_timetable"
+  },
+  {
+   "request": "I134",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "13",
+   "stop": "490004185N",
+   "departure": "19:43",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I135",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "468",
+   "stop": "490008975C",
+   "departure": "22:07",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I135",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUEAC",
+   "departure": "22:16",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I135",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "35",
+   "stop": "490000050K",
+   "departure": "22:32",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I136",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLULSQ",
+   "departure": "17:40",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I136",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "39",
+   "stop": "490001069M",
+   "departure": "18:03",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I137",
+   "split": "dev",
+   "mode": "bus",
+   "line": "91",
+   "stop": "490007615H",
+   "departure": "20:13",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I137",
+   "split": "dev",
+   "mode": "overground",
+   "line": "mildmay",
+   "stop": "910GCLDNNRB",
+   "departure": "20:26",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I137",
+   "split": "dev",
+   "mode": "bus",
+   "line": "394",
+   "stop": "490007618C",
+   "departure": "20:44",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I138",
+   "split": "dev",
+   "mode": "bus",
+   "line": "57",
+   "stop": "490015472L",
+   "departure": "22:18",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I139",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "106",
+   "stop": "490013648S",
+   "departure": "18:14",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I139",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "central",
+   "stop": "940GZZLUBLG",
+   "departure": "18:22",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I139",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "metropolitan",
+   "stop": "940GZZLULVT",
+   "departure": "18:28",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I140",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "bakerloo",
+   "stop": "940GZZLUEMB",
+   "departure": "20:45",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I141",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "183",
+   "stop": "490000128A",
+   "departure": "22:05",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I141",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "32",
+   "stop": "490008762S",
+   "departure": "22:13",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I142",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "northern",
+   "stop": "940GZZLUEMB",
+   "departure": "18:13",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I142",
+   "split": "heldout",
+   "mode": "underground",
+   "line": "victoria",
+   "stop": "940GZZLUWRR",
+   "departure": "18:22",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I142",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "29",
+   "stop": "490000083R",
+   "departure": "18:36",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I143",
+   "split": "heldout",
+   "mode": "dlr",
+   "line": "dlr",
+   "stop": "940GZZDLBEC",
+   "departure": "19:23",
+   "schedule": "Monday - Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I144",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "40",
+   "stop": "490000023T",
+   "departure": "21:26",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I144",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "453",
+   "stop": "490009281E",
+   "departure": "21:36",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I145",
+   "split": "dev",
+   "mode": "bus",
+   "line": "k2",
+   "stop": "490010893E",
+   "departure": "18:47",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I145",
+   "split": "dev",
+   "mode": "bus",
+   "line": "406",
+   "stop": "490008733N",
+   "departure": "19:02",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I145",
+   "split": "dev",
+   "mode": "bus",
+   "line": "293",
+   "stop": "40004406915A",
+   "departure": "19:20",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I146",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "183",
+   "stop": "490000124II",
+   "departure": "19:09",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I146",
+   "split": "heldout",
+   "mode": "bus",
+   "line": "h13",
+   "stop": "490015522C",
+   "departure": "19:34",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I147",
+   "split": "dev",
+   "mode": "bus",
+   "line": "h91",
+   "stop": "490014010E",
+   "departure": "21:45",
+   "schedule": "Mon-Fri Schooldays",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I147",
+   "split": "dev",
+   "mode": "bus",
+   "line": "237",
+   "stop": "490000094A",
+   "departure": "21:49",
+   "schedule": "Monday to Friday",
+   "verdict": "confirmed"
+  },
+  {
+   "request": "I147",
+   "split": "dev",
+   "mode": "bus",
+   "line": "281",
+   "stop": "490008393W",
+   "departure": "22:09",
+   "schedule": null,
+   "verdict": "no_matching_schedule"
+  },
+  {
+   "request": "I148",
+   "split": "dev",
+   "mode": "bus",
+   "line": "250",
+   "stop": "490001279S3",
+   "departure": "18:38",
+   "schedule": "Friday",
+   "verdict": "confirmed"
+  }
+ ]
+}

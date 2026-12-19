@@ -1,0 +1,2850 @@
+{
+ "experiment": "10_fare_evidence",
+ "label": "before",
+ "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:a3e3dda2-full-w1020-1440-v8-acc180-stn180-pol:8c806954",
+ "executed_at_utc": "2026-12-18T22:31:33Z",
+ "excluded": {
+  "no_tfl_fare": 13,
+  "excluded_bus_leg": 25
+ },
+ "summary": {
+  "dev/tfl-rail": {
+   "n": 15,
+   "exact": 3,
+   "wrong": 8,
+   "unknown": 3,
+   "mean_abs_error_pence_when_wrong": 37.5,
+   "max_abs_error_pence": 200,
+   "over": 3,
+   "under": 5
+  },
+  "dev/national-rail": {
+   "n": 2,
+   "exact": 0,
+   "wrong": 0,
+   "unknown": 2,
+   "mean_abs_error_pence_when_wrong": 0,
+   "max_abs_error_pence": 0,
+   "over": 0,
+   "under": 0
+  },
+  "dev/mixed": {
+   "n": 3,
+   "exact": 0,
+   "wrong": 0,
+   "unknown": 3,
+   "mean_abs_error_pence_when_wrong": 0,
+   "max_abs_error_pence": 0,
+   "over": 0,
+   "under": 0
+  },
+  "dev/all": {
+   "n": 20,
+   "exact": 3,
+   "wrong": 8,
+   "unknown": 8,
+   "mean_abs_error_pence_when_wrong": 37.5,
+   "max_abs_error_pence": 200,
+   "over": 3,
+   "under": 5
+  },
+  "heldout/tfl-rail": {
+   "n": 25,
+   "exact": 10,
+   "wrong": 8,
+   "unknown": 5,
+   "mean_abs_error_pence_when_wrong": 13.8,
+   "max_abs_error_pence": 20,
+   "over": 4,
+   "under": 4
+  },
+  "heldout/national-rail": {
+   "n": 7,
+   "exact": 0,
+   "wrong": 0,
+   "unknown": 7,
+   "mean_abs_error_pence_when_wrong": 0,
+   "max_abs_error_pence": 0,
+   "over": 0,
+   "under": 0
+  },
+  "heldout/mixed": {
+   "n": 18,
+   "exact": 1,
+   "wrong": 1,
+   "unknown": 16,
+   "mean_abs_error_pence_when_wrong": 210,
+   "max_abs_error_pence": 210,
+   "over": 1,
+   "under": 0
+  },
+  "heldout/all": {
+   "n": 50,
+   "exact": 11,
+   "wrong": 9,
+   "unknown": 28,
+   "mean_abs_error_pence_when_wrong": 35.6,
+   "max_abs_error_pence": 210,
+   "over": 5,
+   "under": 4
+  },
+  "all/tfl-rail": {
+   "n": 40,
+   "exact": 13,
+   "wrong": 16,
+   "unknown": 8,
+   "mean_abs_error_pence_when_wrong": 25.6,
+   "max_abs_error_pence": 200,
+   "over": 7,
+   "under": 9
+  },
+  "all/national-rail": {
+   "n": 9,
+   "exact": 0,
+   "wrong": 0,
+   "unknown": 9,
+   "mean_abs_error_pence_when_wrong": 0,
+   "max_abs_error_pence": 0,
+   "over": 0,
+   "under": 0
+  },
+  "all/mixed": {
+   "n": 21,
+   "exact": 1,
+   "wrong": 1,
+   "unknown": 19,
+   "mean_abs_error_pence_when_wrong": 210,
+   "max_abs_error_pence": 210,
+   "over": 1,
+   "under": 0
+  },
+  "all/all": {
+   "n": 70,
+   "exact": 14,
+   "wrong": 17,
+   "unknown": 36,
+   "mean_abs_error_pence_when_wrong": 36.5,
+   "max_abs_error_pence": 210,
+   "over": 8,
+   "under": 9
+  }
+ },
+ "rows": [
+  {
+   "id": "I001",
+   "split": "dev",
+   "origin": "940GZZLUBLG",
+   "destination": "910GCANONST",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I002",
+   "split": "dev",
+   "origin": "910GSUTTON",
+   "destination": "910GCRSHLTN",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (5, 5) on National Rail London PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "default",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     270,
+     300
+    ]
+   ],
+   "lines": [
+    "Southern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I003",
+   "split": "heldout",
+   "origin": "910GWADDON",
+   "destination": "910GSCROYDN",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I004",
+   "split": "heldout",
+   "origin": "940GZZLUHSK",
+   "destination": "940GZZLUWLA",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 360,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Peak): \u00a33.60"
+   ],
+   "reference_pence": [
+    360
+   ],
+   "reference_basis": "default",
+   "default_pence": 360,
+   "routes": [
+    [
+     "Default route",
+     310,
+     360
+    ]
+   ],
+   "lines": [
+    "District",
+    "Hammersmith & City"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I005",
+   "split": "heldout",
+   "origin": "910GSTLEIGH",
+   "destination": "910GMOTSPRP",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    360
+   ],
+   "reference_basis": "default",
+   "default_pence": 360,
+   "routes": [
+    [
+     "Default route",
+     300,
+     360
+    ]
+   ],
+   "lines": [
+    "South Western Railway"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I006",
+   "split": "dev",
+   "origin": "940GZZLUCST",
+   "destination": "940GZZLUODS",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 290,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z1 (Peak): \u00a32.90"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     300,
+     310
+    ]
+   ],
+   "lines": [
+    "District",
+    "Northern"
+   ],
+   "verdict": "wrong",
+   "error_pence": -20
+  },
+  {
+   "id": "I007",
+   "split": "heldout",
+   "origin": "940GZZLURBG",
+   "destination": "910GFRSTGT",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 260,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z4 (Peak): \u00a32.60",
+    "Touch pink card reader at Stratford Underground Station to confirm Zone-1 avoidance."
+   ],
+   "reference_pence": [
+    250
+   ],
+   "reference_basis": "default",
+   "default_pence": 250,
+   "routes": [
+    [
+     "Default route",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "Central",
+    "Elizabeth line"
+   ],
+   "verdict": "wrong",
+   "error_pence": 10
+  },
+  {
+   "id": "I008",
+   "split": "heldout",
+   "origin": "910GVAUXHLM",
+   "destination": "910GWNDSWRD",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I009",
+   "split": "heldout",
+   "origin": "910GWDWTOWN",
+   "destination": "940GZZLUBLM",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I010",
+   "split": "dev",
+   "origin": "940GZZLUHPC",
+   "destination": "940GZZLUHSK",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 280,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z1 (Off-Peak): \u00a32.80"
+   ],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "default",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     300,
+     310
+    ]
+   ],
+   "lines": [
+    "Piccadilly",
+    "District"
+   ],
+   "verdict": "wrong",
+   "error_pence": -20
+  },
+  {
+   "id": "I011",
+   "split": "heldout",
+   "origin": "910GHNCHLYW",
+   "destination": "910GTDITTON",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I012",
+   "split": "heldout",
+   "origin": "910GHRGYGL",
+   "destination": "940GZZLUWOG",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 220,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z3 (Off-Peak): \u00a32.20"
+   ],
+   "reference_pence": [
+    230
+   ],
+   "reference_basis": "default",
+   "default_pence": 230,
+   "routes": [
+    [
+     "Default route",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "Suffragette",
+    "Victoria",
+    "Piccadilly"
+   ],
+   "verdict": "wrong",
+   "error_pence": -10
+  },
+  {
+   "id": "I013",
+   "split": "heldout",
+   "origin": "940GZZLUBXN",
+   "destination": "940GZZLUEAC",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 220,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z2 (Off-Peak): \u00a32.20"
+   ],
+   "reference_pence": [
+    220
+   ],
+   "reference_basis": "default",
+   "default_pence": 220,
+   "routes": [
+    [
+     "Default route",
+     220,
+     230
+    ]
+   ],
+   "lines": [
+    "Victoria",
+    "Northern"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I014",
+   "split": "heldout",
+   "origin": "940GZZLUCHL",
+   "destination": "940GZZLUGPK",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 280,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z1 (Off-Peak): \u00a32.80"
+   ],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "default",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     300,
+     310
+    ]
+   ],
+   "lines": [
+    "Central",
+    "Victoria"
+   ],
+   "verdict": "wrong",
+   "error_pence": -20
+  },
+  {
+   "id": "I015",
+   "split": "heldout",
+   "origin": "910GWLTWCEN",
+   "destination": "910GSEVNSIS",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I016",
+   "split": "dev",
+   "origin": "940GZZLUASG",
+   "destination": "910GALEXNDP",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I017",
+   "split": "heldout",
+   "origin": "910GHNCHLYW",
+   "destination": "910GTDITTON",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I018",
+   "split": "heldout",
+   "origin": "940GZZLUSWF",
+   "destination": "910GHGHMSPK",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I019",
+   "split": "heldout",
+   "origin": "910GHOUNSLW",
+   "destination": "940GZZLUHWT",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I020",
+   "split": "heldout",
+   "origin": "910GBHILLPK",
+   "destination": "910GPALMRSG",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I021",
+   "split": "heldout",
+   "origin": "940GZZLUWJN",
+   "destination": "910GKLBRNHR",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I022",
+   "split": "heldout",
+   "origin": "940GZZLUWHW",
+   "destination": "910GSKENTON",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (4, 5) on TfL Tube/Overground/DLR/Elizabeth PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    230
+   ],
+   "reference_basis": "default",
+   "default_pence": 230,
+   "routes": [
+    [
+     "Default route",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "Metropolitan",
+    "Bakerloo"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I023",
+   "split": "dev",
+   "origin": "910GCUSTMHS",
+   "destination": "940GZZDLCYP",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I024",
+   "split": "dev",
+   "origin": "910GHMPSTDH",
+   "destination": "940GZZLUERC",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 310,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Off-Peak): \u00a33.10"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     null
+    ]
+   ],
+   "lines": [
+    "Mildmay",
+    "Jubilee",
+    "Circle"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I025",
+   "split": "heldout",
+   "origin": "910GCMDNRD",
+   "destination": "940GZZLUPAH",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 310,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Off-Peak): \u00a33.10"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     null
+    ]
+   ],
+   "lines": [
+    "Mildmay",
+    "Victoria",
+    "Hammersmith & City"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I026",
+   "split": "heldout",
+   "origin": "910GSTLEIGH",
+   "destination": "910GSUTTONC",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    320
+   ],
+   "reference_basis": "default",
+   "default_pence": 320,
+   "routes": [
+    [
+     "Default route",
+     320,
+     400
+    ]
+   ],
+   "lines": [
+    "South Western Railway",
+    "Southern",
+    "Thameslink"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I027",
+   "split": "heldout",
+   "origin": "910GSNDP",
+   "destination": "910GNBCKNHM",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I028",
+   "split": "dev",
+   "origin": "910GACTONML",
+   "destination": "940GZZLUNHT",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (2, 5) on TfL Tube/Overground/DLR/Elizabeth PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    240
+   ],
+   "reference_basis": "default",
+   "default_pence": 240,
+   "routes": [
+    [
+     "Default route",
+     240,
+     320
+    ]
+   ],
+   "lines": [
+    "Elizabeth line",
+    "Central",
+    "Central"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I029",
+   "split": "dev",
+   "origin": "940GZZLUOSY",
+   "destination": "910GSGFORD",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I030",
+   "split": "heldout",
+   "origin": "910GCAMHTH",
+   "destination": "940GZZLUWRR",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 360,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Peak): \u00a33.60"
+   ],
+   "reference_pence": [],
+   "reference_basis": "default",
+   "default_pence": null,
+   "routes": [
+    [
+     "Default route",
+     310,
+     null
+    ]
+   ],
+   "lines": [
+    "Weaver",
+    "Central",
+    "Northern"
+   ],
+   "verdict": "no_reference"
+  },
+  {
+   "id": "I031",
+   "split": "dev",
+   "origin": "910GSKENTON",
+   "destination": "940GZZLUGFD",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I032",
+   "split": "heldout",
+   "origin": "910GCLDNNRB",
+   "destination": "940GZZLULYN",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 230,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z3 (Peak): \u00a32.30",
+    "Touch pink card reader at Stratford (London) Platform 1 to confirm Zone-1 avoidance."
+   ],
+   "reference_pence": [
+    250
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 390,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ],
+    [
+     "Avoiding Zone 1 via Stratford",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "Mildmay",
+    "Central"
+   ],
+   "verdict": "wrong",
+   "error_pence": -20
+  },
+  {
+   "id": "I033",
+   "split": "heldout",
+   "origin": "910GCSEAH",
+   "destination": "910GACTONML",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I034",
+   "split": "heldout",
+   "origin": "910GCHDWLHT",
+   "destination": "940GZZDLGAL",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I035",
+   "split": "heldout",
+   "origin": "910GFALCNWD",
+   "destination": "910GBELNGHM",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    360
+   ],
+   "reference_basis": "default",
+   "default_pence": 360,
+   "routes": [
+    [
+     "Default route",
+     300,
+     360
+    ]
+   ],
+   "lines": [
+    "Southeastern",
+    "Thameslink"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I036",
+   "split": "heldout",
+   "origin": "910GMLHB",
+   "destination": "940GZZLUKEN",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I037",
+   "split": "heldout",
+   "origin": "910GOLDST",
+   "destination": "940GZZLUACY",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     360
+    ]
+   ],
+   "lines": [
+    "Great Northern",
+    "Victoria",
+    "Northern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I038",
+   "split": "dev",
+   "origin": "940GZZLUCGT",
+   "destination": "940GZZLUADE",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 310,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Off-Peak): \u00a33.10"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     null
+    ]
+   ],
+   "lines": [
+    "Jubilee",
+    "Hammersmith & City"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I039",
+   "split": "heldout",
+   "origin": "910GBEXLEY",
+   "destination": "910GCHSLHRS",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I040",
+   "split": "heldout",
+   "origin": "940GZZLUCST",
+   "destination": "940GZZLUBBB",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 310,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Off-Peak): \u00a33.10"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     360
+    ]
+   ],
+   "lines": [
+    "District"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I041",
+   "split": "heldout",
+   "origin": "910GCLPHMJC",
+   "destination": "910GSTRHCOM",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "default",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     300,
+     360
+    ],
+    [
+     "Via Zone 1 using National Rail services only",
+     370,
+     460
+    ],
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     540,
+     660
+    ]
+   ],
+   "lines": [
+    "Southern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I042",
+   "split": "dev",
+   "origin": "910GELTHAM",
+   "destination": "940GZZDLCYP",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I043",
+   "split": "heldout",
+   "origin": "940GZZLUWHP",
+   "destination": "940GZZLUHSK",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 310,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Off-Peak): \u00a33.10"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     null
+    ]
+   ],
+   "lines": [
+    "Jubilee",
+    "Bakerloo",
+    "District"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I044",
+   "split": "heldout",
+   "origin": "910GSTKNWNG",
+   "destination": "910GHMPSTDH",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 220,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z2 (Off-Peak): \u00a32.20"
+   ],
+   "reference_pence": [
+    220
+   ],
+   "reference_basis": "default",
+   "default_pence": 220,
+   "routes": [
+    [
+     "Default route",
+     220,
+     230
+    ],
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Liverpool Street",
+     310,
+     360
+    ]
+   ],
+   "lines": [
+    "Weaver",
+    "Mildmay"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I045",
+   "split": "dev",
+   "origin": "940GZZLUEPY",
+   "destination": "940GZZLUCWP",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 220,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z3 (Off-Peak): \u00a32.20"
+   ],
+   "reference_pence": [
+    230
+   ],
+   "reference_basis": "default",
+   "default_pence": 230,
+   "routes": [
+    [
+     "Default route",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "District",
+    "District"
+   ],
+   "verdict": "wrong",
+   "error_pence": -10
+  },
+  {
+   "id": "I046",
+   "split": "heldout",
+   "origin": "910GWEMBLSM",
+   "destination": "940GZZLUSFB",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    240
+   ],
+   "reference_basis": "default",
+   "default_pence": 240,
+   "routes": [
+    [
+     "Default route",
+     240,
+     320
+    ],
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Marylebone (or Baker Street or Edgware Road H&C)",
+     360,
+     480
+    ]
+   ],
+   "lines": [
+    "Chiltern Railways",
+    "Piccadilly",
+    "District"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I047",
+   "split": "dev",
+   "origin": "910GORPNGTN",
+   "destination": "910GBICKLEY",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (5, 6) on National Rail London PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "default",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     300,
+     360
+    ]
+   ],
+   "lines": [
+    "Southeastern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I048",
+   "split": "heldout",
+   "origin": "940GZZDLEIN",
+   "destination": "910GLEYTNMR",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I049",
+   "split": "heldout",
+   "origin": "940GZZLUHNX",
+   "destination": "910GWHTTON",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I050",
+   "split": "heldout",
+   "origin": "910GGRVPK",
+   "destination": "910GLEWISHM",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "default",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     300,
+     360
+    ]
+   ],
+   "lines": [
+    "Southeastern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I051",
+   "split": "dev",
+   "origin": "910GCLAPTON",
+   "destination": "910GCANONST",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I052",
+   "split": "heldout",
+   "origin": "940GZZLUHOH",
+   "destination": "910GGFORD",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I053",
+   "split": "heldout",
+   "origin": "940GZZLUHAI",
+   "destination": "940GZZDLHEQ",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 310,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Off-Peak): \u00a33.10"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     360
+    ],
+    [
+     "Avoiding Zone 1 via Stratford",
+     220,
+     230
+    ],
+    [
+     "Travelling on London Underground, National Rail and DLR changing at London Bridge (or Cannon Street, Charing Cross or Waterloo East) and Greenwich (or Lewisham)",
+     510,
+     590
+    ]
+   ],
+   "lines": [
+    "Victoria",
+    "Jubilee"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I054",
+   "split": "heldout",
+   "origin": "940GZZLUGTR",
+   "destination": "940GZZLUBNK",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 280,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z1 (Off-Peak): \u00a32.80"
+   ],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "default",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     300,
+     310
+    ]
+   ],
+   "lines": [
+    "District"
+   ],
+   "verdict": "wrong",
+   "error_pence": -20
+  },
+  {
+   "id": "I055",
+   "split": "heldout",
+   "origin": "910GHAMPTON",
+   "destination": "940GZZLUHGR",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    700
+   ],
+   "reference_basis": "default",
+   "default_pence": 700,
+   "routes": [
+    [
+     "Default route",
+     700,
+     1040
+    ],
+    [
+     "Avoiding Zones 1 and 2 via Richmond, Turnham Green and Ealing Broadway",
+     370,
+     480
+    ],
+    [
+     "Avoiding Zone 1 via Richmond, Hammersmith and Wood Lane/White City",
+     390,
+     550
+    ],
+    [
+     "Avoiding Zone 1 via Clapham Junction and Shepherd's Bush",
+     390,
+     550
+    ]
+   ],
+   "lines": [
+    "South Western Railway",
+    "District",
+    "Central"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I056",
+   "split": "heldout",
+   "origin": "910GPURLEYO",
+   "destination": "910GEWELW",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    550
+   ],
+   "reference_basis": "default",
+   "default_pence": 550,
+   "routes": [
+    [
+     "Default route",
+     390,
+     550
+    ],
+    [
+     "Using National Rail services only via Waterloo East/Waterloo",
+     520,
+     850
+    ],
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     700,
+     1040
+    ]
+   ],
+   "lines": [
+    "Southern",
+    "Southern",
+    "South Western Railway"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I057",
+   "split": "heldout",
+   "origin": "940GZZLUMGT",
+   "destination": "940GZZDLCYP",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    390
+   ],
+   "reference_basis": "default",
+   "default_pence": 390,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ]
+   ],
+   "lines": [
+    "Metropolitan",
+    "Elizabeth line",
+    "DLR"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I058",
+   "split": "heldout",
+   "origin": "940GZZLUWIM",
+   "destination": "940GZZLUKBN",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 400,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z3 (Peak): \u00a34.00"
+   ],
+   "reference_pence": [
+    390
+   ],
+   "reference_basis": "default",
+   "default_pence": 390,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ],
+    [
+     "Changing between National Rail and London Underground at Blackfriars or Waterloo (or Cannon Street, Charing Cross, London Bridge, Victoria or Waterloo East)",
+     540,
+     660
+    ],
+    [
+     "Changing between National Rail and London Underground at Elephant & Castle (or Battersea Park/Battersea Power Station or Queenstown Road/Battersea Power Station or Vauxhall)",
+     540,
+     660
+    ],
+    [
+     "Avoiding Zone 1 via West Brompton (or Clapham Junction), Willesden Junction and West Hampstead",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "District",
+    "Jubilee"
+   ],
+   "verdict": "wrong",
+   "error_pence": 10
+  },
+  {
+   "id": "I059",
+   "split": "heldout",
+   "origin": "940GZZLUCND",
+   "destination": "940GZZLUMYB",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 460,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z4 (Peak): \u00a34.60"
+   ],
+   "reference_pence": [],
+   "reference_basis": "default",
+   "default_pence": null,
+   "routes": [
+    [
+     "Default route",
+     360,
+     null
+    ]
+   ],
+   "lines": [
+    "Northern",
+    "Victoria",
+    "Bakerloo"
+   ],
+   "verdict": "no_reference"
+  },
+  {
+   "id": "I060",
+   "split": "dev",
+   "origin": "940GZZLUBXN",
+   "destination": "940GZZLUHGT",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 400,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z3 (Peak): \u00a34.00"
+   ],
+   "reference_pence": [
+    390
+   ],
+   "reference_basis": "default",
+   "default_pence": 390,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ]
+   ],
+   "lines": [
+    "Victoria",
+    "Northern"
+   ],
+   "verdict": "wrong",
+   "error_pence": 10
+  },
+  {
+   "id": "I061",
+   "split": "heldout",
+   "origin": "940GZZLUWYC",
+   "destination": "910GHRNSY",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    320
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 590,
+   "routes": [
+    [
+     "Default route",
+     590,
+     730
+    ],
+    [
+     "Avoiding Zone 1 via Willesden Junction and Highbury & Islington",
+     320,
+     400
+    ],
+    [
+     "Via Euston and King's Cross (not London Underground in Zone 1)",
+     400,
+     530
+    ]
+   ],
+   "lines": [
+    "Bakerloo",
+    "Mildmay",
+    "Great Northern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I062",
+   "split": "dev",
+   "origin": "940GZZLUWOF",
+   "destination": "940GZZLUESQ",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 460,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z4 (Peak): \u00a34.60"
+   ],
+   "reference_pence": [],
+   "reference_basis": "default",
+   "default_pence": null,
+   "routes": [
+    [
+     "Default route",
+     360,
+     null
+    ]
+   ],
+   "lines": [
+    "Central",
+    "Metropolitan"
+   ],
+   "verdict": "no_reference"
+  },
+  {
+   "id": "I063",
+   "split": "heldout",
+   "origin": "910GBROCKLY",
+   "destination": "940GZZLUERB",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I064",
+   "split": "heldout",
+   "origin": "910GKEWGRDN",
+   "destination": "940GZZLUMYB",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 340,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z3 (Off-Peak): \u00a33.40"
+   ],
+   "reference_pence": [
+    330
+   ],
+   "reference_basis": "default",
+   "default_pence": 330,
+   "routes": [
+    [
+     "Default route",
+     330,
+     null
+    ],
+    [
+     "Travelling on National Rail and London Underground changing at Richmond and Waterloo (or Richmond, Clapham Junction and Victoria)",
+     590,
+     null
+    ],
+    [
+     "Via Richmond and Queenstown Road/Battersea Power Station (or Vauxhall)",
+     590,
+     null
+    ]
+   ],
+   "lines": [
+    "Mildmay",
+    "Jubilee",
+    "Bakerloo"
+   ],
+   "verdict": "wrong",
+   "error_pence": 10
+  },
+  {
+   "id": "I065",
+   "split": "heldout",
+   "origin": "940GZZLUWWL",
+   "destination": "910GWLOE",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I066",
+   "split": "heldout",
+   "origin": "910GFRSTGT",
+   "destination": "940GZZLUDBN",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (2, 6) on TfL Tube/Overground/DLR/Elizabeth PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    290
+   ],
+   "reference_basis": "default",
+   "default_pence": 290,
+   "routes": [
+    [
+     "Default route",
+     290,
+     340
+    ]
+   ],
+   "lines": [
+    "Elizabeth line",
+    "Central"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I067",
+   "split": "heldout",
+   "origin": "940GZZLUBBN",
+   "destination": "940GZZLUBLR",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 340,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z3 (Off-Peak): \u00a33.40"
+   ],
+   "reference_pence": [
+    330
+   ],
+   "reference_basis": "default",
+   "default_pence": 330,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ]
+   ],
+   "lines": [
+    "Hammersmith & City",
+    "Victoria"
+   ],
+   "verdict": "wrong",
+   "error_pence": 10
+  },
+  {
+   "id": "I068",
+   "split": "heldout",
+   "origin": "910GTEDNGTN",
+   "destination": "910GCRSHLTB",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I069",
+   "split": "heldout",
+   "origin": "910GWATRLMN",
+   "destination": "940GZZDLRAL",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I070",
+   "split": "heldout",
+   "origin": "940GZZLUWIG",
+   "destination": "910GCHRX",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I071",
+   "split": "heldout",
+   "origin": "940GZZLUCHL",
+   "destination": "940GZZLUSFB",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 310,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z2 (Off-Peak): \u00a33.10"
+   ],
+   "reference_pence": [
+    310
+   ],
+   "reference_basis": "default",
+   "default_pence": 310,
+   "routes": [
+    [
+     "Default route",
+     310,
+     360
+    ]
+   ],
+   "lines": [
+    "Central",
+    "Piccadilly",
+    "District"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I072",
+   "split": "heldout",
+   "origin": "940GZZLUPYB",
+   "destination": "910GWHTTON",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    630
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 370,
+   "routes": [
+    [
+     "Default route",
+     370,
+     480
+    ],
+    [
+     "Via Zone 1 changing between London Underground and National Rail at Waterloo (or Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria or Waterloo East)",
+     630,
+     880
+    ],
+    [
+     "Via Zone 1 changing between London Underground and National Rail at Vauxhall (or Battersea Power Station/Battersea Park or Battersea Power Station/Queenstown Road)",
+     630,
+     880
+    ]
+   ],
+   "lines": [
+    "District",
+    "South Western Railway"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I073",
+   "split": "dev",
+   "origin": "940GZZLUKSH",
+   "destination": "910GENFLDTN",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (1, 5) on TfL Tube/Overground/DLR/Elizabeth PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    380
+   ],
+   "reference_basis": "default",
+   "default_pence": 380,
+   "routes": [
+    [
+     "Default route",
+     380,
+     530
+    ],
+    [
+     "Avoiding Zone 1 via Camden Town/Camden Road and Highbury & Islington (or Hackney Central/Hackney Downs)",
+     290,
+     340
+    ]
+   ],
+   "lines": [
+    "Northern",
+    "Victoria",
+    "Weaver"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I074",
+   "split": "heldout",
+   "origin": "910GMORDENS",
+   "destination": "940GZZLUBOR",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I075",
+   "split": "dev",
+   "origin": "910GHOXTON",
+   "destination": "940GZZLUWIP",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 340,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z3 (Off-Peak): \u00a33.40"
+   ],
+   "reference_pence": [
+    540
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 330,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ],
+    [
+     "Via Vauxhall (or Battersea Power Station/Battersea Park or Battersea Power Station/Queenstown Road or Elephant & Castle) and Wimbledon",
+     540,
+     660
+    ],
+    [
+     "Avoiding Zone 1 via Dalston Junction, Willesden Junction and West Brompton",
+     230,
+     250
+    ],
+    [
+     "Travelling on London Underground and National Rail changing at Waterloo and Wimbledon (or Victoria, Clapham Junction and Wimbledon)",
+     540,
+     660
+    ]
+   ],
+   "lines": [
+    "Windrush",
+    "District",
+    "District"
+   ],
+   "verdict": "wrong",
+   "error_pence": -200
+  },
+  {
+   "id": "I076",
+   "split": "heldout",
+   "origin": "910GSTLEIGH",
+   "destination": "910GNORWDJ",
+   "status": "compared",
+   "class": "national-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    370
+   ],
+   "reference_basis": "default",
+   "default_pence": 370,
+   "routes": [
+    [
+     "Default route",
+     370,
+     480
+    ],
+    [
+     "Using National Rail services only via Waterloo/Waterloo East",
+     440,
+     660
+    ],
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     630,
+     880
+    ]
+   ],
+   "lines": [
+    "South Western Railway",
+    "Southern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I077",
+   "split": "heldout",
+   "origin": "910GBATRSPK",
+   "destination": "940GZZDLCUS",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    540
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 300,
+   "routes": [
+    [
+     "Default route",
+     300,
+     360
+    ],
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Victoria (or Waterloo and Clapham Junction)",
+     540,
+     660
+    ]
+   ],
+   "lines": [
+    "Southern",
+    "Victoria",
+    "Jubilee",
+    "Elizabeth line"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I078",
+   "split": "dev",
+   "origin": "940GZZDLCAN",
+   "destination": "940GZZLUSWF",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    240
+   ],
+   "reference_basis": "default",
+   "default_pence": 240,
+   "routes": [
+    [
+     "Default route",
+     240,
+     320
+    ]
+   ],
+   "lines": [
+    "DLR",
+    "Central"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I079",
+   "split": "dev",
+   "origin": "910GLIMHSE",
+   "destination": "910GGRVPK",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I080",
+   "split": "heldout",
+   "origin": "940GZZLUMBA",
+   "destination": "910GWLTWCEN",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I081",
+   "split": "heldout",
+   "origin": "910GBRBY",
+   "destination": "910GCHISWCK",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I082",
+   "split": "heldout",
+   "origin": "910GWDMNSTR",
+   "destination": "940GZZLUECM",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    700
+   ],
+   "reference_basis": "default",
+   "default_pence": 700,
+   "routes": [
+    [
+     "Default route",
+     700,
+     1040
+    ],
+    [
+     "Avoiding Zone 1 via Clapham Junction, West Brompton and Earl's Court",
+     390,
+     550
+    ],
+    [
+     "Avoiding Zone 1 via Clapham Junction, Richmond and Turnham Green",
+     390,
+     550
+    ]
+   ],
+   "lines": [
+    "Southern",
+    "Southern",
+    "District",
+    "Piccadilly"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I083",
+   "split": "heldout",
+   "origin": "910GBRBY",
+   "destination": "910GSHLIER",
+   "status": "compared",
+   "class": "mixed",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (2, 4) on Mixed TfL + National Rail PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    730
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 400,
+   "routes": [
+    [
+     "Default route",
+     320,
+     400
+    ],
+    [
+     "Via Zone 1 changing at West Hampstead/West Hampstead Thameslink",
+     400,
+     530
+    ],
+    [
+     "Via Zone 1 changing between London Underground and National Rail at Blackfriars (or Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East)",
+     590,
+     730
+    ]
+   ],
+   "lines": [
+    "Mildmay",
+    "District",
+    "Thameslink"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I084",
+   "split": "heldout",
+   "origin": "910GHRGYGL",
+   "destination": "910GMRTLKE",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    320
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 540,
+   "routes": [
+    [
+     "Default route",
+     540,
+     660
+    ],
+    [
+     "Avoiding Zone 1 via Gospel Oak and Richmond (or Clapham Junction)",
+     320,
+     400
+    ]
+   ],
+   "lines": [
+    "Suffragette",
+    "Mildmay",
+    "South Western Railway"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I085",
+   "split": "dev",
+   "origin": "910GACTNCTL",
+   "destination": "940GZZDLCLA",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 400,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z3 (Peak): \u00a34.00"
+   ],
+   "reference_pence": [
+    390
+   ],
+   "reference_basis": "default",
+   "default_pence": 390,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ],
+    [
+     "Travelling on London Underground, National Rail and DLR changing at London Bridge (or Cannon Street, Charing Cross or Waterloo East) and Greenwich (or Lewisham)",
+     540,
+     660
+    ],
+    [
+     "Avoiding Zone 1 via Stratford",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "Mildmay",
+    "Jubilee",
+    "DLR"
+   ],
+   "verdict": "wrong",
+   "error_pence": 10
+  },
+  {
+   "id": "I086",
+   "split": "heldout",
+   "origin": "940GZZLUQBY",
+   "destination": "910GFENCHRS",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I087",
+   "split": "heldout",
+   "origin": "910GWNDSWRD",
+   "destination": "940GZZLUBEC",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (2, 5) on TfL Tube/Overground/DLR/Elizabeth PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    340
+   ],
+   "reference_basis": "default",
+   "default_pence": 340,
+   "routes": [
+    [
+     "Default route",
+     250,
+     340
+    ],
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Victoria or Waterloo (or Blackfriars, Cannon Street, Charing Cross, London Bridge or Waterloo East)",
+     630,
+     880
+    ],
+    [
+     "Via Zone 1 changing between London Overground and London Underground at Clapham High Street/Clapham North",
+     380,
+     530
+    ]
+   ],
+   "lines": [
+    "Windrush",
+    "Jubilee",
+    "District"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I088",
+   "split": "heldout",
+   "origin": "910GKTON",
+   "destination": "910GSIVRST",
+   "status": "compared",
+   "class": "mixed",
+   "peak": true,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (1, 5) on Mixed TfL + National Rail PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    480
+   ],
+   "reference_basis": "default",
+   "default_pence": 480,
+   "routes": [
+    [
+     "Default route",
+     360,
+     480
+    ],
+    [
+     "Avoiding Zone 1 via Willesden Junction and Highbury & Islington (or Hackney Central/Hackney Downs)",
+     240,
+     320
+    ]
+   ],
+   "lines": [
+    "Lioness",
+    "London Northwestern Railway",
+    "Victoria",
+    "Weaver"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I089",
+   "split": "dev",
+   "origin": "940GZZLUASG",
+   "destination": "940GZZLURVP",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": true,
+   "engine_pence": 460,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z4 (Peak): \u00a34.60"
+   ],
+   "reference_pence": [
+    480
+   ],
+   "reference_basis": "default",
+   "default_pence": 480,
+   "routes": [
+    [
+     "Default route",
+     360,
+     480
+    ],
+    [
+     "Avoiding Zone 1 via Highbury & Islington and Gunnersbury",
+     240,
+     320
+    ],
+    [
+     "Avoiding Zone 1 via Highbury & Islington, Willesden Junction, West Brompton (or Kensington Olympia) and Earl's Court",
+     240,
+     320
+    ]
+   ],
+   "lines": [
+    "Piccadilly",
+    "District"
+   ],
+   "verdict": "wrong",
+   "error_pence": -20
+  },
+  {
+   "id": "I090",
+   "split": "heldout",
+   "origin": "910GTOOTING",
+   "destination": "910GFRSTGT",
+   "status": "compared",
+   "class": "mixed",
+   "peak": true,
+   "engine_pence": 660,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "Mixed TfL + National Rail PAYG scale Z1-Z3 (Peak): \u00a36.60"
+   ],
+   "reference_pence": [
+    660
+   ],
+   "reference_basis": "default",
+   "default_pence": 660,
+   "routes": [
+    [
+     "Default route",
+     540,
+     660
+    ],
+    [
+     "Avoiding Zone 1 via Canada Water, Shadwell or Whitechapel",
+     300,
+     360
+    ]
+   ],
+   "lines": [
+    "Thameslink",
+    "Elizabeth line"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I091",
+   "split": "dev",
+   "origin": "940GZZLULGT",
+   "destination": "910GGODMAYS",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 360,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z4 (Off-Peak): \u00a33.60"
+   ],
+   "reference_pence": [
+    360
+   ],
+   "reference_basis": "default",
+   "default_pence": 360,
+   "routes": [
+    [
+     "Default route",
+     360,
+     480
+    ]
+   ],
+   "lines": [
+    "Central",
+    "Elizabeth line"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I092",
+   "split": "dev",
+   "origin": "910GWAPPING",
+   "destination": "940GZZLUSEA",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 340,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z3 (Off-Peak): \u00a33.40"
+   ],
+   "reference_pence": [
+    330
+   ],
+   "reference_basis": "default",
+   "default_pence": 330,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ]
+   ],
+   "lines": [
+    "Windrush",
+    "Jubilee",
+    "Piccadilly"
+   ],
+   "verdict": "wrong",
+   "error_pence": 10
+  },
+  {
+   "id": "I093",
+   "split": "heldout",
+   "origin": "910GELTR",
+   "destination": "940GZZLUPCC",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (1, 6) on Mixed TfL + National Rail PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    700
+   ],
+   "reference_basis": "default",
+   "default_pence": 700,
+   "routes": [
+    [
+     "Default route",
+     700,
+     null
+    ]
+   ],
+   "lines": [
+    "Thameslink",
+    "Jubilee",
+    "Bakerloo"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I094",
+   "split": "heldout",
+   "origin": "910GWHAMHL",
+   "destination": "940GZZLUACT",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": 540,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "Mixed TfL + National Rail PAYG scale Z1-Z3 (Off-Peak): \u00a35.40"
+   ],
+   "reference_pence": [
+    330
+   ],
+   "reference_basis": "default",
+   "default_pence": 330,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ],
+    [
+     "Avoiding Zone 1 via Stratford, Gunnersbury and Turnham Green",
+     230,
+     250
+    ],
+    [
+     "Avoiding Zone 1 via Stratford, Willesden Junction, West Brompton (or Kensington Olympia) and Earl's Court",
+     230,
+     250
+    ]
+   ],
+   "lines": [
+    "c2c",
+    "District",
+    "Piccadilly"
+   ],
+   "verdict": "wrong",
+   "error_pence": 210
+  },
+  {
+   "id": "I095",
+   "split": "dev",
+   "origin": "910GWSUTTON",
+   "destination": "910GKNTSHTW",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I096",
+   "split": "heldout",
+   "origin": "910GSTRHCOM",
+   "destination": "940GZZDLWHM",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    300
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 540,
+   "routes": [
+    [
+     "Default route",
+     540,
+     660
+    ],
+    [
+     "Avoiding Zone 1 via Canada Water, Shadwell or Whitechapel",
+     300,
+     360
+    ]
+   ],
+   "lines": [
+    "Southern",
+    "Windrush",
+    "Jubilee"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I097",
+   "split": "heldout",
+   "origin": "910GKMPTNPK",
+   "destination": "940GZZLURSQ",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    970
+   ],
+   "reference_basis": "default",
+   "default_pence": 970,
+   "routes": [
+    [
+     "Default route",
+     970,
+     null
+    ],
+    [
+     "Avoiding Zone 1 - Changing between National Rail, London Underground or London Overground - Touch Pink reader where available. Or for journeys that finish within Zone 1 that include a change onto London Overground before completing the journey.",
+     820,
+     null
+    ]
+   ],
+   "lines": [
+    "South Western Railway",
+    "Victoria",
+    "Piccadilly"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I098",
+   "split": "dev",
+   "origin": "910GWDWTOWN",
+   "destination": "910GGORDONH",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    630
+   ],
+   "reference_basis": "default",
+   "default_pence": 630,
+   "routes": [
+    [
+     "Default route",
+     630,
+     880
+    ],
+    [
+     "Avoiding Zone 1 via Clapham Junction and Highbury & Islington",
+     370,
+     480
+    ]
+   ],
+   "lines": [
+    "South Western Railway",
+    "Victoria",
+    "Great Northern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I099",
+   "split": "dev",
+   "origin": "910GNBCKNHM",
+   "destination": "940GZZLUFYC",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    590
+   ],
+   "reference_basis": "default",
+   "default_pence": 590,
+   "routes": [
+    [
+     "Default route",
+     590,
+     730
+    ]
+   ],
+   "lines": [
+    "Southeastern",
+    "Northern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I100",
+   "split": "heldout",
+   "origin": "940GZZLUFYR",
+   "destination": "940GZZLUBKG",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 360,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z4 (Off-Peak): \u00a33.60"
+   ],
+   "reference_pence": [
+    360
+   ],
+   "reference_basis": "default",
+   "default_pence": 360,
+   "routes": [
+    [
+     "Default route",
+     360,
+     480
+    ],
+    [
+     "Avoiding Zone 1 via West Hampstead and Stratford (or Gospel Oak)",
+     240,
+     320
+    ]
+   ],
+   "lines": [
+    "Jubilee",
+    "District"
+   ],
+   "verdict": "exact"
+  },
+  {
+   "id": "I101",
+   "split": "heldout",
+   "origin": "910GLEWISHM",
+   "destination": "940GZZLUTAW",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    590
+   ],
+   "reference_basis": "default",
+   "default_pence": 590,
+   "routes": [
+    [
+     "Default route",
+     590,
+     730
+    ]
+   ],
+   "lines": [
+    "Southeastern",
+    "Northern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I102",
+   "split": "heldout",
+   "origin": "940GZZDLBNK",
+   "destination": "910GWEALING",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    330
+   ],
+   "reference_basis": "default",
+   "default_pence": 330,
+   "routes": [
+    [
+     "Default route",
+     330,
+     390
+    ]
+   ],
+   "lines": [
+    "DLR",
+    "Windrush",
+    "Elizabeth line"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I103",
+   "split": "heldout",
+   "origin": "940GZZLUCPC",
+   "destination": "940GZZLUKEN",
+   "status": "excluded_bus_leg"
+  },
+  {
+   "id": "I104",
+   "split": "dev",
+   "origin": "940GZZLUSFS",
+   "destination": "940GZZLUHAW",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Unmapped zone span (2, 5) on Mixed TfL + National Rail PAYG scale",
+   "engine_notes": [],
+   "reference_pence": [
+    250
+   ],
+   "reference_basis": "alternative",
+   "default_pence": 380,
+   "routes": [
+    [
+     "Default route",
+     380,
+     530
+    ],
+    [
+     "Travelling on National Rail and London Underground changing at Wimbledon and Waterloo (or Wimbledon, Clapham Junction and Victoria)",
+     630,
+     880
+    ],
+    [
+     "Via Wimbledon and Vauxhall (or Battersea Park/Battersea Power Station or Queenstown Road/Battersea Power Station or Elephant & Castle)",
+     630,
+     880
+    ],
+    [
+     "Avoiding Zone 1 via West Brompton",
+     250,
+     340
+    ]
+   ],
+   "lines": [
+    "District",
+    "Southern"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I105",
+   "split": "heldout",
+   "origin": "940GZZLUHPK",
+   "destination": "910GTOLWTH",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    630
+   ],
+   "reference_basis": "default",
+   "default_pence": 630,
+   "routes": [
+    [
+     "Default route",
+     630,
+     880
+    ],
+    [
+     "Avoiding Zone 1 via Shepherd's Bush and Clapham Junction (or West Brompton and Wimbledon)",
+     370,
+     480
+    ]
+   ],
+   "lines": [
+    "Central",
+    "Victoria",
+    "South Western Railway"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I106",
+   "split": "heldout",
+   "origin": "910GKNGX",
+   "destination": "910GWRCSTRP",
+   "status": "no_tfl_fare"
+  },
+  {
+   "id": "I107",
+   "split": "heldout",
+   "origin": "940GZZLUBTX",
+   "destination": "910GKGSTON",
+   "status": "compared",
+   "class": "mixed",
+   "peak": false,
+   "engine_pence": null,
+   "engine_basis": "Incomplete fare-zone metadata on one or more rail stops",
+   "engine_notes": [
+    "Unknown total fare: excluded from winning Cheapest comparisons."
+   ],
+   "reference_pence": [
+    700
+   ],
+   "reference_basis": "default",
+   "default_pence": 700,
+   "routes": [
+    [
+     "Default route",
+     700,
+     1040
+    ]
+   ],
+   "lines": [
+    "Northern",
+    "South Western Railway"
+   ],
+   "verdict": "engine_unknown"
+  },
+  {
+   "id": "I108",
+   "split": "heldout",
+   "origin": "940GZZLUUPY",
+   "destination": "940GZZLUSKW",
+   "status": "compared",
+   "class": "tfl-rail",
+   "peak": false,
+   "engine_pence": 360,
+   "engine_basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+   "engine_notes": [
+    "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z1-Z4 (Off-Peak): \u00a33.60"
+   ],
+   "reference_pence": [
+    360
+   ],
+   "reference_basis": "default",
+   "default_pence": 360,
+   "routes": [
+    [
+     "Default route",
+     360,
+     480
+    ],
+    [
+     "Avoiding Zone 1 via Whitechapel (or Canada Water or Shadwell) and Clapham High Street/Clapham North",
+     240,
+     320
+    ]
+   ],
+   "lines": [
+    "District",
+    "Northern"
+   ],
+   "verdict": "exact"
+  }
+ ]
+}

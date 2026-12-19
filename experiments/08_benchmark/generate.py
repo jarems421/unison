@@ -132,7 +132,7 @@ def main() -> None:
 
     def add(gid, pattern, travellers, time, locks=()):
         groups.append({"id": gid, "split": split_of(gid), "pattern": pattern, "time": format_clock_hhmm(time) + ":00",
-                       "travellers": travellers, "locks": [list(lk) for lk in locks]})
+                       "travellers": travellers, "locks": [dict(lk) for lk in locks]})
 
     def near(o, lo, hi, k, exclude=()):
         cands = [d for d in pool if lo <= dist(o, d) < hi and d["code"] not in exclude and d["code"] != o["code"]]

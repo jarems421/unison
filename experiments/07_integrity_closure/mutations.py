@@ -25,8 +25,8 @@ HERE = Path(__file__).resolve().parent
 # (id, rule, file under src/unison, original text, mutated text)
 MUTATIONS = [
     ("M01", "walk legs keep the edge's boarding minimum", "validation.py",
-     "s.start_sec + max(e.min_seconds, e.walk_seconds if s.kind == \"walk\" else 0)",
-     "s.start_sec + (e.walk_seconds if s.kind == \"walk\" else e.min_seconds)"),
+     "max(s.end_sec, s.start_sec + e.board_after_sec)",
+     "max(s.end_sec, s.start_sec + (e.walk_seconds if s.kind == \"walk\" else e.board_after_sec))"),
     ("M02", "unreported shared interval rejected", "validation.py",
      "reasons.append(f\"shared interval not reported:", "str(f\"shared interval not reported:"),
     ("M03", "invented shared interval rejected", "validation.py",
@@ -77,6 +77,22 @@ MUTATIONS = [
     ("M23", "one pessimistic fare map for ranking and fallback", "recommendations.py",
      "worst_known = pessimistic_fare if pessimistic_fare is not None else pessimistic_fares(list(frontier))",
      "worst_known = pessimistic_fares([p for p in frontier if is_useful_shared_plan(p)])"),
+    # Engineering 3
+    ("M24", "no boarding before the recorded change leg ends", "validation.py",
+     "max(s.end_sec, s.start_sec + e.board_after_sec)", "s.start_sec + e.board_after_sec"),
+    ("M25", "a walk longer than its minimum still has to be walked", "models.py",
+     "return max(self.min_seconds, self.walk_seconds)", "return self.min_seconds"),
+    ("M26", "conflict proofs include the ride in progress", "routing/collective.py",
+     "        positions.add(ct.trip_conn_pos[ct.trip_idx[st.trip_id]][st.next_call_idx - 1])\n",
+     "        pass\n"),
+    ("M27", "insufficient time together is proven by the shared-time bound", "routing/collective.py",
+     "    if possible < c.min_shared_sec:", "    if False:"),
+    ("M28", "school-term journeys follow the school calendar", "ingestion/txc.py",
+     '    so = prof.find("t:ServicedOrganisationDayType", ns)', "    so = None"),
+    ("M29", "rail platforms join their station's interchange complex", "ingestion/london.py",
+     "        if not st.hub_id and parent is not None and parent.hub_id:", "        if False:"),
+    ("M30", "a TfL upper bound never lengthens a Unison default", "ingestion/london.py",
+     "                           and cur.board_after_sec > bound):", "                           ):"),
 ]
 
 

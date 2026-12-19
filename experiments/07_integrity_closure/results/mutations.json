@@ -1,6 +1,6 @@
 {
-  "killed": 23,
-  "total": 23,
+  "killed": 30,
+  "total": 30,
   "mutations": [
     {
       "id": "M01",
@@ -105,7 +105,7 @@
       "rule": "the movement in progress is clipped at the request time",
       "file": "models.py",
       "killed": true,
-      "failing_tests": "test_future_riding_together_does_satisfy_a_companion_requirement, test_history_does_not_count_as_future_shared_time, test_movements_before_the_request_are_dropped_and_the_current_one_clipped"
+      "failing_tests": "test_future_riding_together_does_satisfy_a_companion_requirement, test_history_does_not_count_as_future_shared_time, test_movements_before_the_request_are_dropped_and_the_current_one_clipped, test_the_remaining_ride_is_enough_when_the_requirement_fits"
     },
     {
       "id": "M16",
@@ -162,6 +162,55 @@
       "file": "recommendations.py",
       "killed": true,
       "failing_tests": "test_one_unknown_fare_imputation_for_ranking_and_fallback"
+    },
+    {
+      "id": "M24",
+      "rule": "no boarding before the recorded change leg ends",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_a_leg_ending_after_the_departure_is_rejected"
+    },
+    {
+      "id": "M25",
+      "rule": "a walk longer than its minimum still has to be walked",
+      "file": "models.py",
+      "killed": true,
+      "failing_tests": "test_search_never_boards_before_a_walk_longer_than_its_minimum_ends"
+    },
+    {
+      "id": "M26",
+      "rule": "conflict proofs include the ride in progress",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_insufficient_time_together_is_proven_with_the_ride_in_progress_counted"
+    },
+    {
+      "id": "M27",
+      "rule": "insufficient time together is proven by the shared-time bound",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_insufficient_time_together_is_proven_with_the_ride_in_progress_counted"
+    },
+    {
+      "id": "M28",
+      "rule": "school-term journeys follow the school calendar",
+      "file": "ingestion/txc.py",
+      "killed": true,
+      "failing_tests": "test_an_unknown_calendar_is_counted_not_guessed, test_holiday_runs_holiday_journeys_and_drops_term_only_ones, test_term_day_runs_term_journeys_and_drops_holiday_only_ones"
+    },
+    {
+      "id": "M29",
+      "rule": "rail platforms join their station's interchange complex",
+      "file": "ingestion/london.py",
+      "killed": true,
+      "failing_tests": "test_rail_platforms_join_their_stations_interchange_complex"
+    },
+    {
+      "id": "M30",
+      "rule": "a TfL upper bound never lengthens a Unison default",
+      "file": "ingestion/london.py",
+      "killed": true,
+      "failing_tests": "test_tfl_planner_allowance_replaces_defaults_but_never_a_published_rule"
     }
   ]
 }

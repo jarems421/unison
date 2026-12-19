@@ -2,7 +2,7 @@
 
 18 December 2026 · Current engineering sequence after Engineering 1. [Independent review and reproductions](docs/engineering/02-independent-review.md) · [Founder requirements](docs/product-discovery/06-requirements-register.md) · [Decision register](docs/product-discovery/09-decision-and-traceability-register.md) · [Evaluation gates](docs/product-discovery/08-evaluation-and-roadmap-gates.md)
 
-**Next assignment — Engineering 3, establish credible inputs and comparisons** (below). Engineering 2 and its closure (2.1) are complete: see [the Engineering 2 report](docs/engineering/03-journey-integrity.md) and [the 2.1 closure report](docs/engineering/04-integrity-closure.md) for what was fixed, how it was validated and what remains. A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
+**Next assignment — Engineering 4, collective quality and scale** (below), with the Engineering 3 adjustments. Engineering 3 is complete: see [its report](docs/engineering/05-credible-inputs.md). Earlier stages: [Engineering 2](docs/engineering/03-journey-integrity.md) and [2.1](docs/engineering/04-integrity-closure.md). A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
 
 ## Authority and status
 
@@ -49,7 +49,23 @@ For each traveller use identical readiness, feasible endpoints, mobility constra
 
 Apply physical and explicit consent constraints before ranking. Compare aggregate elapsed time, last arrival, worst individual delay and distribution without counting the same delay twice. Keep Balanced default, Fastest, Cheapest and Maximum Time Together with distinct expandable choices. Explain repeated winners. Show separate feasible journeys when sharing offers little value. If separation would violate a lock, present it only as a proposed relaxation. The current 15-minute request default, 18-minute experiment and five-minute shared threshold are provisional.
 
-## Engineering 3 · Establish credible inputs and comparisons
+## Engineering 3 · Establish credible inputs and comparisons — completed
+
+**Status (19 December 2026).** Delivered on `engineering/credible-inputs`. Report: [docs/engineering/05-credible-inputs.md](docs/engineering/05-credible-inputs.md). Sources: [research 12](docs/research/12-engineering-3-sources.md). Evidence: [Experiments 08–12](experiments/08_benchmark/README.md).
+* **3D.** A frozen, stratified benchmark: 148 individual requests and 30 groups, with dev and held-out splits.
+* **3A.** TfL's Journey Planner is the independent comparator, with endpoint identity handled explicitly.
+  * **Two supply defects fixed.** 1,654 holiday-only evening buses had been running on a school day, and 287 rail platforms lacked their station complex.
+  * **Bus legs check out.** They match TfL's published timetables.
+  * **TfL's planner is a heuristic.** It skips departures its own timetable lists, so agreement with it measures consistency, not correctness.
+* **3C.** Zones for 128 more stations, and fare tables verified cell by cell against FareTo. Held-out exact fares rose from 11 to 21 of 50 and wrong ones fell from 9 to 6. Mixed fares stay unknown.
+* **3B.**
+  * **Street walks** follow measured OSM path lengths (1.2 × straight line + 30 m).
+  * **Station changes** use TfL planner evidence: 12 stated walks and 129 upper bounds, from a survey separate from the benchmark. Consistency with TfL on benchmark changes rose from 83% to 86%.
+  * **±60 s sensitivity** on the group benchmark changed the Balanced recommendation in about half the groups (8 of 15 at +60 s, 5 of 11 at −60 s), so measured interchange times decide recommendations.
+  * **What it doesn't show.** Agreement with TfL's planner cannot validate walking or interchange times; measured observations are still needed.
+* **Verification findings.** Both findings from the Engineering 2.1 verification are fixed: walks overlapping a departure, and onboard conflict proofs.
+
+The original assignment text follows for the record.
 
 After Engineering 2, run these tracks in parallel. Freeze evaluation splits before tuning. Feed and fare evidence gathering can start earlier.
 
@@ -73,6 +89,15 @@ After Engineering 2, run these tracks in parallel. Freeze evaluation splits befo
 | 3D · Benchmark design (OPEN-R07) | Register 30–50 public or synthetic scenarios across endpoint patterns, dense and sparse branches, party sizes through 12, districts, weekends, late departures, planned and spontaneous trips, negative controls and difficult locks. Reserve whole dates and corridors. | Version requests, independent comparators, route signatures, failure codes and evaluation scripts before looking at held-out rankings. Expand only as needed to cover gaps. |
 
 ## Engineering 4 · Collective quality and scale
+
+**Adjustments from Engineering 3** (see its report §9):
+* **Performance is on the critical path.** Group planning took a median of 46 s and up to about 20 minutes on the benchmark. Two strict-requirement groups with point catchments exceeded a 180 s cap; the bounded menu search ran over 40 minutes uncapped. Do 4.2's profiling and dominance work first, measured on the registered groups.
+* **Evaluate on the frozen benchmark.** Use its splits, and rerun the TfL comparator whenever feeds change: it found both supply defects.
+* **Endpoint identity.** A user choosing a station means its whole complex. Add station-complex endpoints alongside point catchments.
+* **Prerequisites for Engineering 5's claims, outside this stage:**
+  * measured interchange and walking times (TfL's data or a field study);
+  * a station-pair fare source for mixed and National Rail journeys, cached and applied after search;
+  * a full OSM walking network.
 
 Retain the common-origin split tree as the reference for its stated objectives. Start tiny-case work once replay exists. Depend on 3A–D for London claims.
 

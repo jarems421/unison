@@ -4,7 +4,7 @@
  "service_date": "2026-12-18",
  "seed": 20261218,
  "generator": "experiments/08_benchmark/generate.py",
- "notes": "Generated once before any comparison. Calibrate on 'dev' only.",
+ "notes": "Generated once before any comparison. Calibrate on 'dev' only. Locks of G25-G27 restored 19 Dec 2026 from the generator's own values (a serialisation bug had kept only their keys); no request changed.",
  "individual": [
   {
    "id": "I001",
@@ -4071,11 +4071,14 @@
     }
    ],
    "locks": [
-    [
-     "travellers",
-     "mode",
-     "min_shared_sec"
-    ]
+    {
+     "travellers": [
+      "A",
+      "B"
+     ],
+     "mode": "shared_segment",
+     "min_shared_sec": 600
+    }
    ]
   },
   {
@@ -4101,11 +4104,14 @@
     }
    ],
    "locks": [
-    [
-     "travellers",
-     "mode",
-     "min_shared_sec"
-    ]
+    {
+     "travellers": [
+      "A",
+      "B"
+     ],
+     "mode": "shared_segment",
+     "min_shared_sec": 600
+    }
    ]
   },
   {
@@ -4131,12 +4137,15 @@
     }
    ],
    "locks": [
-    [
-     "travellers",
-     "mode",
-     "min_shared_sec",
-     "escorted"
-    ]
+    {
+     "travellers": [
+      "A",
+      "B"
+     ],
+     "mode": "escort_to_destination",
+     "min_shared_sec": 600,
+     "escorted": "B"
+    }
    ]
   },
   {

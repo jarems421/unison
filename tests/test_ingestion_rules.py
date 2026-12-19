@@ -88,6 +88,52 @@ class TransferWiringTests(unittest.TestCase):
         self.assertGreater(edge.min_seconds, 180)
         self.assertFalse(any(e.to_stop_id == "490FAR" for e in g.transfers_from["9100XP1"]))
 
+    def test_rail_platforms_join_their_stations_interchange_complex(self) -> None:
+        """Engineering 3 (West Brompton): rail platforms carry no hub code, only their parent
+        station does. They must still get the complex's interchange, not a street walk with
+        two station-access penalties, and the sensitivity delta must shift it."""
+        g = self._graph()
+        g.add_stop(Stop("910GX", "X", 51.5000, -0.1000, "hub", hub_id="HUBX"))
+        g.add_stop(Stop("9400ZZLUX1", "X Underground", 51.5003, -0.1003, "underground",
+                        parent_station="940GZZLUX", hub_id="HUBX"))
+        wire_london_transfers(g, TransferPolicy())
+        edge = next(e for e in g.transfers_from["9400ZZLUX1"] if e.to_stop_id == "9100XP1")
+        self.assertEqual((edge.provenance, edge.min_seconds), ("hub_interchange_policy", 300))
+        g2 = self._graph()
+        g2.add_stop(Stop("910GX", "X", 51.5000, -0.1000, "hub", hub_id="HUBX"))
+        g2.add_stop(Stop("9400ZZLUX1", "X Underground", 51.5003, -0.1003, "underground",
+                         parent_station="940GZZLUX", hub_id="HUBX"))
+        wire_london_transfers(g2, TransferPolicy(interchange_delta_sec=60))
+        shifted = next(e for e in g2.transfers_from["9400ZZLUX1"] if e.to_stop_id == "9100XP1")
+        self.assertEqual(shifted.min_seconds, 360)
+
+    def test_tfl_planner_allowance_replaces_defaults_but_never_a_published_rule(self) -> None:
+        """Engineering 3 survey: a walk TfL showed outranks Unison's default between the platforms
+        serving the observed lines only, never a published rule; an upper bound only shortens."""
+        g = self._graph()
+        g.add_stop(Stop("9100XP3", "X P3", 51.5002, -0.1002, "rail", parent_station="910GX"))
+        for name, stop in (("A", "9100XP1"), ("B", "9100XP2"), ("C", "9100XP3")):
+            g.add_trip(Trip(name, "2026-12-18", name, name, "national-rail", "t",
+                            (StopCall(1, stop, 0, 0), StopCall(2, "490FAR", 600, 600))))
+        g.add_transfer(TransferEdge("9100XP1", "9100XP3", 240, 240, "feed_transfer_rule", "published"))
+        g.planner_interchanges = {("walk", "910GX", "910GX", "a", "b"): 420,   # TfL showed a 7-minute walk
+                                  ("bound", "910GX", "910GX", "a", "c"): 119,  # made within a 1-minute gap
+                                  ("bound", "910GX", "910GX", "b", "c"): 900}  # longer than the default
+        wire_london_transfers(g, TransferPolicy())
+        to = {e.to_stop_id: e for e in g.transfers_from["9100XP1"]}
+        self.assertEqual((to["9100XP2"].provenance, to["9100XP2"].min_seconds), ("tfl_planner_model", 420))
+        self.assertEqual((to["9100XP3"].provenance, to["9100XP3"].min_seconds), ("feed_transfer_rule", 240))
+        back = {e.to_stop_id: e for e in g.transfers_from["9100XP2"]}
+        self.assertEqual(back["9100XP1"].provenance, "hub_interchange_policy")  # B -> A not observed
+        # A bound never lengthens a shorter Unison default
+        self.assertEqual((back["9100XP3"].provenance, back["9100XP3"].min_seconds), ("hub_interchange_policy", 180))
+
+    def test_osm_walking_rule_adds_a_fixed_term(self) -> None:
+        """Engineering 3: path = 1.2 x straight line + 30 m (OSM fit), at the policy's speed."""
+        from unison.ingestion.london import CALIBRATED_POLICY
+        self.assertEqual(CALIBRATED_POLICY.walk_seconds(200, 0), 216)  # (240 + 30) / 1.25
+        self.assertEqual(TransferPolicy().walk_seconds(200, 0), 208)   # Engineering 1: 200 x 1.3 / 1.25
+
     def test_station_centred_access_has_zero_walk_for_own_platforms(self) -> None:
         g = self._graph()
         access = {a.stop_id: a.walk_seconds for a in access_stops_near(g, 51.5000, -0.1000, TransferPolicy())}

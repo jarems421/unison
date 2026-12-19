@@ -1,0 +1,2464 @@
+{
+ "experiment": "10b_tariff_cells",
+ "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:7ee545c3-full-w1020-1440-v10-acc180-stn180-pol:9cf5fe6c",
+ "seed": 20261218,
+ "verified": {
+  "national-rail 1-1": [
+   300,
+   310
+  ],
+  "national-rail 1-3": [
+   370,
+   460
+  ],
+  "national-rail 1-4": [
+   400,
+   530
+  ],
+  "national-rail 2-3": [
+   300,
+   360
+  ],
+  "national-rail 2-4": [
+   320,
+   400
+  ],
+  "national-rail 2-5": [
+   370,
+   480
+  ],
+  "national-rail 2-6": [
+   390,
+   550
+  ],
+  "national-rail 2-8": [
+   420,
+   650
+  ],
+  "national-rail 2-9": [
+   530,
+   730
+  ],
+  "national-rail 3-3": [
+   270,
+   300
+  ],
+  "national-rail 3-4": [
+   300,
+   360
+  ],
+  "national-rail 3-5": [
+   320,
+   400
+  ],
+  "national-rail 3-6": [
+   370,
+   480
+  ],
+  "national-rail 3-8": [
+   370,
+   580
+  ],
+  "national-rail 4-4": [
+   270,
+   300
+  ],
+  "national-rail 4-5": [
+   300,
+   360
+  ],
+  "national-rail 4-6": [
+   320,
+   400
+  ],
+  "national-rail 4-8": [
+   370,
+   480
+  ],
+  "national-rail 5-5": [
+   270,
+   300
+  ],
+  "national-rail 5-6": [
+   300,
+   360
+  ],
+  "national-rail 5-7": [
+   240,
+   310
+  ],
+  "national-rail 5-8": [
+   370,
+   480
+  ],
+  "national-rail 5-9": [
+   300,
+   360
+  ],
+  "national-rail 6-6": [
+   270,
+   300
+  ],
+  "national-rail 6-8": [
+   320,
+   400
+  ],
+  "national-rail 6-9": [
+   200,
+   220
+  ],
+  "national-rail 7-7": [
+   200,
+   210
+  ],
+  "tfl-rail 1-1": [
+   300,
+   310
+  ],
+  "tfl-rail 1-2": [
+   310,
+   360
+  ],
+  "tfl-rail 1-5": [
+   380,
+   530
+  ],
+  "tfl-rail 2-2": [
+   220,
+   230
+  ],
+  "tfl-rail 2-3": [
+   230,
+   250
+  ],
+  "tfl-rail 2-4": [
+   240,
+   320
+  ],
+  "tfl-rail 2-8": [
+   420,
+   710
+  ],
+  "tfl-rail 2-9": [
+   380,
+   590
+  ],
+  "tfl-rail 3-3": [
+   220,
+   230
+  ],
+  "tfl-rail 3-4": [
+   230,
+   250
+  ],
+  "tfl-rail 3-5": [
+   240,
+   320
+  ],
+  "tfl-rail 3-6": [
+   250,
+   340
+  ],
+  "tfl-rail 3-9": [
+   470,
+   780
+  ],
+  "tfl-rail 4-4": [
+   220,
+   230
+  ],
+  "tfl-rail 4-5": [
+   230,
+   250
+  ],
+  "tfl-rail 4-7": [
+   240,
+   340
+  ],
+  "tfl-rail 5-5": [
+   220,
+   230
+  ],
+  "tfl-rail 5-7": [
+   240,
+   310
+  ],
+  "tfl-rail 7-7": [
+   200,
+   210
+  ],
+  "tfl-rail 7-9": [
+   220,
+   240
+  ]
+ },
+ "varies": {
+  "national-rail 1-2": [
+   [
+    300,
+    null
+   ],
+   [
+    320,
+    null
+   ]
+  ],
+  "national-rail 1-5": [
+   [
+    440,
+    660
+   ],
+   [
+    null,
+    null
+   ]
+  ],
+  "national-rail 1-6": [
+   [
+    520,
+    850
+   ],
+   [
+    520,
+    null
+   ]
+  ],
+  "national-rail 1-7": [
+   [
+    520,
+    710
+   ],
+   [
+    520,
+    null
+   ]
+  ],
+  "national-rail 1-9": [
+   [
+    640,
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ],
+  "national-rail 2-2": [
+   [
+    220,
+    230
+   ],
+   [
+    270,
+    300
+   ]
+  ],
+  "national-rail 3-9": [
+   [
+    370,
+    590
+   ],
+   [
+    420,
+    480
+   ]
+  ],
+  "national-rail 4-9": [
+   [
+    360,
+    410
+   ],
+   [
+    360,
+    490
+   ]
+  ],
+  "tfl-rail 1-4": [
+   [
+    360,
+    480
+   ],
+   [
+    360,
+    null
+   ]
+  ],
+  "tfl-rail 1-7": [
+   [
+    520,
+    710
+   ],
+   [
+    520,
+    null
+   ]
+  ],
+  "tfl-rail 2-5": [
+   [
+    250,
+    340
+   ],
+   [
+    290,
+    340
+   ]
+  ],
+  "tfl-rail 2-6": [
+   [
+    260,
+    380
+   ],
+   [
+    320,
+    380
+   ]
+  ],
+  "tfl-rail 2-7": [
+   [
+    370,
+    520
+   ],
+   [
+    370,
+    null
+   ]
+  ],
+  "tfl-rail 3-7": [
+   [
+    250,
+    null
+   ],
+   [
+    330,
+    420
+   ]
+  ],
+  "tfl-rail 3-8": [
+   [
+    330,
+    540
+   ],
+   [
+    null,
+    null
+   ]
+  ],
+  "tfl-rail 4-6": [
+   [
+    240,
+    320
+   ],
+   [
+    890,
+    970
+   ]
+  ],
+  "tfl-rail 4-9": [
+   [
+    240,
+    430
+   ],
+   [
+    340,
+    510
+   ]
+  ],
+  "tfl-rail 5-6": [
+   [
+    230,
+    250
+   ],
+   [
+    880,
+    900
+   ]
+  ],
+  "tfl-rail 5-8": [
+   [
+    240,
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ],
+  "tfl-rail 5-9": [
+   [
+    240,
+    370
+   ],
+   [
+    340,
+    420
+   ]
+  ],
+  "tfl-rail 6-6": [
+   [
+    0,
+    0
+   ],
+   [
+    220,
+    230
+   ]
+  ],
+  "tfl-rail 6-8": [
+   [
+    230,
+    310
+   ],
+   [
+    null,
+    null
+   ]
+  ],
+  "tfl-rail 6-9": [
+   [
+    240,
+    320
+   ],
+   [
+    310,
+    340
+   ]
+  ]
+ },
+ "rows": [
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    1
+   ],
+   "origin": "910GFRNDNLT",
+   "destination": "910GCTMSLNK",
+   "off_peak": 300,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    1
+   ],
+   "origin": "910GBLFR",
+   "destination": "910GCTMSLNK",
+   "off_peak": 300,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    2
+   ],
+   "origin": "910GLBGHJN",
+   "destination": "910GCTMSLNK",
+   "off_peak": 320,
+   "peak": null,
+   "alternatives": [
+    [
+     "Changing between National Rail and London Underground at Blackfriars",
+     510,
+     null
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    2
+   ],
+   "origin": "910GLIMHSE",
+   "destination": "910GFENCHRS",
+   "off_peak": 300,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    3
+   ],
+   "origin": "910GBLFR",
+   "destination": "910GMAZEH",
+   "off_peak": 370,
+   "peak": 460,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    3
+   ],
+   "origin": "910GLNDNBDE",
+   "destination": "910GFORESTH",
+   "off_peak": 370,
+   "peak": 460,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    4
+   ],
+   "origin": "910GSTPX",
+   "destination": "910GBCKNHMH",
+   "off_peak": 400,
+   "peak": 530,
+   "alternatives": [
+    [
+     "Changing between London Underground and National Rail at Blackfriars (or Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East)",
+     590,
+     730
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    4
+   ],
+   "origin": "910GSTPX",
+   "destination": "910GSHRTLND",
+   "off_peak": 400,
+   "peak": 530,
+   "alternatives": [
+    [
+     "Changing between London Underground and National Rail at Blackfriars or Victoria (or Cannon Street, Charing Cross, London Bridge, Waterloo or Waterloo East)",
+     590,
+     730
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    5
+   ],
+   "origin": "910GVICTRIA",
+   "destination": "910GCHEAM",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    5
+   ],
+   "origin": "910GCHRX",
+   "destination": "910GBXLYHTH",
+   "off_peak": 440,
+   "peak": 660,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    6
+   ],
+   "origin": "910GFELTHAM",
+   "destination": "910GWATRLMN",
+   "off_peak": 520,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    6
+   ],
+   "origin": "910GLNDNBDE",
+   "destination": "910GPURLEY",
+   "off_peak": 520,
+   "peak": 850,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    7
+   ],
+   "origin": "910GRCKMNSW",
+   "destination": "910GMARYLBN",
+   "off_peak": 520,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    7
+   ],
+   "origin": "910GMARYLBN",
+   "destination": "910GCHRW",
+   "off_peak": 520,
+   "peak": 710,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    8
+   ],
+   "origin": "910GSWLY",
+   "destination": "910GSTPX",
+   "off_peak": 570,
+   "peak": null,
+   "alternatives": [
+    [
+     "Changing between National Rail and London Underground at Blackfriars, London Bridge or Victoria (or Cannon Street, Charing Cross, Waterloo or Waterloo East)",
+     700,
+     null
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    8
+   ],
+   "origin": "910GDARTFD",
+   "destination": "910GBLFR",
+   "off_peak": 570,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    9
+   ],
+   "origin": "910GVICTRIA",
+   "destination": "910GEPSM",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    1,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GMRGT",
+   "off_peak": 640,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    2
+   ],
+   "origin": "910GDRYP",
+   "destination": "910GFNPK",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    2
+   ],
+   "origin": "910GNUNHEAD",
+   "destination": "910GDENMRKH",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    3
+   ],
+   "origin": "910GMRTLKE",
+   "destination": "910GWDWTOWN",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    3
+   ],
+   "origin": "910GEDULWCH",
+   "destination": "910GTULSEH",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    4
+   ],
+   "origin": "910GOKLGHPK",
+   "destination": "910GHGHI",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    4
+   ],
+   "origin": "910GSELHRST",
+   "destination": "910GPCKHMRY",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": [
+    [
+     "Via Zone 1 using National Rail services only",
+     400,
+     530
+    ],
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     590,
+     730
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    5
+   ],
+   "origin": "910GECROYDN",
+   "destination": "910GCSEAH",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": [
+    [
+     "Using National Rail/London Overground services only via Waterloo East, Waterloo and Clapham Junction",
+     440,
+     660
+    ],
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     630,
+     880
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    5
+   ],
+   "origin": "910GNBARNET",
+   "destination": "910GDRYP",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    6
+   ],
+   "origin": "910GQTRDBAT",
+   "destination": "910GTEDNGTN",
+   "off_peak": 390,
+   "peak": 550,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    6
+   ],
+   "origin": "910GSLADEGN",
+   "destination": "910GSTJOHNS",
+   "off_peak": 390,
+   "peak": 550,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    8
+   ],
+   "origin": "910GPCKHMRY",
+   "destination": "910GSWLY",
+   "off_peak": 420,
+   "peak": 650,
+   "alternatives": [
+    [
+     "Via Zone 1 using National Rail services only",
+     570,
+     960
+    ],
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     700,
+     1040
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    8
+   ],
+   "origin": "910GNUNHEAD",
+   "destination": "910GDARTFD",
+   "off_peak": 420,
+   "peak": 650,
+   "alternatives": [
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     700,
+     1040
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GFNPK",
+   "off_peak": 530,
+   "peak": 730,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    2,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GESSEXRD",
+   "off_peak": 530,
+   "peak": 730,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    3
+   ],
+   "origin": "910GWNORWOD",
+   "destination": "910GBALHAM",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    3
+   ],
+   "origin": "910GESTFLDS",
+   "destination": "910GBALHAM",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    4
+   ],
+   "origin": "910GBCKNHMJ",
+   "destination": "910GWDULWCH",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    4
+   ],
+   "origin": "910GSHRTLND",
+   "destination": "910GBELNGHM",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    5
+   ],
+   "origin": "910GSIDCUP",
+   "destination": "910GLEEE",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    5
+   ],
+   "origin": "910GNSHEEN",
+   "destination": "910GWHTTON",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    6
+   ],
+   "origin": "910GLEEE",
+   "destination": "910GCRFD",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    6
+   ],
+   "origin": "910GKGSTON",
+   "destination": "910GERLFLD",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    8
+   ],
+   "origin": "910GSWLY",
+   "destination": "910GBELNGHM",
+   "off_peak": 370,
+   "peak": 580,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    8
+   ],
+   "origin": "910GDARTFD",
+   "destination": "910GHTHRGRN",
+   "off_peak": 370,
+   "peak": 580,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    9
+   ],
+   "origin": "910GERLFLD",
+   "destination": "910GEPSM",
+   "off_peak": 370,
+   "peak": 590,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    3,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GHRGY",
+   "off_peak": 420,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    4
+   ],
+   "origin": "910GWELLING",
+   "destination": "910GELTHAM",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    4
+   ],
+   "origin": "910GMORDENS",
+   "destination": "910GSMERTON",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    5
+   ],
+   "origin": "910GBICKLEY",
+   "destination": "910GBCKNHMJ",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    5
+   ],
+   "origin": "910GLSYDNHM",
+   "destination": "910GWWICKHM",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    6
+   ],
+   "origin": "910GERITH",
+   "destination": "910GELTHAM",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    6
+   ],
+   "origin": "910GRICHMND",
+   "destination": "910GHAMWICK",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    8
+   ],
+   "origin": "910GDARTFD",
+   "destination": "910GMOTNGHM",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    8
+   ],
+   "origin": "910GNWELTHM",
+   "destination": "910GDARTFD",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GPALMRSG",
+   "off_peak": 360,
+   "peak": 410,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    4,
+    9
+   ],
+   "origin": "910GNORWDJ",
+   "destination": "910GEPSM",
+   "off_peak": 360,
+   "peak": 490,
+   "alternatives": [
+    [
+     "Via Zone 1 using National Rail services only",
+     640,
+     920
+    ],
+    [
+     "Travelling on National Rail and London Underground in Zone 1 changing at Blackfriars, Cannon Street, Charing Cross, London Bridge, Victoria, Waterloo or Waterloo East",
+     830,
+     1120
+    ]
+   ]
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    5
+   ],
+   "origin": "910GCRSHLTB",
+   "destination": "910GCHEAM",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    5
+   ],
+   "origin": "910GTWCKNHM",
+   "destination": "910GWHTTON",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    6
+   ],
+   "origin": "910GSUTTON",
+   "destination": "910GBANSTED",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    6
+   ],
+   "origin": "910GBANSTED",
+   "destination": "910GBELM",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    7
+   ],
+   "origin": "910GHAROOTH",
+   "destination": "910GRCKMNSW",
+   "off_peak": 240,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    7
+   ],
+   "origin": "910GRCKMNSW",
+   "destination": "910GHAROOTH",
+   "off_peak": 240,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    8
+   ],
+   "origin": "910GDARTFD",
+   "destination": "910GSIDCUP",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    8
+   ],
+   "origin": "910GSWLY",
+   "destination": "910GBROMLYS",
+   "off_peak": 370,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GENFC",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    5,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GGRPK",
+   "off_peak": 300,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    6,
+    6
+   ],
+   "origin": "910GKNLY",
+   "destination": "910GPURLEY",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    6,
+    6
+   ],
+   "origin": "910GTEDNGTN",
+   "destination": "910GKGSTON",
+   "off_peak": 270,
+   "peak": 300,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    6,
+    8
+   ],
+   "origin": "910GBRNHRST",
+   "destination": "910GDARTFD",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    6,
+    8
+   ],
+   "origin": "910GDARTFD",
+   "destination": "910GBRNHRST",
+   "off_peak": 320,
+   "peak": 400,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    6,
+    9
+   ],
+   "origin": "910GCRHL",
+   "destination": "910GCUFFLEY",
+   "off_peak": 200,
+   "peak": 220,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    6,
+    9
+   ],
+   "origin": "910GCUFFLEY",
+   "destination": "910GCRHL",
+   "off_peak": 200,
+   "peak": 220,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    7,
+    7
+   ],
+   "origin": "910GRCKMNSW",
+   "destination": "910GCHRW",
+   "off_peak": 200,
+   "peak": 210,
+   "alternatives": []
+  },
+  {
+   "class": "national-rail",
+   "zones": [
+    7,
+    7
+   ],
+   "origin": "910GCHRW",
+   "destination": "910GRCKMNSW",
+   "off_peak": 200,
+   "peak": 210,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    1
+   ],
+   "origin": "940GZZLUSKS",
+   "destination": "940GZZLUERC",
+   "off_peak": 300,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    1
+   ],
+   "origin": "940GZZLULVT",
+   "destination": "940GZZLUHSK",
+   "off_peak": 300,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    2
+   ],
+   "origin": "940GZZLURGP",
+   "destination": "940GZZLUKPK",
+   "off_peak": 310,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    2
+   ],
+   "origin": "940GZZLUEMB",
+   "destination": "940GZZLUQPS",
+   "off_peak": 310,
+   "peak": 360,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    3
+   ],
+   "origin": "940GZZLUUPK",
+   "destination": "940GZZLUCST",
+   "off_peak": 330,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    3
+   ],
+   "origin": "940GZZLUPKR",
+   "destination": "940GZZLULSQ",
+   "off_peak": 330,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    4
+   ],
+   "origin": "940GZZLUKSX",
+   "destination": "940GZZLUTAW",
+   "off_peak": 360,
+   "peak": 480,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    4
+   ],
+   "origin": "940GZZLUWFN",
+   "destination": "940GZZLULNB",
+   "off_peak": 360,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    5
+   ],
+   "origin": "910GBONDST",
+   "destination": "910GHAYESAH",
+   "off_peak": 380,
+   "peak": 530,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    5
+   ],
+   "origin": "940GZZLUSPU",
+   "destination": "940GZZLUBKH",
+   "off_peak": 380,
+   "peak": 530,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    6
+   ],
+   "origin": "940GZZLULGN",
+   "destination": "940GZZLUOXC",
+   "off_peak": 400,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    6
+   ],
+   "origin": "940GZZLURSM",
+   "destination": "940GZZLUBST",
+   "off_peak": 400,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    7
+   ],
+   "origin": "940GZZLUALD",
+   "destination": "940GZZLUWAF",
+   "off_peak": 520,
+   "peak": 710,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    7
+   ],
+   "origin": "940GZZLUWAF",
+   "destination": "940GZZLUALD",
+   "off_peak": 520,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    8
+   ],
+   "origin": "940GZZLUCAL",
+   "destination": "940GZZLUBST",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    8
+   ],
+   "origin": "940GZZLUGPS",
+   "destination": "940GZZLUCAL",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    9
+   ],
+   "origin": "910GBRTWOOD",
+   "destination": "910GLIVST",
+   "off_peak": 770,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    1,
+    9
+   ],
+   "origin": "910GBRTWOOD",
+   "destination": "910GBONDST",
+   "off_peak": 770,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    2
+   ],
+   "origin": "910GSURREYQ",
+   "destination": "910GCNDAW",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    2
+   ],
+   "origin": "910GCLPHMJC",
+   "destination": "910GSURREYQ",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": [
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Vauxhall (or Battersea Park/Battersea Power Station or Queenstown Road/Battersea Power Station)",
+     510,
+     590
+    ],
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Victoria or Waterloo (or Blackfriars, Cannon Street, Charing Cross, London Bridge or Waterloo East)",
+     510,
+     590
+    ]
+   ]
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    3
+   ],
+   "origin": "910GBTHNLGR",
+   "destination": "910GSTMFDHL",
+   "off_peak": 230,
+   "peak": 250,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    3
+   ],
+   "origin": "940GZZLUTBY",
+   "destination": "940GZZLUSKW",
+   "off_peak": 230,
+   "peak": 250,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    4
+   ],
+   "origin": "910GANERLEY",
+   "destination": "910GRTHERHI",
+   "off_peak": 240,
+   "peak": 320,
+   "alternatives": [
+    [
+     "Via Zone 1 changing between National Rail and London Underground at London Bridge or Victoria (or Blackfriars, Cannon Street, Charing Cross, Waterloo or Waterloo East)",
+     590,
+     730
+    ]
+   ]
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    4
+   ],
+   "origin": "940GZZLUSUT",
+   "destination": "940GZZLUBSC",
+   "off_peak": 240,
+   "peak": 320,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    5
+   ],
+   "origin": "910GCAMHTH",
+   "destination": "910GBHILLPK",
+   "off_peak": 290,
+   "peak": 340,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    5
+   ],
+   "origin": "940GZZLUCFM",
+   "destination": "940GZZLUEGW",
+   "off_peak": 250,
+   "peak": 340,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    6
+   ],
+   "origin": "940GZZLUWRP",
+   "destination": "940GZZLUHPK",
+   "off_peak": 260,
+   "peak": 380,
+   "alternatives": [
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Marylebone (or Baker Street or Edgware Road H&C)",
+     400,
+     590
+    ]
+   ]
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    6
+   ],
+   "origin": "910GTURKYST",
+   "destination": "910GSTKNWNG",
+   "off_peak": 320,
+   "peak": 380,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    7
+   ],
+   "origin": "910GCRPNDPK",
+   "destination": "910GKENSLG",
+   "off_peak": 370,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    7
+   ],
+   "origin": "940GZZLUCYD",
+   "destination": "940GZZLUFYR",
+   "off_peak": 370,
+   "peak": 520,
+   "alternatives": [
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Marylebone (or Baker Street)",
+     520,
+     710
+    ]
+   ]
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    8
+   ],
+   "origin": "910GCHESHNT",
+   "destination": "910GHAKNYNM",
+   "off_peak": 420,
+   "peak": 710,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    8
+   ],
+   "origin": "910GRCTRYRD",
+   "destination": "910GCHESHNT",
+   "off_peak": 420,
+   "peak": 710,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    9
+   ],
+   "origin": "940GZZLUFYR",
+   "destination": "940GZZLUCSM",
+   "off_peak": 380,
+   "peak": 590,
+   "alternatives": [
+    [
+     "Via Zone 1 changing between London Underground and National Rail at Marylebone (or Baker Street)",
+     530,
+     880
+    ]
+   ]
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    2,
+    9
+   ],
+   "origin": "940GZZLUCSM",
+   "destination": "940GZZLUFYR",
+   "off_peak": 380,
+   "peak": 590,
+   "alternatives": [
+    [
+     "Via Zone 1 changing between National Rail and London Underground at Marylebone (or Baker Street)",
+     530,
+     880
+    ]
+   ]
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    3
+   ],
+   "origin": "910GWNSTDPK",
+   "destination": "910GLEYTNMR",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    3
+   ],
+   "origin": "940GZZDLCYP",
+   "destination": "940GZZDLBPK",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    4
+   ],
+   "origin": "910GBARKING",
+   "destination": "910GHRGYGL",
+   "off_peak": 230,
+   "peak": 250,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    4
+   ],
+   "origin": "910GGODMAYS",
+   "destination": "910GMRYLAND",
+   "off_peak": 230,
+   "peak": 250,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    5
+   ],
+   "origin": "940GZZLUACT",
+   "destination": "940GZZLUHWT",
+   "off_peak": 240,
+   "peak": 320,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    5
+   ],
+   "origin": "940GZZLUPKR",
+   "destination": "940GZZLUSHH",
+   "off_peak": 240,
+   "peak": 320,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    6
+   ],
+   "origin": "940GZZLUUPM",
+   "destination": "940GZZLUUPK",
+   "off_peak": 250,
+   "peak": 340,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    6
+   ],
+   "origin": "940GZZLUACT",
+   "destination": "940GZZLURSP",
+   "off_peak": 250,
+   "peak": 340,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    7
+   ],
+   "origin": "910GCRPNDPK",
+   "destination": "910GHARLSDN",
+   "off_peak": 250,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    7
+   ],
+   "origin": "910GBRUCGRV",
+   "destination": "910GTHBLDSG",
+   "off_peak": 330,
+   "peak": 420,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    8
+   ],
+   "origin": "910GCHESHNT",
+   "destination": "910GSEVNSIS",
+   "off_peak": 330,
+   "peak": 540,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    8
+   ],
+   "origin": "910GSTNBGPK",
+   "destination": "910GBUSHEY",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    9
+   ],
+   "origin": "910GBRTWOOD",
+   "destination": "910GFRSTGT",
+   "off_peak": 470,
+   "peak": 780,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    3,
+    9
+   ],
+   "origin": "910GBRTWOOD",
+   "destination": "910GMRYLAND",
+   "off_peak": 470,
+   "peak": 780,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    4
+   ],
+   "origin": "940GZZLUWOF",
+   "destination": "940GZZLUHLT",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    4
+   ],
+   "origin": "940GZZLUHWC",
+   "destination": "940GZZLUOSY",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    5
+   ],
+   "origin": "940GZZLUPNR",
+   "destination": "940GZZLUNKP",
+   "off_peak": 230,
+   "peak": 250,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    5
+   ],
+   "origin": "940GZZLUSUT",
+   "destination": "940GZZLURYL",
+   "off_peak": 230,
+   "peak": 250,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    6
+   ],
+   "origin": "940GZZLUHGD",
+   "destination": "940GZZLUALP",
+   "off_peak": 240,
+   "peak": 320,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    6
+   ],
+   "origin": "910GHTRWTM4",
+   "destination": "910GSTHALL",
+   "off_peak": 890,
+   "peak": 970,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    7
+   ],
+   "origin": "940GZZLURKW",
+   "destination": "940GZZLUPRD",
+   "off_peak": 240,
+   "peak": 340,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    7
+   ],
+   "origin": "940GZZLURKW",
+   "destination": "940GZZLUNKP",
+   "off_peak": 240,
+   "peak": 340,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    8
+   ],
+   "origin": "910GKTON",
+   "destination": "910GBUSHEY",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    8
+   ],
+   "origin": "910GNWEMBLY",
+   "destination": "910GBUSHEY",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    9
+   ],
+   "origin": "940GZZLUNKP",
+   "destination": "940GZZLUCSM",
+   "off_peak": 240,
+   "peak": 430,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    4,
+    9
+   ],
+   "origin": "910GBRTWOOD",
+   "destination": "910GILFORD",
+   "off_peak": 340,
+   "peak": 510,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    5
+   ],
+   "origin": "940GZZLUEAE",
+   "destination": "940GZZLURYL",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    5
+   ],
+   "origin": "940GZZLUCKS",
+   "destination": "940GZZLUOAK",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    6
+   ],
+   "origin": "910GHTRWTM5",
+   "destination": "910GHAYESAH",
+   "off_peak": 880,
+   "peak": 900,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    6
+   ],
+   "origin": "940GZZLUEPK",
+   "destination": "940GZZLUBEC",
+   "off_peak": 230,
+   "peak": 250,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    7
+   ],
+   "origin": "940GZZLUCYD",
+   "destination": "940GZZLUHOH",
+   "off_peak": 240,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    7
+   ],
+   "origin": "940GZZLUHOH",
+   "destination": "940GZZLURKW",
+   "off_peak": 240,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    8
+   ],
+   "origin": "940GZZLUNHA",
+   "destination": "940GZZLUCAL",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    8
+   ],
+   "origin": "910GHROW",
+   "destination": "910GWATFDHS",
+   "off_peak": 240,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    9
+   ],
+   "origin": "940GZZLUCSM",
+   "destination": "940GZZLUHOH",
+   "off_peak": 240,
+   "peak": 370,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    5,
+    9
+   ],
+   "origin": "910GBRTWOOD",
+   "destination": "910GCHDWLHT",
+   "off_peak": 340,
+   "peak": 420,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    6
+   ],
+   "origin": "940GZZLUEPG",
+   "destination": "940GZZLUDBN",
+   "off_peak": 220,
+   "peak": 230,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    6
+   ],
+   "origin": "910GHTRWTM5",
+   "destination": "910GHTRWAPT",
+   "off_peak": 0,
+   "peak": 0,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    7
+   ],
+   "origin": "910GHTCHEND",
+   "destination": "910GCRPNDPK",
+   "off_peak": 210,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    7
+   ],
+   "origin": "910GCRPNDPK",
+   "destination": "910GHTCHEND",
+   "off_peak": 210,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    8
+   ],
+   "origin": "910GCHESHNT",
+   "destination": "910GTURKYST",
+   "off_peak": 230,
+   "peak": 310,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    8
+   ],
+   "origin": "940GZZLUCAL",
+   "destination": "940GZZLUNWH",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    9
+   ],
+   "origin": "910GBRTWOOD",
+   "destination": "910GHRLDWOD",
+   "off_peak": 310,
+   "peak": 340,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    6,
+    9
+   ],
+   "origin": "940GZZLUCSM",
+   "destination": "940GZZLUNWH",
+   "off_peak": 240,
+   "peak": 320,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    7,
+    7
+   ],
+   "origin": "940GZZLUWAF",
+   "destination": "940GZZLUCXY",
+   "off_peak": 200,
+   "peak": 210,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    7,
+    7
+   ],
+   "origin": "940GZZLUCXY",
+   "destination": "940GZZLUWAF",
+   "off_peak": 200,
+   "peak": 210,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    7,
+    8
+   ],
+   "origin": "940GZZLUCYD",
+   "destination": "940GZZLUCAL",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    7,
+    8
+   ],
+   "origin": "940GZZLUCAL",
+   "destination": "940GZZLURKW",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    7,
+    9
+   ],
+   "origin": "940GZZLUCYD",
+   "destination": "940GZZLUCSM",
+   "off_peak": 220,
+   "peak": 240,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    7,
+    9
+   ],
+   "origin": "940GZZLURKW",
+   "destination": "940GZZLUCSM",
+   "off_peak": 220,
+   "peak": 240,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    8,
+    8
+   ],
+   "origin": "910GBUSHEY",
+   "destination": "910GWATFDHS",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    8,
+    8
+   ],
+   "origin": "910GWATFDHS",
+   "destination": "910GBUSHEY",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    8,
+    9
+   ],
+   "origin": "940GZZLUCAL",
+   "destination": "940GZZLUCSM",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  },
+  {
+   "class": "tfl-rail",
+   "zones": [
+    8,
+    9
+   ],
+   "origin": "940GZZLUCSM",
+   "destination": "940GZZLUCAL",
+   "off_peak": null,
+   "peak": null,
+   "alternatives": []
+  }
+ ]
+}

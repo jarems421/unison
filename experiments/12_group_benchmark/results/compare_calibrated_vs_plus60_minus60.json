@@ -1,0 +1,191 @@
+{
+ "reference": "calibrated",
+ "runs": {
+  "plus60": {
+   "status_changes": [],
+   "balanced_plan_changed": "8 of 15",
+   "plan_changes_by_category": {
+    "Balanced": [
+     "G02",
+     "G06",
+     "G08",
+     "G09",
+     "G14",
+     "G19",
+     "G21",
+     "G22"
+    ],
+    "Fastest": [
+     "G02",
+     "G06",
+     "G08",
+     "G09",
+     "G19",
+     "G21",
+     "G22"
+    ],
+    "Maximum Time Together": [
+     "G02",
+     "G04",
+     "G06",
+     "G08",
+     "G09",
+     "G14",
+     "G19",
+     "G21",
+     "G30"
+    ],
+    "Cheapest": [
+     "G07",
+     "G08",
+     "G19",
+     "G21"
+    ]
+   },
+   "person_outcome_changes_by_category": {
+    "Balanced": 12,
+    "Cheapest": 14,
+    "Fastest": 11,
+    "Maximum Time Together": 20
+   },
+   "examples": {
+    "Balanced": [
+     "G02 B: {'saving_pence': (0, None), 'fragile': (True, False)}",
+     "G03 C: {'saving_pence': (None, 0)}",
+     "G04 A: {'fragile': (False, True)}",
+     "G08 A: {'fragile': (True, False)}",
+     "G08 B: {'fragile': (True, False)}"
+    ],
+    "Cheapest": [
+     "G02 B: {'extra_min': (12.9, 10.9), 'saving_pence': (325, None)}",
+     "G03 C: {'saving_pence': (None, 0)}",
+     "G07 A: {'extra_min': (0.1, 0.0), 'fragile': (False, True)}",
+     "G07 B: {'extra_min': (10.0, 0.0), 'saving_pence': (70, 0)}",
+     "G07 C: {'extra_min': (11.0, 0.0), 'saving_pence': (-10, 0)}"
+    ],
+    "Fastest": [
+     "G02 B: {'saving_pence': (0, None), 'fragile': (True, False)}",
+     "G03 C: {'saving_pence': (None, 0)}",
+     "G04 A: {'fragile': (False, True)}",
+     "G08 A: {'fragile': (True, False)}",
+     "G08 B: {'fragile': (True, False)}"
+    ],
+    "Maximum Time Together": [
+     "G02 A: {'extra_min': (15.0, 11.8)}",
+     "G02 B: {'extra_min': (16.0, 18.0), 'saving_pence': (-185, None)}",
+     "G03 C: {'saving_pence': (None, 0)}",
+     "G04 C: {'extra_min': (7.0, 11.0)}",
+     "G08 B: {'extra_min': (18.0, 11.0)}"
+    ]
+   },
+   "all_category_winners_replay": true
+  },
+  "minus60": {
+   "status_changes": [
+    "G01: no_worthwhile_shared_route -> ok",
+    "G04: ok -> timeout",
+    "G05: ok -> timeout",
+    "G07: ok -> timeout",
+    "G08: ok -> timeout",
+    "G17: no_worthwhile_shared_route -> ok",
+    "G18: no_worthwhile_shared_route -> ok"
+   ],
+   "balanced_plan_changed": "12 of 11",
+   "plan_changes_by_category": {
+    "Balanced": [
+     "G01: added",
+     "G02",
+     "G04: removed",
+     "G05: removed",
+     "G07: removed",
+     "G08: removed",
+     "G09",
+     "G17: added",
+     "G18: added",
+     "G20",
+     "G21",
+     "G30"
+    ],
+    "Cheapest": [
+     "G01: added",
+     "G04: removed",
+     "G05: removed",
+     "G07: removed",
+     "G08: removed",
+     "G14",
+     "G17: added",
+     "G18: added",
+     "G21",
+     "G22: removed"
+    ],
+    "Fastest": [
+     "G01: added",
+     "G02",
+     "G04: removed",
+     "G05: removed",
+     "G07: removed",
+     "G08: removed",
+     "G09",
+     "G17: added",
+     "G18: added",
+     "G20",
+     "G21",
+     "G30"
+    ],
+    "Maximum Time Together": [
+     "G01: added",
+     "G02",
+     "G03",
+     "G04: removed",
+     "G05: removed",
+     "G07: removed",
+     "G08: removed",
+     "G09",
+     "G14",
+     "G17: added",
+     "G18: added",
+     "G20",
+     "G21",
+     "G22"
+    ]
+   },
+   "person_outcome_changes_by_category": {
+    "Cheapest": 6,
+    "Maximum Time Together": 12,
+    "Balanced": 7,
+    "Fastest": 7
+   },
+   "examples": {
+    "Cheapest": [
+     "G02 B: {'extra_min': (12.9, 13.9)}",
+     "G14 A: {'fragile': (True, False)}",
+     "G19 B: {'extra_min': (0.0, 3.0)}",
+     "G21 B: {'extra_min': (18.0, 17.0)}",
+     "G21 E: {'extra_min': (16.3, 12.7)}"
+    ],
+    "Maximum Time Together": [
+     "G02 A: {'extra_min': (15.0, 1.7), 'fragile': (True, False)}",
+     "G02 B: {'extra_min': (16.0, 18.0), 'saving_pence': (-185, None)}",
+     "G09 A: {'extra_min': (9.7, 6.7)}",
+     "G09 B: {'extra_min': (18.0, 16.0)}",
+     "G14 D: {'extra_min': (18.0, 11.5), 'saving_pence': (0, None)}"
+    ],
+    "Balanced": [
+     "G09 B: {'extra_min': (3.0, 0.0)}",
+     "G14 A: {'fragile': (True, False)}",
+     "G14 B: {'fragile': (True, False)}",
+     "G19 B: {'extra_min': (0.0, 3.0)}",
+     "G20 A: {'fragile': (False, True)}"
+    ],
+    "Fastest": [
+     "G09 A: {'fragile': (False, True)}",
+     "G14 A: {'fragile': (True, False)}",
+     "G14 B: {'fragile': (True, False)}",
+     "G19 B: {'extra_min': (0.0, 3.0)}",
+     "G20 A: {'fragile': (False, True)}"
+    ]
+   },
+   "all_category_winners_replay": true
+  }
+ }
+}
