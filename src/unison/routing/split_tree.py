@@ -15,9 +15,12 @@ exact: no plan with this shape is better for one traveller without being worse f
 another or carrying less shared riding.
 
 Why it is exact. A joint label at a stop is dominated only by one that is ready no
-later, has at least as much shared time, no more boardings and a subset of visited
-station groups, so every continuation of the dominated label is available to the
-dominating one with outcomes at least as good. Once a traveller travels alone their
+later, has at least as much shared time and a subset of visited station groups (boardings
+only break exact ties), so every continuation of the dominated label is available to the
+dominating one with outcomes at least as good. Visited groups matter only where a
+continuation could still reach them, so each label keeps its visited set restricted to the
+groups reachable from its state (`_Future`, Engineering 4): two labels whose histories
+differ only in stations they can never return to are compared directly. Once a traveller travels alone their
 best outcome is the exact earliest arrival from the split state, read from their
 backward profile (`exact.ArrivalProfile`). Labels are discarded early only when some
 member can no longer meet their deadline from that state, which is a valid bound
@@ -26,8 +29,9 @@ because the profile gives the earliest arrival over every continuation.
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field, replace
-from itertools import product
+from itertools import combinations, product
 import time
 
 from unison.models import (
@@ -67,7 +71,7 @@ class _StopLabel:
     ready: int
     shared: int
     rides: int
-    visited: frozenset[int]
+    visited: int  # bitset of station groups (`_Future`), restricted to those still reachable
     bp: tuple  # ("start", ReadyAt) | ("alight", _AboardLabel, pos, w, m, wk) | ("split_alight", pos, w, m, wk)
 
 
@@ -75,7 +79,7 @@ class _StopLabel:
 class _AboardLabel:
     offset: int  # shared seconds minus the trip's cumulative moving seconds at boarding
     rides: int
-    visited: frozenset[int]
+    visited: int
     board_call: int
     bp: tuple  # ("board", _StopLabel, trip) | ("inseat", _AboardLabel, prev_pos) | ("split_stay",)
 
@@ -91,10 +95,10 @@ class _AboardLabel:
 def _insert_stop(bucket: list[_StopLabel], c: _StopLabel) -> bool:
     r, sh, rd, vis = c.ready, c.shared, c.rides, c.visited
     for e in bucket:
-        if e.ready <= r and e.shared >= sh and e.visited <= vis and (e.ready < r or e.shared > sh or e.rides <= rd):
+        if e.ready <= r and e.shared >= sh and not e.visited & ~vis and (e.ready < r or e.shared > sh or e.rides <= rd):
             return False
     bucket[:] = [e for e in bucket
-                 if not (r <= e.ready and sh >= e.shared and vis <= e.visited
+                 if not (r <= e.ready and sh >= e.shared and not vis & ~e.visited
                          and (r < e.ready or sh > e.shared or rd <= e.rides))]
     bucket.append(c)
     return True
@@ -103,11 +107,82 @@ def _insert_stop(bucket: list[_StopLabel], c: _StopLabel) -> bool:
 def _insert_aboard(bucket: list[_AboardLabel], c: _AboardLabel) -> bool:
     off, rd, vis = c.offset, c.rides, c.visited
     for e in bucket:
-        if e.offset >= off and e.visited <= vis and (e.offset > off or e.rides <= rd):
+        if e.offset >= off and not e.visited & ~vis and (e.offset > off or e.rides <= rd):
             return False
-    bucket[:] = [e for e in bucket if not (off >= e.offset and vis <= e.visited and (off > e.offset or rd <= e.rides))]
+    bucket[:] = [e for e in bucket if not (off >= e.offset and not vis & ~e.visited and (off > e.offset or rd <= e.rides))]
     bucket.append(c)
     return True
+
+
+class _Future:
+    """Station groups a block's continuations could still check against its visited set.
+
+    A visited group is only ever tested when a continuation rides into it or walks to it
+    after alighting, and every continuation of a block (its own joint riding, then any
+    sub-block of two or more) uses connections from the union `P` of the pairwise joint
+    viable sets. One backward pass over `P` gives, as bitsets:
+
+    - `rc[pos]`: groups tested by riding `pos` and anything after it;
+    - `after[pos]`: groups tested after arriving from `pos` (staying aboard, through links,
+      or alighting and walking, then boarding later connections);
+    - `reach_stop(w, t)`: groups tested by boarding anything at stop `w` from time `t`.
+
+    Each is a superset of what any continuation can test, so restricting a label's visited
+    set to its state's future keeps every test's answer, and dominance on the restricted
+    sets stays exact (the dominating label is no later, so its future contains the other's).
+    """
+
+    def __init__(self, ct, positions: set[int], sbit: list[int]) -> None:
+        P = sorted(positions)
+        self.rc: dict[int, int] = {}
+        self.after: dict[int, int] = {}
+        self._nd: dict[int, list[int]] = {}  # stop -> -departure, ascending (latest first)
+        self._un: dict[int, list[int]] = {}  # stop -> union of rc over departures so far
+        by_trip: dict[int, tuple[list[int], list[int]]] = {}
+        for pos in P:
+            calls, poss = by_trip.setdefault(ct.trip[pos], ([], []))
+            calls.append(ct.call[pos])
+            poss.append(pos)
+        for calls, poss in by_trip.values():  # by call order within each trip
+            order = sorted(range(len(calls)), key=calls.__getitem__)
+            calls[:] = [calls[i] for i in order]
+            poss[:] = [poss[i] for i in order]
+        self._by_trip = by_trip
+        rc, after = self.rc, self.after
+        dep, arr, frm, to, trip, call, pick, drop = ct.dep, ct.arr, ct.frm, ct.to, ct.trip, ct.call, ct.pick, ct.drop
+        out_edges, links = ct.out_edges, ct.links
+        for pos in reversed(P):
+            ti, ci, v, a = trip[pos], call[pos], to[pos], arr[pos]
+            acc = self.next_on_trip(ti, ci + 1)
+            for nti, k in links.get((ti, ci + 1), ()):
+                acc |= self.next_on_trip(nti, k)
+            if drop[pos]:
+                for w, m, _ in out_edges[v]:
+                    acc |= sbit[w] | self.reach_stop(w, a + m)
+            after[pos] = acc
+            rc[pos] = acc | sbit[v]
+            if pick[pos]:
+                u = frm[pos]
+                nd = self._nd.setdefault(u, [])
+                un = self._un.setdefault(u, [])
+                un.append((un[-1] if un else 0) | rc[pos])
+                nd.append(-dep[pos])
+
+    def next_on_trip(self, ti: int, c: int) -> int:
+        """Groups tested by staying aboard trip `ti` from call `c`: its next connection in `P`."""
+        entry = self._by_trip.get(ti)
+        if entry is None:
+            return 0
+        calls, poss = entry
+        i = bisect_left(calls, c)
+        return self.rc.get(poss[i], 0) if i < len(calls) else 0
+
+    def reach_stop(self, w: int, t: int) -> int:
+        nd = self._nd.get(w)
+        if not nd:
+            return 0
+        n = bisect_right(nd, -t)  # departures at or after t
+        return self._un[w][n - 1] if n else 0
 
 
 # ---------------------------------------------------------------------------
@@ -203,6 +278,8 @@ class SplitTreeSolver:
         self._cum: dict[int, list[int]] = {}
         self._memo: dict[tuple, list[_Outcome]] = {}
         self._alive_thr: dict[tuple[str, ...], dict[int, int]] = {}  # members -> stop -> latest ready time
+        self._futures: dict[tuple[str, ...], _Future] = {}
+        self._sbit: list[int] | None = None  # stop -> bit of its station group (0: never tested)
         # (traveller, connection) pairs where leaving the group sends that traveller back
         # through a station they already passed; see `solve` for how these are found.
         self.banned_splits: set[tuple[str, int]] = set()
@@ -238,6 +315,31 @@ class SplitTreeSolver:
             lim = thr[w] = min(self.bounds[m].profile.latest_ready(w, deadlines[m]) for m in members)
         return t <= lim
 
+    def _future(self, members: tuple[str, ...]) -> _Future:
+        """Future-reach bitsets for a block (built once per block; group bits once per solve)."""
+        fut = self._futures.get(members)
+        if fut is not None:
+            return fut
+        ct = self.ct
+        if self._sbit is None:
+            # Bits for every group the whole party's continuations could test: arrival
+            # stations and walk targets of connections in any pair's joint viable set.
+            every: set[int] = set()
+            for a, b in combinations(self.ids, 2):
+                every |= self.bounds[a].viable & self.bounds[b].viable
+            groups: set[int] = set()
+            for pos in every:
+                groups.add(ct.group_of[ct.to[pos]])
+                if ct.drop[pos]:
+                    groups.update(ct.group_of[w] for w, _, _ in ct.out_edges[ct.to[pos]])
+            bit = {g: 1 << i for i, g in enumerate(sorted(groups))}
+            self._sbit = [bit.get(g, 0) for g in ct.group_of]
+        P: set[int] = set()
+        for a, b in combinations(members, 2):
+            P |= self.bounds[a].viable & self.bounds[b].viable
+        fut = self._futures[members] = _Future(ct, P, self._sbit)
+        return fut
+
     def _member_lb(self, m: str, pos: int) -> int:
         """Earliest arrival for `m` from being aboard just after riding connection `pos`."""
         prof = self.bounds[m].profile
@@ -250,12 +352,16 @@ class SplitTreeSolver:
 
     # -- core recursion ------------------------------------------------------
 
-    def _solve(self, members: tuple[str, ...], start: tuple, visited: frozenset[int]) -> list[_Outcome]:
+    def _solve(self, members: tuple[str, ...], start: tuple, visited: int) -> list[_Outcome]:
         """Pareto outcomes for `members` travelling together from `start`.
 
         `start` is ("origin",) or ("split", pos) meaning the block is aboard the trip of
-        connection `pos` having just arrived at its next call.
+        connection `pos` having just arrived at its next call. `visited` is a group bitset.
         """
+        fut = self._future(members)
+        sbit = self._sbit
+        if start[0] == "split":
+            visited &= fut.after.get(start[1], 0)  # only what this block could still revisit
         key = (members, start, visited)
         if key in self._memo:
             return self._memo[key]
@@ -274,12 +380,14 @@ class SplitTreeSolver:
                 if s is not None:
                     if self._stop_alive(members, deadlines, s, st.time_sec):
                         _insert_stop(stop_labels.setdefault(s, []),
-                                     _StopLabel(st.time_sec, 0, 0, frozenset({ct.group_of[s]}), ("start", st)))
+                                     _StopLabel(st.time_sec, 0, 0, sbit[s] & fut.reach_stop(s, st.time_sec),
+                                                ("start", st)))
                     # Admissible access (review R1): a change edge before the first boarding
                     for w, m, wk in ct.out_edges[s]:
                         if w != s and self._stop_alive(members, deadlines, w, st.time_sec + m):
                             _insert_stop(stop_labels.setdefault(w, []),
-                                         _StopLabel(st.time_sec + m, 0, 0, frozenset({ct.group_of[s], ct.group_of[w]}),
+                                         _StopLabel(st.time_sec + m, 0, 0,
+                                                    (sbit[s] | sbit[w]) & fut.reach_stop(w, st.time_sec + m),
                                                     ("start_walk", st, w, m, wk)))
         else:
             pos0 = start[1]
@@ -290,19 +398,21 @@ class SplitTreeSolver:
             if ci + 1 < len(positions):
                 cum = self._cumulative(ti)
                 _insert_aboard(aboard.setdefault(ti, []),
-                               _AboardLabel(-cum[ci + 1], 1, visited, ci + 1, ("split_stay", pos0)))
+                               _AboardLabel(-cum[ci + 1], 1, visited & fut.next_on_trip(ti, ci + 1), ci + 1,
+                                            ("split_stay", pos0)))
             for nti, k in ct.links.get((ti, ci + 1), ()):
                 _insert_aboard(aboard.setdefault(nti, []),
-                               _AboardLabel(-self._cumulative(nti)[k], 1, visited, k, ("split_stay", pos0)))
+                               _AboardLabel(-self._cumulative(nti)[k], 1, visited & fut.next_on_trip(nti, k), k,
+                                            ("split_stay", pos0)))
             if ct.drop[pos0]:
                 for w, m_, wk in ct.out_edges[v]:
-                    gw = ct.group_of[w]
-                    if gw in visited and gw != ct.group_of[v]:
+                    if visited & sbit[w] and ct.group_of[w] != ct.group_of[v]:
                         continue
                     if not self._stop_alive(members, deadlines, w, a + m_):
                         continue
                     _insert_stop(stop_labels.setdefault(w, []),
-                                 _StopLabel(a + m_, 0, 1, visited | {gw}, ("split_alight", pos0, w, m_, wk)))
+                                 _StopLabel(a + m_, 0, 1, (visited | sbit[w]) & fut.reach_stop(w, a + m_),
+                                            ("split_alight", pos0, w, m_, wk)))
 
         partitions = [p for p in _set_partitions(members) if len(p) >= 2]
         outcomes: list[_Outcome] = []
@@ -338,13 +448,14 @@ class SplitTreeSolver:
                 for L in stop_labels[u]:
                     if L.ready <= d:
                         if _insert_aboard(bucket,
-                                          _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited, ci,
-                                                       ("board", L, ti))):
+                                          _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited & fut.rc.get(pos, 0),
+                                                       ci, ("board", L, ti))):
                             self.stats["labels"] += 1
             if not bucket:
                 continue
 
             gv, gu = ct.group_of[v], ct.group_of[u]
+            sv, after_pos = sbit[v], fut.after.get(pos, 0)
             lbs = {m: self._member_lb(m, pos) for m in members}
             if any(lbs[m] > deadlines[m] for m in members):
                 aboard[ti] = []
@@ -355,7 +466,7 @@ class SplitTreeSolver:
             # Everyone leaving here arrives at `lbs` whichever label they ride with, so only the
             # first label with the most shared time can give that outcome a frontier place (any
             # other is dominated or an exact repeat the frontier drops).
-            best_solo = max((A.offset for A in bucket if A.board_call <= ci and (gv not in A.visited or gv == gu)),
+            best_solo = max((A.offset for A in bucket if A.board_call <= ci and (not A.visited & sv or gv == gu)),
                             default=None)
             for A in bucket:
                 if self.budget is not None:
@@ -363,12 +474,10 @@ class SplitTreeSolver:
                 if A.board_call > ci:
                     survivors.append(A)
                     continue
-                if gv in A.visited:
-                    if gv != gu:
-                        continue
-                    A2 = A
-                else:
-                    A2 = _AboardLabel(A.offset, A.rides, A.visited | {gv}, A.board_call, A.bp)
+                if A.visited & sv and gv != gu:
+                    continue
+                vis2 = (A.visited | sv) & after_pos
+                A2 = A if vis2 == A.visited else _AboardLabel(A.offset, A.rides, vis2, A.board_call, A.bp)
                 survivors.append(A2)
                 shared_now = A2.offset + cum[ci + 1]
                 self.stats["split_states"] += 1
@@ -408,18 +517,18 @@ class SplitTreeSolver:
 
                 if drop[pos]:
                     for w, m_, wk in ct.out_edges[v]:
-                        gw = ct.group_of[w]
-                        if gw in A2.visited and gw != gv:
+                        if A2.visited & sbit[w] and ct.group_of[w] != gv:
                             continue
                         if not self._stop_alive(members, deadlines, w, a + m_):
                             continue
                         _insert_stop(stop_labels.setdefault(w, []),
-                                     _StopLabel(a + m_, shared_now, A2.rides, A2.visited | {gw},
+                                     _StopLabel(a + m_, shared_now, A2.rides,
+                                                (A2.visited | sbit[w]) & fut.reach_stop(w, a + m_),
                                                 ("alight", A2, pos, w, m_, wk)))
                 for nti, k in ct.links.get((ti, ci + 1), ()):
                     _insert_aboard(aboard.setdefault(nti, []),
-                                   _AboardLabel(shared_now - self._cumulative(nti)[k], A2.rides, A2.visited, k,
-                                                ("inseat", A2, pos)))
+                                   _AboardLabel(shared_now - self._cumulative(nti)[k], A2.rides,
+                                                A2.visited & fut.next_on_trip(nti, k), k, ("inseat", A2, pos)))
             aboard[ti] = survivors
 
         result = _pareto(outcomes)
@@ -554,7 +663,7 @@ class SplitTreeSolver:
         iterations = 0
         while True:
             iterations += 1
-            outcomes = self._solve(self.ids, ("origin",), frozenset())
+            outcomes = self._solve(self.ids, ("origin",), 0)
             rebuilt = [(o, *self._rebuild(o)) for o in outcomes]
             new_bans = {
                 (m, leaf_pos[m])

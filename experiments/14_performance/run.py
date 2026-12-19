@@ -53,7 +53,7 @@ from unison.ingestion.london import CALIBRATED_POLICY, boardable_grid  # noqa: E
 from unison.ingestion.snapshot import load_london_graph  # noqa: E402
 from unison.routing.collective import plan_collective_journey  # noqa: E402
 from unison.routing.individual import CompiledTimetableIndex  # noqa: E402
-from unison.validation import replay_plan  # noqa: E402
+from unison.validation import replay_journey, replay_plan  # noqa: E402
 import unison  # noqa: E402
 
 assert SRC in Path(unison.__file__).resolve().parents, f"unison imported from {unison.__file__}, not {SRC}"
@@ -156,10 +156,20 @@ def main() -> None:
         cats = {}
         for cat, p in res.recommended_by_category.items():
             rep = replay_plan(graph, reqs, p, locks, deadlines, index.default_same_stop_transfer_sec)
+            # Spare seconds at every change (replayed), and at the changes where someone joins a
+            # companion: the inputs of the fixed-ride robustness check (Experiment 15).
+            joins = [c[0] for ev in p.events if ev.kind == "join" for t in ev.joining_or_alighting
+                     for c in getattr(p.comparison.get(t), "connections", ()) if c[1] == ev.stop_id]
             cats[cat] = {"replay_ok": rep.ok, "signature": g12.signature(p),
                          "accompanied_min": round(p.accompanied_person_moving_sec / 60, 1),
+                         "join_spares": joins,
                          "people": {t: {"extra_min": round(c.extra_time_sec / 60, 1), "saving_pence": c.saving_pence,
-                                        "fragile": c.fragile} for t, c in sorted(p.comparison.items())}}
+                                        "fragile": c.fragile,
+                                        "spares": [[x[0], x[2]] for x in getattr(c, "connections", ())]}
+                                    for t, c in sorted(p.comparison.items())}}
+        base_spares = {t: [[x[0], x[2]] for x in replay_journey(graph, reqs[t], j, None,
+                                                                 index.default_same_stop_transfer_sec).connections]
+                       for t, j in sorted(res.baselines.items())}
         diag = res.search_diagnostics
         rec = {**cfg, "config_key": key, "phase": "first_in_process" if first else "warm",
                "executed_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -172,7 +182,7 @@ def main() -> None:
                                                  "split_tree_pareto_outcomes", "split_tree_banned_splits",
                                                  "split_tree_backtrack_iterations", "replay_journeys_unique")
                             if k in diag},
-               "categories": cats}
+               "categories": cats, "baseline_spares": base_spares}
         with OUT.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")
         first = False

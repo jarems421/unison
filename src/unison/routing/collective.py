@@ -268,12 +268,18 @@ def _combine_layers_dp(
     layers: list[tuple[tuple[str, ...], list[tuple[IndividualJourney, ...]]]],
     baselines: dict[str, IndividualJourney],
     objective: str,
+    budget: Budget | None = None,
 ) -> tuple[dict[str, IndividualJourney] | None, bool]:
     """Occupancy DP over layers; a layer is one traveller or a locked group of travellers
     whose options already satisfy their companion requirements. Occupancy per movement
     shared across layers is capped at 2 (0, 1, >=2), which counts accompanied
     passenger-seconds exactly (research 06); sharing within one layer is counted directly.
     Returns the best assignment for `objective` and whether the beam truncated.
+
+    Engineering 4: an option's movements, local sharing, delay and fare do not depend on the
+    state, so they are computed once per option rather than once per state and option, and a
+    state is keyed by its nonzero occupancies among movements later layers use (the same
+    information as the full occupancy tuple, so the same states, order and result).
     """
     holders: dict[tuple[str, int], set[int]] = {}
     dur: dict[tuple[str, int], int] = {}
@@ -286,34 +292,42 @@ def _combine_layers_dp(
     universe = sorted(k for k, h in holders.items() if len(h) >= 2)
     idx_of = {k: i for i, k in enumerate(universe)}
     last_layer = [max(holders[k]) for k in universe]
-    states: dict[tuple[int, ...], tuple[float, tuple[int, ...]]] = {(): (0.0, ())}
-    prev_active: list[int] = []
+    dur_u = [dur[k] for k in universe]
+    states: dict[tuple, tuple[float, tuple[int, ...]]] = {(): (0.0, ())}
     truncated = False
     for li, (members, options) in enumerate(layers):
-        prev_slot = {a: s for s, a in enumerate(prev_active)}
-        next_active = [a for a in range(len(universe)) if last_layer[a] > li]
-        nxt: dict[tuple[int, ...], tuple[float, tuple[int, ...]]] = {}
-        for occ, (score, choices) in states.items():
-            for oi, combo in enumerate(options):
-                used = [idx_of[(a.trip_id, a.from_seq)] for j in combo for a in j.ride_atoms
-                        if (a.trip_id, a.from_seq) in idx_of]
-                inc = 0
-                counts = Counter(used)
-                for a, n in counts.items():
-                    o = occ[prev_slot[a]] if a in prev_slot else 0
+        rows = []
+        for combo in options:
+            counts = Counter(idx_of[(a.trip_id, a.from_seq)] for j in combo for a in j.ride_atoms
+                             if (a.trip_id, a.from_seq) in idx_of)
+            # Movements no other layer can use still count when members of this (locked)
+            # layer share them: n >= 2 riders contribute n x duration.
+            local = Counter((a.trip_id, a.from_seq) for j in combo for a in j.ride_atoms
+                            if (a.trip_id, a.from_seq) not in idx_of)
+            local_inc = sum(dur[k] * n for k, n in local.items() if n >= 2)
+            delay = sum(max(0, j.arrival_sec - baselines[t].arrival_sec) for t, j in zip(members, combo))
+            fare = sum(
+                (j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
+                for j in combo
+            )
+            rows.append((tuple(counts.items()), local_inc, delay, fare))
+        later = {a for a in range(len(universe)) if last_layer[a] > li}
+        nxt: dict[tuple, tuple[float, tuple[int, ...]]] = {}
+        for occ_key, (score, choices) in states.items():
+            occ = dict(occ_key)
+            kept = [(a, v) for a, v in occ_key if a in later]
+            for oi, (counts, local_inc, delay, fare) in enumerate(rows):
+                if budget is not None:
+                    budget.tick(4096)
+                inc = local_inc
+                upd: dict[int, int] = {}
+                for a, n in counts:
+                    o = occ.get(a, 0)
+                    d = dur_u[a]
+                    upd[a] = min(2, o + n)
                     for _ in range(n):
-                        inc += (0, 2 * dur[universe[a]], dur[universe[a]])[min(o, 2)]
+                        inc += (0, 2 * d, d)[min(o, 2)]
                         o += 1
-                # Movements no other layer can use still count when members of this (locked)
-                # layer share them: n >= 2 riders contribute n x duration.
-                local = Counter((a.trip_id, a.from_seq) for j in combo for a in j.ride_atoms
-                                if (a.trip_id, a.from_seq) not in idx_of)
-                inc += sum(dur[k] * n for k, n in local.items() if n >= 2)
-                delay = sum(max(0, j.arrival_sec - baselines[t].arrival_sec) for t, j in zip(members, combo))
-                fare = sum(
-                    (j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
-                    for j in combo
-                )
                 if objective == "max_together":
                     delta = inc - 0.05 * delay
                 elif objective == "fastest":
@@ -322,16 +336,15 @@ def _combine_layers_dp(
                     delta = -10.0 * fare + 0.1 * inc - 0.2 * delay
                 else:
                     delta = inc - 1.2 * delay - 0.5 * fare
-                key = tuple(
-                    min(2, (occ[prev_slot[a]] if a in prev_slot else 0) + counts.get(a, 0)) for a in next_active
-                )
+                key = tuple(sorted([(a, v) for a, v in kept if a not in upd]
+                                   + [(a, v) for a, v in upd.items() if a in later]))
                 cand = (score + delta, choices + (oi,))
                 if key not in nxt or cand[0] > nxt[key][0]:
                     nxt[key] = cand
         if len(nxt) > DP_BEAM:
             truncated = True
             nxt = dict(sorted(nxt.items(), key=lambda kv: kv[1][0], reverse=True)[:DP_BEAM])
-        states, prev_active = nxt, next_active
+        states = nxt
     if not states:
         return None, truncated
     _, choices = max(states.values(), key=lambda v: v[0])
@@ -710,7 +723,7 @@ def _plan_collective_journey(
                 budget.stage("combination")
                 for objective in ("balanced", "fastest", "cheapest", "max_together"):
                     budget.check()
-                    sol, truncated = _combine_layers_dp(layers, baselines, objective)
+                    sol, truncated = _combine_layers_dp(layers, baselines, objective, budget)
                     truncated_any |= truncated
                     if sol is None:
                         continue
