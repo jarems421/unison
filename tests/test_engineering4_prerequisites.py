@@ -189,5 +189,58 @@ class ReplayedSummaryTests(unittest.TestCase):
         self.assertFalse(self.check(bad))
 
 
+class GeneratedInputTests(unittest.TestCase):
+    """R4: generated inputs could silently change or invent service."""
+
+    def test_a_zone_refresh_queries_the_stations_it_enriched_before(self) -> None:
+        from unison.ingestion.zones import apply_zones, stations_needing_zones
+        g = graph("OD", ("rail", (("O", 0, 0), ("D", 600, 600))))
+        g.stops["D"] = replace(g.stops["D"], fare_zones=())
+        targets = stations_needing_zones(g)
+        self.assertEqual(targets, ["D"])
+        apply_zones(g, {"D": (3,)})
+        self.assertEqual(stations_needing_zones(g), targets)
+
+    def test_a_failed_zone_batch_keeps_previous_values_and_losses_are_refused(self) -> None:
+        import json
+        import tempfile
+        from pathlib import Path as P
+        from unittest import mock
+        import urllib.error
+        from unison.ingestion import zones
+        with tempfile.TemporaryDirectory() as tmp:
+            out = P(tmp) / "z.json"
+            out.write_text(json.dumps({"zones": {"910GA": [2], "910GB": [3]}}), encoding="utf-8")
+            fail = urllib.error.URLError("offline")
+            with mock.patch.object(zones.urllib.request, "urlopen", side_effect=fail), mock.patch.object(zones.time, "sleep"):
+                got = zones.fetch(["910GA", "910GB"], out)
+            self.assertEqual(got, {"910GA": [2], "910GB": [3]})
+            self.assertEqual(json.loads(out.read_text())["failed_codes"], ["910GA", "910GB"])
+            reply = mock.MagicMock()
+            reply.__enter__.return_value.read.return_value = json.dumps(
+                [{"naptanId": "910GA", "additionalProperties": []}, {"naptanId": "910GB", "additionalProperties": []}]).encode()
+            with mock.patch.object(zones.urllib.request, "urlopen", return_value=reply), mock.patch.object(zones.time, "sleep"):
+                with self.assertRaises(RuntimeError):
+                    zones.fetch(["910GA", "910GB"], out)
+            self.assertEqual(json.loads(out.read_text())["zones"], {"910GA": [2], "910GB": [3]})
+
+    def test_an_upper_bound_never_creates_a_connection(self) -> None:
+        from unison.ingestion.london import CALIBRATED_POLICY, wire_london_transfers
+        g = graph("OXYD", ("one", (("O", 0, 0), ("X", 600, 600))), ("two", (("Y", 720, 720), ("D", 1200, 1200))))
+        g.planner_interchanges = {("bound", "X", "Y", "one", "two"): 119}
+        counts = wire_london_transfers(g, CALIBRATED_POLICY)
+        self.assertFalse([e for e in g.transfer_options("X", 60) if e.to_stop_id == "Y"])
+        self.assertEqual(counts["planner_bound_unmatched"], 1)
+
+    def test_the_survey_rejects_reversed_times(self) -> None:
+        from unison.ingestion.interchange_survey import harvest
+        leg = lambda mode, a, b, dep, arr: {"mode": {"name": mode}, "routeOptions": [{"name": "L"}],
+                                            "departurePoint": {"naptanId": a}, "arrivalPoint": {"naptanId": b},
+                                            "departureTime": dep, "arrivalTime": arr, "duration": 1}
+        payload = {"journeys": [{"legs": [leg("tube", "A", "X", "2026-12-18T19:00:00", "2026-12-18T19:10:00"),
+                                          leg("tube", "X", "B", "2026-12-18T19:05:00", "2026-12-18T19:20:00")]}]}
+        self.assertEqual(harvest(payload), [])
+
+
 if __name__ == "__main__":
     unittest.main()

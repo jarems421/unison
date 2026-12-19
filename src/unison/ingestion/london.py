@@ -283,14 +283,14 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
             line = survey_line(trip.line_name)
             for c in trip.calls:
                 serves.setdefault(c.stop_id, set()).add(line)
-        kids: dict[str, list[str]] = {}
+        kids: dict[str, set[str]] = {}
         for sid, st in graph.stops.items():
             if sid in serves:
-                kids.setdefault(st.parent_station or sid, []).append(sid)
-                kids.setdefault(sid, []).append(sid)
+                kids.setdefault(st.parent_station or sid, set()).add(sid)
+                kids.setdefault(sid, set()).add(sid)
         for (kind, fa, fb, la, lb), sec in graph.planner_interchanges.items():
-            for u in (u for u in kids.get(fa, ()) if la in serves.get(u, ())):
-                for v in (v for v in kids.get(fb, ()) if lb in serves.get(v, ())):
+            for u in sorted(u for u in kids.get(fa, ()) if la in serves.get(u, ())):
+                for v in sorted(v for v in kids.get(fb, ()) if lb in serves.get(v, ())):
                     if u != v:
                         planner_pairs.append((kind, u, v, f"{fa}->{fb} {la}->{lb}", sec))
     for kind, u, v, label, sec in planner_pairs:
@@ -343,14 +343,18 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
 
     # 6. TfL made these changes without showing a walk, within the scheduled gap: a Unison
     #    default, assumption or estimate longer than that gap is shortened to it (never a
-    #    published rule, never lengthened); a change Unison lacked entirely is added.
+    #    published rule, never lengthened). A bound never creates a connection Unison lacks:
+    #    a gap is not evidence that a path exists (review R4); unmatched bounds are counted.
     for kind, u, v, label, sec in planner_pairs:
         if kind != "bound":
             continue
         bound = max(0, sec + policy.interchange_delta_sec)
         cur = next((e for e in graph.transfers_from.get(u, ()) if e.to_stop_id == v), None)
-        if cur is None or (PROVENANCE_PRECEDENCE[cur.provenance] > PROVENANCE_PRECEDENCE["tfl_planner_model"]
-                           and cur.board_after_sec > bound):
+        if cur is None:
+            counts["planner_bound_unmatched"] = counts.get("planner_bound_unmatched", 0) + 1
+            continue
+        if (PROVENANCE_PRECEDENCE[cur.provenance] > PROVENANCE_PRECEDENCE["tfl_planner_model"]
+                and cur.board_after_sec > bound):
             add(u, v, bound, "tfl_planner_model", "estimated", f"TfL made {label} within {sec} s (upper bound)")
             counts["planner_bound"] = counts.get("planner_bound", 0) + 1
 
@@ -507,10 +511,17 @@ def build_london_base_graph(
     # 3. Zones for stations the TfL station export omits (National Rail stations in London)
     zone_counts = {"stops_zoned_from_stoppoint": apply_zones(graph, load_zone_table(zones_path))} \
         if zones_path.exists() else {}
-    # 4. TfL planner interchange allowances (applied to platforms when transfers are wired)
+    # 4. TfL planner interchange allowances (applied to platforms when transfers are wired),
+    #    only when surveyed for this service date
     if survey_path.exists():
-        graph.planner_interchanges = load_allowances(survey_path)
-        zone_counts["planner_interchange_observations"] = len(graph.planner_interchanges)
+        survey_date = json.loads(survey_path.read_text(encoding="utf-8")).get("date", "")
+        if survey_date == service_date.replace("-", ""):
+            graph.planner_interchanges = load_allowances(survey_path)
+            zone_counts["planner_interchange_observations"] = len(graph.planner_interchanges)
+        else:
+            graph.note_exception("planner_survey_date_mismatch")
+    missing = [n for n, p in ((ZONES_FILE, zones_path), (SURVEY_FILE, survey_path)) if not p.exists()]
+    graph.manifest_summary["optional_inputs_missing"] = ",".join(missing) or "none"
 
     graph.manifest_summary.update(
         {f"count_{k}": str(v) for k, v in {**rail_counts, **txc_counts, **zone_counts}.items()}

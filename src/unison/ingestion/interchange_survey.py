@@ -91,7 +91,10 @@ def harvest(payload: dict) -> list[dict]:
             fb = lb.get("departurePoint", {}).get("naptanId")
             if not fa or not fb:
                 continue
-            gap = (datetime.fromisoformat(lb["departureTime"]) - datetime.fromisoformat(la["arrivalTime"])).seconds // 60
+            delta = (datetime.fromisoformat(lb["departureTime"]) - datetime.fromisoformat(la["arrivalTime"]))
+            if delta.total_seconds() < 0:
+                continue  # reversed times: not evidence of anything (review R4)
+            gap = int(delta.total_seconds()) // 60
             out.append({"from": fa, "to": fb, "from_line": norm_line((la.get("routeOptions") or [{}])[0].get("name", "")),
                         "to_line": norm_line((lb.get("routeOptions") or [{}])[0].get("name", "")),
                         "walk_min": walk, "gap_min": gap})

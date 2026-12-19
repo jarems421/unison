@@ -12,3 +12,5 @@ naptan940.csv https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoA
 adjacent.csv https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=400,150,240,210,159,037,040
 # tfl_zones.json is generated, not downloaded: PYTHONPATH=src python -m unison.ingestion.zones
 # (TfL StopPoint 'Zone' for stations the station export omits; OGL v3.0 / TfL)
+# tfl_interchanges.json is generated, not downloaded: PYTHONPATH=src python -m unison.ingestion.interchange_survey
+# (TfL Journey Planner interchange evidence for the service date; OGL v3.0 / TfL)
