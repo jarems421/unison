@@ -161,6 +161,14 @@ def replay_journey(
 
         # TransferLeg
         assert isinstance(s, TransferLeg)
+        prev = steps[i - 1] if i else None
+        if (s.kind != "egress" and s.from_stop_id != "ORIGIN" and isinstance(prev, TransferLeg)
+                and prev.kind != "egress" and prev.from_stop_id != "ORIGIN"):
+            # One change edge between rides (search never emits more). A chain would let a
+            # later edge reset readiness and lose an earlier published minimum or a
+            # prohibition (Engineering 4, review R2).
+            r.fail(f"step {i}: chained changes {prev.from_stop_id}->{prev.to_stop_id}->{s.to_stop_id} "
+                   "are not supported")
         now = {"stop": lambda: state[3], "aboard": lambda: state[3]}.get(state[0], lambda: state[-1])()
         if s.start_sec < now:
             r.fail(f"step {i}: {s.kind} starts before the previous step ends")
