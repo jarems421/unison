@@ -296,5 +296,22 @@ class PriceContainmentTests(unittest.TestCase):
         self.assertEqual(balanced_score(withheld), 0.0)
 
 
+class BudgetTests(unittest.TestCase):
+    """Engineering 4: a planner budget stops cooperatively and never claims a verdict."""
+
+    def test_a_spent_budget_returns_an_explicit_incomplete_search(self) -> None:
+        g, reqs, locks, _ = locked_choice()
+        res = plan_collective_journey(CompiledTimetableIndex.build(g), tuple(reqs.values()), locks, budget_sec=0.0)
+        self.assertEqual(res.status, "search_incomplete")
+        self.assertEqual(res.recommended_by_category, {})
+        self.assertIn("stopped_in_stage", res.search_diagnostics)
+        self.assertFalse(res.coverage["complete"])
+
+    def test_every_result_records_where_its_time_went(self) -> None:
+        g, reqs, locks, res = locked_choice()
+        self.assertEqual(res.status, "ok")
+        self.assertTrue(any(k.startswith("stage_ms_") for k in res.search_diagnostics), res.search_diagnostics)
+
+
 if __name__ == "__main__":
     unittest.main()

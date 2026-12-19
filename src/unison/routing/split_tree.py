@@ -39,6 +39,7 @@ from unison.models import (
     TravellerRequest,
 )
 from unison.recommendations import extract_shared_intervals_and_events
+from unison.routing.budget import Budget
 from unison.routing.exact import (
     INF,
     Aboard,
@@ -192,6 +193,7 @@ class SplitTreeSolver:
         # through a station they already passed; see `solve` for how these are found.
         self.banned_splits: set[tuple[str, int]] = set()
         self.stats = {"joint_scans": 0, "split_states": 0, "labels": 0}
+        self.budget: Budget | None = None  # set by the planner for cooperative cancellation
         self._leaf_pos: dict[str, int] = {}
         self._suffix_cache: dict[tuple[str, str, int], IndividualJourney | None] = {}
         self.forbid_backtracking = forbid_backtracking
@@ -301,6 +303,8 @@ class SplitTreeSolver:
             ct.dep, ct.arr, ct.frm, ct.to, ct.trip, ct.call, ct.pick, ct.drop
         )
         for pos in sorted(p for p in joint if dep[p] >= t_start):
+            if self.budget is not None:
+                self.budget.tick(256)
             ti, ci, u, v, d, a = trip[pos], call[pos], frm[pos], to[pos], dep[pos], arr_[pos]
             cum = self._cumulative(ti)
             bucket = aboard.setdefault(ti, [])

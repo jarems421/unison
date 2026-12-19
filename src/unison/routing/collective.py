@@ -47,6 +47,7 @@ from unison.recommendations import (
     fragile_warnings,
     pessimistic_fares,
 )
+from unison.routing.budget import Budget, BudgetExceeded
 from unison.routing.exact import (
     FARE_CLASSES,
     INF,
@@ -379,13 +380,46 @@ def plan_collective_journey(
     cartesian_exact_limit: int = 12000,
     use_split_tree: bool = True,
     menu_search: str = "auto",
+    budget_sec: float | None = None,
 ) -> CollectiveResult:
     """Plan coordinated journeys for 1..12 travellers (see the module docstring).
 
     `menu_search`: "auto" skips the bounded menus when the split tree covers the request and
     no strict companion requirement is present; "always" runs both (validation); "never"
     behaves like "auto". Coverage of whatever ran is reported in `result.coverage`.
+
+    `budget_sec` bounds planner wall time cooperatively. A search that reaches it returns
+    `search_incomplete`, naming the stage, and claims nothing about what exists. Every result
+    records wall milliseconds per stage in `search_diagnostics` (`stage_ms_*`).
     """
+    budget = Budget(budget_sec)
+    try:
+        res = _plan_collective_journey(index, travellers, companion_constraints, horizon_padding_sec, max_changes,
+                                       cartesian_exact_limit, use_split_tree, menu_search, budget)
+    except BudgetExceeded as stop:
+        stages = budget.finish()
+        res = _result("search_incomplete", index.graph, conflicts=(
+            f"The search reached its {budget_sec:g} s budget during {stop.stage} and stopped. Nothing is "
+            "claimed about which plans exist; run without a budget or with a larger one.",),
+            coverage={"search": "stopped at budget", "complete": False, "limits": [f"Budget {budget_sec:g} s"]},
+            search_diagnostics={"stopped_in_stage": stop.stage})
+        res.search_diagnostics.update({f"stage_ms_{k}": v for k, v in stages.items()})
+        return res
+    res.search_diagnostics.update({f"stage_ms_{k}": v for k, v in budget.finish().items()})
+    return res
+
+
+def _plan_collective_journey(
+    index: CompiledTimetableIndex,
+    travellers: tuple[TravellerRequest, ...],
+    companion_constraints: tuple[CompanionConstraint, ...],
+    horizon_padding_sec: int,
+    max_changes: int,
+    cartesian_exact_limit: int,
+    use_split_tree: bool,
+    menu_search: str,
+    budget: Budget,
+) -> CollectiveResult:
     t_start = time.perf_counter()
     graph = index.graph
     problem = _validate_request(travellers, companion_constraints)
@@ -393,6 +427,7 @@ def plan_collective_journey(
         return _result("unsupported_request", graph, conflicts=(problem,))
 
     # Stage 2: exact bounds and a fairly priced individual comparator per traveller
+    budget.stage("individual")
     req_by_id = {r.traveller_id: r for r in travellers}
     bounds: dict[str, TravellerBounds] = {}
     baselines: dict[str, IndividualJourney] = {}
@@ -401,6 +436,7 @@ def plan_collective_journey(
     tie_pool: dict[str, list[IndividualJourney]] = {}
     class_journeys: dict[str, dict[str, IndividualJourney]] = {}
     for req in travellers:
+        budget.check()
         starts, why = _start_states(index, req)
         if why:
             return _result("unsupported_request", graph, conflicts=(f"{req.traveller_id}: {why}",))
@@ -435,6 +471,7 @@ def plan_collective_journey(
     deadlines = {t: b.deadline for t, b in bounds.items()}
 
     # Every baseline must survive independent replay before anything is compared with it
+    budget.stage("baseline_replay")
     for t, j in baselines.items():
         rep = replay_journey(graph, req_by_id[t], j, deadlines[t], index.default_same_stop_transfer_sec)
         if not rep.ok:
@@ -460,6 +497,7 @@ def plan_collective_journey(
                                  "limits": ["Earliest arrival is exact for this graph and transfer policy."]})
 
     # Stage 3: candidates
+    budget.stage("menus")
     split_tree_ok = use_split_tree and _split_tree_eligible(travellers)
     run_menu = menu_search == "always" or not split_tree_ok or bool(companion_constraints)
     limits: list[str] = []
@@ -524,6 +562,7 @@ def plan_collective_journey(
                 shared_atoms_bonus=None,
                 allow_hub_revisit=False,
                 connections_slice=v_slice,
+                budget=budget,
             )
             # 3b. Shared-atom-guided search (surfaces multi-leg shared trunks automatically)
             guided_candidates = (
@@ -536,6 +575,7 @@ def plan_collective_journey(
                     shared_atoms_bonus=shared_viable_atoms,
                     allow_hub_revisit=has_escort,
                     connections_slice=v_slice,
+                    budget=budget,
                 )
                 if shared_viable_atoms
                 else []
@@ -563,6 +603,7 @@ def plan_collective_journey(
                     required_physical_run_id=phys_run,
                     allow_hub_revisit=has_escort,
                     connections_slice=v_slice,
+                    budget=budget,
                 )
                 anchored_candidates.extend(forced[:3])
 
@@ -625,7 +666,9 @@ def plan_collective_journey(
                       f"tied earliest journey; {ANCHORED_RUNS} shared runs forced, 3 journeys each): a better or "
                       "feasible plan can exist outside them.")
         if menu_product <= cartesian_exact_limit:
+            budget.stage("combination")
             for combo in product(*(menus[t] for t in t_ids)):
+                budget.tick(256)
                 jmap = dict(zip(t_ids, combo))
                 if all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):
                     candidate_plans.append(_plan(graph, jmap, baselines, "menu"))
@@ -645,7 +688,9 @@ def plan_collective_journey(
             truncated_any = False
             if all(opts for _, opts in layers):
                 seen: set[tuple] = set()
+                budget.stage("combination")
                 for objective in ("balanced", "fastest", "cheapest", "max_together"):
+                    budget.check()
                     sol, truncated = _combine_layers_dp(layers, baselines, objective)
                     truncated_any |= truncated
                     if sol is None:
@@ -663,7 +708,10 @@ def plan_collective_journey(
 
     if split_tree_ok:
         search_parts.append("exact_split_tree")
-        st_res = SplitTreeSolver(index, travellers, precomputed_bounds=bounds).solve()
+        budget.stage("split_tree")
+        solver = SplitTreeSolver(index, travellers, precomputed_bounds=bounds)
+        solver.budget = budget
+        st_res = solver.solve()
         diagnostics["split_tree_status"] = st_res.status
         diagnostics["split_tree_reconstruction_errors"] = len(st_res.consistency_errors)
         for key in ("pareto_outcomes", "banned_splits", "backtrack_iterations"):
@@ -682,6 +730,7 @@ def plan_collective_journey(
     # Fare-class alternatives: everyone on their bus-only / Zone-1-avoiding / TfL-only journey,
     # and everyone on their individually cheapest journey found. Shared riding is credited
     # wherever those journeys coincide.
+    budget.stage("fare_class_plans")
     fare_sets: list[dict[str, IndividualJourney]] = []
     for name in FARE_CLASSES:
         fare_sets.append({t: class_journeys[t].get(name, baselines[t]) for t in req_by_id})
@@ -706,9 +755,11 @@ def plan_collective_journey(
     diagnostics["dropped_backtracking_plans"] = before - len(candidate_plans)
 
     # Stage 4: independent replay gate
+    budget.stage("replay_gate")
     replayed: list[tuple[CollectivePlan, PlanReplay]] = []
     rejected: Counter[str] = Counter()
     for p in candidate_plans:
+        budget.tick(16)
         rep = replay_plan(graph, req_by_id, p, companion_constraints, deadlines,
                           index.default_same_stop_transfer_sec)
         if rep.ok:
@@ -762,6 +813,7 @@ def plan_collective_journey(
                   coverage=coverage)
 
     # Stage 5: outcome
+    budget.stage("ranking")
     if not valid and companion_constraints:
         viable = {t: _viable_positions(index, r, bounds[t]) for t, r in req_by_id.items()}
         proofs = [proof for c in companion_constraints if (proof := _conflict_proof(index, req_by_id, viable, c))]

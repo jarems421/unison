@@ -23,6 +23,7 @@ from unison.models import (
     TravellerRequest,
     Trip,
 )
+from unison.routing.budget import Budget
 
 INF = 10**9
 
@@ -292,6 +293,7 @@ def find_individual_journeys(
     required_physical_run_id: str | None = None,
     allow_hub_revisit: bool = False,
     connections_slice: list[IndexedConnection] | None = None,
+    budget: Budget | None = None,
 ) -> list[IndividualJourney]:
     """Multi-label Connection Scan returning physically valid, non-looping journeys.
 
@@ -421,6 +423,8 @@ def find_individual_journeys(
     scan_conns = connections_slice if connections_slice is not None else index.connections_fwd
 
     for conn in scan_conns:
+        if budget is not None:
+            budget.tick()
         if conn.departure_sec < req.ready_time_sec and req.onboard is None:
             continue
         if conn.departure_sec > max_arrival_sec:
