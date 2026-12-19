@@ -454,13 +454,13 @@ def _plan_collective_journey(
             options += earliest_tie_alternatives(index, req.traveller_id, req.origins,
                                                  req.ready_time_sec, b, dest)
             fewest = fewest_rides_journey(index, req.traveller_id, starts, dest, req.ready_time_sec,
-                                          b.earliest_arrival)
+                                          b.earliest_arrival, positions=b.viable_sorted)
             if fewest is not None:
                 options.append(fewest)
             for name in FARE_CLASSES:
                 res = forward_earliest(index, req.traveller_id, starts, dest, req.ready_time_sec,
                                        ready_time_sec=req.ready_time_sec, mask=fare_class_mask(index, name),
-                                       cutoff_sec=b.deadline)
+                                       cutoff_sec=b.deadline, positions=b.viable_sorted)
                 if res.journey is not None and res.arrival_sec <= b.deadline:
                     classes[name] = _priced(graph, res.journey, req)
                     if res.arrival_sec == b.earliest_arrival:

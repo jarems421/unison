@@ -495,7 +495,8 @@ class SplitTreeSolver:
             if ct.drop[split_pos]:
                 starts.append(Alighted(ct.stop_ids[ct.to[split_pos]], ct.arr[split_pos]))
             t0 = ct.arr[split_pos]
-        res = forward_earliest(self.index, member, starts, dest, t0, ready_time_sec=self.ready)
+        res = forward_earliest(self.index, member, starts, dest, t0, ready_time_sec=self.ready,
+                               positions=self.bounds[member].viable_sorted)
         return res.journey
 
     def _journeys_from_node(self, node, prefix: list[JourneyStep], out: dict[str, list[JourneyStep]],

@@ -131,6 +131,12 @@ MUTATIONS = [
      "        return t <= lim", "        return t + 60 <= lim"),
     ("M45", "the planner budget stops the search", "routing/budget.py",
      "        if self.deadline is not None and time.perf_counter() > self.deadline:", "        if False:"),
+    ("M46", "deadline-bound scans visit every viable connection", "routing/exact.py",
+     "        scan = positions[bisect_left(positions, start_time_sec, key=dep.__getitem__):]",
+     "        scan = positions[bisect_left(positions, start_time_sec, key=dep.__getitem__) + 1:]"),
+    ("M47", "the bounds scan runs on to the deadline", "routing/exact.py",
+     "scan_past_arrival_sec=max_detour_sec, reconstruct=True)",
+     "scan_past_arrival_sec=max_detour_sec // 2, reconstruct=True)"),
 ]
 
 
