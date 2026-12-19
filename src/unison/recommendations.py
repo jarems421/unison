@@ -147,6 +147,53 @@ def content_signature(plan: CollectivePlan) -> tuple:
                  for t, j in sorted(plan.journeys.items()))
 
 
+def _plan_metrics(p: CollectivePlan, tids: list[str]) -> tuple:
+    js = [p.journeys[t] for t in tids]
+    frag, spare = robustness(p)
+    return (tuple(j.arrival_sec for j in js), tuple(j.duration_after_leaving_sec for j in js),
+            sum(j.vehicle_changes for j in js), p.accompanied_person_moving_sec, p.full_party_moving_sec,
+            p.longest_continuous_shared_sec, tuple(decision_fare(j.fare) for j in js),
+            any(j.has_uncertain_transfer for j in js), frag, spare, content_signature(p))
+
+
+def _plan_dominates(o: tuple, c: tuple) -> bool:
+    """Whether metrics `o` dominate metrics `c` (both from `_plan_metrics`)."""
+    o_arr, o_dur, o_chg, o_acc, o_full, o_long, o_fare, o_unc, o_frag, o_spare, o_sig = o
+    c_arr, c_dur, c_chg, c_acc, c_full, c_long, c_fare, c_unc, c_frag, c_spare, c_sig = c
+    if (o_unc and not c_unc) or o_frag > c_frag or o_spare < c_spare:
+        return False
+    fare_lt = False
+    for fo, fc in zip(o_fare, c_fare):
+        if fo is None and fc is not None:
+            return False
+        if fo is not None and fc is not None:
+            if fo > fc:
+                return False
+            fare_lt |= fo < fc
+    if not (all(a <= b for a, b in zip(o_arr, c_arr)) and all(a <= b for a, b in zip(o_dur, c_dur))
+            and o_chg <= c_chg and o_acc >= c_acc and o_full >= c_full and o_long >= c_long):
+        return False
+    if (fare_lt or any(a < b for a, b in zip(o_arr, c_arr)) or any(a < b for a, b in zip(o_dur, c_dur))
+            or o_acc > c_acc or o_long > c_long or (not o_unc and c_unc) or o_frag < c_frag
+            or o_spare > c_spare):
+        return True
+    return o_acc == c_acc and o_arr == c_arr and o_sig < c_sig  # exact tie: by content
+
+
+def _non_dominated(m: list[tuple]) -> set[int]:
+    """Indices of metrics no other metrics dominate. `_plan_dominates` is a strict partial order,
+    so filtering each item against the current frontier (any order; a good one is faster) gives
+    exactly that set without comparing every pair (checked against pairwise in the tests)."""
+    order = sorted(range(len(m)), key=lambda i: (sum(m[i][0]), sum(m[i][1]), m[i][2], -m[i][3], m[i][10]))
+    frontier: list[int] = []
+    for i in order:
+        if any(_plan_dominates(m[k], m[i]) for k in frontier):
+            continue
+        frontier = [k for k in frontier if not _plan_dominates(m[i], m[k])]
+        frontier.append(i)
+    return set(frontier)
+
+
 def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
     """Retain non-dominated collective plans over individual arrivals, durations, shared movement,
     decision-grade fares, changes and robustness (`07-recommendations.md` §3).
@@ -155,54 +202,15 @@ def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
       dominates a firmer one; a less robust plan never removes a more robust one.
     - Exact ties keep the plan with the smaller content signature, never the earlier input.
 
-    Dominance here is a strict partial order, so filtering each plan against the current frontier
-    (in a sorted order) gives exactly the set of plans no other plan dominates, without comparing
-    every pair (Engineering 4: 4,256 candidates took 19.6 s; metrics are now computed once).
+    Engineering 4: metrics are computed once per plan and filtered against a frontier (4,256
+    candidates took 19.6 s pairwise).
     """
     if not plans:
         return []
     tids = sorted(plans[0].journeys)
-
-    def metrics(p: CollectivePlan) -> tuple:
-        js = [p.journeys[t] for t in tids]
-        frag, spare = robustness(p)
-        return (tuple(j.arrival_sec for j in js), tuple(j.duration_after_leaving_sec for j in js),
-                sum(j.vehicle_changes for j in js), p.accompanied_person_moving_sec, p.full_party_moving_sec,
-                p.longest_continuous_shared_sec, tuple(decision_fare(j.fare) for j in js),
-                any(j.has_uncertain_transfer for j in js), frag, spare, content_signature(p))
-
-    def dominates(o: tuple, c: tuple) -> bool:
-        o_arr, o_dur, o_chg, o_acc, o_full, o_long, o_fare, o_unc, o_frag, o_spare, o_sig = o
-        c_arr, c_dur, c_chg, c_acc, c_full, c_long, c_fare, c_unc, c_frag, c_spare, c_sig = c
-        if (o_unc and not c_unc) or o_frag > c_frag or o_spare < c_spare:
-            return False
-        fare_lt = False
-        for fo, fc in zip(o_fare, c_fare):
-            if fo is None and fc is not None:
-                return False
-            if fo is not None and fc is not None:
-                if fo > fc:
-                    return False
-                fare_lt |= fo < fc
-        if not (all(a <= b for a, b in zip(o_arr, c_arr)) and all(a <= b for a, b in zip(o_dur, c_dur))
-                and o_chg <= c_chg and o_acc >= c_acc and o_full >= c_full and o_long >= c_long):
-            return False
-        if (fare_lt or any(a < b for a, b in zip(o_arr, c_arr)) or any(a < b for a, b in zip(o_dur, c_dur))
-                or o_acc > c_acc or o_long > c_long or (not o_unc and c_unc) or o_frag < c_frag
-                or o_spare > c_spare):
-            return True
-        return o_acc == c_acc and o_arr == c_arr and o_sig < c_sig  # exact tie: by content
-
-    m = [metrics(p) for p in plans]
-    order = sorted(range(len(plans)), key=lambda i: (sum(m[i][0]), sum(m[i][1]), m[i][2], -m[i][3], m[i][10]))
-    frontier: list[int] = []
-    for i in order:
-        if any(dominates(m[k], m[i]) for k in frontier):
-            continue
-        frontier = [k for k in frontier if not dominates(m[i], m[k])]
-        frontier.append(i)
-    keep = set(frontier)
+    keep = _non_dominated([_plan_metrics(p, tids) for p in plans])
     return [p for i, p in enumerate(plans) if i in keep]
+
 
 # Provisional recommendation parameters (OPEN-R02). None of these is an approved product
 # threshold; they decide only which frontier plan carries the "Balanced" label. Every

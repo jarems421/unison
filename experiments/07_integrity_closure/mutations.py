@@ -1,4 +1,4 @@
-"""Experiment 07: mutation check of the Engineering 2.1 integrity rules.
+"""Experiment 07: mutation check of the integrity rules (Engineering 2.1 onwards).
 
 Each mutation disables one rule in a temporary copy of `src/`, then runs the unit suite
 against that copy. A mutation is "killed" when at least one test fails, i.e. the suite would
@@ -92,7 +92,45 @@ MUTATIONS = [
     ("M29", "rail platforms join their station's interchange complex", "ingestion/london.py",
      "        if not st.hub_id and parent is not None and parent.hub_id:", "        if False:"),
     ("M30", "a TfL upper bound never lengthens a Unison default", "ingestion/london.py",
-     "                           and cur.board_after_sec > bound):", "                           ):"),
+     "                and cur.board_after_sec > bound):", "                ):"),
+    # Engineering 4: review prerequisites (R1-R5), ranking order and exact speed-ups
+    ("M31", "a start stop may take a change edge before the first boarding (scan)", "routing/exact.py",
+     "            for w, m, wk in ct.out_edges[s]:\n                if w == s:\n                    continue\n"
+     "                if w in egress and st.time_sec + wk + egress[w] < best_arr:",
+     "            for w, m, wk in ():\n                if w == s:\n                    continue\n"
+     "                if w in egress and st.time_sec + wk + egress[w] < best_arr:"),
+    ("M32", "a start stop may take a change edge before the first boarding (split tree)", "routing/split_tree.py",
+     "                    for w, m, wk in ct.out_edges[s]:\n                        if w != s and self._stop_alive(",
+     "                    for w, m, wk in ():\n                        if w != s and self._stop_alive("),
+    ("M33", "chained changes are rejected by replay", "validation.py",
+     "            r.fail(f\"step {i}: chained changes", "            str(f\"step {i}: chained changes"),
+    ("M34", "fragile-change warnings are re-derived by replay", "validation.py",
+     "        if (comp.fragile, tuple(comp.fragile_connections), comp.tightest_connection) != (bool(weak), weak, tight):",
+     "        if False:"),
+    ("M35", "a journey with unknown school-calendar applicability is quarantined", "ingestion/txc.py",
+     "                    return False\n                known = inside", "                    return True\n                known = inside"),
+    ("M36", "a zone refresh that would lose zones is refused", "ingestion/zones.py",
+     "    if lost and not force:", "    if False:"),
+    ("M37", "reversed planner survey times are not evidence", "ingestion/interchange_survey.py",
+     "            if delta.total_seconds() < 0:\n                continue", "            if False:\n                continue"),
+    ("M38", "only decision-grade fares decide rankings and savings", "models.py",
+     "return fare.amount_pence if fare is not None and fare.confidence in DECISION_GRADE else None",
+     "return fare.amount_pence if fare is not None else None"),
+    ("M39", "a more fragile plan never dominates a sturdier one", "recommendations.py",
+     "    if (o_unc and not c_unc) or o_frag > c_frag or o_spare < c_spare:", "    if (o_unc and not c_unc):"),
+    ("M40", "exact ties are broken by content, not input order", "recommendations.py",
+     "    return o_acc == c_acc and o_arr == c_arr and o_sig < c_sig  # exact tie: by content",
+     "    return False  # exact tie: by content"),
+    ("M41", "the frontier filter drops plans the newcomer dominates", "recommendations.py",
+     "        frontier = [k for k in frontier if not _plan_dominates(m[i], m[k])]", "        frontier = frontier"),
+    ("M42", "member profiles cover every reachable connection", "routing/exact.py",
+     "if bc.get(trip_of[pos], INF) <= call_of[pos]]", "if bc.get(trip_of[pos], INF) < call_of[pos]]"),
+    ("M43", "a stop's latest ready time is the exact profile threshold", "routing/exact.py",
+     "                if arrs[mid] <= limit:", "                if arrs[mid] < limit:"),
+    ("M44", "split-tree stop pruning removes only states that cannot meet a deadline", "routing/split_tree.py",
+     "        return t <= lim", "        return t + 60 <= lim"),
+    ("M45", "the planner budget stops the search", "routing/budget.py",
+     "        if self.deadline is not None and time.perf_counter() > self.deadline:", "        if False:"),
 ]
 
 

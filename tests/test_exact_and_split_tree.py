@@ -175,6 +175,24 @@ class ExactScanTests(unittest.TestCase):
                 self.assertEqual(b.profile.from_state(st), full.from_state(st))
         self.assertGreater(checked, 500)
 
+    def test_latest_ready_is_the_exact_threshold_of_at_stop(self) -> None:
+        """Engineering 4: the split tree tests stop liveness as `t <= latest_ready(...)`; that is
+        only exact if it matches `at_stop(s, t) <= limit` at every time."""
+        checked = 0
+        for seed in SEEDS:
+            g = random_graph(seed, rich=True)
+            idx = CompiledTimetableIndex.build(g)
+            ct = compact(idx)
+            d = sorted(g.stops)[seed % len(g.stops)]
+            prof = build_arrival_profile(idx, {d: 60}, 0, 4000)
+            for s in range(len(ct.stop_ids)):
+                for limit in (900, 1500, 2600, 4000):
+                    lr = prof.latest_ready(s, limit)
+                    for t in range(0, 4000, 37):
+                        self.assertEqual(prof.at_stop(s, t) <= limit, t <= lr, f"seed {seed} stop {s} t {t}")
+                        checked += 1
+        self.assertGreater(checked, 10000)
+
 
 def _tree_outcomes(journeys_a, journeys_b, group_of) -> set[tuple[int, int, int]]:
     """(arrA, arrB, accompanied seconds) for every tree-shaped pair, by brute force."""

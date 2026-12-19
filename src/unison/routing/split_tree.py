@@ -62,7 +62,7 @@ from unison.validation import revisits_station
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _StopLabel:
     ready: int
     shared: int
@@ -71,7 +71,7 @@ class _StopLabel:
     bp: tuple  # ("start", ReadyAt) | ("alight", _AboardLabel, pos, w, m, wk) | ("split_alight", pos, w, m, wk)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _AboardLabel:
     offset: int  # shared seconds minus the trip's cumulative moving seconds at boarding
     rides: int
@@ -80,20 +80,33 @@ class _AboardLabel:
     bp: tuple  # ("board", _StopLabel, trip) | ("inseat", _AboardLabel, prev_pos) | ("split_stay",)
 
 
-def _dominates_stop(a: _StopLabel, b: _StopLabel) -> bool:
-    return a.ready <= b.ready and a.shared >= b.shared and a.rides <= b.rides and a.visited <= b.visited
+# Dominance (both kinds): no later, no less shared and a subset of the visited station groups;
+# rides only break an exact tie on time and shared seconds. Rides are not an objective (the
+# outcomes are arrivals and shared time), so a label kept only for having fewer rides could
+# never produce a frontier outcome; as a full criterion it cost a third of G04's split states
+# (Engineering 4). Equal labels dominate each other, so the first one inserted is kept. The
+# comparison is inlined: it runs hundreds of millions of times for large groups.
 
 
-def _dominates_aboard(a: _AboardLabel, b: _AboardLabel) -> bool:
-    return a.offset >= b.offset and a.rides <= b.rides and a.visited <= b.visited
-
-
-def _insert(bucket: list, cand, dominates) -> bool:
-    for ex in bucket:
-        if dominates(ex, cand):
+def _insert_stop(bucket: list[_StopLabel], c: _StopLabel) -> bool:
+    r, sh, rd, vis = c.ready, c.shared, c.rides, c.visited
+    for e in bucket:
+        if e.ready <= r and e.shared >= sh and e.visited <= vis and (e.ready < r or e.shared > sh or e.rides <= rd):
             return False
-    bucket[:] = [ex for ex in bucket if not dominates(cand, ex)]
-    bucket.append(cand)
+    bucket[:] = [e for e in bucket
+                 if not (r <= e.ready and sh >= e.shared and vis <= e.visited
+                         and (r < e.ready or sh > e.shared or rd <= e.rides))]
+    bucket.append(c)
+    return True
+
+
+def _insert_aboard(bucket: list[_AboardLabel], c: _AboardLabel) -> bool:
+    off, rd, vis = c.offset, c.rides, c.visited
+    for e in bucket:
+        if e.offset >= off and e.visited <= vis and (e.offset > off or e.rides <= rd):
+            return False
+    bucket[:] = [e for e in bucket if not (off >= e.offset and vis <= e.visited and (off > e.offset or rd <= e.rides))]
+    bucket.append(c)
     return True
 
 
@@ -189,6 +202,7 @@ class SplitTreeSolver:
         self.bounds: dict[str, TravellerBounds] = dict(precomputed_bounds or {})
         self._cum: dict[int, list[int]] = {}
         self._memo: dict[tuple, list[_Outcome]] = {}
+        self._alive_thr: dict[tuple[str, ...], dict[int, int]] = {}  # members -> stop -> latest ready time
         # (traveller, connection) pairs where leaving the group sends that traveller back
         # through a station they already passed; see `solve` for how these are found.
         self.banned_splits: set[tuple[str, int]] = set()
@@ -214,10 +228,15 @@ class SplitTreeSolver:
         """Whether a block ready to board at stop `w` from time `t` could still get every member
         home by their deadline (exact profiles). A stop label only leads to boarding there, so a
         label failing this can never contribute an outcome; skipping it leaves the frontier
-        unchanged (Engineering 4: G10 spent 299 s on 760 million dominance checks)."""
-        if self.budget is not None:
-            self.budget.tick(4096)
-        return all(self.bounds[m].profile.at_stop(w, t) <= deadlines[m] for m in members)
+        unchanged (Engineering 4: G10 spent 299 s on 760 million dominance checks). Each stop's
+        latest feasible ready time is computed once per block (`ArrivalProfile.latest_ready`)."""
+        thr = self._alive_thr.get(members)
+        if thr is None:
+            thr = self._alive_thr[members] = {}
+        lim = thr.get(w)
+        if lim is None:
+            lim = thr[w] = min(self.bounds[m].profile.latest_ready(w, deadlines[m]) for m in members)
+        return t <= lim
 
     def _member_lb(self, m: str, pos: int) -> int:
         """Earliest arrival for `m` from being aboard just after riding connection `pos`."""
@@ -254,16 +273,14 @@ class SplitTreeSolver:
                 s = ct.stop_idx.get(st.stop_id)
                 if s is not None:
                     if self._stop_alive(members, deadlines, s, st.time_sec):
-                        _insert(stop_labels.setdefault(s, []),
-                                _StopLabel(st.time_sec, 0, 0, frozenset({ct.group_of[s]}), ("start", st)),
-                                _dominates_stop)
+                        _insert_stop(stop_labels.setdefault(s, []),
+                                     _StopLabel(st.time_sec, 0, 0, frozenset({ct.group_of[s]}), ("start", st)))
                     # Admissible access (review R1): a change edge before the first boarding
                     for w, m, wk in ct.out_edges[s]:
                         if w != s and self._stop_alive(members, deadlines, w, st.time_sec + m):
-                            _insert(stop_labels.setdefault(w, []),
-                                    _StopLabel(st.time_sec + m, 0, 0, frozenset({ct.group_of[s], ct.group_of[w]}),
-                                               ("start_walk", st, w, m, wk)),
-                                    _dominates_stop)
+                            _insert_stop(stop_labels.setdefault(w, []),
+                                         _StopLabel(st.time_sec + m, 0, 0, frozenset({ct.group_of[s], ct.group_of[w]}),
+                                                    ("start_walk", st, w, m, wk)))
         else:
             pos0 = start[1]
             ti, ci = ct.trip[pos0], ct.call[pos0]
@@ -272,13 +289,11 @@ class SplitTreeSolver:
             positions = ct.trip_conn_pos[ti]
             if ci + 1 < len(positions):
                 cum = self._cumulative(ti)
-                _insert(aboard.setdefault(ti, []),
-                        _AboardLabel(-cum[ci + 1], 1, visited, ci + 1, ("split_stay", pos0)),
-                        _dominates_aboard)
+                _insert_aboard(aboard.setdefault(ti, []),
+                               _AboardLabel(-cum[ci + 1], 1, visited, ci + 1, ("split_stay", pos0)))
             for nti, k in ct.links.get((ti, ci + 1), ()):
-                _insert(aboard.setdefault(nti, []),
-                        _AboardLabel(-self._cumulative(nti)[k], 1, visited, k, ("split_stay", pos0)),
-                        _dominates_aboard)
+                _insert_aboard(aboard.setdefault(nti, []),
+                               _AboardLabel(-self._cumulative(nti)[k], 1, visited, k, ("split_stay", pos0)))
             if ct.drop[pos0]:
                 for w, m_, wk in ct.out_edges[v]:
                     gw = ct.group_of[w]
@@ -286,9 +301,8 @@ class SplitTreeSolver:
                         continue
                     if not self._stop_alive(members, deadlines, w, a + m_):
                         continue
-                    _insert(stop_labels.setdefault(w, []),
-                            _StopLabel(a + m_, 0, 1, visited | {gw}, ("split_alight", pos0, w, m_, wk)),
-                            _dominates_stop)
+                    _insert_stop(stop_labels.setdefault(w, []),
+                                 _StopLabel(a + m_, 0, 1, visited | {gw}, ("split_alight", pos0, w, m_, wk)))
 
         partitions = [p for p in _set_partitions(members) if len(p) >= 2]
         outcomes: list[_Outcome] = []
@@ -323,10 +337,9 @@ class SplitTreeSolver:
             if pick[pos] and u in stop_labels:
                 for L in stop_labels[u]:
                     if L.ready <= d:
-                        if _insert(bucket,
-                                   _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited, ci,
-                                                ("board", L, ti)),
-                                   _dominates_aboard):
+                        if _insert_aboard(bucket,
+                                          _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited, ci,
+                                                       ("board", L, ti))):
                             self.stats["labels"] += 1
             if not bucket:
                 continue
@@ -338,18 +351,33 @@ class SplitTreeSolver:
                 continue
 
             survivors: list[_AboardLabel] = []
+            leaves = {m: [_Outcome((lbs[m],), 0, _Leaf(m, "split", pos))] for m in members}
+            # Everyone leaving here arrives at `lbs` whichever label they ride with, so only the
+            # first label with the most shared time can give that outcome a frontier place (any
+            # other is dominated or an exact repeat the frontier drops).
+            best_solo = max((A.offset for A in bucket if A.board_call <= ci and (gv not in A.visited or gv == gu)),
+                            default=None)
             for A in bucket:
+                if self.budget is not None:
+                    self.budget.tick(1024)
                 if A.board_call > ci:
                     survivors.append(A)
                     continue
-                if gv in A.visited and gv != gu:
-                    continue
-                A2 = _AboardLabel(A.offset, A.rides, A.visited | {gv}, A.board_call, A.bp)
+                if gv in A.visited:
+                    if gv != gu:
+                        continue
+                    A2 = A
+                else:
+                    A2 = _AboardLabel(A.offset, A.rides, A.visited | {gv}, A.board_call, A.bp)
                 survivors.append(A2)
                 shared_now = A2.offset + cum[ci + 1]
                 self.stats["split_states"] += 1
 
                 for part in partitions:
+                    if len(part) == len(members):
+                        if A2.offset != best_solo:
+                            continue
+                        best_solo = None
                     block_options: list[list[_Outcome]] = []
                     feasible = True
                     for block in part:
@@ -358,7 +386,7 @@ class SplitTreeSolver:
                             if (m, pos) in self.banned_splits:
                                 feasible = False
                                 break
-                            block_options.append([_Outcome((lbs[m],), 0, _Leaf(m, "split", pos))])
+                            block_options.append(leaves[m])
                         else:
                             sub = self._solve(block, ("split", pos), A2.visited)
                             if not sub:
@@ -385,15 +413,13 @@ class SplitTreeSolver:
                             continue
                         if not self._stop_alive(members, deadlines, w, a + m_):
                             continue
-                        _insert(stop_labels.setdefault(w, []),
-                                _StopLabel(a + m_, shared_now, A2.rides, A2.visited | {gw},
-                                           ("alight", A2, pos, w, m_, wk)),
-                                _dominates_stop)
+                        _insert_stop(stop_labels.setdefault(w, []),
+                                     _StopLabel(a + m_, shared_now, A2.rides, A2.visited | {gw},
+                                                ("alight", A2, pos, w, m_, wk)))
                 for nti, k in ct.links.get((ti, ci + 1), ()):
-                    _insert(aboard.setdefault(nti, []),
-                            _AboardLabel(shared_now - self._cumulative(nti)[k], A2.rides, A2.visited, k,
-                                         ("inseat", A2, pos)),
-                            _dominates_aboard)
+                    _insert_aboard(aboard.setdefault(nti, []),
+                                   _AboardLabel(shared_now - self._cumulative(nti)[k], A2.rides, A2.visited, k,
+                                                ("inseat", A2, pos)))
             aboard[ti] = survivors
 
         result = _pareto(outcomes)

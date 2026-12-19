@@ -592,6 +592,23 @@ class ArrivalProfile:
                 best = self.arrs[s][k - 1]
         return best
 
+    def latest_ready(self, s: int, limit: int) -> int:
+        """Latest time `t` with `at_stop(s, t) <= limit` (-INF if none). `at_stop` is
+        non-decreasing in `t`, so `at_stop(s, t) <= limit` exactly when `t <= latest_ready(s, limit)`."""
+        best = limit - self.egress[s] if s in self.egress else -INF
+        arrs = self.arrs[s]
+        if arrs and arrs[-1] <= limit:  # arrivals fall with the index: find the first within the limit
+            lo, hi = 0, len(arrs) - 1
+            while lo < hi:
+                mid = (lo + hi) // 2
+                if arrs[mid] <= limit:
+                    hi = mid
+                else:
+                    lo = mid + 1
+            if -self.negdeps[s][lo] > best:
+                best = -self.negdeps[s][lo]
+        return best
+
     def after_alighting(self, v: int, a: int) -> int:
         best = a + self.egress[v] if v in self.egress else INF
         egress = self.egress
