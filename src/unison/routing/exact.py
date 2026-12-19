@@ -28,6 +28,7 @@ from unison.models import (
     AccessStop,
     IndividualJourney,
     JourneyStep,
+    RideLeg,
     TransferLeg,
 )
 from unison.routing.individual import CompiledTimetableIndex, build_ride_leg
@@ -611,22 +612,25 @@ class ArrivalProfile:
                 best = self.arrs[s][k - 1]
         return best
 
+    def latest_departure(self, s: int, limit: int) -> int:
+        """Latest departure boarded at stop `s` that still arrives by `limit` (-INF if none)."""
+        arrs = self.arrs[s]
+        if not arrs or arrs[-1] > limit:
+            return -INF
+        lo, hi = 0, len(arrs) - 1  # arrivals fall with the index: find the first within the limit
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if arrs[mid] <= limit:
+                hi = mid
+            else:
+                lo = mid + 1
+        return -self.negdeps[s][lo]
+
     def latest_ready(self, s: int, limit: int) -> int:
         """Latest time `t` with `at_stop(s, t) <= limit` (-INF if none). `at_stop` is
         non-decreasing in `t`, so `at_stop(s, t) <= limit` exactly when `t <= latest_ready(s, limit)`."""
-        best = limit - self.egress[s] if s in self.egress else -INF
-        arrs = self.arrs[s]
-        if arrs and arrs[-1] <= limit:  # arrivals fall with the index: find the first within the limit
-            lo, hi = 0, len(arrs) - 1
-            while lo < hi:
-                mid = (lo + hi) // 2
-                if arrs[mid] <= limit:
-                    hi = mid
-                else:
-                    lo = mid + 1
-            if -self.negdeps[s][lo] > best:
-                best = -self.negdeps[s][lo]
-        return best
+        walk = limit - self.egress[s] if s in self.egress else -INF
+        return max(walk, self.latest_departure(s, limit))
 
     def after_alighting(self, v: int, a: int) -> int:
         best = a + self.egress[v] if v in self.egress else INF
@@ -964,12 +968,20 @@ def journeys_via_trip(
     trip_id: str,
     dest_egress: dict[str, int],
     ready_sec: int,
+    siblings: dict | None = None,
 ) -> list[IndividualJourney]:
     """Exact journeys riding `trip_id`, boarding at the earliest call the traveller can be aboard
     (forward scan), alighting at (a) the call giving the earliest destination arrival (ties: the
     latest such call) and (b) the latest call that still meets the deadline (longest possible
     shared ride). Prefix from the scan's back-pointers, suffix from a scan starting at the
-    alighting point; both are exact earliest paths (Engineering 4: run-anchored menus)."""
+    alighting point; both are exact earliest paths (Engineering 4: run-anchored menus).
+
+    The scan returns one earliest suffix, possibly with a tight first change when a later
+    boarding arrives just as early. So each alighting point also gets the suffix whose first
+    change leaves the most spare time at the same arrival (the latest such boarding, from the
+    profile, then an exact scan aboard it), letting robust ranking choose (review A). With
+    `siblings` given, that roomier journey is stored there under its base journey's `ride_key`
+    instead of being returned, so a caller can cap its menus on base journeys alone."""
     ct = compact(index)
     ti = ct.trip_idx.get(trip_id)
     if ti is None or ti not in reach.boarded_call or ti not in reach.trip_bp:
@@ -1002,5 +1014,50 @@ def journeys_via_trip(
         if suffix.journey is None or suffix.arrival_sec > bounds.deadline:
             continue
         steps = tuple(prefix) + tuple(suffix.journey.steps)
-        out.append(finalise_journey(traveller_id, ready_sec, suffix.arrival_sec, steps))
+        base = finalise_journey(traveller_id, ready_sec, suffix.arrival_sec, steps)
+        out.append(base)
+        robust = _roomiest_first_change(index, ct, traveller_id, bounds, ct.to[pos], arr, suffix, dest_egress, ready_sec)
+        if robust is not None:
+            roomy = finalise_journey(traveller_id, ready_sec, suffix.arrival_sec, tuple(prefix) + robust)
+            if siblings is None:
+                out.append(roomy)
+            else:
+                siblings[ride_key(base)] = roomy
     return out
+
+
+def ride_key(j: IndividualJourney) -> tuple:
+    """A journey's rides (trip and calls) and arrival: what menus deduplicate on."""
+    return (tuple((s.trip_id, s.from_seq, s.to_seq) for s in j.steps if isinstance(s, RideLeg)), j.arrival_sec)
+
+
+def _roomiest_first_change(index, ct, traveller_id, bounds, v, a, suffix, dest_egress, ready_sec):
+    """Steps after alighting at stop `v` at `a` that arrive as early as `suffix` but board the
+    latest departure that still does so, if that leaves more spare time at the first change
+    than `suffix` does (None otherwise)."""
+    steps = suffix.journey.steps
+    if len(steps) < 2 or not isinstance(steps[0], TransferLeg) or not isinstance(steps[1], RideLeg):
+        return None
+    target = suffix.arrival_sec
+    spare0 = steps[1].departure_sec - steps[0].end_sec
+    best = None
+    for w, m, wk in ct.out_edges[v]:
+        d = bounds.profile.latest_departure(w, target)
+        if d - (a + m) > (best[0] if best else spare0):
+            best = (d - (a + m), w, m, wk, d)
+    if best is None:
+        return None
+    _, w, m, wk, d = best
+    viable, dep, frm, pick = bounds.viable_sorted, ct.dep, ct.frm, ct.pick
+    lo = bisect_left(viable, d, key=dep.__getitem__)
+    hi = bisect_right(viable, d, key=dep.__getitem__)
+    board = next((q for q in viable[lo:hi] if frm[q] == w and pick[q] and bounds.profile.aboard(q) <= target), None)
+    if board is None:
+        return None
+    rest = forward_earliest(index, traveller_id, [Aboard(ct.trip_ids[ct.trip[board]], ct.call[board])], dest_egress,
+                            d, ready_time_sec=ready_sec, positions=viable)
+    if rest.journey is None or rest.arrival_sec != target:
+        return None
+    v_id, w_id = ct.stop_ids[v], ct.stop_ids[w]
+    change = TransferLeg("transfer", v_id, w_id, a, a + m, wk, *_edge_meta(index, v_id, w_id))
+    return (change, *rest.journey.steps)
