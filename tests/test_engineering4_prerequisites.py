@@ -242,5 +242,59 @@ class GeneratedInputTests(unittest.TestCase):
         self.assertEqual(harvest(payload), [])
 
 
+class PriceContainmentTests(unittest.TestCase):
+    """R5: price evidence reached decisions beyond its support."""
+
+    def fare(self, zones: dict[str, tuple[int, ...]], mode: str, dep: int, arr: int):
+        from unison.fares import evaluate_journey_fare
+        g = TimetableGraph("fare", "2026-12-18")  # a Friday
+        for sid, z in zones.items():
+            g.add_stop(Stop(sid, sid, fare_zones=z))
+        o, d = list(zones)
+        g.add_trip(Trip("t", g.service_date, "L", "L", mode, "t", (StopCall(1, o, dep, dep), StopCall(2, d, arr, arr))))
+        j = IndividualJourney("A", dep, dep, arr, (build_ride_leg(g, g.trips["t"], 0, 1),))
+        return evaluate_journey_fare(g, j)
+
+    def test_a_boundary_station_takes_the_narrowest_span(self) -> None:
+        f = self.fare({"O": (2, 3), "D": (3,)}, "underground", 72000, 72600)
+        self.assertTrue(any("Z3-Z3" in n for n in f.notes), f.notes)
+        self.assertEqual(f.amount_pence, 220)
+
+    def test_evening_journeys_into_zone_one_are_off_peak(self) -> None:
+        """I059: Colindale (zone 4) to Marylebone (zone 1) at 17:26 on a Friday is 360p, not 480p."""
+        inbound = self.fare({"O": (4,), "D": (1,)}, "underground", 17 * 3600 + 26 * 60, 18 * 3600)
+        self.assertEqual(inbound.amount_pence, 360)
+        outbound = self.fare({"O": (1,), "D": (4,)}, "underground", 17 * 3600 + 26 * 60, 18 * 3600)
+        self.assertEqual(outbound.amount_pence, 480)
+
+    def test_an_approximate_rail_price_never_decides_a_saving_or_cheapest(self) -> None:
+        from unison.comparison import compare_person
+        from unison.models import CollectivePlan, FareEstimate, decision_fare
+        approx = self.fare({"O": (3,), "D": (3,)}, "national-rail", 72000, 72600)
+        self.assertEqual(approx.confidence, "rule_estimated")
+        self.assertIsNone(decision_fare(approx))
+        g = graph("OD", ("t", (("O", 0, 0), ("D", 600, 600))))
+        leg = build_ride_leg(g, g.trips["t"], 0, 1)
+        cheap = IndividualJourney("A", 0, 0, 600, (leg,), FareEstimate(250, "rule_estimated", "approx"))
+        base = IndividualJourney("A", 0, 0, 600, (leg,), FareEstimate(300, "verified_tariff", "cell"))
+        plan = CollectivePlan({"A": cheap}, {"A": base}, (), ())
+        self.assertIsNone(compare_person(plan, "A", None).saving_pence)
+        self.assertFalse(plan.all_fares_known)
+
+    def test_balanced_never_rewards_a_saving_the_person_is_not_shown(self) -> None:
+        from unison.comparison import compare_person
+        from unison.models import CollectivePlan, FareEstimate
+        from unison.recommendations import balanced_score
+        g = graph("OD", ("t", (("O", 0, 0), ("D", 600, 600))))
+        leg = build_ride_leg(g, g.trips["t"], 0, 1)
+        cheap = IndividualJourney("A", 0, 0, 600, (leg,), FareEstimate(200, "verified_tariff", "cell"))
+        base = IndividualJourney("A", 0, 0, 600, (leg,), FareEstimate(400, "verified_tariff", "cell"))
+        plan = CollectivePlan({"A": cheap}, {"A": base}, (), ())
+        shown = replace(plan, comparison={"A": compare_person(plan, "A", None)})
+        withheld = replace(plan, comparison={"A": compare_person(plan, "A", None, baseline_ties_unpriced=1)})
+        self.assertGreater(balanced_score(shown), balanced_score(withheld))
+        self.assertEqual(balanced_score(withheld), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

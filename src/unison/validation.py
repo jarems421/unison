@@ -24,6 +24,7 @@ from unison.models import (
     TransferEdge,
     TransferLeg,
     TravellerRequest,
+    decision_fare,
 )
 
 DEFAULT_SAME_STOP_SEC = 60  # matches CompiledTimetableIndex.default_same_stop_transfer_sec
@@ -426,12 +427,14 @@ def replay_plan(
         base = plan.baselines.get(t)
         fare = plan.journeys[t].fare.amount_pence if plan.journeys[t].fare else None
         base_fare = base.fare.amount_pence if base is not None and base.fare else None
+        decide = decision_fare(plan.journeys[t].fare)
+        decide_base = decision_fare(base.fare) if base is not None else None
         if base is None or (comp.baseline_arrive_sec, comp.extra_time_sec) != (
                 base.arrival_sec, res.arrival_sec - base.arrival_sec):
             reasons.append(f"{t}: comparison extra time does not follow from the comparator")
         if (comp.fare_pence, comp.baseline_fare_pence) != (fare, base_fare) or (
-                comp.saving_pence is not None and (comp.baseline_ties_unpriced or fare is None or base_fare is None
-                                                   or comp.saving_pence != base_fare - fare)):
+                comp.saving_pence is not None and (comp.baseline_ties_unpriced or decide is None or decide_base is None
+                                                   or comp.saving_pence != decide_base - decide)):
             reasons.append(f"{t}: comparison fares or saving do not follow from the plan")
     return PlanReplay(not reasons, members, reasons, accompanied)
 

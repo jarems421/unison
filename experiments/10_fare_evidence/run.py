@@ -73,14 +73,27 @@ def routes(payload) -> list[dict]:
         for row in sec.get("rows", []):
             if row.get("passengerType") != "Adult":
                 continue
-            fares = {}
+            fares, peak_desc = {}, ""
             for t in row.get("ticketsAvailable", []):
                 if t.get("ticketType", {}).get("type") == "Pay as you go" and t.get("passengerType") == "Adult":
-                    fares[t.get("ticketTime", {}).get("type")] = round(float(t["cost"]) * 100)
+                    kind = (t.get("ticketTime", {}).get("type") or "").strip()  # TfL sends "Peak " too
+                    fares[kind] = round(float(t["cost"]) * 100)
+                    if kind == "Peak":
+                        peak_desc = t.get("ticketTime", {}).get("description", "")
             if fares:
                 out.append({"description": row.get("routeDescription", ""), "default": sec.get("index") == 1,
                             "peak": fares.get("Peak", fares.get("Anytime")),
-                            "off_peak": fares.get("Off Peak", fares.get("Anytime"))})
+                            "off_peak": fares.get("Off Peak", fares.get("Anytime")),
+                            "peak_windows": peak_windows(peak_desc)})
+    return out
+
+
+def peak_windows(description: str) -> list[tuple[int, int]]:
+    """Peak windows TfL states for this fare, e.g. "Monday to Friday from 0630 to 0930" (some
+    evening journeys into Zone 1 have only the morning window), as seconds after midnight."""
+    out = []
+    for a, b in re.findall(r"(\d{4})\s*(?:to|-)\s*(\d{4})", description or ""):
+        out.append((int(a[:2]) * 3600 + int(a[2:]) * 60, int(b[:2]) * 3600 + int(b[2:]) * 60))
     return out
 
 
@@ -145,8 +158,12 @@ def main() -> None:
             norm(graph.stops[a.to_stop_id].name) for s in rides for a in s.atoms}
         touches_z1 = any(_stop_zones(graph, a.to_stop_id) == (1,) for s in rides for a in s.atoms) or \
             _stop_zones(graph, rides[0].from_stop_id) == (1,)
-        peak = is_weekday_peak(graph.service_date, rides[0].departure_sec)
         rs = routes(fareto(req["origin"], req["destination"], args.fetch))
+        # Time class from TfL's own stated peak windows for this fare (not the engine's rule)
+        tod = rides[0].departure_sec % 86400
+        windows = next((r["peak_windows"] for r in rs if r["default"] and r["peak_windows"]), None)
+        peak = (is_weekday_peak(graph.service_date, rides[0].departure_sec) if windows is None else
+                any(a <= tod < b for a, b in windows) and is_weekday_peak(graph.service_date, 8 * 3600))
         if not rs:
             row["status"] = "no_tfl_fare"
             rows.append(row)

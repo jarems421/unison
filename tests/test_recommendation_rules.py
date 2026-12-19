@@ -41,7 +41,7 @@ def _journey(who: str, shared_min: int, dur_min: int, dest: str, fare: int, tag:
         steps.append(_leg("SHARED" + tag, "O", "M", 0, shared_min * 60))
     if dur_min > shared_min:
         steps.append(_leg(f"PRIV{who}{tag}", "M" if shared_min else "O", dest, shared_min * 60, dur_min * 60))
-    return IndividualJourney(who, 0, 0, dur_min * 60, tuple(steps), FareEstimate(fare, "rule_estimated", "syn"))
+    return IndividualJourney(who, 0, 0, dur_min * 60, tuple(steps), FareEstimate(fare, "verified_tariff", "syn"))
 
 
 def _plan(shared: int, dur_a: int, dur_b: int, base: int, fare: int = 310, tag: str = "") -> CollectivePlan:

@@ -105,24 +105,34 @@ NATIONAL_RAIL_ONLY_SCALE: dict[tuple[int, int], tuple[int | None, int | None]] =
     (7, 7): (200, 210),
 }
 
-# Mixed TfL and National Rail journeys are point to point and varied too much to tabulate.
-# Only the cell verified in docs/research/05-fares.md (White City to Peckham Rye) is kept.
-MIXED_TFL_AND_NR_SCALE: dict[tuple[int, int], tuple[int | None, int | None]] = {
-    (1, 2): (510, 590),
+# Mixed TfL and National Rail journeys are point to point and varied too much to tabulate. The
+# Engineering 3 table kept one zones 1-2 cell from a single corridor, which then priced every mixed
+# zones 1-2 journey (I037: 510p against an official 310p; review R5). It is empty; the quotes that
+# corridor rests on are kept as station-pair facts below, for mixed journeys between those stations.
+MIXED_TFL_AND_NR_SCALE: dict[tuple[int, int], tuple[int | None, int | None]] = {}
+
+# Official default-route quotes (FareTo, adult PAYG, valid from 1 Nov 2026) for a whole rail
+# journey between two stations, in that direction (docs/research/05-fares.md). Applied only to
+# mixed journeys: a TfL-only route between the same stations has its own (lower) fare.
+STATION_PAIR_FARES: dict[tuple[str, str], tuple[int, int]] = {
+    ("940GZZLUWCY", "910GPCKHMRY"): (510, 590),
+    ("940GZZLUWCY", "910GDEPTFD"): (510, 590),
 }
 
 
-def is_weekday_peak(service_date: str, touch_in_sec: int) -> bool:
-    """Return True if `touch_in_sec` falls inside TfL weekday peak windows (06:30–09:30, 16:00–19:00)."""
+def is_weekday_peak(service_date: str, touch_in_sec: int, into_zone1_from_outside: bool = False) -> bool:
+    """TfL weekday peak (06:30-09:30, 16:00-19:00), except the evening inbound rule: a journey
+    starting outside Zone 1 and ending in it is off-peak in the evening window (TfL fares
+    guidance; review R5, I059 Colindale-Marylebone 17:26 is 360p, not 480p)."""
     if service_date in UK_BANK_HOLIDAYS:
         return False
     wkday = date.fromisoformat(service_date).weekday()
     if wkday >= 5:
         return False
     tod = touch_in_sec % 86400
-    return (6 * 3600 + 30 * 60 <= tod < 9 * 3600 + 30 * 60) or (
-        16 * 3600 <= tod < 19 * 3600
-    )
+    if 16 * 3600 <= tod < 19 * 3600:
+        return not into_zone1_from_outside
+    return 6 * 3600 + 30 * 60 <= tod < 9 * 3600 + 30 * 60
 
 
 def _stop_zones(graph: TimetableGraph, stop_id: str) -> tuple[int, ...]:
@@ -138,6 +148,11 @@ def _stop_zones(graph: TimetableGraph, stop_id: str) -> tuple[int, ...]:
             if other.hub_id == st.hub_id and other.fare_zones:
                 return other.fare_zones
     return ()
+
+
+def _station_code(graph: TimetableGraph, stop_id: str) -> str:
+    st = graph.stops.get(stop_id)
+    return (st.parent_station or stop_id) if st else stop_id
 
 
 def _evaluate_bus_hopper_pence(bus_boarding_times: list[int]) -> int:
@@ -198,11 +213,11 @@ def evaluate_journey_fare(
     rail_pence = 0
     pink_stops: list[str] = []
     notes: list[str] = []
-    confidence: FareConfidence = "rule_estimated"
+    # Evidence grade of each part; the fare takes the weakest (bus Hopper and TfL cells verified)
+    grades: list[FareConfidence] = ["verified_tariff"] if bus_boardings else []
 
     for block in rail_blocks:
         touch_in_sec = block[0].departure_sec
-        peak = is_weekday_peak(graph.service_date, touch_in_sec)
 
         # Collect all stops traversed across every RideAtom in this continuous rail block
         touched_stop_ids: list[str] = []
@@ -232,22 +247,21 @@ def evaluate_journey_fare(
                 notes=("Unknown total fare: excluded from winning Cheapest comparisons.",),
             )
 
-        # For boundary stations (e.g. Zone 2|3 Deptford Bridge), choose zone assignment minimising span
-        touches_z1 = any(zs == (1,) or (1 in zs and len(zs) == 1) for zs in zone_options_per_stop)
-        min_zone = 1 if touches_z1 else min(max(zs) if 1 not in zs else 1 for zs in zone_options_per_stop)
-        if not touches_z1:
-            # All stops have at least one non-Zone-1 zone
-            non_z1_mins = [min(z for z in zs if z > 1) for zs in zone_options_per_stop]
-            min_zone = min(non_z1_mins)
-            # Pick lowest zone per stop >= min_zone to avoid artificial outward boundary inflation
-            chosen_max = max(
-                min((z for z in zs if z >= min_zone), default=min(zs))
-                for zs in zone_options_per_stop
-            )
-            max_zone = chosen_max
-        else:
-            min_zone = 1
-            max_zone = max(min(zs) for zs in zone_options_per_stop)
+        # Boundary stations (e.g. Zone 2|3) take whichever zone gives the narrowest span: try each
+        # candidate lowest zone, give every stop its smallest zone at or above it (review R5: a
+        # 2|3 -> 3 journey spans zone 3 only, not 2-3).
+        best_span: tuple[int, int] | None = None
+        for m in sorted({z for zs in zone_options_per_stop for z in zs}):
+            chosen = [min((z for z in zs if z >= m), default=None) for zs in zone_options_per_stop]
+            if None in chosen:
+                continue
+            span = (min(chosen), max(chosen))  # type: ignore[type-var]
+            if best_span is None or (span[1] - span[0], span[1]) < (best_span[1] - best_span[0], best_span[1]):
+                best_span = span
+        min_zone, max_zone = best_span  # type: ignore[misc]
+        starts_z1 = 1 in zone_options_per_stop[0]
+        ends_z1 = 1 in zone_options_per_stop[-1]
+        peak = is_weekday_peak(graph.service_date, touch_in_sec, into_zone1_from_outside=ends_z1 and not starts_z1)
 
         # Check Pink Card Reader requirement when avoiding Zone 1 between inner multi-zone points
         if min_zone >= 2:
@@ -264,15 +278,22 @@ def evaluate_journey_fare(
         )
 
         span = (min_zone, max(min_zone, max_zone))
-        if has_nr and has_tfl_rail:
+        ends = (_station_code(graph, touched_stop_ids[0]), _station_code(graph, touched_stop_ids[-1]))
+        if has_nr and has_tfl_rail and ends in STATION_PAIR_FARES:
+            scale = {span: STATION_PAIR_FARES[ends]}
+            basis_tag = f"Official default-route quote {ends[0]}->{ends[1]}"
+            grades.append("official_route_quote")
+        elif has_nr and has_tfl_rail:
             scale = MIXED_TFL_AND_NR_SCALE
             basis_tag = "Mixed TfL + National Rail PAYG scale"
         elif has_nr:
             scale = NATIONAL_RAIL_ONLY_SCALE
-            basis_tag = "National Rail London PAYG scale"
+            basis_tag = "National Rail London PAYG scale (zonal approximation of point-to-point fares)"
+            grades.append("rule_estimated")
         else:
             scale = TFL_RAIL_SCALE
             basis_tag = "TfL Tube/Overground/DLR/Elizabeth PAYG scale"
+            grades.append("verified_tariff")
 
         pair = scale.get(span)
         if pair is None:
@@ -293,6 +314,7 @@ def evaluate_journey_fare(
             # 1/3 off eligible off-peak adult rail PAYG fares (floored to 5p increment)
             block_fare = int((block_fare * 2 // 3) // 5 * 5)
             notes.append("Applied 1/3 Oyster-linked Railcard off-peak discount.")
+            grades.append("rule_estimated")
 
         rail_pence += block_fare
         notes.append(
@@ -308,6 +330,8 @@ def evaluate_journey_fare(
             f"Touch pink card reader at {', '.join(pink_stops)} to confirm Zone-1 avoidance."
         )
 
+    order = ("partial_or_unknown", "rule_estimated", "verified_tariff", "official_route_quote")
+    confidence = min(grades, key=order.index) if grades else "verified_tariff"
     return FareEstimate(
         amount_pence=rail_pence + bus_pence,
         confidence=confidence,
