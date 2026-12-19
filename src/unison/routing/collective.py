@@ -55,6 +55,7 @@ from unison.recommendations import (
 from unison.routing.budget import Budget, BudgetExceeded
 from unison.routing.exact import (
     FARE_CLASSES,
+    PRICED_FAMILY,
     INF,
     Riding,
     TravellerBounds,
@@ -63,7 +64,9 @@ from unison.routing.exact import (
     fare_class_mask,
     fewest_rides_journey,
     forward_earliest,
+    later_boarding_ties,
     journeys_via_trip,
+    journeys_via_trips,
     ride_key,
     origin_states,
     traveller_bounds,
@@ -86,6 +89,10 @@ MENU_LIMIT = 24
 ANCHORED_RUNS = 18
 LOCK_COMBINATION_BUDGET = 200_000
 DP_BEAM = 25_000
+NEIGHBOURHOOD_LIMIT = 24  # plans one substitution away from a DP winner, kept per request
+CHAIN_ANCHORS = 4  # a person's top shared runs that start a chain of two runs
+CHAIN_LIMIT = 6  # chains kept per person (most time on runs others could share)
+PEER_RUNS = 6  # runs other members' candidate journeys ride, anchored per person in a second pass
 
 
 def _start_states(index: CompiledTimetableIndex, req: TravellerRequest) -> tuple[list, str | None]:
@@ -549,6 +556,81 @@ def _combine_layers_dp(
     return out, truncated
 
 
+def _quick_outcome(jmap: dict[str, IndividualJourney], ids: list[str]) -> tuple:
+    """Arrivals, time travelling, changes, accompanied seconds and decision-grade fares: the parts
+    of the dominance vector that need no replay (recommendations._plan_metrics has them all)."""
+    riders: Counter = Counter()
+    dur: dict[tuple[str, int], int] = {}
+    for j in jmap.values():
+        for a in j.ride_atoms:
+            riders[(a.trip_id, a.from_seq)] += 1
+            dur[(a.trip_id, a.from_seq)] = a.duration_sec
+    return (tuple(jmap[t].arrival_sec for t in ids), tuple(jmap[t].duration_after_leaving_sec for t in ids),
+            sum(jmap[t].vehicle_changes for t in ids), sum(dur[k] * n for k, n in riders.items() if n >= 2),
+            tuple(decision_fare(jmap[t].fare) for t in ids))
+
+
+def _quick_dominates(a: tuple, b: tuple) -> bool:
+    strict = False
+    for x, y in (*zip(a[0], b[0]), *zip(a[1], b[1]), (a[2], b[2]), (b[3], a[3])):  # lower is better
+        if x > y:
+            return False
+        strict |= x < y
+    for x, y in zip(a[4], b[4]):
+        if (x is None) != (y is None) or (x is not None and x > y):
+            return False
+        strict |= x is not None and x < y
+    return strict
+
+
+def _substitution_neighbourhood(
+    layers: list[tuple[tuple[str, ...], list[tuple[IndividualJourney, ...]]]],
+    winners: list[dict[str, IndividualJourney]],
+    limit: int,
+    budget: Budget | None = None,
+) -> list[dict[str, IndividualJourney]]:
+    """Plans one substitution away from each DP winner: one layer (a person, or a locked group as a
+    whole, so its requirement still holds) takes another of its options. Those not dominated by
+    their winner or by each other are kept, up to `limit`, most companionship first.
+
+    A proxy objective returns one plan; a trade it does not price, such as a little less shared
+    time for a later start and one change fewer, is then never offered (Engineering 4.5, P5: G21's
+    earlier Balanced plan differed from the new one in one person only)."""
+    if not winners:
+        return []
+    ids = sorted(winners[0])
+    seen = {tuple(_action_key(w[t]) for t in ids) for w in winners}
+    pool: list[tuple[tuple, dict[str, IndividualJourney]]] = [(_quick_outcome(w, ids), w) for w in winners]
+    found: list[tuple[tuple, dict[str, IndividualJourney]]] = []
+    for w in winners:
+        base = _quick_outcome(w, ids)
+        for members, options in layers:
+            for combo in options:
+                if budget is not None:
+                    budget.tick(256)
+                if all(w[t] is j for t, j in zip(members, combo)):
+                    continue
+                jm = dict(w)
+                jm.update(zip(members, combo))
+                key = tuple(_action_key(jm[t]) for t in ids)
+                if key in seen:
+                    continue
+                seen.add(key)
+                q = _quick_outcome(jm, ids)
+                if not _quick_dominates(base, q):
+                    found.append((q, jm))
+    kept = [(q, jm) for q, jm in found if not any(_quick_dominates(o, q) for o, _ in pool + found)]
+    # One plan per outcome, practical trades first: the proxies already pursue companionship, so
+    # what they miss is giving a little of it back for fewer changes or less time travelling.
+    kept.sort(key=lambda x: (x[0][2], sum(x[0][1]), -x[0][3], sum(x[0][0]), tuple(_action_key(x[1][t]) for t in ids)))
+    out, outcomes = [], set()
+    for q, jm in kept:
+        if q not in outcomes:
+            outcomes.add(q)
+            out.append(jm)
+    return out[:limit]
+
+
 def _merge_identical_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
     """Collapse plans whose travellers do exactly the same things (rides, every leg on foot and its
     clock, arrival), recording every source. Equal rides with different walks stay apart (F10)."""
@@ -707,6 +789,10 @@ def _plan_collective_journey(
                                           b.earliest_arrival, positions=b.viable_sorted)
             if fewest is not None:
                 options.append(fewest)
+            # boarding the last vehicle later by another feeder (P5), from the scan's earliest
+            # journey and the fewest-rides one only, so menus do not grow with every origin stop
+            for j in [b.baseline] + ([fewest] if fewest is not None else []):
+                options.extend(later_boarding_ties(index, req.traveller_id, b, j, req.ready_time_sec, dest))
             for name in FARE_CLASSES:
                 res = forward_earliest(index, req.traveller_id, starts, dest, req.ready_time_sec,
                                        ready_time_sec=req.ready_time_sec, mask=fare_class_mask(index, name),
@@ -770,6 +856,7 @@ def _plan_collective_journey(
     diagnostics: dict[str, int | float | str] = {}
     lock_budget_hit = False
     menus: dict[str, list[IndividualJourney]] = {}
+    priced_family: dict[str, list[IndividualJourney]] = {}
 
     if run_menu:
         search_parts.append("bounded_menus")
@@ -804,32 +891,130 @@ def _plan_collective_journey(
                             tr.calls[idx + 1].arrival_sec - tr.calls[idx].departure_sec
                         )
 
+        # Anchor slots are reserved by companion (P5, "distinct companion opportunity"): for each
+        # other person, the runs both could ride, by the time both could share on them, taken in
+        # turn. Ranking all runs by shared time across everyone filled the slots with long
+        # parallel trains and left out the one a particular companion takes (G19: Central 167).
+        atom_dur = {(c.physical_run_id, c.atom.from_seq, c.atom.to_seq): c.atom.duration_sec
+                    for conns in viable_conns_by_traveller.values() for c in conns}
         for req in travellers:
-            my_runs = {ak[0] for ak in (viable_atoms_by_traveller[req.traveller_id] & shared_viable_atoms)}
-            ranked_runs = sorted(my_runs, key=lambda r: (-run_shared_duration[r], r))[:ANCHORED_RUNS]
-            candidate_shared_runs_by_traveller[req.traveller_id] = ranked_runs
+            me = req.traveller_id
+            per_companion: list[list[str]] = []
+            for other in sorted(viable_atoms_by_traveller):
+                if other == me:
+                    continue
+                both: Counter[str] = Counter()
+                for ak in viable_atoms_by_traveller[me] & viable_atoms_by_traveller[other]:
+                    both[ak[0]] += atom_dur[ak]
+                per_companion.append(sorted(both, key=lambda r: (-both[r], -run_shared_duration[r], r)))
+            ranked_runs: list[str] = []
+            depth = 0
+            while len(ranked_runs) < ANCHORED_RUNS and any(depth < len(x) for x in per_companion):
+                for runs in per_companion:
+                    if depth < len(runs) and runs[depth] not in ranked_runs and len(ranked_runs) < ANCHORED_RUNS:
+                        ranked_runs.append(runs[depth])
+                depth += 1
+            candidate_shared_runs_by_traveller[me] = ranked_runs
 
         # Step 3: Build Enriched Candidate Menu per Traveller (Baselines + Ties + Fare Diversity + Run-Anchored!)
         has_escort = any(c.mode == "escort_to_destination" for c in companion_constraints)
+        generated: dict[str, tuple[list, list, list, dict]] = {}
+        if menu_search == "runs":
+            # Exact menus (Engineering 4): the traveller's tied earliest and fare-class journeys,
+            # and for each candidate shared run the exact earliest and longest journeys through
+            # it, from the forward scan and profile already computed. No label search.
+            shared_on = (lambda j: sum(a.duration_sec for a in j.ride_atoms  # noqa: E731
+                                       if (a.physical_run_id, a.from_seq, a.to_seq) in shared_viable_atoms))
+
+            def anchored(req: TravellerRequest, runs: list[str], top: list[str], roomy: dict,
+                         chain_from: set[str] | None = None) -> list:
+                tid, b = req.traveller_id, bounds[req.traveller_id]
+                dest_t = {d.stop_id: d.walk_seconds for d in req.destinations}
+                ok = (lambda j, t=tid: t in revisit_exempt or not revisits_station(graph, j))  # noqa: E731
+                out, chains = [], []
+                for phys_run in runs:
+                    budget.check()
+                    via = journeys_via_trip(index, tid, b, b.reach, phys_run, dest_t, req.ready_time_sec,
+                                            siblings=roomy, admissible=ok, origins=req.origins)
+                    out.extend(via)
+                    if (phys_run in top if chain_from is None else phys_run in chain_from) and via:
+                        # Paired anchors (P5): aboard this run where the person boards it, on to another
+                        # of their top runs; the earliest prefix to the second run rarely uses the first.
+                        boardings: dict[int, IndividualJourney] = {}
+                        for j in via:  # the scan's earliest boarding and the direct later one
+                            leg = next(x for x in j.steps if isinstance(x, RideLeg) and x.trip_id == phys_run)
+                            boardings.setdefault(leg.from_seq, j)
+                        for j in boardings.values():
+                            chains.extend(journeys_via_trips(index, tid, b, j, phys_run, top, dest_t,
+                                                             req.ready_time_sec, admissible=ok))
+                chains = sorted(_unique(chains), key=lambda j: (-shared_on(j), j.arrival_sec, _action_key(j)))
+                diagnostics["menu_chains"] = int(diagnostics.get("menu_chains", 0)) + min(len(chains), CHAIN_LIMIT)
+                return out + chains[:CHAIN_LIMIT]
+
+            for req in travellers:
+                tid = req.traveller_id
+                b = bounds[tid]
+                dest_t = {d.stop_id: d.walk_seconds for d in req.destinations}
+                roomy: dict[tuple, IndividualJourney] = {}
+                runs = candidate_shared_runs_by_traveller[tid]
+                generated[tid] = (list(tie_pool[tid]) + list(class_journeys[tid].values()), [],
+                                  anchored(req, runs, runs[:CHAIN_ANCHORS], roomy), roomy)
+                # A priced family through the same runs (P5): journeys in the priced network are priced
+                # from verified tables, so a fully priced shared plan, and Cheapest, exist whenever the
+                # runs allow one. Exact within that network, by the person's own deadline.
+                if req.onboard is None:
+                    starts, _ = _start_states(index, req)
+                    ok = (lambda j, t=tid: t in revisit_exempt or not revisits_station(graph, j))  # noqa: E731
+                    fb = traveller_bounds(index, tid, starts, dest_t, req.ready_time_sec, allowance[tid],
+                                          horizon_padding_sec, mask=fare_class_mask(index, PRICED_FAMILY),
+                                          deadline_sec=b.deadline)
+                    if fb.baseline is not None:
+                        budget.check()
+                        family = [fb.baseline]
+                        for phys_run in runs:
+                            ti = ct.trip_idx.get(phys_run)
+                            if ti is None or not fare_class_mask(index, PRICED_FAMILY)[ct.trip_conn_pos[ti][0]]:
+                                continue
+                            family.extend(journeys_via_trip(index, tid, fb, fb.reach, phys_run, dest_t,
+                                                            req.ready_time_sec, admissible=ok))
+                        priced_family[tid] = family
+            # Peer runs (P5, targeted shared prefixes): the vehicles the others' candidate journeys
+            # actually ride, which this person could board too, by the time both could share on them.
+            # Among parallel trains the useful one is the one a companion takes (G19: A's Central
+            # 167 to the District train C rides; B's own anchors were other Central trains).
+            rides_of = {t: {x.trip_id for j in g[0] + g[2] for x in j.steps if isinstance(x, RideLeg)}
+                        for t, g in generated.items()}
+            for req in travellers:
+                tid = req.traveller_id
+                b = bounds[tid]
+                mine = set(candidate_shared_runs_by_traveller[tid])
+                score: Counter[str] = Counter()
+                for other, rides in rides_of.items():
+                    if other == tid:
+                        continue
+                    both = viable_atoms_by_traveller[tid] & viable_atoms_by_traveller[other]
+                    for ak in both:
+                        if ak[0] in rides and ak[0] not in mine:
+                            score[ak[0]] += atom_dur[ak]
+                peers = sorted(score, key=lambda r: (-score[r], r))[:PEER_RUNS]
+                # Chains between the vehicles companions take: from this person's runs that others
+                # ride (or the new peer runs) on to any other run others ride.
+                others = set().union(*(r for t, r in rides_of.items() if t != tid)) if len(rides_of) > 1 else set()
+                reach_ok = {r for r in others if ct.trip_idx.get(r) in b.reach.boarded_call}
+                ranked = sorted(reach_ok, key=lambda r: (-run_shared_duration[r], r))[:PEER_RUNS + CHAIN_ANCHORS]
+                starts_from = (set(peers) | (mine & others))
+                if peers or starts_from:
+                    base, guided, anch, roomy = generated[tid]
+                    runs = peers + sorted(starts_from - set(peers))
+                    anch.extend(anchored(req, runs, ranked, roomy, chain_from=starts_from))
+                    diagnostics["menu_peer_runs"] = int(diagnostics.get("menu_peer_runs", 0)) + len(peers)
         for req in travellers:
             tid = req.traveller_id
             deadline = bounds[tid].deadline
             v_slice = viable_conns_by_traveller[tid]
 
             if menu_search == "runs":
-                # Exact menus (Engineering 4): the traveller's tied earliest and fare-class journeys,
-                # and for each candidate shared run the exact earliest and longest journeys through
-                # it, from the forward scan and profile already computed. No label search.
-                b = bounds[tid]
-                dest_t = {d.stop_id: d.walk_seconds for d in req.destinations}
-                base_candidates = list(tie_pool[tid]) + list(class_journeys[tid].values())
-                guided_candidates = []
-                anchored_candidates = []
-                roomy: dict[tuple, IndividualJourney] = {}
-                for phys_run in candidate_shared_runs_by_traveller[tid]:
-                    budget.check()
-                    anchored_candidates.extend(journeys_via_trip(index, tid, b, b.reach, phys_run, dest_t,
-                                                                 req.ready_time_sec, siblings=roomy))
+                base_candidates, guided_candidates, anchored_candidates, roomy = generated[tid]
             else:
                 # 3a. Unconstrained individual journeys (retaining earliest ties + Zone-1-free options)
                 base_candidates = find_individual_journeys(
@@ -896,8 +1081,14 @@ def _plan_collective_journey(
                 if prev is None or j.leave_origin_sec > prev.leave_origin_sec:
                     merged[sig] = _priced(graph, j, req)
 
+            # Admission before any slot is spent (P5, review F8): a journey that doubles back can never
+            # be part of an acceptable plan for this person, so it never takes a menu, beam or lock
+            # slot from one that can.
+            admitted = [j for j in merged.values() if tid in revisit_exempt or not revisits_station(graph, j)]
+            diagnostics["menu_inadmissible_dropped"] = (int(diagnostics.get("menu_inadmissible_dropped", 0))
+                                                        + len(merged) - len(admitted))
             menu_list = sorted(
-                merged.values(),
+                admitted,
                 key=lambda j: (
                     j.arrival_sec,
                     j.vehicle_changes,
@@ -946,6 +1137,16 @@ def _plan_collective_journey(
                     if r is not None and ride_key(r) not in kept:
                         kept.add(ride_key(r))
                         menu_list.append(_priced(graph, r, req))
+                # The priced family joins outside the cap too, decision-grade journeys only, so a
+                # priced alternative never displaces a shared one and is never displaced by it.
+                have = {_action_key(j) for j in menu_list}
+                for j in priced_family.get(tid, ()):
+                    pj = _priced(graph, j, req)
+                    if decision_fare(pj.fare) is not None and _action_key(pj) not in have \
+                            and (tid in revisit_exempt or not revisits_station(graph, pj)):
+                        have.add(_action_key(pj))
+                        menu_list.append(pj)
+                        diagnostics["menu_priced_family"] = int(diagnostics.get("menu_priced_family", 0)) + 1
             menus[tid] = menu_list
 
         # Obligations before options: an escort's menu holds, for every journey of the person they
@@ -1019,16 +1220,32 @@ def _plan_collective_journey(
             if all(opts for _, opts in layers):
                 seen: set[tuple] = set()
                 budget.stage("combination")
-                for objective in ("balanced", "fastest", "cheapest", "max_together"):
+                # Protected lanes (P5): before scalar compression can discard them, the best plan in
+                # which nobody is delayed, and the cheapest in which every price is decision-grade,
+                # are searched on their own restricted menus.
+                lanes = [(objective, layers) for objective in ("balanced", "fastest", "cheapest", "max_together")]
+                no_delay = [(m, [o for o in opts if all(j.arrival_sec == baselines[t].arrival_sec for t, j in zip(m, o))])
+                            for m, opts in layers]
+                if all(opts for _, opts in no_delay):
+                    lanes.append(("max_together", no_delay))
+                known = [(m, [o for o in opts if all(decision_fare(j.fare) is not None for j in o)]) for m, opts in layers]
+                if all(opts for _, opts in known):
+                    lanes.append(("cheapest", known))
+                winners: list[dict[str, IndividualJourney]] = []
+                for objective, lane in lanes:
                     budget.check()
-                    sol, truncated = _combine_layers_dp(layers, baselines, objective, budget, dp_stats)
+                    sol, truncated = _combine_layers_dp(lane, baselines, objective, budget, dp_stats)
                     truncated_any |= truncated
                     if sol is None:
                         continue
                     sig = tuple((t, _action_key(sol[t])) for t in t_ids)  # full actions (F10)
                     if sig not in seen:
                         seen.add(sig)
+                        winners.append(sol)
                         candidate_plans.append(_plan(graph, sol, baselines, "menu"))
+                neighbours = _substitution_neighbourhood(layers, winners, NEIGHBOURHOOD_LIMIT, budget)
+                diagnostics["neighbourhood_plans"] = len(neighbours)
+                candidate_plans.extend(_plan(graph, jm, baselines, "menu") for jm in neighbours)
             diagnostics.update(dp_stats)
             limits.append("Large groups are combined by dynamic programming, one plan per proxy objective.")
             if truncated_any:

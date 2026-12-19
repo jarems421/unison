@@ -305,6 +305,12 @@ def _alight_stop(graph: TimetableGraph, state: tuple) -> str | None:
     return next((c.stop_id for c in trip.calls if c.seq == state[2]), None)
 
 
+def event_key(kind: str, stop: str, time: int, vehicle: str, staying, moving) -> tuple:
+    """The identity of a coordination event: what happens, where, when, on which vehicle and to
+    whom (review F2: an event on the wrong vehicle, or reported twice, is a different claim)."""
+    return (kind, stop, time, vehicle, frozenset(staying), frozenset(moving))
+
+
 def derive_sharing(
     graph: TimetableGraph, members: dict[str, ReplayResult]
 ) -> tuple[set[tuple], Counter]:
@@ -362,26 +368,25 @@ def derive_sharing(
             on_trip = {t for t in here if got_on[t] == "aboard"}
             via_link = {t for t in here if got_on[t] == "through"}
             if boarders and (on_trip or via_link):
-                events[("join", c0.stop_id, span[key][0], trip_id, frozenset(on_trip | via_link),
-                        frozenset(boarders))] += 1
+                events[event_key("join", c0.stop_id, span[key][0], trip_id, on_trip | via_link, boarders)] += 1
             elif not boarders and on_trip and via_link:
-                events[("couple", c0.stop_id, span[key][0], trip_id, frozenset(on_trip), frozenset(via_link))] += 1
+                events[event_key("couple", c0.stop_id, span[key][0], trip_id, on_trip, via_link)] += 1
             got_off = {t: role[(t, key)][1] for t in here}
             stay = {t for t in here if got_off[t] == "stay"}
             through = {t for t in here if got_off[t] == "through"}
             leave = here - stay - through
             onward_trips = {after[(t, key)][0] for t in through if after[(t, key)]} | ({trip_id} if stay else set())
             if leave and (stay or through):
-                events[("split", c1.stop_id, c1.arrival_sec, trip_id, frozenset(stay | through), frozenset(leave))] += 1
+                events[event_key("split", c1.stop_id, c1.arrival_sec, trip_id, stay | through, leave)] += 1
             elif not leave and len(onward_trips) > 1:
-                events[("divide", c1.stop_id, c1.arrival_sec, trip_id, frozenset(stay), frozenset(through))] += 1
+                events[event_key("divide", c1.stop_id, c1.arrival_sec, trip_id, stay, through)] += 1
             elif not stay and not through:
                 onward = {after[(t, key)] for t in here}
                 finals = {members[t].final_stop for t in here}
                 if not (len(onward) == 1 and (None not in onward or len(finals) == 1)):
                     finishing = {t for t in here if after[(t, key)] is None}
                     kind = "handover" if finishing and finishing != here else "split"
-                    events[(kind, c1.stop_id, c1.arrival_sec, trip_id, frozenset(), frozenset(here))] += 1
+                    events[event_key(kind, c1.stop_id, c1.arrival_sec, trip_id, (), here)] += 1
         if current:
             intervals.add(_interval_key(graph, current, riders, span, calls))
     return intervals, events
@@ -450,8 +455,8 @@ def replay_plan(
     intervals, events = derive_sharing(graph, members)
     claimed_iv = {(iv.travellers, iv.physical_run_id, iv.board_stop_id, iv.alight_stop_id,
                    iv.departure_sec, iv.arrival_sec, iv.moving_seconds) for iv in plan.shared_intervals}
-    claimed_ev = Counter((e.kind, e.stop_id, e.time_sec, e.physical_run_id, frozenset(e.staying_aboard),
-                          frozenset(e.joining_or_alighting)) for e in plan.events)
+    claimed_ev = Counter(event_key(e.kind, e.stop_id, e.time_sec, e.physical_run_id, e.staying_aboard,
+                                   e.joining_or_alighting) for e in plan.events)
     for missing in sorted(intervals - claimed_iv, key=str):
         reasons.append(f"shared interval not reported: {missing[0]} on {missing[1]} {missing[2]}->{missing[3]}")
     for extra in sorted(claimed_iv - intervals, key=str):

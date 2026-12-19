@@ -152,6 +152,10 @@ class CompactTimetable:
 # mixed fare). Each is searched exactly within its restricted network; together they are a
 # coverage aid for Cheapest, not a proof that no cheaper journey exists.
 FARE_CLASSES = ("bus_tram_only", "avoid_zone_1", "tfl_only")
+# The network whose journeys can be priced from verified tables: buses and trams (Hopper), and TfL
+# rail between stops that both have fare zones (a zone is never guessed). Used for the priced
+# run-anchored family that keeps Cheapest reachable (Engineering 4.5, P5).
+PRICED_FAMILY = "priced_network"
 
 
 def fare_class_mask(index: CompiledTimetableIndex, name: str) -> bytearray:
@@ -160,6 +164,10 @@ def fare_class_mask(index: CompiledTimetableIndex, name: str) -> bytearray:
         return ct._masks[name]
     g = index.graph
     zone1 = {sid for sid, st in g.stops.items() if st.fare_zones and min(st.fare_zones) == 1 and len(st.fare_zones) == 1}
+    if name == "priced_network":
+        from unison.fares import _stop_zones  # noqa: PLC0415  (the fare engine's own zone lookup)
+
+        zoned = {sid for sid in ct.stop_ids if _stop_zones(g, sid)}
     modes = [g.trips[t].mode for t in ct.trip_ids]
     mask = bytearray(len(ct.dep))
     for pos in range(len(ct.dep)):
@@ -172,6 +180,9 @@ def fare_class_mask(index: CompiledTimetableIndex, name: str) -> bytearray:
             )
         elif name == "tfl_only":
             ok = mode != "national-rail"
+        elif name == "priced_network":
+            ok = mode in ("bus", "tram") or (mode != "national-rail" and ct.stop_ids[ct.frm[pos]] in zoned
+                                             and ct.stop_ids[ct.to[pos]] in zoned)
         else:
             raise ValueError(name)
         mask[pos] = 1 if ok else 0
@@ -754,26 +765,35 @@ def traveller_bounds(
     ready_sec: int,
     max_detour_sec: int,
     horizon_sec: int = 3 * 3600,
+    mask: bytearray | None = None,
+    deadline_sec: int | None = None,
 ) -> TravellerBounds:
-    """Earliest arrival, detour deadline, exact profile and viable connection set."""
+    """Earliest arrival, detour deadline, exact profile and viable connection set.
+
+    With `mask` (a fare-class network, Engineering 4.5) everything is exact within that network;
+    `deadline_sec` then fixes the deadline (normally the person's own, from the full network)
+    instead of the network's earliest arrival plus the allowance."""
     ct = compact(index)
     # One scan: the earliest journey, then on to the deadline for forward reachability (the
     # back-pointers on the journey cannot change after it arrives; Engineering 4).
+    until = ready_sec + horizon_sec + max_detour_sec if deadline_sec is None else deadline_sec
     reach = forward_earliest(index, traveller_id, starts, dest_egress, ready_sec, ready_time_sec=ready_sec,
-                             scan_until_sec=ready_sec + horizon_sec + max_detour_sec,
-                             scan_past_arrival_sec=max_detour_sec, reconstruct=True)
+                             scan_until_sec=until, scan_past_arrival_sec=max_detour_sec if deadline_sec is None else None,
+                             reconstruct=True, mask=mask)
     fwd = reach
-    if fwd.arrival_sec >= INF or fwd.arrival_sec > ready_sec + horizon_sec:
+    limit = ready_sec + horizon_sec if deadline_sec is None else deadline_sec
+    if fwd.arrival_sec >= INF or fwd.arrival_sec > limit:
         empty = ArrivalProfile(ct=ct, egress={}, deadline=ready_sec, t_lo=ready_sec,
                                negdeps=[[] for _ in ct.stop_ids], arrs=[[] for _ in ct.stop_ids])
         return TravellerBounds(traveller_id, INF, INF, empty, set(), None, viable_sorted=[])
-    deadline = fwd.arrival_sec + max_detour_sec
+    deadline = fwd.arrival_sec + max_detour_sec if deadline_sec is None else deadline_sec
     # The profile is only queried at states this traveller (or a group containing them) can
     # reach, and every such state is forward-reachable, so scanning only connections the
     # traveller can be aboard keeps it exact there (Engineering 4: the full-window profile was
     # the largest per-traveller cost).
     bc, trip_of, call_of = reach.boarded_call, ct.trip, ct.call
-    reachable = [pos for pos in ct.window(ready_sec, deadline) if bc.get(trip_of[pos], INF) <= call_of[pos]]
+    reachable = [pos for pos in ct.window(ready_sec, deadline) if bc.get(trip_of[pos], INF) <= call_of[pos]
+                 and (mask is None or mask[pos])]
     prof = build_arrival_profile(index, dest_egress, ready_sec, deadline, positions=reachable)
     viable: set[int] = set()
     for pos, t in prof.aboard_arr.items():
@@ -817,6 +837,81 @@ def earliest_tie_alternatives(
         if res.journey is not None and res.arrival_sec == target:
             out.append(res.journey)
     return out
+
+
+def later_boarding_ties(
+    index: CompiledTimetableIndex,
+    traveller_id: str,
+    bounds: TravellerBounds,
+    journey: IndividualJourney,
+    ready_sec: int,
+    dest_egress: dict[str, int],
+) -> list[IndividualJourney]:
+    """Ties that board the journey's last vehicle at a later call of the same trip (and alight
+    where it does, so they arrive at the same time), reached by the scan's own earliest way to
+    that stop. No new scan: back-pointers only. A different feeder can mean a later start, less
+    walking or another companion (Engineering 4.5, P5: G21's C reached bus 161 one stop later
+    by bus 244, walking less than by 291)."""
+    rides = [s for s in journey.steps if isinstance(s, RideLeg)]
+    reach = bounds.reach
+    if not rides or reach is None or rides[-1].in_seat_from_previous:
+        return []
+    last = rides[-1]
+    ct = compact(index)
+    ti = ct.trip_idx.get(last.trip_id)
+    if ti is None:
+        return []
+    calls = index.graph.trips[last.trip_id].calls
+    b = next(i for i, c in enumerate(calls) if c.seq == last.from_seq)
+    a = next(i for i, c in enumerate(calls) if c.seq == last.to_seq)
+    tail = journey.steps[journey.steps.index(last) + 1:]
+    # The earliest way to each later boarding stop without this trip: a scan with the trip masked
+    # out (riding it there would be staying aboard). Viable connections suffice, since a tie's
+    # every connection is on a journey meeting the deadline.
+    trip_of = ct.trip
+    no_trip = _Excluding(lambda pos: trip_of[pos] == ti)
+    starts = origin_states(journey_origins(index, journey), ready_sec)
+    if not starts:
+        return []
+    other = forward_earliest(index, traveller_id, starts, {}, ready_sec, ready_time_sec=ready_sec,
+                             scan_until_sec=calls[a - 1].departure_sec, reconstruct=False, mask=no_trip,  # type: ignore[arg-type]
+                             positions=bounds.viable_sorted)
+    ride_chain, stop_chain, _ = _chain_builders(index, ct, other.stop_bp)
+    out = []
+    for k in range(b + 1, a):
+        pos = ct.trip_conn_pos[ti][k]
+        s = ct.frm[pos]
+        if not ct.pick[pos] or other.ready[s] > ct.dep[pos] or s not in other.stop_bp:
+            continue
+        try:
+            prefix = stop_chain(s)
+        except (KeyError, RecursionError):
+            continue
+        if any(isinstance(x, RideLeg) and x.trip_id == last.trip_id for x in prefix):
+            continue  # got there on this very trip: staying aboard, not a later boarding
+        leg = build_ride_leg(index.graph, index.graph.trips[last.trip_id], k, a)
+        out.append(finalise_journey(traveller_id, ready_sec, journey.arrival_sec, tuple(prefix) + (leg,) + tuple(tail)))
+    return out
+
+
+class _Excluding:
+    """Scan mask from a predicate: positions for which `drop(pos)` is true are excluded."""
+
+    def __init__(self, drop) -> None:
+        self.drop = drop
+
+    def __getitem__(self, pos: int) -> int:
+        return 0 if self.drop(pos) else 1
+
+
+def journey_origins(index: CompiledTimetableIndex, journey: IndividualJourney) -> tuple[AccessStop, ...]:
+    """The origin access a journey actually used (its access walk, or the stop it left from)."""
+    first = journey.steps[0] if journey.steps else None
+    if first is None:
+        return ()
+    if isinstance(first, TransferLeg) and first.from_stop_id == "ORIGIN":
+        return (AccessStop(first.to_stop_id, first.walk_seconds),)
+    return (AccessStop(first.from_stop_id, 0),)
 
 
 def fewest_rides_journey(
@@ -964,12 +1059,25 @@ def journeys_via_trip(
     dest_egress: dict[str, int],
     ready_sec: int,
     siblings: dict | None = None,
+    admissible=None,
+    origins: tuple[AccessStop, ...] = (),
 ) -> list[IndividualJourney]:
     """Exact journeys riding `trip_id`, boarding at the earliest call the traveller can be aboard
     (forward scan), alighting at (a) the call giving the earliest destination arrival (ties: the
     latest such call) and (b) the latest call that still meets the deadline (longest possible
     shared ride). Prefix from the scan's back-pointers, suffix from a scan starting at the
     alighting point; both are exact earliest paths (Engineering 4: run-anchored menus).
+
+    Engineering 4.5 (review F8): the earliest of the tied exits is offered too, and with
+    `admissible` (a journey -> bool test of the prohibitions that apply to this person whatever
+    the others do, such as doubling back) an exit whose journey fails it is replaced by the next
+    tied exit, or for the longest ride the next earlier exit, that passes. At Canada Water in G21
+    the latest tied exit rode on to Bermondsey and back; the tied exit before it did not.
+
+    With `origins`, each exit is also offered boarding at the latest call before it that the
+    traveller can walk to from an origin in time (access, then at most one change edge): joining
+    the shared vehicle further along, leaving later and changing less (GRP-07; G19's B walked to
+    the next Central line station instead of riding another train to an earlier one).
 
     The scan returns one earliest suffix, possibly with a tight first change when a later
     boarding arrives just as early. So each alighting point also gets the suffix whose first
@@ -983,41 +1091,140 @@ def journeys_via_trip(
         return []
     i0 = reach.boarded_call[ti]
     positions = ct.trip_conn_pos[ti]
-    best: tuple[int, int] | None = None
-    longest: tuple[int, int] | None = None
+    exits: list[tuple[int, int]] = []  # (arrival, exit call) for every exit meeting the deadline
     for j in range(i0 + 1, len(positions) + 1):
         pos = positions[j - 1]
         if not ct.drop[pos]:
             continue
         arrival = bounds.profile.after_alighting(ct.to[pos], ct.arr[pos])
-        if arrival > bounds.deadline:
-            continue
-        if best is None or arrival <= best[0]:
-            best = (arrival, j)
-        longest = (arrival, j)
-    if best is None:
+        if arrival <= bounds.deadline:
+            exits.append((arrival, j))
+    if not exits:
         return []
+    best_arr = min(a for a, _ in exits)
+    tied = [j for a, j in exits if a == best_arr]  # in call order
     ride_chain, _, _ = _chain_builders(index, ct, reach.stop_bp)
-    graph = index.graph
-    out = []
-    for _, j in sorted({best, longest}, key=lambda x: x[1]):  # type: ignore[arg-type]
-        prefix = ride_chain(ti, j, (i0, reach.trip_bp[ti]))
-        pos = positions[j - 1]
-        stop_id, arr = ct.stop_ids[ct.to[pos]], ct.arr[pos]
-        suffix = forward_earliest(index, traveller_id, [Alighted(stop_id, arr)], dest_egress, arr,
-                                  ready_time_sec=ready_sec, positions=bounds.viable_sorted)
-        if suffix.journey is None or suffix.arrival_sec > bounds.deadline:
-            continue
-        steps = tuple(prefix) + tuple(suffix.journey.steps)
-        base = finalise_journey(traveller_id, ready_sec, suffix.arrival_sec, steps)
-        out.append(base)
-        robust = _roomiest_first_change(index, ct, traveller_id, bounds, ct.to[pos], arr, suffix, dest_egress, ready_sec)
-        if robust is not None:
-            roomy = finalise_journey(traveller_id, ready_sec, suffix.arrival_sec, tuple(prefix) + robust)
-            if siblings is None:
-                out.append(roomy)
+    built: dict[int, IndividualJourney | None] = {}
+
+    def journey_at(j: int) -> IndividualJourney | None:
+        if j not in built:
+            prefix = ride_chain(ti, j, (i0, reach.trip_bp[ti]))
+            pos = positions[j - 1]
+            stop_id, arr = ct.stop_ids[ct.to[pos]], ct.arr[pos]
+            suffix = forward_earliest(index, traveller_id, [Alighted(stop_id, arr)], dest_egress, arr,
+                                      ready_time_sec=ready_sec, positions=bounds.viable_sorted)
+            if suffix.journey is None or suffix.arrival_sec > bounds.deadline:
+                built[j] = None
             else:
-                siblings[ride_key(base)] = roomy
+                base = finalise_journey(traveller_id, ready_sec, suffix.arrival_sec,
+                                        tuple(prefix) + tuple(suffix.journey.steps))
+                built[j] = base
+                robust = _roomiest_first_change(index, ct, traveller_id, bounds, ct.to[pos], arr, suffix,
+                                                dest_egress, ready_sec)
+                if robust is not None:
+                    roomy = finalise_journey(traveller_id, ready_sec, suffix.arrival_sec, tuple(prefix) + robust)
+                    sib[j] = roomy
+        return built[j]
+
+    sib: dict[int, IndividualJourney] = {}
+    chosen: list[int] = []
+    calls = index.graph.trips[trip_id].calls
+
+    def walk_in(k: int) -> list | None:
+        """Legs from an origin to the stop of call k in time to board there, or None."""
+        stop, dep = calls[k].stop_id, calls[k].departure_sec
+        best = None
+        for o in origins:
+            t0 = ready_sec + o.walk_seconds
+            if o.stop_id == stop and t0 <= dep:
+                legs = [TransferLeg("access", "ORIGIN", stop, ready_sec, t0, o.walk_seconds, o.walk_seconds)]                     if o.walk_seconds else []
+                cand = (len(legs), legs)
+            else:
+                cand = None
+                for e in index.outgoing_transfers_with_self(o.stop_id):
+                    if e.to_stop_id == stop and e.to_stop_id != o.stop_id and t0 + e.board_after_sec <= dep:
+                        legs = ([TransferLeg("access", "ORIGIN", o.stop_id, ready_sec, t0, o.walk_seconds,
+                                             o.walk_seconds)] if o.walk_seconds else [])
+                        legs.append(TransferLeg("transfer", o.stop_id, stop, t0, t0 + e.board_after_sec, e.walk_seconds,
+                                                *_edge_meta(index, o.stop_id, stop)))
+                        cand = (len(legs), legs)
+                        break
+            if cand is not None and (best is None or cand[0] < best[0]):
+                best = cand
+        return None if best is None else best[1]
+
+    def first_good(candidates) -> None:
+        for j in candidates:
+            jj = journey_at(j)
+            if jj is not None and (admissible is None or admissible(jj)):
+                chosen.append(j)
+                return
+
+    first_good(reversed(tied))  # the latest tied exit an admissible journey takes
+    first_good(tied)  # the earliest tied exit
+    first_good([j for _, j in reversed(exits)])  # the longest admissible ride
+    if admissible is None:  # Engineering 4 behaviour plus the earliest tied exit
+        chosen = [tied[-1], tied[0], exits[-1][1]]
+    out = []
+    for j in sorted(set(chosen)):
+        base = journey_at(j)
+        if base is None:
+            continue
+        out.append(base)
+        if j in sib:
+            if siblings is None:
+                out.append(sib[j])
+            else:
+                siblings[ride_key(base)] = sib[j]
+        if origins:
+            k = next((k for k in range(j - 1, i0 - 1, -1) if ct.pick[positions[k]] and walk_in(k) is not None), None)
+            if k is not None and k != i0:
+                rest = list(base.steps)
+                first_t = next(x for x, st in enumerate(rest) if isinstance(st, RideLeg) and st.trip_id == trip_id)
+                end = next(i for i, c in enumerate(calls) if c.seq == rest[first_t].to_seq)
+                ride = build_ride_leg(index.graph, index.graph.trips[trip_id], k, end)
+                direct = finalise_journey(traveller_id, ready_sec, base.arrival_sec,
+                                          tuple(walk_in(k) or ()) + (ride,) + tuple(rest[first_t + 1:]))
+                if admissible is None or admissible(direct):
+                    out.append(direct)
+    return out
+
+
+def journeys_via_trips(
+    index: CompiledTimetableIndex,
+    traveller_id: str,
+    bounds: "TravellerBounds",
+    first: IndividualJourney,
+    first_trip: str,
+    then_trips: list[str],
+    dest_egress: dict[str, int],
+    ready_sec: int,
+    admissible=None,
+) -> list[IndividualJourney]:
+    """Chains of two shared runs (Engineering 4.5, P5 paired anchors). `first` boards `first_trip`;
+    one scan from being aboard it there, over the traveller's viable connections, finds the best
+    place to leave it for each of `then_trips` and the earliest way on to them, and each second run
+    is ridden to its run-anchored exits as in `journeys_via_trip`. The earliest prefix to a second
+    run usually avoids the first (G19: Central 167 then District 918 was never offered)."""
+    k = next((i for i, s in enumerate(first.steps) if isinstance(s, RideLeg) and s.trip_id == first_trip), None)
+    if k is None or bounds.reach is None:
+        return []
+    leg = first.steps[k]
+    calls = index.graph.trips[first_trip].calls
+    board = next(i for i, c in enumerate(calls) if c.seq == leg.from_seq)
+    before = tuple(first.steps[:k])
+    scan = forward_earliest(index, traveller_id, [Aboard(first_trip, board)], dest_egress, leg.departure_sec,
+                            ready_time_sec=ready_sec, scan_until_sec=bounds.deadline, positions=bounds.viable_sorted)
+    out: list[IndividualJourney] = []
+    for trip_id in then_trips:
+        if trip_id == first_trip:
+            continue
+        for j in journeys_via_trip(index, traveller_id, bounds, scan, trip_id, dest_egress, ready_sec):
+            if not any(isinstance(s, RideLeg) and s.trip_id == first_trip for s in j.steps):
+                continue  # reached the second run some other way: not a chain
+            chained = finalise_journey(traveller_id, ready_sec, j.arrival_sec, before + tuple(j.steps))
+            if chained.arrival_sec <= bounds.deadline and (admissible is None or admissible(chained)):
+                out.append(chained)
     return out
 
 
