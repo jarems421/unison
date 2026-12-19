@@ -26,6 +26,7 @@
 * **Fragile warnings:** every fragile change is now named. In the sweep, 30 of 41 fragile person-rows across all categories have more than one (5 of 8 in Balanced); before, only the tightest was named. S1 Balanced A now also shows Bond Street (60 s, assumed). B's tightest-change label moved from Bond Street to London Bridge (both 60 s; tie broken by stop).
 * **Sweep:** same statuses and Balanced plans in all eight scenarios. 187 candidates replayed, 0 rejected. Every category winner replays with its constraints and deadlines. Planner time 0.7–48 s (S3 slowest), against 0.8–51 s in Experiment 06.
 * **Mask audit:** 0 of 20 fare-class journeys break their mask on either version. The ride-through defect did not affect these scenarios.
+* **Mutations (later stages):** Engineering 3 added M24–M30 and Engineering 4 added M31–M51 ([report](../../docs/engineering/07-collective-scale.md) §8). On 8f594aa all 51 are caught, each by the test written for it (`results/mutations.json`).
 * **Mutations:** 23/23 caught. The first run caught 16; the seven survivors showed missing tests, which were added (see the report, §4).
 * **Found by the first rerun:** the first mask fix raised a KeyError in S1's first fare-class scan. Dropping a trip at a masked movement also dropped the boarding record an earlier ride needed. This was fixed before the reruns above.
 
