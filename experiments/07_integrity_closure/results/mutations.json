@@ -1,13 +1,13 @@
 {
-  "killed": 30,
-  "total": 30,
+  "killed": 51,
+  "total": 51,
   "mutations": [
     {
       "id": "M01",
       "rule": "walk legs keep the edge's boarding minimum",
       "file": "validation.py",
       "killed": true,
-      "failing_tests": "test_walk_leg_cannot_bypass_the_boarding_minimum"
+      "failing_tests": "test_a_self_change_cannot_reset_a_published_minimum, test_walk_leg_cannot_bypass_the_boarding_minimum"
     },
     {
       "id": "M02",
@@ -140,7 +140,7 @@
       "rule": "compressed DP counts sharing inside a locked group",
       "file": "routing/collective.py",
       "killed": true,
-      "failing_tests": "test_shared_riding_inside_a_locked_group_counts"
+      "failing_tests": "test_sparse_dp_matches_the_reference_dp, test_shared_riding_inside_a_locked_group_counts"
     },
     {
       "id": "M21",
@@ -154,7 +154,7 @@
       "rule": "parting events are reported",
       "file": "recommendations.py",
       "killed": true,
-      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_extraction_matches_independent_derivation, test_pair_frontier_equals_exhaustive_tree_frontier, test_recovers_individually_dominated_shared_journey_and_rejects_tight_bus"
+      "failing_tests": "test_a_fragile_warning_cannot_be_removed_or_invented, test_every_member_needs_their_own_comparison, test_the_line_shown_must_be_the_trip_s_line, test_balanced_takes_the_roomier_change"
     },
     {
       "id": "M23",
@@ -196,7 +196,7 @@
       "rule": "school-term journeys follow the school calendar",
       "file": "ingestion/txc.py",
       "killed": true,
-      "failing_tests": "test_an_unknown_calendar_is_counted_not_guessed, test_holiday_runs_holiday_journeys_and_drops_term_only_ones, test_term_day_runs_term_journeys_and_drops_holiday_only_ones"
+      "failing_tests": "test_an_unknown_calendar_is_counted_not_guessed, test_holiday_runs_holiday_journeys_and_drops_term_only_ones, test_term_day_runs_term_journeys_and_drops_holiday_only_ones, test_unknown_references_quarantine_under_either_polarity_and_when_mixed"
     },
     {
       "id": "M29",
@@ -211,6 +211,153 @@
       "file": "ingestion/london.py",
       "killed": true,
       "failing_tests": "test_tfl_planner_allowance_replaces_defaults_but_never_a_published_rule"
+    },
+    {
+      "id": "M31",
+      "rule": "a start stop may take a change edge before the first boarding (scan)",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_masked_scan_against_exhaustive_enumeration, test_restricted_scans_return_the_full_scans_journeys, test_access_penalty_and_a_one_second_miss, test_the_witness_survives_viability_and_the_oracle_finds_it"
+    },
+    {
+      "id": "M32",
+      "rule": "a start stop may take a change edge before the first boarding (split tree)",
+      "file": "routing/split_tree.py",
+      "killed": true,
+      "failing_tests": "test_pair_frontier_equals_exhaustive_tree_frontier"
+    },
+    {
+      "id": "M33",
+      "rule": "chained changes are rejected by replay",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_a_self_change_cannot_reset_a_published_minimum, test_a_two_hop_walk_cannot_bypass_a_minimum_or_a_prohibition"
+    },
+    {
+      "id": "M34",
+      "rule": "fragile-change warnings are re-derived by replay",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_a_fragile_warning_cannot_be_removed_or_invented"
+    },
+    {
+      "id": "M35",
+      "rule": "a journey with unknown school-calendar applicability is quarantined",
+      "file": "ingestion/txc.py",
+      "killed": true,
+      "failing_tests": "test_holiday_runs_holiday_journeys_and_drops_term_only_ones, test_term_day_runs_term_journeys_and_drops_holiday_only_ones, test_unknown_references_quarantine_under_either_polarity_and_when_mixed"
+    },
+    {
+      "id": "M36",
+      "rule": "a zone refresh that would lose zones is refused",
+      "file": "ingestion/zones.py",
+      "killed": true,
+      "failing_tests": "test_a_failed_zone_batch_keeps_previous_values_and_losses_are_refused"
+    },
+    {
+      "id": "M37",
+      "rule": "reversed planner survey times are not evidence",
+      "file": "ingestion/interchange_survey.py",
+      "killed": true,
+      "failing_tests": "test_the_survey_rejects_reversed_times"
+    },
+    {
+      "id": "M38",
+      "rule": "only decision-grade fares decide rankings and savings",
+      "file": "models.py",
+      "killed": true,
+      "failing_tests": "test_an_approximate_rail_price_never_decides_a_saving_or_cheapest"
+    },
+    {
+      "id": "M39",
+      "rule": "a more fragile plan never dominates a sturdier one",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_a_more_fragile_plan_never_removes_a_sturdier_one, test_frontier_filter_equals_pairwise_filter, test_balanced_takes_the_roomier_change"
+    },
+    {
+      "id": "M40",
+      "rule": "exact ties are broken by content, not input order",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_exact_ties_are_broken_by_content_whatever_the_input_order"
+    },
+    {
+      "id": "M41",
+      "rule": "the frontier filter drops plans the newcomer dominates",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_frontier_filter_equals_pairwise_filter"
+    },
+    {
+      "id": "M42",
+      "rule": "member profiles cover every reachable connection",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_restricted_scans_return_the_full_scans_journeys, test_the_witness_survives_viability_and_the_oracle_finds_it, test_walking_to_join_a_companion_aboard_is_found"
+    },
+    {
+      "id": "M43",
+      "rule": "a stop's latest ready time is the exact profile threshold",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_latest_ready_is_the_exact_threshold_of_at_stop"
+    },
+    {
+      "id": "M44",
+      "rule": "split-tree stop pruning removes only states that cannot meet a deadline",
+      "file": "routing/split_tree.py",
+      "killed": true,
+      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_pair_frontier_equals_exhaustive_tree_frontier, test_recovers_individually_dominated_shared_journey_and_rejects_tight_bus"
+    },
+    {
+      "id": "M45",
+      "rule": "the planner budget stops the search",
+      "file": "routing/budget.py",
+      "killed": true,
+      "failing_tests": "test_a_spent_budget_returns_an_explicit_incomplete_search"
+    },
+    {
+      "id": "M46",
+      "rule": "deadline-bound scans visit every viable connection",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_restricted_scans_return_the_full_scans_journeys, test_no_doubling_back_rule_reports_only_achievable_plans, test_pair_frontier_equals_exhaustive_tree_frontier"
+    },
+    {
+      "id": "M47",
+      "rule": "the bounds scan runs on to the deadline",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_restricted_scans_return_the_full_scans_journeys, test_reachable_restricted_profile_agrees_on_every_reachable_state, test_pair_frontier_equals_exhaustive_tree_frontier"
+    },
+    {
+      "id": "M48",
+      "rule": "a label's future includes stations it could walk to",
+      "file": "routing/split_tree.py",
+      "killed": true,
+      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome"
+    },
+    {
+      "id": "M49",
+      "rule": "a label's future includes staying aboard",
+      "file": "routing/split_tree.py",
+      "killed": true,
+      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome"
+    },
+    {
+      "id": "M50",
+      "rule": "a label's future includes the station the next ride reaches",
+      "file": "routing/split_tree.py",
+      "killed": true,
+      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome"
+    },
+    {
+      "id": "M51",
+      "rule": "run-anchored menus offer the roomiest first change at the same arrival",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_balanced_takes_the_roomier_change"
     }
   ]
 }
