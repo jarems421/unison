@@ -10,10 +10,12 @@ from unison.models import (
     CoordinationEvent,
     IndividualJourney,
     RideAtom,
+    RideLeg,
     SharedRideInterval,
     TimetableGraph,
     decision_fare,
 )
+from unison.validation import WEAK_CERTAINTY
 
 
 SHARING_DEFINITION = """\
@@ -129,6 +131,22 @@ def extract_shared_intervals_and_events(
     return tuple(intervals), tuple(events)
 
 
+def robustness(plan: CollectivePlan) -> tuple[int, int]:
+    """(fragile changes across the group, smallest spare seconds on any change resting on an
+    estimated, assumed or straight-line time), from the replayed comparison. Fewer fragile
+    changes and more spare time are more robust. Plans without a comparison are neutral."""
+    weak = [c[0] for comp in plan.comparison.values() for c in comp.connections if c[2] in WEAK_CERTAINTY]
+    return sum(len(comp.fragile_connections) for comp in plan.comparison.values()), min(weak, default=10**6)
+
+
+def content_signature(plan: CollectivePlan) -> tuple:
+    """A final tie-break from what each person does (stops and clocks), never opaque trip IDs,
+    so renaming trips cannot change a recommendation (review, Engineering 4)."""
+    return tuple((t, tuple((s.from_stop_id, s.departure_sec, s.to_stop_id, s.arrival_sec)
+                           for s in j.steps if isinstance(s, RideLeg)))
+                 for t, j in sorted(plan.journeys.items()))
+
+
 def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
     """Retain non-dominated collective plans over individual arrivals, shared movement, fares, and changes.
 
@@ -142,12 +160,16 @@ def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
     for i, cand in enumerate(plans):
         dominated = False
         cand_uncertain = any(j.has_uncertain_transfer for j in cand.journeys.values())
+        cand_frag, cand_spare = robustness(cand)
         for j_idx, other in enumerate(plans):
             if i == j_idx:
                 continue
             other_uncertain = any(j.has_uncertain_transfer for j in other.journeys.values())
             if other_uncertain and not cand_uncertain:
                 continue
+            other_frag, other_spare = robustness(other)
+            if other_frag > cand_frag or other_spare < cand_spare:
+                continue  # a less robust plan never removes a more robust one
 
             # Compare fares safely: other can only be <= on fare if other has known fare <= cand's known fare,
             # or both have identical unknown status
@@ -312,19 +334,27 @@ def categorise_collective_plans(
         return {}, tuple(frontier)
     worst_known = pessimistic_fare if pessimistic_fare is not None else pessimistic_fares(list(frontier))
 
-    def balanced_key(p: CollectivePlan) -> tuple[float, int, int]:
-        return _balanced_utility(p, worst_known)
+    # Ties on each category's criteria go to the more robust plan (fewer fragile changes, more
+    # spare time), then to what people do, never to candidate order or trip IDs.
+    def sturdy(p: CollectivePlan) -> tuple:
+        frag, spare = robustness(p)
+        return (-frag, spare)
+
+    def balanced_key(p: CollectivePlan) -> tuple:
+        return (*_balanced_utility(p, worst_known), *sturdy(p), content_signature(p))
 
     # Least total extra time over everyone's earliest arrival, then the worst individual delay,
     # then group completion. Ordering by last arrival first let one late traveller justify
     # large delays for everyone else (Experiment 04, S3).
-    fastest = min(
+    fastest = max(
         shared_plans,
         key=lambda p: (
-            p.total_delay_sec,
-            p.max_delay_sec,
-            p.latest_arrival_sec,
-            -p.accompanied_person_moving_sec,
+            -p.total_delay_sec,
+            -p.max_delay_sec,
+            -p.latest_arrival_sec,
+            p.accompanied_person_moving_sec,
+            *sturdy(p),
+            content_signature(p),
         ),
     )
     max_together = max(
@@ -334,6 +364,8 @@ def categorise_collective_plans(
             p.full_party_moving_sec,
             p.longest_continuous_shared_sec,
             -p.total_delay_sec,
+            *sturdy(p),
+            content_signature(p),
         ),
     )
     balanced = max(shared_plans, key=balanced_key)
@@ -343,12 +375,14 @@ def categorise_collective_plans(
     known_fare_plans = [p for p in shared_plans if p.all_fares_known]
     cheapest: CollectivePlan | None = None
     if known_fare_plans:
-        cheapest = min(
+        cheapest = max(
             known_fare_plans,
             key=lambda p: (
-                p.total_known_fare_pence if p.total_known_fare_pence is not None else 10**9,
-                p.total_delay_sec,
-                -p.accompanied_person_moving_sec,
+                -(p.total_known_fare_pence if p.total_known_fare_pence is not None else 10**9),
+                -p.total_delay_sec,
+                p.accompanied_person_moving_sec,
+                *sturdy(p),
+                content_signature(p),
             ),
         )
 
