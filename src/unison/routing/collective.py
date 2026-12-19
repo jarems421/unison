@@ -192,6 +192,13 @@ def _ride_signature(j: IndividualJourney) -> tuple:
     return tuple((s.trip_id, s.from_seq, s.to_seq) for s in j.steps if isinstance(s, RideLeg)), j.arrival_sec
 
 
+def _fare_rank(j: IndividualJourney) -> int:
+    """A journey's price for ordering: decision-grade pence, unknown last. Approximations never
+    order anything (review F6)."""
+    f = decision_fare(j.fare)
+    return INF if f is None else f
+
+
 def _action_key(j: IndividualJourney) -> tuple:
     """Everything a person does, in order: rides by trip and calls, every leg on foot with its
     kind, ends and clock, and the arrival (two journeys equal here are the same instructions)."""
@@ -200,9 +207,11 @@ def _action_key(j: IndividualJourney) -> tuple:
 
 
 def _unique(journeys: list[IndividualJourney]) -> list[IndividualJourney]:
+    """Distinct journeys by everything the person does (F10: two ties with the same rides but a
+    different walk or price are different ties; collapsing them could drop an unpriced one)."""
     seen: dict[tuple, IndividualJourney] = {}
     for j in journeys:
-        seen.setdefault(_ride_signature(j), j)
+        seen.setdefault(_action_key(j), j)
     return list(seen.values())
 
 
@@ -418,6 +427,16 @@ def _combine_layers_dp(
     """
     holders: dict[tuple[str, int], set[int]] = {}
     dur: dict[tuple[str, int], int] = {}
+    # Prices that decide: decision-grade pence; an unknown one is imputed at the dearest known
+    # price among that person's options (0 if none is known), so an approximation never changes
+    # the result and an unknown price never looks cheaper than a known one (review F6).
+    worst: dict[str, int] = {}
+    for members, options in layers:
+        for combo in options:
+            for t, j in zip(members, combo):
+                f = decision_fare(j.fare)
+                if f is not None:
+                    worst[t] = max(worst.get(t, 0), f)
     for li, (_, options) in enumerate(layers):
         for combo in options:
             for j in combo:
@@ -441,10 +460,8 @@ def _combine_layers_dp(
                             if (a.trip_id, a.from_seq) not in idx_of)
             local_inc = sum(dur[k] * n for k, n in local.items() if n >= 2)
             delay = sum(max(0, j.arrival_sec - baselines[t].arrival_sec) for t, j in zip(members, combo))
-            fare = sum(
-                (j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
-                for j in combo
-            )
+            fare = sum(decision_fare(j.fare) if decision_fare(j.fare) is not None else worst.get(t, 0)
+                       for t, j in zip(members, combo))
             rows.append((counts, local_inc, delay, fare))
         raw_rows.append(rows)
     # Movements used by exactly the same options (with the same riders) have the same occupancy
@@ -533,14 +550,11 @@ def _combine_layers_dp(
 
 
 def _merge_identical_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
-    """Collapse plans whose travellers ride exactly the same legs, recording every source."""
+    """Collapse plans whose travellers do exactly the same things (rides, every leg on foot and its
+    clock, arrival), recording every source. Equal rides with different walks stay apart (F10)."""
     merged: dict[tuple, CollectivePlan] = {}
     for p in plans:
-        key = tuple(
-            (t, p.journeys[t].arrival_sec,
-             tuple((s.trip_id, s.from_seq, s.to_seq) for s in p.journeys[t].steps if isinstance(s, RideLeg)))
-            for t in sorted(p.journeys)
-        )
+        key = tuple((t, _action_key(p.journeys[t])) for t in sorted(p.journeys))
         prev = merged.get(key)
         if prev is None:
             merged[key] = p
@@ -707,8 +721,15 @@ def _plan_collective_journey(
         class_journeys[req.traveller_id] = classes
     deadlines = {t: b.deadline for t, b in bounds.items()}
 
-    # Every baseline must survive independent replay before anything is compared with it
+    # Every baseline must survive independent replay before anything is compared with it, and so
+    # must every tied journey a comparison will cite (a tie that does not replay is not evidence)
     budget.stage("baseline_replay")
+    for t in tie_pool:
+        good = [j for j in tie_pool[t] if replay_journey(graph, req_by_id[t], j, deadlines[t],
+                                                       index.default_same_stop_transfer_sec).ok]
+        if len(good) != len(tie_pool[t]):
+            tie_pool[t] = good or tie_pool[t][:1]  # the baseline itself is checked just below
+            baselines[t], tie_fares[t], ties_unpriced[t] = _comparator(tie_pool[t], req_by_id[t])
     for t, j in baselines.items():
         rep = replay_journey(graph, req_by_id[t], j, deadlines[t], index.default_same_stop_transfer_sec)
         if not rep.ok:
@@ -881,7 +902,8 @@ def _plan_collective_journey(
                     j.arrival_sec,
                     j.vehicle_changes,
                     -j.leave_origin_sec,
-                    j.fare.amount_pence if (j.fare and j.fare.amount_pence is not None) else 99999,
+                    _fare_rank(j),
+                    _action_key(j),
                 ),
             )
             menu_earliest = min((j.arrival_sec for j in base_candidates), default=INF)
@@ -893,9 +915,10 @@ def _plan_collective_journey(
             # Keep bounded diverse menu per traveller (preserving all earliest ties + shared-atom options + lowest-fare)
             if len(menu_list) > MENU_LIMIT:
                 earliest_ties = [j for j in menu_list if j.arrival_sec == baselines[tid].arrival_sec]
+                # decision-grade prices only: an approximation must not decide which journeys stay (F6)
                 cheapest_opts = sorted(
-                    [j for j in menu_list if j.fare and j.fare.amount_pence is not None],
-                    key=lambda j: (j.fare.amount_pence, j.arrival_sec),  # type: ignore[arg-type]
+                    [j for j in menu_list if decision_fare(j.fare) is not None],
+                    key=lambda j: (decision_fare(j.fare), j.arrival_sec, _action_key(j)),  # type: ignore[arg-type]
                 )[:4]
                 shared_rich = sorted(
                     menu_list,
@@ -1002,8 +1025,7 @@ def _plan_collective_journey(
                     truncated_any |= truncated
                     if sol is None:
                         continue
-                    sig = tuple((t, tuple((s.trip_id, s.from_seq) for s in sol[t].steps if isinstance(s, RideLeg)))
-                                for t in t_ids)
+                    sig = tuple((t, _action_key(sol[t])) for t in t_ids)  # full actions (F10)
                     if sig not in seen:
                         seen.add(sig)
                         candidate_plans.append(_plan(graph, sol, baselines, "menu"))
@@ -1045,8 +1067,7 @@ def _plan_collective_journey(
     cheapest_each = {}
     for t in req_by_id:
         pool = [baselines[t], *class_journeys[t].values()]
-        cheapest_each[t] = min(pool, key=lambda j: (
-            j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else INF, j.arrival_sec))
+        cheapest_each[t] = min(pool, key=lambda j: (_fare_rank(j), j.arrival_sec, _action_key(j)))
     fare_sets.append(cheapest_each)
     for jmap in fare_sets:
         if all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):

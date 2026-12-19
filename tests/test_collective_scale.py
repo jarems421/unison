@@ -73,11 +73,14 @@ class ParetoFrontierTests(unittest.TestCase):
         unknown = ((600, 600), (500, 500), 0, 600, 300, 600, (None, 280), False, 0, 10**6, (0,))
         self.assertFalse(_plan_dominates(unknown, known))
 
-    def test_exact_ties_are_broken_by_content_whatever_the_input_order(self) -> None:
+    def test_equal_metrics_with_different_content_both_survive_whatever_the_input_order(self) -> None:
+        # Engineering 4.5 (review F5): content is not a dominance criterion. Breaking exact ties
+        # inside dominance made the relation non-transitive; equal vectors with different
+        # instructions are a real choice and stay (categories then choose by content).
         a = ((600, 600), (500, 500), 0, 600, 0, 600, (310, 310), False, 0, 10**6, (("A", ()),))
         b = a[:10] + ((("A", (("M", 0, "D", 600),)),),)
-        self.assertEqual(_non_dominated([a, b]), {0})
-        self.assertEqual(_non_dominated([b, a]), {1})
+        self.assertEqual(_non_dominated([a, b]), {0, 1})
+        self.assertEqual(_non_dominated([b, a]), {0, 1})
 
     def test_content_signature_ignores_trip_identifiers(self) -> None:
         x, y = _plan(10, 30, 30, 30, tag="x"), _plan(10, 30, 30, 30, tag="y")
@@ -87,10 +90,10 @@ class ParetoFrontierTests(unittest.TestCase):
         tids = sorted(x.journeys)
         self.assertEqual(_plan_metrics(x, tids), _plan_metrics(y, tids))
 
-    def test_filter_keeps_plans_in_input_order(self) -> None:
+    def test_filter_output_does_not_depend_on_input_order(self) -> None:
         plans = [_plan(0, 30, 30, 30, tag="solo"), _plan(10, 32, 32, 30, tag="shared"), _plan(5, 35, 35, 30, tag="w")]
         kept = filter_pareto_plans(plans)
-        self.assertEqual([p for p in plans if p in kept], kept)
+        self.assertEqual(filter_pareto_plans(plans[::-1]), kept)
         self.assertNotIn(plans[2], kept)  # later and less shared than the shared plan
 
 
@@ -205,8 +208,16 @@ class ProjectedVisitedTests(unittest.TestCase):
 
 def _reference_dp(layers, baselines, objective, beam):
     """The combination DP as it was before Engineering 4 (dense occupancy tuples), verbatim
-    apart from the beam parameter."""
+    apart from the beam parameter and the Engineering 4.5 fare rule (decision-grade prices; an
+    unknown one counts as the person's dearest known option, review F6)."""
     from collections import Counter
+    from unison.models import decision_fare
+    worst = {}
+    for members, options in layers:
+        for combo in options:
+            for t, j in zip(members, combo):
+                if decision_fare(j.fare) is not None:
+                    worst[t] = max(worst.get(t, 0), decision_fare(j.fare))
     holders, dur = {}, {}
     for li, (_, options) in enumerate(layers):
         for combo in options:
@@ -239,8 +250,8 @@ def _reference_dp(layers, baselines, objective, beam):
                                 if (a.trip_id, a.from_seq) not in idx_of)
                 inc += sum(dur[k] * n for k, n in local.items() if n >= 2)
                 delay = sum(max(0, j.arrival_sec - baselines[t].arrival_sec) for t, j in zip(members, combo))
-                fare = sum((j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
-                           for j in combo)
+                fare = sum(decision_fare(j.fare) if decision_fare(j.fare) is not None else worst.get(t, 0)
+                           for t, j in zip(members, combo))
                 if objective == "max_together":
                     delta = inc - 0.05 * delay
                 elif objective == "fastest":

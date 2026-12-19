@@ -203,6 +203,30 @@ def content_signature(plan: CollectivePlan) -> tuple:
                  for t, j in sorted(plan.journeys.items()))
 
 
+# Dominance (Engineering 4.5, review F5) is a product of per-component orders, each written out
+# below; a plan dominates another when it is at least as good on every component and strictly
+# better on one. That is a strict partial order, so filtering against a running frontier gives
+# exactly the all-pairs result (tests check both, exhaustively on small alphabets).
+#
+#   arrival, per person            earlier is better
+#   time travelling, per person    shorter is better (arrival minus leaving)
+#   vehicle changes, in total      fewer is better
+#   accompanied person-seconds     more is better
+#   full-party seconds             more is better
+#   longest continuous pair ride   more is better
+#   fare, per person               both decision-grade: lower is better; both unknown: equal;
+#                                  one known, one unknown: incomparable. A known price is not
+#                                  "better" than an unknown one, which may be lower (information
+#                                  order, kept apart from monetary value)
+#   unmeasured street/rail walk    none is better than some
+#   fragile changes                fewer is better
+#   spare on weak changes          more is better
+#
+# Equal vectors dominate neither way. Plans with equal vectors and identical content (the same
+# stops and clocks for everyone) are presentation-equivalent and collapse after dominance; equal
+# vectors with different instructions stay, since they offer people a real choice.
+
+
 def _plan_metrics(p: CollectivePlan, tids: list[str]) -> tuple:
     js = [p.journeys[t] for t in tids]
     frag, spare = robustness(p)
@@ -213,27 +237,34 @@ def _plan_metrics(p: CollectivePlan, tids: list[str]) -> tuple:
 
 
 def _plan_dominates(o: tuple, c: tuple) -> bool:
-    """Whether metrics `o` dominate metrics `c` (both from `_plan_metrics`)."""
-    o_arr, o_dur, o_chg, o_acc, o_full, o_long, o_fare, o_unc, o_frag, o_spare, o_sig = o
-    c_arr, c_dur, c_chg, c_acc, c_full, c_long, c_fare, c_unc, c_frag, c_spare, c_sig = c
-    if (o_unc and not c_unc) or o_frag > c_frag or o_spare < c_spare:
-        return False
-    fare_lt = False
-    for fo, fc in zip(o_fare, c_fare):
-        if fo is None and fc is not None:
+    """Whether metrics `o` dominate metrics `c` (both from `_plan_metrics`); see the table above."""
+    o_arr, o_dur, o_chg, o_acc, o_full, o_long, o_fare, o_unc, o_frag, o_spare, _ = o
+    c_arr, c_dur, c_chg, c_acc, c_full, c_long, c_fare, c_unc, c_frag, c_spare, _ = c
+    strict = False
+    for a, b in zip(o_arr, c_arr):  # lower is better
+        if a > b:
             return False
-        if fo is not None and fc is not None:
+        strict |= a < b
+    for a, b in zip(o_dur, c_dur):
+        if a > b:
+            return False
+        strict |= a < b
+    for fo, fc in zip(o_fare, c_fare):
+        if (fo is None) != (fc is None):
+            return False  # known against unknown: incomparable
+        if fo is not None:
             if fo > fc:
                 return False
-            fare_lt |= fo < fc
-    if not (all(a <= b for a, b in zip(o_arr, c_arr)) and all(a <= b for a, b in zip(o_dur, c_dur))
-            and o_chg <= c_chg and o_acc >= c_acc and o_full >= c_full and o_long >= c_long):
-        return False
-    if (fare_lt or any(a < b for a, b in zip(o_arr, c_arr)) or any(a < b for a, b in zip(o_dur, c_dur))
-            or o_acc > c_acc or o_long > c_long or (not o_unc and c_unc) or o_frag < c_frag
-            or o_spare > c_spare):
-        return True
-    return o_acc == c_acc and o_arr == c_arr and o_sig < c_sig  # exact tie: by content
+            strict |= fo < fc
+    for a, b in ((o_chg, c_chg), (o_frag, c_frag), (int(o_unc), int(c_unc))):
+        if a > b:
+            return False
+        strict |= a < b
+    for a, b in ((o_acc, c_acc), (o_full, c_full), (o_long, c_long), (o_spare, c_spare)):  # higher is better
+        if a < b:
+            return False
+        strict |= a > b
+    return strict
 
 
 def _non_dominated(m: list[tuple]) -> set[int]:
@@ -251,21 +282,23 @@ def _non_dominated(m: list[tuple]) -> set[int]:
 
 
 def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
-    """Retain non-dominated collective plans over individual arrivals, durations, shared movement,
-    decision-grade fares, changes and robustness (`07-recommendations.md` §3).
-
-    - An unknown or approximate fare never dominates a known one; an uncertain change never
-      dominates a firmer one; a less robust plan never removes a more robust one.
-    - Exact ties keep the plan with the smaller content signature, never the earlier input.
-
-    Engineering 4: metrics are computed once per plan and filtered against a frontier (4,256
-    candidates took 19.6 s pairwise).
-    """
+    """Retain non-dominated collective plans (see the component table above), then collapse
+    presentation-equivalent ties: equal metrics and identical content for everyone. Output order
+    follows content, never the order plans were found in."""
     if not plans:
         return []
     tids = sorted(plans[0].journeys)
-    keep = _non_dominated([_plan_metrics(p, tids) for p in plans])
-    return [p for i, p in enumerate(plans) if i in keep]
+    metrics = [_plan_metrics(p, tids) for p in plans]
+    keep = _non_dominated(metrics)
+    seen: dict[tuple, int] = {}
+    for i in sorted(keep, key=lambda i: (metrics[i][10], _trip_key(plans[i]))):
+        seen.setdefault(metrics[i], i)  # the vector includes the content signature
+    return [plans[i] for i in sorted(seen.values(), key=lambda i: (metrics[i][10], _trip_key(plans[i])))]
+
+
+def _trip_key(p: CollectivePlan) -> tuple:
+    """A last, deterministic key between plans of identical content (only trip names differ)."""
+    return tuple((t, tuple(s.trip_id for s in j.steps if isinstance(s, RideLeg))) for t, j in sorted(p.journeys.items()))
 
 
 # Provisional recommendation parameters (OPEN-R02). None of these is an approved product
