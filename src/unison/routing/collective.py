@@ -270,6 +270,7 @@ def _combine_layers_dp(
     baselines: dict[str, IndividualJourney],
     objective: str,
     budget: Budget | None = None,
+    stats: dict[str, int] | None = None,
 ) -> tuple[dict[str, IndividualJourney] | None, bool]:
     """Occupancy DP over layers; a layer is one traveller or a locked group of travellers
     whose options already satisfy their companion requirements. Occupancy per movement
@@ -382,6 +383,10 @@ def _combine_layers_dp(
                 cand = (score + delta, choices + (oi,))
                 if key not in nxt or cand[0] > nxt[key][0]:
                     nxt[key] = cand
+        if stats is not None:
+            stats["dp_transitions"] = stats.get("dp_transitions", 0) + len(states) * len(rows)
+            stats["dp_states_max"] = max(stats.get("dp_states_max", 0), len(nxt))
+            stats["dp_states_cut"] = stats.get("dp_states_cut", 0) + max(0, len(nxt) - DP_BEAM)
         if len(nxt) > DP_BEAM:
             truncated = True
             nxt = dict(sorted(nxt.items(), key=lambda kv: kv[1][0], reverse=True)[:DP_BEAM])
@@ -436,6 +441,7 @@ def plan_collective_journey(
     use_split_tree: bool = True,
     menu_search: str = "runs",
     budget_sec: float | None = None,
+    trace: dict | None = None,
 ) -> CollectiveResult:
     """Plan coordinated journeys for 1..12 travellers (see the module docstring).
 
@@ -451,11 +457,16 @@ def plan_collective_journey(
     `budget_sec` bounds planner wall time cooperatively. A search that reaches it returns
     `search_incomplete`, naming the stage, and claims nothing about what exists. Every result
     records wall milliseconds per stage in `search_diagnostics` (`stage_ms_*`).
+
+    `trace` (diagnostics only, off by default): a dict the planner fills with the objects seen
+    at each stage (menus, combined candidates, replayed, frontier), so an experiment can report
+    which witnesses each stage removed or added. It retains every candidate; never use it in
+    a performance run.
     """
     budget = Budget(budget_sec)
     try:
         res = _plan_collective_journey(index, travellers, companion_constraints, horizon_padding_sec, max_changes,
-                                       cartesian_exact_limit, use_split_tree, menu_search, budget)
+                                       cartesian_exact_limit, use_split_tree, menu_search, budget, trace)
     except BudgetExceeded as stop:
         stages = budget.finish()
         res = _result("search_incomplete", index.graph, conflicts=(
@@ -479,6 +490,7 @@ def _plan_collective_journey(
     use_split_tree: bool,
     menu_search: str,
     budget: Budget,
+    trace: dict | None = None,
 ) -> CollectiveResult:
     t_start = time.perf_counter()
     graph = index.graph
@@ -703,6 +715,9 @@ def _plan_collective_journey(
             )
             menu_earliest = min((j.arrival_sec for j in base_candidates), default=INF)
             menu_gap_sec[tid] = menu_earliest - baselines[tid].arrival_sec
+            diagnostics["menu_raw_total"] = int(diagnostics.get("menu_raw_total", 0)) + len(menu_list)
+            if trace is not None:
+                trace.setdefault("raw", {})[tid] = list(menu_list)
 
             # Keep bounded diverse menu per traveller (preserving all earliest ties + shared-atom options + lowest-fare)
             if len(menu_list) > MENU_LIMIT:
@@ -744,6 +759,9 @@ def _plan_collective_journey(
         for tid in t_ids:
             menu_product *= max(1, len(menus[tid]))
         diagnostics["menu_product_size"] = menu_product
+        diagnostics["menu_options_total"] = sum(len(m) for m in menus.values())
+        if trace is not None:
+            trace["menus"] = {t: list(m) for t, m in menus.items()}
         diagnostics.update({f"menu_missed_earliest_sec_{t}": g for t, g in menu_gap_sec.items() if g})
         largest = max((len(m) for m in menus.values()), default=0)
         if menu_search == "runs":
@@ -765,22 +783,28 @@ def _plan_collective_journey(
             # Locked travellers are combined first and only lock-satisfying combinations enter
             # the DP, so a requirement can never be lost before it is checked (review R5).
             layers: list[tuple[tuple[str, ...], list[tuple[IndividualJourney, ...]]]] = []
+            lock_checked = 0
             for members, cs in _lock_components(t_ids, companion_constraints):
                 options: list[tuple[IndividualJourney, ...]] = []
                 for n, combo in enumerate(product(*(menus[t] for t in members))):
                     if n >= LOCK_COMBINATION_BUDGET:
                         lock_budget_hit = True
                         break
+                    lock_checked += 1 if cs else 0
                     if all(_satisfies_constraint(dict(zip(members, combo)), graph, c) for c in cs):
                         options.append(combo)
                 layers.append((members, options))
+            if companion_constraints:
+                diagnostics["lock_combinations_checked"] = lock_checked
+                diagnostics["lock_combinations_kept"] = sum(len(o) for m, o in layers if len(m) > 1)
             truncated_any = False
+            dp_stats: dict[str, int] = {}
             if all(opts for _, opts in layers):
                 seen: set[tuple] = set()
                 budget.stage("combination")
                 for objective in ("balanced", "fastest", "cheapest", "max_together"):
                     budget.check()
-                    sol, truncated = _combine_layers_dp(layers, baselines, objective, budget)
+                    sol, truncated = _combine_layers_dp(layers, baselines, objective, budget, dp_stats)
                     truncated_any |= truncated
                     if sol is None:
                         continue
@@ -789,6 +813,7 @@ def _plan_collective_journey(
                     if sig not in seen:
                         seen.add(sig)
                         candidate_plans.append(_plan(graph, sol, baselines, "menu"))
+            diagnostics.update(dp_stats)
             limits.append("Large groups are combined by dynamic programming, one plan per proxy objective.")
             if truncated_any:
                 limits.append(f"The combination search was truncated at {DP_BEAM} states.")
@@ -834,6 +859,8 @@ def _plan_collective_journey(
             candidate_plans.append(_plan(graph, jmap, baselines, "fare_class"))
 
     candidate_plans = _merge_identical_plans(candidate_plans)
+    if trace is not None:
+        trace["combined"] = list(candidate_plans)
     # Product rule (founder, Round 1): no doubling back unless it is genuinely faster.
     backtracking_base = {t for t, j in baselines.items() if revisits_station(graph, j)}
     before = len(candidate_plans)
@@ -842,6 +869,8 @@ def _plan_collective_journey(
         if not any(revisits_station(graph, j) and t not in backtracking_base for t, j in p.journeys.items())
     ]
     diagnostics["dropped_backtracking_plans"] = before - len(candidate_plans)
+    if trace is not None:
+        trace["admissible"] = list(candidate_plans)
 
     # Stage 4: independent replay gate
     budget.stage("replay_gate")
@@ -919,9 +948,16 @@ def _plan_collective_journey(
             "to relax the requirements.",), **common)
 
     frontier = filter_pareto_plans(valid)
+    diagnostics["pareto_input"] = len(valid)
+    diagnostics["pareto_output"] = len(frontier)
+    if trace is not None:
+        trace["valid"] = list(valid)
+        trace["frontier"] = list(frontier)
     worst = pessimistic_fares(frontier)  # one imputation for ranking, the fallback and explanations
     by_category, ranked_shared = categorise_collective_plans(frontier, require_useful=not companion_constraints,
                                                              pessimistic_fare=worst)
+    if trace is not None:
+        trace["displayed"] = dict(by_category)
     if not by_category and companion_constraints:
         return _result("no_plan_found", graph, conflicts=("No acceptable plan was found among the searched "
                                                           "candidates.",),

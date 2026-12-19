@@ -1,0 +1,52 @@
+{
+ "synthetic": {
+  "training": {
+   "families": {
+    "tiny": [
+     1000,
+     1200
+    ],
+    "dense": [
+     2000,
+     2040
+    ]
+   },
+   "count": 240,
+   "sha256": "a5f6aac32ae3c09026bc5e13ac783eb1da9fb6a5174cb2e3b10945abbe543116"
+  },
+  "regression": {
+   "families": {
+    "tiny": [
+     3000,
+     3100
+    ],
+    "dense": [
+     4000,
+     4020
+    ]
+   },
+   "count": 120,
+   "sha256": "38c5406dc5457561bcbf9e0af5d345c8226f580324305061fe9c9ee78b0fd910"
+  },
+  "blind": {
+   "families": {
+    "tiny": [
+     5000,
+     5100
+    ],
+    "dense": [
+     6000,
+     6020
+    ]
+   },
+   "count": 120,
+   "sha256": "68144f02ae5287a0fdaae2404ca4500983dad9a6036d6fe0c3324145b50a3a16"
+  }
+ },
+ "london_blind": {
+  "file": "london_blind.json",
+  "groups": 16,
+  "sha256": "f5545d8875d1860b6d5089cab538b5e2b4033dd863092688c5ca18a55c7a0fb8"
+ },
+ "generator_sha256_at_registration": "fb13daf0264c0235"
+}

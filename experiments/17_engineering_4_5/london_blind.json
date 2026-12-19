@@ -1,0 +1,811 @@
+{
+ "pool": "unison-london-blind-e45-v1",
+ "seed": 20261219,
+ "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:bf63e420-full-w1020-1440-v11-acc180-stn180-pol:3b7a22a9",
+ "generator": "experiments/17_engineering_4_5/pools.py",
+ "groups": [
+  {
+   "id": "B01",
+   "split": "blind",
+   "pattern": "converging-same-destination",
+   "time": "17:42:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZDLLIM",
+     "destination": "940GZZDLWLA",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "B",
+     "origin": "940GZZDLBLA",
+     "destination": "940GZZDLWLA",
+     "ready_offset_sec": 300
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B02",
+   "split": "blind",
+   "pattern": "converging-different-destinations",
+   "time": "21:10:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUMED",
+     "destination": "940GZZLURYO",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLULYS",
+     "destination": "940GZZLUEBY",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUFLP",
+     "destination": "940GZZLUSBC",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B03",
+   "split": "blind",
+   "pattern": "common-origin-branches",
+   "time": "21:50:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUBKG",
+     "destination": "940GZZLUEMB",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUBKG",
+     "destination": "940GZZLUSWC",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUBKG",
+     "destination": "940GZZLUSBM",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "D",
+     "origin": "940GZZLUBKG",
+     "destination": "940GZZLUKSX",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B04",
+   "split": "blind",
+   "pattern": "mixed-endpoints",
+   "time": "18:45:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUBLR",
+     "destination": "940GZZLUVIC",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUHAI",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUBLR",
+     "destination": "910GQTRDBAT",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "D",
+     "origin": "940GZZLUHAI",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "E",
+     "origin": "940GZZLUHAI",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B05",
+   "split": "blind",
+   "pattern": "converging-same-destination",
+   "time": "17:58:30",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "910GERITH",
+     "destination": "910GCANONST",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "B",
+     "origin": "910GERITH",
+     "destination": "910GCANONST",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "C",
+     "origin": "910GWOLWCHA",
+     "destination": "910GCANONST",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "D",
+     "onboard": {
+      "trip_id": "Y18210_20261214_20270514",
+      "next_call_seq": 7
+     },
+     "destination": "910GCANONST",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "E",
+     "origin": "910GPLMS",
+     "destination": "910GCANONST",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "F",
+     "origin": "910GERITH",
+     "destination": "910GCANONST",
+     "ready_offset_sec": 180
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B06",
+   "split": "blind",
+   "pattern": "converging-different-destinations",
+   "time": "20:54:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZDLSHA",
+     "destination": "940GZZDLWLA",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "B",
+     "origin": "940GZZDLBLA",
+     "destination": "940GZZDLPDK",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "C",
+     "origin": "940GZZDLWFE",
+     "destination": "940GZZDLEIN",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "D",
+     "origin": "940GZZDLSHA",
+     "destination": "940GZZDLWLA",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "E",
+     "origin": "940GZZDLPOP",
+     "destination": "940GZZDLLCA",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "F",
+     "origin": "940GZZDLSHA",
+     "destination": "940GZZDLCGT",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "G",
+     "origin": "940GZZDLWFE",
+     "destination": "940GZZLUPLW",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": [
+    {
+     "travellers": [
+      "B",
+      "F"
+     ],
+     "mode": "escort_to_destination",
+     "escorted": "F",
+     "min_shared_sec": 600
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "split": "blind",
+   "pattern": "common-origin-branches",
+   "time": "17:49:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZDLBNK",
+     "destination": "940GZZDLBLA",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "B",
+     "origin": "940GZZDLBNK",
+     "destination": "940GZZDLMUD",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "C",
+     "origin": "940GZZDLBNK",
+     "destination": "940GZZDLDEP",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "D",
+     "origin": "940GZZDLBNK",
+     "destination": "940GZZDLCUT",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "E",
+     "origin": "940GZZDLBNK",
+     "destination": "910GHONROPK",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "F",
+     "origin": "940GZZDLBNK",
+     "destination": "940GZZDLWSV",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "G",
+     "origin": "940GZZDLBNK",
+     "destination": "940GZZDLLEW",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "H",
+     "origin": "940GZZDLBNK",
+     "destination": "940GZZDLHEQ",
+     "ready_offset_sec": 180
+    }
+   ],
+   "locks": [
+    {
+     "travellers": [
+      "D",
+      "E"
+     ],
+     "mode": "escort_to_destination",
+     "escorted": "E",
+     "min_shared_sec": 600
+    }
+   ]
+  },
+  {
+   "id": "B08",
+   "split": "blind",
+   "pattern": "mixed-endpoints",
+   "time": "21:24:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUSKW",
+     "destination": "940GZZLUSWF",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUPCO",
+     "destination": "940GZZLUWWL",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUWRR",
+     "destination": "940GZZLUKSX",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "D",
+     "origin": "940GZZLUOXC",
+     "destination": "940GZZLUWWL",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "E",
+     "origin": "940GZZLUBXN",
+     "destination": "940GZZLUFPK",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "F",
+     "origin": "940GZZLUPCO",
+     "destination": "940GZZLUWWL",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "G",
+     "origin": "940GZZLUWRR",
+     "destination": "910GHAKNYNM",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "H",
+     "origin": "940GZZLUWRR",
+     "destination": "940GZZLUWWL",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "I",
+     "origin": "940GZZLUOXC",
+     "destination": "940GZZLUTMP",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B09",
+   "split": "blind",
+   "pattern": "converging-same-destination",
+   "time": "21:19:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "910GWLOE",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "B",
+     "origin": "910GLDYW",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "C",
+     "origin": "910GWLOE",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "D",
+     "origin": "910GCHRX",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "E",
+     "origin": "910GWLOE",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "F",
+     "origin": "910GLEWISHM",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "G",
+     "origin": "910GCHRX",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "H",
+     "origin": "910GLNDNBDE",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "I",
+     "origin": "910GLEWISHM",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "J",
+     "origin": "910GLEWISHM",
+     "destination": "910GHAYS",
+     "ready_offset_sec": 600
+    }
+   ],
+   "locks": [
+    {
+     "travellers": [
+      "A",
+      "D"
+     ],
+     "mode": "shared_segment",
+     "escorted": null,
+     "min_shared_sec": 600
+    }
+   ]
+  },
+  {
+   "id": "B10",
+   "split": "blind",
+   "pattern": "converging-different-destinations",
+   "time": "17:39:30",
+   "travellers": [
+    {
+     "id": "A",
+     "onboard": {
+      "trip_id": "VJ_25-DLR-_-y05-266-720-T0",
+      "next_call_seq": 6
+     },
+     "destination": "940GZZDLBLA",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "B",
+     "origin": "940GZZDLDEP",
+     "destination": "940GZZDLWSV",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "C",
+     "origin": "940GZZDLCLA",
+     "destination": "940GZZLUBMY",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "D",
+     "origin": "940GZZDLELV",
+     "destination": "940GZZDLSOQ",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "E",
+     "origin": "940GZZDLCUT",
+     "destination": "940GZZDLCAN",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "F",
+     "origin": "940GZZDLISL",
+     "destination": "940GZZDLWFE",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "G",
+     "origin": "940GZZDLCUT",
+     "destination": "940GZZLUTWH",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "H",
+     "origin": "940GZZDLDEP",
+     "destination": "910GRTHERHI",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "I",
+     "origin": "940GZZDLMUD",
+     "destination": "940GZZLUSGN",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "J",
+     "origin": "940GZZDLISL",
+     "destination": "940GZZDLWFE",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "K",
+     "origin": "940GZZDLLEW",
+     "destination": "940GZZDLPOP",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B11",
+   "split": "blind",
+   "pattern": "common-origin-branches",
+   "time": "17:37:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUFCN",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUKNB",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUHPC",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "D",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUVIC",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "E",
+     "origin": "940GZZLUWWL",
+     "destination": "910GBALHAM",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "F",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUCPN",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "G",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUWRR",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "H",
+     "origin": "940GZZLUWWL",
+     "destination": "910GEUSTON",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "I",
+     "origin": "940GZZLUWWL",
+     "destination": "910GVICTRIA",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "J",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUGPK",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "K",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLURYO",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "L",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUKSX",
+     "ready_offset_sec": 60
+    }
+   ],
+   "locks": [
+    {
+     "travellers": [
+      "C",
+      "D"
+     ],
+     "mode": "escort_to_destination",
+     "escorted": "D",
+     "min_shared_sec": 600
+    }
+   ]
+  },
+  {
+   "id": "B12",
+   "split": "blind",
+   "pattern": "mixed-endpoints",
+   "time": "20:30:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUBSC",
+     "destination": "940GZZLUPKR",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUECT",
+     "destination": "940GZZLUEBY",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B13",
+   "split": "blind",
+   "pattern": "converging-same-destination",
+   "time": "20:01:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "910GWNORWOD",
+     "destination": "910GLNDNBDE",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "B",
+     "origin": "910GBCKNHMJ",
+     "destination": "910GLNDNBDE",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "C",
+     "origin": "910GBCKNHMJ",
+     "destination": "910GLNDNBDE",
+     "ready_offset_sec": 60
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B14",
+   "split": "blind",
+   "pattern": "converging-different-destinations",
+   "time": "20:17:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUALD",
+     "destination": "910GKTON",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUKSX",
+     "destination": "940GZZLUEAE",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUGPS",
+     "destination": "940GZZLUNHA",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "D",
+     "origin": "940GZZLUBST",
+     "destination": "940GZZLURSM",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B15",
+   "split": "blind",
+   "pattern": "common-origin-branches",
+   "time": "20:50:30",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUEAC",
+     "destination": "940GZZLUWYC",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUEAC",
+     "destination": "940GZZLURYO",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUEAC",
+     "destination": "940GZZLUHSN",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "D",
+     "origin": "940GZZLUEAC",
+     "destination": "910GSDBRYHR",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "E",
+     "origin": "940GZZLUEAC",
+     "destination": "940GZZLUHAW",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "F",
+     "onboard": {
+      "trip_id": "VJ_1-BAK-_-y05-635202-586-T0",
+      "next_call_seq": 9
+     },
+     "destination": "940GZZLUKPK",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": []
+  },
+  {
+   "id": "B16",
+   "split": "blind",
+   "pattern": "mixed-endpoints",
+   "time": "20:12:00",
+   "travellers": [
+    {
+     "id": "A",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "B",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 0
+    },
+    {
+     "id": "C",
+     "origin": "940GZZLUTMH",
+     "destination": "910GMARYLBN",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "D",
+     "origin": "940GZZLUHAI",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 600
+    },
+    {
+     "id": "E",
+     "origin": "940GZZLUSVS",
+     "destination": "940GZZLUPCO",
+     "ready_offset_sec": 180
+    },
+    {
+     "id": "F",
+     "origin": "940GZZLUEUS",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 300
+    },
+    {
+     "id": "G",
+     "origin": "940GZZLUEUS",
+     "destination": "940GZZLUWRR",
+     "ready_offset_sec": 60
+    },
+    {
+     "id": "H",
+     "origin": "940GZZLUWWL",
+     "destination": "940GZZLUBXN",
+     "ready_offset_sec": 0
+    }
+   ],
+   "locks": [
+    {
+     "travellers": [
+      "D",
+      "C"
+     ],
+     "mode": "shared_segment",
+     "escorted": null,
+     "min_shared_sec": 600
+    }
+   ]
+  }
+ ]
+}
