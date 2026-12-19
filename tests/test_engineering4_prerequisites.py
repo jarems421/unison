@@ -12,19 +12,22 @@ import unittest
 from unison.models import (
     AccessStop,
     CompanionConstraint,
+    IndividualJourney,
     OnboardState,
     RideLeg,
     Stop,
     StopCall,
     TimetableGraph,
     TransferEdge,
+    TransferLeg,
     TravellerRequest,
     Trip,
 )
 from unison.routing.collective import _start_states, plan_collective_journey
 from unison.routing.exact import compact, traveller_bounds
-from unison.routing.individual import CompiledTimetableIndex
+from unison.routing.individual import CompiledTimetableIndex, build_ride_leg
 from unison.routing.oracle import enumerate_all_feasible_journeys
+from unison.validation import replay_journey
 
 
 def graph(stops: str, *trips) -> TimetableGraph:
@@ -96,6 +99,48 @@ class AdmissibleAccessTests(unittest.TestCase):
         joining = ct.trip_conn_pos[ct.trip_idx["both"]][1]  # Y -> D on the shared train
         self.assertIn(joining, b.viable)
         self.assertIn(550, [j.arrival_sec for j in enumerate_all_feasible_journeys(idx, a, 1400)])
+
+
+class ChainedChangeTests(unittest.TestCase):
+    """R2: alight X at 600, walk to Y by 660 (published X-Y minimum 180, so not before 780).
+    Inserting an estimated Y-Y change 660-680 let the 690 boarding pass with "10 s spare"."""
+
+    def setUp(self) -> None:
+        self.g = graph("OXYZD", ("in", (("O", 0, 0), ("X", 600, 600))),
+                       ("out", (("Y", 690, 690), ("D", 1200, 1200))))
+        self.g.add_transfer(TransferEdge("X", "Y", 180, 60, "feed_transfer_rule", "published"))
+        self.g.add_transfer(TransferEdge("Y", "Y", 20, 0, "same_platform", "estimated"))
+        self.g.add_transfer(TransferEdge("X", "Z", 30, 30, "street_walk_estimate", "uncertain"))
+        self.g.add_transfer(TransferEdge("Z", "Y", 30, 30, "street_walk_estimate", "uncertain"))
+        self.a = build_ride_leg(self.g, self.g.trips["in"], 0, 1)
+        self.b = build_ride_leg(self.g, self.g.trips["out"], 0, 1)
+
+    def replay(self, *changes):
+        return replay_journey(self.g, req("A", "O", "D"),
+                              IndividualJourney("A", 0, 0, 1200, (self.a, *changes, self.b)))
+
+    def leg(self, kind, u, v, t0, t1):
+        e = next(e for e in self.g.transfer_options(u, 60) if e.to_stop_id == v)
+        return TransferLeg(kind, u, v, t0, t1, e.walk_seconds, e.min_seconds, e.provenance, e.certainty)
+
+    def test_a_self_change_cannot_reset_a_published_minimum(self) -> None:
+        self.assertFalse(self.replay(self.leg("walk", "X", "Y", 600, 660)).ok)
+        self.assertFalse(self.replay(self.leg("walk", "X", "Y", 600, 660), self.leg("transfer", "Y", "Y", 660, 680)).ok)
+
+    def test_a_two_hop_walk_cannot_bypass_a_minimum_or_a_prohibition(self) -> None:
+        two_hop = (self.leg("transfer", "X", "Z", 600, 630), self.leg("transfer", "Z", "Y", 630, 660))
+        self.assertFalse(self.replay(*two_hop).ok)
+        self.g.prohibited_transfers.add(("X", "Y"))
+        self.assertFalse(self.replay(*two_hop).ok)
+
+    def test_a_final_walk_and_egress_stay_valid(self) -> None:
+        g = graph("OXY", ("in", (("O", 0, 0), ("X", 600, 600))))
+        g.add_transfer(TransferEdge("X", "Y", 180, 60, "feed_transfer_rule", "published"))
+        r = TravellerRequest("A", (AccessStop("O"),), (AccessStop("Y", 120),), 0)
+        walk = TransferLeg("walk", "X", "Y", 600, 660, 60, 180, "feed_transfer_rule", "published")
+        egress = TransferLeg("egress", "Y", "DESTINATION", 660, 780, 120, 120)
+        rep = replay_journey(g, r, IndividualJourney("A", 0, 0, 780, (build_ride_leg(g, g.trips["in"], 0, 1), walk, egress)))
+        self.assertTrue(rep.ok, rep.reasons)
 
 
 if __name__ == "__main__":
