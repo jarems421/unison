@@ -62,8 +62,10 @@ def peak_working_set_mb() -> float | None:
                     ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
     pmc = PMC()
     pmc.cb = ctypes.sizeof(PMC)
-    ok = ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(),
-                                                  ctypes.byref(pmc), pmc.cb)
+    k32 = ctypes.windll.kernel32
+    k32.GetCurrentProcess.restype = ctypes.c_void_p  # a pseudo-handle; truncating it to int fails
+    k32.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(PMC), ctypes.c_ulong]
+    ok = k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
     return round(pmc.PeakWorkingSetSize / 2**20, 1) if ok else None
 
 
@@ -75,8 +77,8 @@ def code_revision() -> tuple[str, bool]:
 
 
 def config_key(cfg: dict) -> str:
-    keep = {k: cfg[k] for k in ("code_revision", "code_dirty", "graph_version", "policy_tag", "registry_sha256",
-                                "budget_sec", "group", "variant")}
+    keep = {k: cfg.get(k) for k in ("code_revision", "code_dirty", "graph_version", "policy_tag", "registry_sha256",
+                                    "budget_sec", "group", "variant", "menu_search")}
     return hashlib.sha256(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -86,6 +88,7 @@ def main() -> None:
     ap.add_argument("--budget", type=float, default=120.0)
     ap.add_argument("--only", default="")
     ap.add_argument("--variant", default="default", help="free-form tag for an experimental planner setting")
+    ap.add_argument("--menu-search", default="auto", help="planner menu_search mode (auto or runs)")
     args = ap.parse_args()
     rev, dirty = code_revision()
     reg_bytes = REGISTRY.read_bytes()
@@ -100,7 +103,7 @@ def main() -> None:
     index_ms = (time.perf_counter() - t0) * 1000
     base = {"label": args.label, "code_revision": rev, "code_dirty": dirty, "graph_version": graph.graph_version,
             "policy_tag": policy.tag(), "registry_sha256": hashlib.sha256(reg_bytes).hexdigest()[:16],
-            "budget_sec": args.budget, "variant": args.variant, "python": sys.version.split()[0],
+            "budget_sec": args.budget, "variant": args.variant, "menu_search": args.menu_search, "python": sys.version.split()[0],
             "machine": os.environ.get("COMPUTERNAME", "unknown"), "process_load_ms": round(load_ms),
             "process_index_ms": round(index_ms)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -121,7 +124,7 @@ def main() -> None:
         trav, locks = g12.travellers(graph, policy, grid, sc)
         reqs = {t.traveller_id: t for t in trav}
         c0, w0 = time.process_time(), time.perf_counter()
-        res = plan_collective_journey(index, trav, locks, budget_sec=args.budget)
+        res = plan_collective_journey(index, trav, locks, budget_sec=args.budget, menu_search=args.menu_search)
         wall, cpu = (time.perf_counter() - w0) * 1000, (time.process_time() - c0) * 1000
         deadlines = {t: j.arrival_sec + reqs[t].max_detour_sec for t, j in res.baselines.items()}
         cats = {}

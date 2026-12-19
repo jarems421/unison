@@ -58,6 +58,7 @@ from unison.routing.exact import (
     fare_class_mask,
     fewest_rides_journey,
     forward_earliest,
+    journeys_via_trip,
     origin_states,
     traveller_bounds,
 )
@@ -552,61 +553,74 @@ def _plan_collective_journey(
             deadline = earliest_arr[tid] + req.max_detour_sec
             v_slice = viable_conns_by_traveller[tid]
 
-            # 3a. Unconstrained individual journeys (retaining earliest ties + Zone-1-free options)
-            base_candidates = find_individual_journeys(
-                index=index,
-                req=req,
-                max_arrival_sec=deadline,
-                max_changes=max_changes,
-                slack_sec=min(req.max_detour_sec, 420),
-                shared_atoms_bonus=None,
-                allow_hub_revisit=False,
-                connections_slice=v_slice,
-                budget=budget,
-            )
-            # 3b. Shared-atom-guided search (surfaces multi-leg shared trunks automatically)
-            guided_candidates = (
-                find_individual_journeys(
+            if menu_search == "runs":
+                # Exact menus (Engineering 4): the traveller's tied earliest and fare-class journeys,
+                # and for each candidate shared run the exact earliest and longest journeys through
+                # it, from the forward scan and profile already computed. No label search.
+                b = bounds[tid]
+                dest_t = {d.stop_id: d.walk_seconds for d in req.destinations}
+                base_candidates = list(tie_pool[tid]) + list(class_journeys[tid].values())
+                guided_candidates = []
+                anchored_candidates = []
+                for phys_run in candidate_shared_runs_by_traveller[tid]:
+                    budget.check()
+                    anchored_candidates.extend(journeys_via_trip(index, tid, b, b.reach, phys_run, dest_t,
+                                                                 req.ready_time_sec))
+            else:
+                # 3a. Unconstrained individual journeys (retaining earliest ties + Zone-1-free options)
+                base_candidates = find_individual_journeys(
                     index=index,
                     req=req,
                     max_arrival_sec=deadline,
                     max_changes=max_changes,
-                    slack_sec=req.max_detour_sec,
-                    shared_atoms_bonus=shared_viable_atoms,
-                    allow_hub_revisit=has_escort,
+                    slack_sec=min(req.max_detour_sec, 420),
+                    shared_atoms_bonus=None,
+                    allow_hub_revisit=False,
                     connections_slice=v_slice,
                     budget=budget,
                 )
-                if shared_viable_atoms
-                else []
-            )
-
-            # 3c. Explicit Run-Conditioned queries for top candidate shared physical runs
-            # Guarantees recovery of individually Pareto-dominated shared services (`02-code-and-reuse.md`)!
-            anchored_candidates: list[IndividualJourney] = []
-            existing_runs = {
-                s.physical_run_id
-                for j in (base_candidates + guided_candidates)
-                for s in j.steps
-                if isinstance(s, RideLeg)
-            }
-            for phys_run in candidate_shared_runs_by_traveller[tid]:
-                if phys_run in existing_runs and not has_escort:
-                    continue
-                forced = find_individual_journeys(
-                    index=index,
-                    req=req,
-                    max_arrival_sec=deadline,
-                    max_changes=max_changes,
-                    slack_sec=req.max_detour_sec,
-                    shared_atoms_bonus=shared_viable_atoms,
-                    required_physical_run_id=phys_run,
-                    allow_hub_revisit=has_escort,
-                    connections_slice=v_slice,
-                    budget=budget,
+                # 3b. Shared-atom-guided search (surfaces multi-leg shared trunks automatically)
+                guided_candidates = (
+                    find_individual_journeys(
+                        index=index,
+                        req=req,
+                        max_arrival_sec=deadline,
+                        max_changes=max_changes,
+                        slack_sec=req.max_detour_sec,
+                        shared_atoms_bonus=shared_viable_atoms,
+                        allow_hub_revisit=has_escort,
+                        connections_slice=v_slice,
+                        budget=budget,
+                    )
+                    if shared_viable_atoms
+                    else []
                 )
-                anchored_candidates.extend(forced[:3])
 
+                # 3c. Explicit Run-Conditioned queries for top candidate shared physical runs
+                # Guarantees recovery of individually Pareto-dominated shared services (`02-code-and-reuse.md`)!
+                anchored_candidates: list[IndividualJourney] = []
+                existing_runs = {
+                    s.physical_run_id
+                    for j in (base_candidates + guided_candidates)
+                    for s in j.steps
+                    if isinstance(s, RideLeg)
+                }
+                for phys_run in candidate_shared_runs_by_traveller[tid]:
+                    if phys_run in existing_runs and not has_escort:
+                        continue
+                    forced = find_individual_journeys(
+                        index=index,
+                        req=req,
+                        max_arrival_sec=deadline,
+                        max_changes=max_changes,
+                        slack_sec=req.max_detour_sec,
+                        shared_atoms_bonus=shared_viable_atoms,
+                        required_physical_run_id=phys_run,
+                        allow_hub_revisit=has_escort,
+                        connections_slice=v_slice,
+                        budget=budget,
+                    )
+                    anchored_candidates.extend(forced[:3])
             # Merge, deduplicate, and price whole-path itineraries
             merged: dict[tuple, IndividualJourney] = {}
             for j in base_candidates + guided_candidates + anchored_candidates:
@@ -662,9 +676,14 @@ def _plan_collective_journey(
         diagnostics["menu_product_size"] = menu_product
         diagnostics.update({f"menu_missed_earliest_sec_{t}": g for t, g in menu_gap_sec.items() if g})
         largest = max((len(m) for m in menus.values()), default=0)
-        limits.append(f"Menus are bounded (up to {largest} journeys per traveller: {MENU_LIMIT} diverse plus every "
-                      f"tied earliest journey; {ANCHORED_RUNS} shared runs forced, 3 journeys each): a better or "
-                      "feasible plan can exist outside them.")
+        if menu_search == "runs":
+            limits.append(f"Menus hold up to {largest} journeys per traveller: tied earliest and fare-class journeys, "
+                          f"and for up to {ANCHORED_RUNS} shared runs the exact earliest and longest journeys through "
+                          "each. A better or feasible plan can exist outside them.")
+        else:
+            limits.append(f"Menus are bounded (up to {largest} journeys per traveller: {MENU_LIMIT} diverse plus "
+                          f"every tied earliest journey; {ANCHORED_RUNS} shared runs forced, 3 journeys each): a "
+                          "better or feasible plan can exist outside them.")
         if menu_product <= cartesian_exact_limit:
             budget.stage("combination")
             for combo in product(*(menus[t] for t in t_ids)):

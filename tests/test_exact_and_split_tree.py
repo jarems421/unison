@@ -150,6 +150,32 @@ class ExactScanTests(unittest.TestCase):
                     self.assertEqual(got, want, f"seed {seed} aboard {tid}@{ci}")
 
 
+    def test_reachable_restricted_profile_agrees_on_every_reachable_state(self) -> None:
+        """Engineering 4: traveller_bounds builds its profile over forward-reachable connections
+        only; it must agree with the full profile on every state the traveller can reach."""
+        from unison.routing.exact import traveller_bounds
+        checked = 0
+        for seed, rich in [(s, r) for s in SEEDS for r in (False, True)]:
+            g = random_graph(seed, rich=rich)
+            idx = CompiledTimetableIndex.build(g)
+            ct = compact(idx)
+            rng = random.Random(seed + 1000)
+            o, d = rng.sample(sorted(g.stops), 2)
+            starts = origin_states((AccessStop(o),), 0)
+            b = traveller_bounds(idx, "X", starts, {d: 0}, 0, 1800)
+            if b.baseline is None:
+                continue
+            full = build_arrival_profile(idx, {d: 0}, 0, b.deadline)
+            reach = forward_earliest(idx, "X", starts, {d: 0}, 0, scan_until_sec=b.deadline, reconstruct=False)
+            for pos in ct.window(0, b.deadline):
+                if reach.boarded_call.get(ct.trip[pos], INF) <= ct.call[pos]:
+                    self.assertEqual(b.profile.aboard(pos), full.aboard(pos), f"seed {seed} pos {pos}")
+                    checked += 1
+            for st in starts:
+                self.assertEqual(b.profile.from_state(st), full.from_state(st))
+        self.assertGreater(checked, 500)
+
+
 def _tree_outcomes(journeys_a, journeys_b, group_of) -> set[tuple[int, int, int]]:
     """(arrA, arrB, accompanied seconds) for every tree-shaped pair, by brute force."""
     out = set()
