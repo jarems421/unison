@@ -3,6 +3,7 @@ pink card-reader detection, unknown-fare honesty, and recommendation views."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 import unittest
 
 from unison.fares import _evaluate_bus_hopper_pence, evaluate_journey_fare
@@ -104,7 +105,16 @@ class FaresAndRecommendationsTests(unittest.TestCase):
                 self._leg("national-rail", "LBG", "DEP", "20:06:00", "20:12:00", "SE1"),
             ),
         )
-        self.assertEqual(evaluate_journey_fare(g, j_mixed).amount_pence, 510)
+        # Engineering 4 (review R5): mixed fares are point to point; one corridor's quote no longer
+        # prices every mixed zones 1-2 journey, only the station pair it was quoted for
+        self.assertIsNone(evaluate_journey_fare(g, j_mixed).amount_pence)
+        g.add_stop(Stop("940GZZLUWCY", "White City", fare_zones=(2,), mode_hint="underground"))
+        g.add_stop(Stop("910GDEPTFD", "Deptford", fare_zones=(2,), mode_hint="national-rail"))
+        quoted = replace(j_mixed, steps=(self._leg("underground", "940GZZLUWCY", "BND", "19:32:00", "19:44:00", "C1"),
+                                         j_mixed.steps[1],
+                                         self._leg("national-rail", "LBG", "910GDEPTFD", "20:06:00", "20:12:00", "SE1")))
+        fare = evaluate_journey_fare(g, quoted)
+        self.assertEqual((fare.amount_pence, fare.confidence), (510, "official_route_quote"))
 
     def test_unknown_fare_never_wins_cheapest_category(self) -> None:
         g = self._make_fare_graph()
@@ -125,7 +135,7 @@ class FaresAndRecommendationsTests(unittest.TestCase):
             0,
             1800,
             (self._leg("underground", "WCY", "BND", "19:30:00", "20:00:00"),),
-            fare=FareEstimate(310, "rule_estimated", "test"),
+            fare=FareEstimate(310, "verified_tariff", "test"),
         )
         j_unk_priced = IndividualJourney(
             "A", 0, 0, 1700, j_unknown.steps, fare=f_unk

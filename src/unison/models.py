@@ -43,7 +43,16 @@ PROVENANCE_PRECEDENCE: dict[str, int] = {
     "street_walk_estimate": 7,
 }
 
-FareConfidence = Literal["official_route_quote", "rule_estimated", "partial_or_unknown"]
+FareConfidence = Literal["official_route_quote", "verified_tariff", "rule_estimated", "partial_or_unknown"]
+
+# Prices good enough to decide a ranking, a dominance or a saving: an official route quote or a
+# tariff cell verified against TfL's fares. An approximation ("rule_estimated") is shown, labelled,
+# but never decides anything (Engineering 4, review R5).
+DECISION_GRADE: tuple[str, ...] = ("official_route_quote", "verified_tariff")
+
+
+def decision_fare(fare: "FareEstimate | None") -> int | None:
+    return fare.amount_pence if fare is not None and fare.confidence in DECISION_GRADE else None
 
 
 def format_hhmmss(seconds: int) -> str:
@@ -555,16 +564,14 @@ class CollectivePlan:
 
     @property
     def all_fares_known(self) -> bool:
-        return all(
-            j.fare is not None and j.fare.amount_pence is not None
-            for j in self.journeys.values()
-        )
+        """Every member's fare is decision-grade (an approximation does not count)."""
+        return all(decision_fare(j.fare) is not None for j in self.journeys.values())
 
     @property
     def total_known_fare_pence(self) -> int | None:
         if not self.all_fares_known:
             return None
-        return sum(j.fare.amount_pence for j in self.journeys.values() if j.fare and j.fare.amount_pence is not None)
+        return sum(decision_fare(j.fare) or 0 for j in self.journeys.values())
 
 
 @dataclass(frozen=True)

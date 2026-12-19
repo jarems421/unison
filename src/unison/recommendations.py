@@ -12,6 +12,7 @@ from unison.models import (
     RideAtom,
     SharedRideInterval,
     TimetableGraph,
+    decision_fare,
 )
 
 
@@ -153,8 +154,8 @@ def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
             fare_le = True
             fare_lt = False
             for t in tids:
-                fo = other.journeys[t].fare.amount_pence if other.journeys[t].fare else None
-                fc = cand.journeys[t].fare.amount_pence if cand.journeys[t].fare else None
+                fo = decision_fare(other.journeys[t].fare)
+                fc = decision_fare(cand.journeys[t].fare)
                 if fo is None and fc is not None:
                     fare_le = False
                     break
@@ -244,12 +245,14 @@ def _balanced_utility(
     score = plan.accompanied_person_moving_sec / 60.0
     for t, j in plan.journeys.items():
         score -= _delay_penalty(max(0, plan.delay_vs_earliest_sec(t)) / 60.0)
-        base = plan.baselines[t].fare.amount_pence if plan.baselines[t].fare else None
-        cur = j.fare.amount_pence if j.fare else None
-        if cur is None and pessimistic_fare is not None:
-            cur = pessimistic_fare.get(t)
-        if cur is not None and base is not None:
-            score -= BALANCED_POINTS_PER_POUND * (cur - base) / 100.0
+        base = decision_fare(plan.baselines[t].fare)
+        cur = decision_fare(j.fare)
+        comp = plan.comparison.get(t)
+        if cur is not None and base is not None and (comp is None or comp.saving_pence is not None):
+            score -= BALANCED_POINTS_PER_POUND * (cur - base) / 100.0  # the saving the person is shown
+        elif cur is None and base is not None and pessimistic_fare is not None and t in pessimistic_fare:
+            # An unknown or approximate price can only cost points, never earn them (review R5)
+            score -= BALANCED_POINTS_PER_POUND * max(0, pessimistic_fare[t] - base) / 100.0
     return (round(score, 4), -plan.max_delay_sec, -plan.latest_arrival_sec)
 
 
@@ -258,8 +261,8 @@ def pessimistic_fares(plans: list[CollectivePlan]) -> dict[str, int]:
     worst: dict[str, int] = {}
     for p in plans:
         for t, j in p.journeys.items():
-            if j.fare and j.fare.amount_pence is not None:
-                worst[t] = max(worst.get(t, 0), j.fare.amount_pence)
+            if decision_fare(j.fare) is not None:
+                worst[t] = max(worst.get(t, 0), decision_fare(j.fare))  # type: ignore[arg-type]
     return worst
 
 

@@ -4,7 +4,7 @@ separate journey, on the same readiness, endpoints, graph and payment assumption
 
 from __future__ import annotations
 
-from unison.models import CollectivePlan, PersonComparison
+from unison.models import CollectivePlan, PersonComparison, decision_fare
 from unison.validation import FRAGILE_MARGIN_SEC, ReplayResult, fragile_connections  # noqa: F401
 
 # Not replay-verified (outside the timetable proof): fares, tie fares, the cheaper separate
@@ -31,8 +31,9 @@ def compare_person(
     companions = sorted(
         {t for a in j.ride_atoms for t in riders.get((a.trip_id, a.from_seq), ())} - {traveller_id}
     )
-    fare = j.fare.amount_pence if j.fare else None
+    fare = j.fare.amount_pence if j.fare else None  # shown, labelled by its basis
     base_fare = base.fare.amount_pence if base.fare else None
+    decide, decide_base = decision_fare(j.fare), decision_fare(base.fare)  # a saving needs both
     tight = replay.tightest_connection if replay is not None else None
     connections = tuple(replay.connections) if replay is not None else ()
     # Every change is examined: a tight assumed change is fragile even if a tighter published
@@ -48,7 +49,7 @@ def compare_person(
         extra_time_sec=j.arrival_sec - base.arrival_sec,
         fare_pence=fare,
         baseline_fare_pence=base_fare,
-        saving_pence=None if fare is None or base_fare is None or baseline_ties_unpriced else base_fare - fare,
+        saving_pence=None if decide is None or decide_base is None or baseline_ties_unpriced else decide_base - decide,
         fare_basis=j.fare.tariff_basis if j.fare else "not priced",
         baseline_tie_fares=tuple(sorted(set(baseline_tie_fares))),
         baseline_ties_unpriced=baseline_ties_unpriced,

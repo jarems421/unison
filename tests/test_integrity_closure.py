@@ -289,7 +289,7 @@ class ComparisonClosureTests(unittest.TestCase):
 
         def j(t, legs, fare):
             legs = [build_ride_leg(g, tr[n], 0, len(tr[n].calls) - 1) for n in legs]
-            est = FareEstimate(fare, "rule_estimated" if fare is not None else "partial_or_unknown", "test")
+            est = FareEstimate(fare, "verified_tariff" if fare is not None else "partial_or_unknown", "test")
             return IndividualJourney(t, 0, 0, legs[-1].arrival_sec, tuple(legs), fare=est)
 
         base = {"A": j("A", ["a1"], 300), "B": j("B", ["b1"], 300)}

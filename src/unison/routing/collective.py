@@ -36,6 +36,7 @@ from unison.models import (
     RideLeg,
     TimetableGraph,
     TravellerRequest,
+    decision_fare,
 )
 from unison.recommendations import (
     CATEGORY_NOTES,
@@ -146,14 +147,14 @@ def _comparator(
     """The individual comparator among tied earliest journeys, their known fares and how many
     are unpriced. A tie without a price could be the cheapest, so the most practical tie is
     shown and savings are withheld rather than compared with an expensive tie."""
-    fares = [j.fare.amount_pence for j in ties if j.fare and j.fare.amount_pence is not None]
-    unpriced = len(ties) - len(fares) if req.onboard is None else 0
+    fares = [decision_fare(j.fare) for j in ties if decision_fare(j.fare) is not None]
+    unpriced = len(ties) - len(fares) if req.onboard is None else 0  # approximate counts as unpriced
     practical = (lambda j: (j.vehicle_changes, j.walking_sec, -j.leave_origin_sec))
     if unpriced or not fares:
         best = min(ties, key=practical)
     else:
-        best = min((j for j in ties if j.fare and j.fare.amount_pence is not None),
-                   key=lambda j: (j.fare.amount_pence, *practical(j)))
+        best = min((j for j in ties if decision_fare(j.fare) is not None),
+                   key=lambda j: (decision_fare(j.fare), *practical(j)))
     return best, tuple(sorted(set(fares))), unpriced
 
 
@@ -724,12 +725,12 @@ def plan_collective_journey(
         found = [p.journeys[t] for p, _ in replayed]
         tie_pool[t] = _unique(tie_pool[t] + [j for j in found if j.arrival_sec == bounds[t].earliest_arrival])
         baselines[t], tie_fares[t], ties_unpriced[t] = _comparator(tie_pool[t], req)
-        base_fare = baselines[t].fare.amount_pence if baselines[t].fare else None
-        priced_found = [j for j in found if j.fare and j.fare.amount_pence is not None]
+        base_fare = decision_fare(baselines[t].fare)
+        priced_found = [j for j in found if decision_fare(j.fare) is not None]
         if base_fare is not None and priced_found:
-            cheap = min(priced_found, key=lambda j: (j.fare.amount_pence, j.arrival_sec))
-            if cheap.fare.amount_pence < base_fare:  # type: ignore[union-attr]
-                cheaper_solo[t] = (cheap.fare.amount_pence, cheap.arrival_sec)  # type: ignore[union-attr]
+            cheap = min(priced_found, key=lambda j: (decision_fare(j.fare), j.arrival_sec))
+            if decision_fare(cheap.fare) < base_fare:  # type: ignore[operator]
+                cheaper_solo[t] = (decision_fare(cheap.fare), cheap.arrival_sec)  # type: ignore[assignment]
     # The comparison is built from replay results, then replayed too, so every number a person
     # is shown has been checked against the timetable and the plan's own data.
     valid: list[CollectivePlan] = []
