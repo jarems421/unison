@@ -104,16 +104,11 @@ class CompactTimetable:
             out.append([])
 
         links: dict[tuple[int, int], tuple[tuple[int, int], ...]] = {}
-        for (from_tid, from_seq), group in g.in_seat_links.items():
-            if from_tid not in trip_idx:
-                continue
-            a_idx = next((i for i, c in enumerate(g.trips[from_tid].calls) if c.seq == from_seq), None)
+        # Only links the index validated (same station, onward departure no earlier than arrival)
+        for (from_tid, from_seq), group in index.valid_links.items():
+            a_idx = next(i for i, c in enumerate(g.trips[from_tid].calls) if c.seq == from_seq)
             for link in group:
-                if link.to_trip_id not in trip_idx or a_idx is None:
-                    continue
-                b_idx = next((i for i, c in enumerate(g.trips[link.to_trip_id].calls) if c.seq == link.to_seq), None)
-                if b_idx is None or b_idx >= len(g.trips[link.to_trip_id].calls) - 1:
-                    continue
+                b_idx = next(i for i, c in enumerate(g.trips[link.to_trip_id].calls) if c.seq == link.to_seq)
                 key = (trip_idx[from_tid], a_idx)
                 links[key] = links.get(key, ()) + ((trip_idx[link.to_trip_id], b_idx),)
 

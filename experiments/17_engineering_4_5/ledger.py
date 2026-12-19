@@ -35,7 +35,8 @@ ROOT = HERE.parents[1]
 # purpose (the code under test, say) names it in `pair(..., vary=...)`.
 CONTROLLED = ("graph_version", "policy_tag", "registry_sha256", "budget_sec", "runner_sha256", "python",
               "os", "cpu", "logical_cores", "memory_gb", "gc_freeze", "menu_search", "source_sha256")
-IDENTITY = CONTROLLED + ("code_revision", "code_dirty", "dirty_sha256", "group", "variant", "repeat", "seed", "trace")
+IDENTITY = CONTROLLED + ("code_revision", "code_dirty", "dirty_sha256", "group", "variant", "repeat", "seed", "trace",
+                         "warmup", "planner_kw")
 
 
 def _sha(data: bytes) -> str:

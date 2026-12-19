@@ -147,6 +147,7 @@ def main() -> None:
     ap.add_argument("--pool", default="v1", choices=("v1", "blind"),
                     help="v1: the frozen Experiment 08 registry; blind: the Engineering 4.5 London blind pool")
     ap.add_argument("--planner-kw", default="{}", help="JSON of extra planner keyword arguments (recorded)")
+    ap.add_argument("--warmup", default="", help="plan this group first, unrecorded, so measured requests are warm")
     args = ap.parse_args()
     reg_bytes = (REGISTRY if args.pool == "v1" else BLIND).read_bytes()
     reg = json.loads(reg_bytes)
@@ -175,6 +176,13 @@ def main() -> None:
     ledger = Ledger(LEDGER)
     only = set(filter(None, args.only.split(",")))
     first = True
+    base["warmup"] = args.warmup or None
+    if args.warmup:
+        sc = next(x for x in reg["groups"] if x["id"] == args.warmup)
+        trav, locks = travellers(graph, policy, grid, sc)
+        plan_collective_journey(index, trav, locks, budget_sec=args.budget, menu_search=args.menu_search,
+                                **extra_kw)
+        first = False
     for sc in reg["groups"]:
         if only and sc["id"] not in only:
             continue

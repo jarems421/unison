@@ -132,7 +132,10 @@ class _Future:
     sets stays exact (the dominating label is no later, so its future contains the other's).
     """
 
-    def __init__(self, ct, positions: set[int], sbit: list[int]) -> None:
+    def __init__(self, ct, positions: set[int], sbit: list[int], keep: int = 0, full: bool = False) -> None:
+        """`keep`: groups every label must remember whatever its future (those a history-specific
+        split ban tests, Engineering 4.5). `full`: remember everything (the unprojected control)."""
+        self.default = -1 if full else keep
         P = sorted(positions)
         self.rc: dict[int, int] = {}
         self.after: dict[int, int] = {}
@@ -167,22 +170,52 @@ class _Future:
                 un = self._un.setdefault(u, [])
                 un.append((un[-1] if un else 0) | rc[pos])
                 nd.append(-dep[pos])
+        if self.default:
+            d = self.default
+            for table in (rc, after):
+                for k in table:
+                    table[k] |= d
+            for un in self._un.values():
+                un[:] = [x | d for x in un]
 
     def next_on_trip(self, ti: int, c: int) -> int:
         """Groups tested by staying aboard trip `ti` from call `c`: its next connection in `P`."""
         entry = self._by_trip.get(ti)
         if entry is None:
-            return 0
+            return self.default
         calls, poss = entry
         i = bisect_left(calls, c)
-        return self.rc.get(poss[i], 0) if i < len(calls) else 0
+        return self.rc.get(poss[i], self.default) if i < len(calls) else self.default
 
     def reach_stop(self, w: int, t: int) -> int:
         nd = self._nd.get(w)
         if not nd:
-            return 0
+            return self.default
         n = bisect_right(nd, -t)  # departures at or after t
-        return self._un[w][n - 1] if n else 0
+        return self._un[w][n - 1] if n else self.default
+
+    def check_recurrence(self, ct, sbit: list[int]) -> list[str]:
+        """The sufficient condition of research 14 ("Station history and proof obligations"): for
+        every transition s -> q, the groups the transition tests plus F(q) lie inside F(s). Returns
+        the violations (empty when the masks are sound); used by tests as a debug assertion."""
+        bad: list[str] = []
+        sub = lambda a, b: a & ~b == 0  # noqa: E731
+        for calls, poss in self._by_trip.values():
+            for pos in poss:
+                ti, ci, v, a = ct.trip[pos], ct.call[pos], ct.to[pos], ct.arr[pos]
+                if not sub(self.after[pos] | sbit[v], self.rc[pos]):
+                    bad.append(f"rc[{pos}] misses after or the arrival station")
+                need = self.next_on_trip(ti, ci + 1)
+                for nti, k in ct.links.get((ti, ci + 1), ()):
+                    need |= self.next_on_trip(nti, k)
+                if ct.drop[pos]:
+                    for w, m, _ in ct.out_edges[v]:
+                        need |= sbit[w] | self.reach_stop(w, a + m)
+                if not sub(need, self.after[pos]):
+                    bad.append(f"after[{pos}] misses a continuation")
+                if ct.pick[pos] and not sub(self.rc[pos], self.reach_stop(ct.frm[pos], ct.dep[pos])):
+                    bad.append(f"reach_stop at the boarding of {pos} misses rc")
+        return bad
 
 
 # ---------------------------------------------------------------------------
@@ -259,6 +292,9 @@ class SplitTreeSolver:
         max_group_size: int = 4,
         precomputed_bounds: dict[str, TravellerBounds] | None = None,
         forbid_backtracking: bool = True,
+        project_history: bool = True,
+        use_memo: bool = True,
+        revisit_exempt: set[str] | None = None,
     ) -> None:
         if not travellers:
             raise ValueError("No travellers")
@@ -282,14 +318,28 @@ class SplitTreeSolver:
         self._joint: dict[tuple[str, ...], tuple[list[int], list[int]]] = {}  # block -> positions, departures
         self._lb: dict[tuple[str, int], int] = {}
         self._sbit: list[int] | None = None  # stop -> bit of its station group (0: never tested)
-        # (traveller, connection) pairs where leaving the group sends that traveller back
-        # through a station they already passed; see `solve` for how these are found.
-        self.banned_splits: set[tuple[str, int]] = set()
+        # (traveller, connection) -> station-group bits: leaving the group there sends that traveller,
+        # on their earliest onward journey, back through one of those groups, so the split is
+        # unusable for a label whose history contains one (-1: for every history). See `solve`.
+        self.banned: dict[tuple[str, int], int] = {}
+        self._keep = 0  # union of the ban bits: every label remembers these groups
+        self.project_history = project_history
+        self.use_memo = use_memo
+        # Members allowed to double back: those for whom no known earliest journey avoids it
+        # (doubling back is then genuinely faster). The planner passes its tie pool's verdict;
+        # standalone use falls back to the scan's own earliest journey.
+        self.revisit_exempt = revisit_exempt
         self.stats = {"joint_scans": 0, "split_states": 0, "labels": 0}
         self.budget: Budget | None = None  # set by the planner for cooperative cancellation
         self._leaf_pos: dict[str, int] = {}
-        self._suffix_cache: dict[tuple[str, str, int], IndividualJourney | None] = {}
+        self._suffix_cache: dict[tuple, IndividualJourney | None] = {}
+        self._failures: dict[tuple[str, int], int] = {}  # leaf failures found while rebuilding
+        self._replacements: list[dict[str, IndividualJourney]] = []
         self.forbid_backtracking = forbid_backtracking
+
+    @property
+    def banned_splits(self) -> set[tuple[str, int]]:
+        return set(self.banned)
 
     # -- helpers ----------------------------------------------------------
 
@@ -324,13 +374,16 @@ class SplitTreeSolver:
             return fut
         ct = self.ct
         if self._sbit is None:
-            # Bits for every group the whole party's continuations could test: arrival
-            # stations and walk targets of connections in any pair's joint viable set.
-            every: set[int] = set()
-            for a, b in combinations(self.ids, 2):
-                every |= self.bounds[a].viable & self.bounds[b].viable
-            groups: set[int] = set()
+            # Bits for every group any member could visit (boarding, arrival and walk targets of
+            # their viable connections, and the origin). Joint continuations test only the
+            # groups of pairwise joint connections, so projection keeps exactly those, as before;
+            # the wider numbering lets a history-specific split ban (Engineering 4.5) keep the
+            # groups a solo leg would revisit without renumbering any label.
+            every: set[int] = set().union(*(self.bounds[m].viable for m in self.ids))
+            groups: set[int] = {ct.group_of[ct.stop_idx[st.stop_id]] for st in self.starts
+                                if st.stop_id in ct.stop_idx}
             for pos in every:
+                groups.add(ct.group_of[ct.frm[pos]])
                 groups.add(ct.group_of[ct.to[pos]])
                 if ct.drop[pos]:
                     groups.update(ct.group_of[w] for w, _, _ in ct.out_edges[ct.to[pos]])
@@ -339,7 +392,7 @@ class SplitTreeSolver:
         P: set[int] = set()
         for a, b in combinations(members, 2):
             P |= self.bounds[a].viable & self.bounds[b].viable
-        fut = self._futures[members] = _Future(ct, P, self._sbit)
+        fut = self._futures[members] = _Future(ct, P, self._sbit, keep=self._keep, full=not self.project_history)
         return fut
 
     def _member_lb(self, m: str, pos: int) -> int:
@@ -374,10 +427,11 @@ class SplitTreeSolver:
         """
         fut = self._future(members)
         sbit = self._sbit
+        keep = fut.default
         if start[0] == "split":
-            visited &= fut.after.get(start[1], 0)  # only what this block could still revisit
+            visited &= fut.after.get(start[1], keep)  # only what this block could still revisit
         key = (members, start, visited)
-        if key in self._memo:
+        if self.use_memo and key in self._memo:
             return self._memo[key]
         self.stats["joint_scans"] += 1
         ct = self.ct
@@ -466,7 +520,7 @@ class SplitTreeSolver:
                         if bucket is None:
                             bucket = aboard[ti] = []
                         if _insert_aboard(bucket,
-                                          _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited & fut.rc.get(pos, 0),
+                                          _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited & fut.rc.get(pos, keep),
                                                        ci, ("board", L, ti))):
                             self.stats["labels"] += 1
             if not bucket:
@@ -474,7 +528,7 @@ class SplitTreeSolver:
             cum = self._cumulative(ti)
 
             gv, gu = ct.group_of[v], ct.group_of[u]
-            sv, after_pos = sbit[v], fut.after.get(pos, 0)
+            sv, after_pos = sbit[v], fut.after.get(pos, keep)
             lbs = {m: self._member_lb(m, pos) for m in members}
             if any(lbs[m] > deadlines[m] for m in members):
                 aboard[ti] = []
@@ -488,8 +542,11 @@ class SplitTreeSolver:
                             if self._stop_alive(members, deadlines, w, a + m_)] if drop[pos] else ()
             # Everyone leaving here arrives at `lbs` whichever label they ride with, so only the
             # first label with the most shared time can give that outcome a frontier place (any
-            # other is dominated or an exact repeat the frontier drops).
-            best_solo = max((A.offset for A in bucket if A.board_call <= ci and (not A.visited & sv or gv == gu)),
+            # other is dominated or an exact repeat the frontier drops). A label whose history
+            # bans some member's split here cannot give it, so it is not counted.
+            bans = [(m, self.banned[(m, pos)]) for m in members if (m, pos) in self.banned]
+            best_solo = max((A.offset for A in bucket if A.board_call <= ci and (not A.visited & sv or gv == gu)
+                             and not any(b == -1 or ((A.visited | sv) & after_pos) & b for _, b in bans)),
                             default=None)
             for A in bucket:
                 if self.budget is not None:
@@ -515,8 +572,9 @@ class SplitTreeSolver:
                     for block in part:
                         if len(block) == 1:
                             m = block[0]
-                            if (m, pos) in self.banned_splits:
-                                feasible = False
+                            ban = self.banned.get((m, pos))
+                            if ban is not None and (ban == -1 or A2.visited & ban):
+                                feasible = False  # this history would double back on m's onward leg
                                 break
                             block_options.append(leaves[m])
                         else:
@@ -551,7 +609,8 @@ class SplitTreeSolver:
             aboard[ti] = survivors
 
         result = _pareto(outcomes)
-        self._memo[key] = result
+        if self.use_memo:
+            self._memo[key] = result
         return result
 
     # -- reconstruction ---------------------------------------------------------
@@ -614,14 +673,7 @@ class SplitTreeSolver:
             starts: list = list(self.starts)
             t0 = self.ready
         else:
-            ti, ci = ct.trip[split_pos], ct.call[split_pos]
-            tid = ct.trip_ids[ti]
-            starts = []
-            if ci + 1 < len(ct.trip_conn_pos[ti]):
-                starts.append(Aboard(tid, ci + 1))
-            starts.extend(Aboard(ct.trip_ids[n], k) for n, k in ct.links.get((ti, ci + 1), ()))
-            if ct.drop[split_pos]:
-                starts.append(Alighted(ct.stop_ids[ct.to[split_pos]], ct.arr[split_pos]))
+            starts = self._split_starts(split_pos)
             t0 = ct.arr[split_pos]
         res = forward_earliest(self.index, member, starts, dest, t0, ready_time_sec=self.ready,
                                positions=self.bounds[member].viable_sorted)
@@ -634,10 +686,27 @@ class SplitTreeSolver:
                 self._journeys_from_node(child, prefix, out, leaf_ends)
             return
         if isinstance(node, _Leaf):
-            suffix = self._leaf_suffix(node.member, node.kind, node.split_pos)
-            out[node.member] = prefix + (list(suffix.steps) if suffix else [])
-            leaf_ends[node.member] = suffix.arrival_sec if suffix else INF
-            self._leaf_pos[node.member] = node.split_pos if node.kind == "split" else -1
+            m = node.member
+            suffix = self._leaf_suffix(m, node.kind, node.split_pos)
+            if (suffix is not None and node.kind == "split" and self.forbid_backtracking
+                    and m not in self._base_revisits and self._doubles_back(prefix + list(suffix.steps), m)):
+                # The earliest onward leg returns through a station this member already passed on
+                # this plan's prefix. Another leg arriving as early may not (review F10): use it.
+                # Otherwise the split is unusable for histories like this one only; a legal but
+                # later onward leg is kept as a separate candidate.
+                alt = self._history_suffix(m, node.split_pos, prefix)
+                if alt is not None and alt.arrival_sec == suffix.arrival_sec:
+                    suffix = alt
+                else:
+                    key = (m, node.split_pos)
+                    bits = self._ban_bits(node.split_pos, suffix)
+                    self._failures[key] = -1 if bits == -1 or self._failures.get(key) == -1 else (
+                        self._failures.get(key, 0) | bits)
+                    if alt is not None:
+                        self._leaf_alt[m] = prefix + list(alt.steps), alt.arrival_sec
+            out[m] = prefix + (list(suffix.steps) if suffix else [])
+            leaf_ends[m] = suffix.arrival_sec if suffix else INF
+            self._leaf_pos[m] = node.split_pos if node.kind == "split" else -1
             return
         steps = prefix + self._prefix_steps(node.label, node.split_pos)
         for child in node.children:
@@ -647,12 +716,81 @@ class SplitTreeSolver:
         steps_by: dict[str, list[JourneyStep]] = {}
         ends: dict[str, int] = {}
         self._leaf_pos = {}
+        self._leaf_alt = {}
         self._journeys_from_node(o.node, [], steps_by, ends)
-        journeys = {
-            m: finalise_journey(m, self.ready, ends.get(m, INF), tuple(merge_same_trip_legs(steps_by[m], self.index.graph)))
-            for m in self.ids
-        }
+        build = lambda m, steps, end: finalise_journey(  # noqa: E731
+            m, self.ready, end, tuple(merge_same_trip_legs(steps, self.index.graph)))
+        journeys = {m: build(m, steps_by[m], ends.get(m, INF)) for m in self.ids}
+        if self._leaf_alt:
+            self._replacements.append({m: (build(m, *self._leaf_alt[m]) if m in self._leaf_alt else j)
+                                       for m, j in journeys.items()})
         return journeys, ends, dict(self._leaf_pos)
+
+    def _doubles_back(self, steps: list[JourneyStep], m: str) -> bool:
+        return revisits_station(self.index.graph, IndividualJourney(m, self.ready, self.ready, 0, tuple(steps)))
+
+    def _step_groups(self, steps) -> list[int]:
+        ct, g = self.ct, self.index.graph
+        out: list[int] = []
+        for s in steps:
+            if isinstance(s, RideLeg):
+                for a in s.atoms:
+                    out += [ct.group_of[ct.stop_idx[a.from_stop_id]], ct.group_of[ct.stop_idx[a.to_stop_id]]]
+            elif isinstance(s, TransferLeg) and s.to_stop_id in ct.stop_idx:
+                out.append(ct.group_of[ct.stop_idx[s.to_stop_id]])
+        return out
+
+    def _history_suffix(self, m: str, split_pos: int, prefix: list[JourneyStep]) -> IndividualJourney | None:
+        """Earliest onward leg from the split state that boards, rides through and arrives only at
+        station groups this member's prefix has not visited (apart from the split station)."""
+        ct = self.ct
+        here = ct.group_of[ct.to[split_pos]]
+        forbidden = set(self._step_groups(prefix)) - {here}
+        if not forbidden:
+            return None
+        key = (m, split_pos, frozenset(forbidden))
+        if key not in self._suffix_cache:
+            grp, frm, to = ct.group_of, ct.frm, ct.to
+
+            class Allowed:
+                def __getitem__(self, pos: int) -> int:
+                    return 0 if grp[frm[pos]] in forbidden or grp[to[pos]] in forbidden else 1
+
+            req = next(t for t in self.travellers if t.traveller_id == m)
+            dest = {d.stop_id: d.walk_seconds for d in req.destinations}
+            res = forward_earliest(self.index, m, self._split_starts(split_pos), dest, ct.arr[split_pos],
+                                   ready_time_sec=self.ready, mask=Allowed(),  # type: ignore[arg-type]
+                                   positions=self.bounds[m].viable_sorted)
+            j = res.journey
+            if j is not None and (j.arrival_sec > self.bounds[m].deadline or self._doubles_back(prefix + list(j.steps), m)):
+                j = None
+            self._suffix_cache[key] = j
+        return self._suffix_cache[key]
+
+    def _ban_bits(self, split_pos: int, suffix: IndividualJourney) -> int:
+        """Station-group bits a history must avoid for `suffix` not to double back (-1: it doubles
+        back on its own, so every history is affected)."""
+        if revisits_station(self.index.graph, suffix):
+            return -1
+        here = self.ct.group_of[self.ct.to[split_pos]]
+        bits = 0
+        bit_of = {self.ct.group_of[s]: b for s, b in enumerate(self._sbit or ()) if b}
+        for g in set(self._step_groups(suffix.steps)) - {here}:
+            if g not in bit_of:
+                return -1  # a station no label can record: be conservative for every history
+            bits |= bit_of[g]
+        return bits
+
+    def _split_starts(self, split_pos: int) -> list:
+        ct = self.ct
+        ti, ci = ct.trip[split_pos], ct.call[split_pos]
+        starts: list = []
+        if ci + 1 < len(ct.trip_conn_pos[ti]):
+            starts.append(Aboard(ct.trip_ids[ti], ci + 1))
+        starts.extend(Aboard(ct.trip_ids[n], k) for n, k in ct.links.get((ti, ci + 1), ()))
+        if ct.drop[split_pos]:
+            starts.append(Alighted(ct.stop_ids[ct.to[split_pos]], ct.arr[split_pos]))
+        return starts
 
     # -- public -------------------------------------------------------------------
 
@@ -674,29 +812,39 @@ class SplitTreeSolver:
         # (an exact earliest arrival from the split point) can double back, e.g. riding past
         # London Bridge with a companion and returning to it. Filtering such plans afterwards
         # is not enough, because the honest alternative (leaving at London Bridge) may already
-        # have been dominated and pruned. So: ban that traveller splitting at that point and
-        # solve again, until no reported plan doubles back where the traveller's own earliest
-        # route does not. Conservative: a banned point may also have had a valid alternative.
+        # have been dominated and pruned. Reconstruction first looks for an onward leg arriving
+        # as early that avoids this plan's own stations. Failing that, the split is banned for
+        # histories containing the stations that leg would revisit, and only those (Engineering
+        # 4.5, review F10: one prefix through Y must not remove another through Z). Labels keep
+        # those stations in their visited sets from then on, so the ban can be tested exactly.
         graph = self.index.graph
-        base_revisits = {m for m, j in baselines.items() if revisits_station(graph, j)}
+        base_revisits = (set(self.revisit_exempt) if self.revisit_exempt is not None
+                         else {m for m, j in baselines.items() if revisits_station(graph, j)})
+        self._base_revisits = base_revisits
         iterations = 0
         while True:
             iterations += 1
+            self._failures, self._replacements = {}, []
             outcomes = self._solve(self.ids, ("origin",), 0)
             rebuilt = [(o, *self._rebuild(o)) for o in outcomes]
-            new_bans = {
-                (m, leaf_pos[m])
-                for _, journeys, _, leaf_pos in rebuilt
-                for m, j in journeys.items()
-                if m not in base_revisits and leaf_pos.get(m, -1) >= 0 and revisits_station(graph, j)
-            } - self.banned_splits
+            new_bans = {}
+            for k, bits in self._failures.items():
+                old = self.banned.get(k)
+                merged = -1 if bits == -1 or old == -1 else (old or 0) | bits
+                if merged != old:
+                    new_bans[k] = merged
             if not self.forbid_backtracking or not new_bans or iterations >= 6:
                 break
-            self.banned_splits |= new_bans
+            self.banned.update(new_bans)
+            self._keep = 0
+            for b in self.banned.values():
+                if b != -1:
+                    self._keep |= b
+            self._futures = {}  # masks now keep the banned groups
             # Banning only removes candidates, so a memoised frontier stays valid unless one
             # of its own outcomes uses a banned split somewhere in its plan tree.
             self._memo = {
-                k: v for k, v in self._memo.items() if not any(_uses_split(o.node, new_bans) for o in v)
+                k: v for k, v in self._memo.items() if not any(_uses_split(o.node, set(new_bans)) for o in v)
             }
         t_search = time.perf_counter()
 
@@ -718,10 +866,15 @@ class SplitTreeSolver:
                 if len(picked) >= max_plans:
                     break
             rebuilt = picked[:max_plans]
-        for o, journeys, ends, _ in rebuilt:
-            for i, m in enumerate(self.ids):
-                if ends.get(m) != o.arrivals[i]:
-                    errors.append(f"{m}: profile arrival {o.arrivals[i]} != reconstructed {ends.get(m)}")
+        candidates = [(o, journeys, ends) for o, journeys, ends, _ in rebuilt]
+        candidates += [(None, js, {m: j.arrival_sec for m, j in js.items()}) for js in self._replacements]
+        for o, journeys, ends in candidates:
+            if o is not None:
+                wrong = [f"{m}: profile arrival {o.arrivals[i]} != reconstructed {ends.get(m)}"
+                         for i, m in enumerate(self.ids) if ends.get(m) != o.arrivals[i]]
+                if wrong:
+                    errors.extend(wrong)
+                    continue  # never publish a plan the search and its reconstruction disagree on
             if self.forbid_backtracking and any(
                 m not in base_revisits and revisits_station(graph, j) for m, j in journeys.items()
             ):
@@ -741,7 +894,9 @@ class SplitTreeSolver:
             "search_mode": "exact_split_tree",
             "pareto_outcomes": len(outcomes),
             "backtrack_iterations": iterations,
-            "banned_splits": len(self.banned_splits),
+            "banned_splits": len(self.banned),
+            "banned_splits_every_history": sum(b == -1 for b in self.banned.values()),
+            "replacement_plans": len(self._replacements),
             "bounds_ms": round((t_bounds - t0) * 1000, 1),
             "search_ms": round((t_search - t_bounds) * 1000, 1),
             **{f"viable_{m}": len(self.bounds[m].viable) for m in self.ids},

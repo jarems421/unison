@@ -99,4 +99,8 @@ def load_london_graph(
     graph = load_or_build_base_graph(
         raw_dir, service_date, time_window_sec, processed_dir, lul_lines, bus_lines, workers, verbose
     )
-    return apply_transfer_policy(graph, policy or TransferPolicy())
+    graph = apply_transfer_policy(graph, policy or TransferPolicy())
+    # Ingestion keeps every trip that overlaps this window, so departures inside it are complete
+    # and later ones are missing; the planner uses it to qualify negative verdicts.
+    graph.time_window_sec = time_window_sec
+    return graph

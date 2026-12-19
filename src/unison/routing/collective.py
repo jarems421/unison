@@ -29,6 +29,7 @@ from unison.comparison import compare_plan
 from unison.fares import evaluate_journey_fare
 from unison.models import (
     CollectivePlan,
+    format_clock_hhmm,
     CollectiveResult,
     CompanionConstraint,
     FareEstimate,
@@ -80,13 +81,24 @@ def _start_states(index: CompiledTimetableIndex, req: TravellerRequest) -> tuple
         if not req.origins:
             return [], "no origin stops"
         return origin_states(req.origins, req.ready_time_sec), None
+    if req.onboard.basis != "schedule":
+        return [], ("a live vehicle match is not supported yet; give the dated trip and next call from the "
+                    "timetable instead")
     trip = index.graph.trips.get(req.onboard.trip_id)
     if trip is None:
         return [], f"onboard trip {req.onboard.trip_id} is not in the timetable"
+    if trip.trip_id not in index.trips_by_physical_run.get(index.graph.physical_run_id(trip.trip_id), ()):
+        return [], f"onboard trip {req.onboard.trip_id} was left out of the index (its clocks are inconsistent)"
     for idx, call in enumerate(trip.calls):
         if call.seq == req.onboard.next_call_seq:
             if idx == 0:
                 return [], "onboard state names the first call of its trip"
+            prev = trip.calls[idx - 1]
+            # The rider is aboard the movement prev -> call: the vehicle has reached prev (it may
+            # still be standing there) and has not yet arrived at call (review F10).
+            if req.ready_time_sec < prev.arrival_sec:
+                return [], (f"the vehicle has not reached call {prev.seq} ({prev.stop_id}) at the request time, so "
+                            f"nobody can be aboard between it and call {call.seq} yet")
             if call.arrival_sec < req.ready_time_sec:
                 return [], "the next call was already passed at the request time"
             return [Riding(trip.trip_id, idx)], None
@@ -234,6 +246,27 @@ def _conflict_proof(
                 f"even using every movement all of them could ride (including any ride already in progress); "
                 f"the requirement is {_duration(c.min_shared_sec)} together.")
     return None
+
+
+def _exact_claims(graph: TimetableGraph, split_tree_ok: bool, diagnostics: dict, gap: str | None,
+                  horizon_sec: int) -> list[dict]:
+    """What each exact part of the search claims, on which graph, horizon and restrictions."""
+    claims = [{"claim": "each person's earliest arrival and viable connections", "graph": graph.graph_version,
+               "horizon_sec": horizon_sec, "holds": gap is None, "qualification": gap or ""}]
+    if split_tree_ok:
+        qual = []
+        if diagnostics.get("split_tree_banned_splits"):
+            qual.append("a member's split point was excluded for histories whose earliest onward journey doubles "
+                        "back; an alternative that does not double back can arrive later and is not searched")
+        if diagnostics.get("split_tree_reconstruction_errors"):
+            qual.append("reconstruction disagreed with the search; the affected plans were dropped")
+        claims.append({"claim": "Pareto-optimal arrivals and accompanied seconds among one-origin split trees",
+                       "graph": graph.graph_version, "objectives": ["arrival per person", "accompanied seconds"],
+                       "restrictions": ["common origin and readiness", "no rejoining after a split",
+                                        "joint paths never revisit a station", "solo legs are earliest arrivals"],
+                       "holds": gap is None and not diagnostics.get("split_tree_reconstruction_errors"),
+                       "qualification": "; ".join(([gap] if gap else []) + qual)})
+    return claims
 
 
 def _duration(sec: int) -> str:
@@ -497,6 +530,24 @@ def _plan_collective_journey(
     problem = _validate_request(travellers, companion_constraints)
     if problem:
         return _result("unsupported_request", graph, conflicts=(problem,))
+    window = graph.time_window_sec
+    if window is not None:
+        outside = [t.traveller_id for t in travellers if not window[0] <= t.ready_time_sec <= window[1]]
+        if outside:
+            return _result("unsupported_request", graph, conflicts=(
+                f"{', '.join(outside)}: ready outside the timetable window "
+                f"({format_clock_hhmm(window[0])}-{format_clock_hhmm(window[1])}); this snapshot cannot plan it.",))
+
+    def proof_gap(until: int) -> str | None:
+        """Why a negative verdict about service up to `until` cannot be proven, or None.
+        A search over an incomplete timetable or an unordered zero-time cycle finds less than
+        exists, so it may report a gap but never an impossibility (Engineering 4.5, F1)."""
+        if not index.proof_eligible:
+            return "the timetable has zero-second connections that depend on each other in a cycle"
+        if window is not None and until > window[1]:
+            return (f"the timetable window ends at {format_clock_hhmm(window[1])}, before "
+                    f"{format_clock_hhmm(until)}; later service is not in this snapshot")
+        return None
 
     # Stage 2: exact bounds and a fairly priced individual comparator per traveller
     budget.stage("individual")
@@ -516,8 +567,15 @@ def _plan_collective_journey(
         b = traveller_bounds(index, req.traveller_id, starts, dest,
                              req.ready_time_sec, req.max_detour_sec, horizon_padding_sec)
         if b.baseline is None:
+            gap = proof_gap(req.ready_time_sec + horizon_padding_sec)
+            if gap:
+                return _result("no_plan_found", graph, conflicts=(
+                    f"No journey was found for {req.traveller_id} within {horizon_padding_sec // 60} minutes of being "
+                    f"ready, but this is not proven: {gap}.",),
+                    coverage={"search": "exact scan", "complete": False, "proof_eligible": False, "limits": [gap]})
             return _result("unreachable_traveller", graph, conflicts=(
-                f"{req.traveller_id} has no journey within {horizon_padding_sec // 60} minutes of being ready.",))
+                f"{req.traveller_id} has no journey within {horizon_padding_sec // 60} minutes of being ready.",),
+                coverage={"search": "exact scan", "complete": True, "proof_eligible": True})
         bounds[req.traveller_id] = b
         options = [b.baseline]
         classes: dict[str, IndividualJourney] = {}
@@ -563,10 +621,16 @@ def _plan_collective_journey(
             return _result("search_error", graph, conflicts=tuple(check.reasons[:5]))
         if fragile_warnings(plan):
             plan = replace(plan, explanation=f"{plan.explanation} [{'; '.join(fragile_warnings(plan))}]")
+        gap = proof_gap(deadlines[req.traveller_id])
         return _result("ok", graph, baselines=baselines, recommended_by_category={"Balanced": plan, "Fastest": plan},
                        alternatives=(plan,), fallback_separate=baselines,
-                       coverage={"search": "exact earliest arrival", "complete": True,
-                                 "limits": ["Earliest arrival is exact for this graph and transfer policy."]})
+                       coverage={"search": "exact earliest arrival", "complete": gap is None, "proof_eligible": gap is None,
+                                 "limits": ["Earliest arrival is exact for this graph and transfer policy."
+                                            if gap is None else f"Earliest arrival is not proven: {gap}."]})
+
+    # Product rule (founder, Round 1): no doubling back unless it is genuinely faster, i.e. unless
+    # every earliest journey known for that person doubles back. One verdict for every search.
+    revisit_exempt = {t for t in req_by_id if all(revisits_station(graph, j) for j in tie_pool[t])}
 
     # Stage 3: candidates
     budget.stage("menus")
@@ -823,7 +887,7 @@ def _plan_collective_journey(
     if split_tree_ok:
         search_parts.append("exact_split_tree")
         budget.stage("split_tree")
-        solver = SplitTreeSolver(index, travellers, precomputed_bounds=bounds)
+        solver = SplitTreeSolver(index, travellers, precomputed_bounds=bounds, revisit_exempt=revisit_exempt)
         solver.budget = budget
         st_res = solver.solve()
         diagnostics["split_tree_status"] = st_res.status
@@ -861,8 +925,7 @@ def _plan_collective_journey(
     candidate_plans = _merge_identical_plans(candidate_plans)
     if trace is not None:
         trace["combined"] = list(candidate_plans)
-    # Product rule (founder, Round 1): no doubling back unless it is genuinely faster.
-    backtracking_base = {t for t, j in baselines.items() if revisits_station(graph, j)}
+    backtracking_base = revisit_exempt
     before = len(candidate_plans)
     candidate_plans = [
         p for p in candidate_plans
@@ -924,11 +987,16 @@ def _plan_collective_journey(
     diagnostics["elapsed_ms"] = round((time.perf_counter() - t_start) * 1000.0, 1)
     limits.append("Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding and TfL-only "
                   "journeys for each traveller; fares are estimates.")
+    gap_all = proof_gap(max(deadlines.values()))
+    if gap_all:
+        limits.append(f"Exactness claims are withheld: {gap_all}.")
     coverage: dict[str, object] = {
         "search": diagnostics["search"],
         "complete": False,
         "limits": limits,
         "category_notes": CATEGORY_NOTES,
+        "proof_eligible": gap_all is None,
+        "exact_claims": _exact_claims(graph, split_tree_ok, diagnostics, gap_all, horizon_padding_sec),
     }
     common = dict(baselines=baselines, fallback_separate=baselines, search_diagnostics=diagnostics,
                   coverage=coverage)
@@ -938,6 +1006,12 @@ def _plan_collective_journey(
     if not valid and companion_constraints:
         viable = {t: _viable_positions(index, r, bounds[t]) for t, r in req_by_id.items()}
         proofs = [proof for c in companion_constraints if (proof := _conflict_proof(index, req_by_id, viable, c))]
+        gap = proof_gap(max(deadlines.values()))
+        if proofs and gap:
+            return _result("no_plan_found", graph, conflicts=(
+                f"No plan meeting the companion requirements was found, and none appears possible, but this is not "
+                f"proven: {gap}. Separate journeys are shown only as a proposal to relax the requirements.",),
+                **common)
         if proofs:
             msgs = tuple(f"{proof} Separate journeys are shown only as a proposal to relax this requirement."
                          for proof in proofs)

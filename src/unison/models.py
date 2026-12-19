@@ -215,6 +215,10 @@ class TimetableGraph:
     planner_interchanges: dict[tuple[str, str, str, str, str], int] = field(default_factory=dict)
     # Stations (or stops) whose fare zones came from the StopPoint table, not the station export
     zones_from_stoppoint: set[str] = field(default_factory=set)
+    # Service-day clock window the timetable covers: every trip departing inside it is present in
+    # full; nothing that starts after it is. None means the graph is complete (test fixtures).
+    # A search reaching past the end cannot prove that no journey exists (Engineering 4.5).
+    time_window_sec: tuple[int, int] | None = None
 
     def add_stop(self, stop: Stop) -> None:
         self.stops[stop.stop_id] = stop
@@ -312,10 +316,17 @@ class AccessStop:
 
 @dataclass(frozen=True)
 class OnboardState:
-    """Represents a traveller already aboard a dated vehicle run approaching `next_call_seq`."""
+    """Represents a traveller already aboard a dated vehicle run approaching `next_call_seq`.
+
+    `basis` says what the claim rests on. "schedule": the traveller says which dated trip they
+    are on, and the timetable must place that trip between the previous call and the next one
+    at the request time (Engineering 4.5, review F10). "live" (a matched vehicle observation) is
+    not supported until live overlays are versioned; such a request is refused, never guessed.
+    """
 
     trip_id: str
     next_call_seq: int
+    basis: Literal["schedule", "live"] = "schedule"
 
 
 @dataclass(frozen=True)
@@ -445,7 +456,9 @@ class IndividualJourney:
         for s in self.steps:
             if isinstance(s, RideLeg):
                 for a in s.atoms:
-                    if a.arrival_sec <= self.ready_time_sec:
+                    # history: departed before the request and over by then (a zero-second movement
+                    # leaving at the request moment is still ridden: Engineering 4.5)
+                    if a.arrival_sec <= self.ready_time_sec and a.departure_sec < self.ready_time_sec:
                         continue
                     if a.departure_sec < self.ready_time_sec:
                         a = replace(a, departure_sec=self.ready_time_sec)

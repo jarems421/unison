@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from unison.models import (
     AccessStop,
+    InSeatLink,
     IndividualJourney,
     JourneyStep,
     RideAtom,
@@ -52,6 +53,17 @@ class CompiledTimetableIndex:
     trips_by_physical_run: dict[str, list[str]] = field(default_factory=dict)
     zone1_stops: set[str] = field(default_factory=set)
     line_direct_hub_pairs: set[tuple[str, str, str]] = field(default_factory=set)
+    # Engineering 4.5 (review F1): every scan visits connections in this order, so a connection
+    # comes after any it depends on at the same clock. Rows that cannot be applied are counted.
+    valid_links: dict[tuple[str, int], tuple[InSeatLink, ...]] = field(default_factory=dict)
+    validation_exceptions: dict[str, int] = field(default_factory=dict)
+    # Groups of zero-second connections at one clock that depend on each other in a cycle: no
+    # single scan order is valid there, so no negative verdict may rest on this index.
+    equal_clock_cycles: tuple[str, ...] = ()
+
+    @property
+    def proof_eligible(self) -> bool:
+        return not self.equal_clock_cycles
 
     @classmethod
     def build(
@@ -64,11 +76,23 @@ class CompiledTimetableIndex:
         z1: set[str] = {
             sid for sid, st in graph.stops.items() if 1 in st.fare_zones
         }
+        exceptions: dict[str, int] = {}
+        excluded: set[str] = set()
+
+        def note(reason: str) -> None:
+            exceptions[reason] = exceptions.get(reason, 0) + 1
 
         for tid, trip in graph.trips.items():
             phys = graph.physical_run_id(tid)
-            by_phys.setdefault(phys, []).append(tid)
             calls = trip.calls
+            # A trip whose clocks run backwards or whose call numbers do not increase cannot be
+            # ridden as stated; it is left out and counted, never repaired by guessing.
+            if any(c.departure_sec < c.arrival_sec for c in calls) or any(
+                    b.arrival_sec < a.departure_sec or b.seq <= a.seq for a, b in zip(calls, calls[1:])):
+                note("trip_times_or_sequence_not_monotone")
+                excluded.add(tid)
+                continue
+            by_phys.setdefault(phys, []).append(tid)
             for idx in range(len(calls) - 1):
                 c0 = calls[idx]
                 c1 = calls[idx + 1]
@@ -100,7 +124,9 @@ class CompiledTimetableIndex:
                     )
                 )
 
+        links = _valid_links(graph, note, excluded)
         fwd = sorted(conns, key=lambda c: (c.departure_sec, c.arrival_sec, c.trip_id, c.call_idx))
+        fwd, cycles = _order_equal_clock_blocks(graph, fwd, default_same_stop_transfer_sec, links)
         bwd = sorted(conns, key=lambda c: (-c.arrival_sec, -c.departure_sec, c.trip_id, -c.call_idx))
 
         inc: dict[str, list[TransferEdge]] = {}
@@ -134,6 +160,9 @@ class CompiledTimetableIndex:
             trips_by_physical_run=by_phys,
             zone1_stops=z1,
             line_direct_hub_pairs=direct_pairs,
+            valid_links=links,
+            validation_exceptions=exceptions,
+            equal_clock_cycles=tuple(cycles),
         )
 
     def outgoing_transfers_with_self(self, stop_id: str) -> list[TransferEdge]:
@@ -154,6 +183,117 @@ class CompiledTimetableIndex:
                 )
             )
         return edges
+
+
+def _valid_links(graph: TimetableGraph, note, excluded: set[str]) -> dict[tuple[str, int], tuple[InSeatLink, ...]]:
+    """Stay-aboard links that can be ridden as stated: both calls exist, they are at one station
+    (same station group) and the onward call departs no earlier than the arrival and has a next
+    call to ride to. Anything else is counted by reason and never applied (Engineering 4.5)."""
+    out: dict[tuple[str, int], tuple[InSeatLink, ...]] = {}
+    for (from_tid, from_seq), group in graph.in_seat_links.items():
+        for link in group:
+            a = None if from_tid in excluded else graph.trips.get(from_tid)
+            b = None if link.to_trip_id in excluded else graph.trips.get(link.to_trip_id)
+            if a is None or b is None:
+                note("in_seat_link_unknown_trip")
+                continue
+            ka = next((i for i, c in enumerate(a.calls) if c.seq == from_seq), None)
+            kb = next((i for i, c in enumerate(b.calls) if c.seq == link.to_seq), None)
+            if ka is None or kb is None or ka == 0 or kb >= len(b.calls) - 1:
+                note("in_seat_link_unknown_call")
+                continue
+            if graph.hub_or_parent(a.calls[ka].stop_id) != graph.hub_or_parent(b.calls[kb].stop_id):
+                note("in_seat_link_other_station")
+                continue
+            if b.calls[kb].departure_sec < a.calls[ka].arrival_sec:
+                note("in_seat_link_departs_before_arrival")
+                continue
+            out[(from_tid, from_seq)] = out.get((from_tid, from_seq), ()) + (link,)
+    return out
+
+
+def _order_equal_clock_blocks(
+    graph: TimetableGraph,
+    fwd: list[IndexedConnection],
+    default_same_stop_sec: int,
+    links: dict[tuple[str, int], tuple[InSeatLink, ...]],
+) -> tuple[list[IndexedConnection], list[str]]:
+    """Order zero-second connections at one clock so that each follows those it depends on.
+
+    A connection scan visits connections once, by departure. When several take no time at the
+    same clock, one may depend on another: riding on along the same trip, staying aboard through a
+    link, or alighting and changing with no minimum time to board the other. Sorting those ties by
+    trip ID lost such journeys (review F1: a false "unreachable" or a false proof, depending on
+    names). Here each such block is ordered topologically (ties keep the sorted order, so the
+    result is deterministic); reverse scans read the same order backwards, which is the dual order
+    they need. A dependency cycle has no valid order: it is reported so that the planner withholds
+    every negative verdict rather than trust an incomplete scan. Connections that take time are
+    never affected: they already sort after every zero-second one at their clock.
+    """
+    import heapq  # noqa: PLC0415
+
+    out: list[IndexedConnection] = []
+    cycles: list[str] = []
+    zero_board: dict[str, list[str]] = {}
+
+    def zero_targets(stop: str) -> list[str]:
+        if stop not in zero_board:
+            zero_board[stop] = [e.to_stop_id for e in graph.transfer_options(stop, default_same_stop_sec)
+                                if e.board_after_sec == 0]
+        return zero_board[stop]
+
+    i, n = 0, len(fwd)
+    while i < n:
+        c = fwd[i]
+        j = i + 1
+        if c.arrival_sec == c.departure_sec:
+            while j < n and fwd[j].departure_sec == c.departure_sec and fwd[j].arrival_sec == c.departure_sec:
+                j += 1
+        block = fwd[i:j]
+        i = j
+        if len(block) == 1:
+            out.append(block[0])
+            continue
+        by_start: dict[str, list[int]] = {}
+        at: dict[tuple[str, int], int] = {}
+        for k, b in enumerate(block):
+            by_start.setdefault(b.from_stop_id, []).append(k)
+            at[(b.trip_id, b.call_idx)] = k
+        succ: list[set[int]] = [set() for _ in block]
+        for k, b in enumerate(block):
+            nxt = at.get((b.trip_id, b.call_idx + 1))
+            if nxt is not None:
+                succ[k].add(nxt)
+            arr_seq = graph.trips[b.trip_id].calls[b.call_idx + 1].seq
+            for link in links.get((b.trip_id, arr_seq), ()):
+                to = graph.trips[link.to_trip_id]
+                kb = next(x for x, cc in enumerate(to.calls) if cc.seq == link.to_seq)
+                if (link.to_trip_id, kb) in at:
+                    succ[k].add(at[(link.to_trip_id, kb)])
+            if b.dropoff_allowed:
+                for w in zero_targets(b.to_stop_id):
+                    succ[k].update(x for x in by_start.get(w, ()) if block[x].pickup_allowed and x != k)
+        indeg = [0] * len(block)
+        for k in range(len(block)):
+            for x in succ[k]:
+                indeg[x] += 1
+        ready = [k for k in range(len(block)) if indeg[k] == 0]
+        heapq.heapify(ready)
+        order: list[int] = []
+        while ready:
+            k = heapq.heappop(ready)
+            order.append(k)
+            for x in succ[k]:
+                indeg[x] -= 1
+                if indeg[x] == 0:
+                    heapq.heappush(ready, x)
+        if len(order) < len(block):
+            stuck = [k for k in range(len(block)) if k not in set(order)]
+            cycles.append(f"{len(stuck)} zero-second connections at {c.departure_sec} s depend on each other in a "
+                          f"cycle (trips {', '.join(sorted({block[k].trip_id for k in stuck})[:4])})")
+            order += stuck  # no order is valid for them; the planner withholds negative verdicts
+        out.extend(block[k] for k in order)
+    return out, cycles
 
 
 def build_ride_leg(
@@ -530,7 +670,7 @@ def find_individual_journeys(
             surviving_aboard.append(updated_ab)
 
             # Stay aboard onto a linked trip (`transfer_type = 4`) from this call
-            for link in graph.in_seat_links.get((conn.trip_id, tr.calls[conn.call_idx + 1].seq), ()):
+            for link in index.valid_links.get((conn.trip_id, tr.calls[conn.call_idx + 1].seq), ()):
                 nxt_tid = link.to_trip_id
                 nxt_trip = graph.trips.get(nxt_tid)
                 if nxt_trip is None:

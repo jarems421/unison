@@ -40,9 +40,9 @@ ROOT = HERE.parents[1]
 POOLS = HERE / "pools.json"
 
 SYNTHETIC = {
-    "training": {"tiny": range(1000, 1200), "dense": range(2000, 2040)},
-    "regression": {"tiny": range(3000, 3100), "dense": range(4000, 4020)},
-    "blind": {"tiny": range(5000, 5100), "dense": range(6000, 6020)},
+    "training": {"tiny": range(1000, 1200), "dense": range(2000, 2040), "reach": range(7000, 7200)},
+    "regression": {"tiny": range(3000, 3100), "dense": range(4000, 4020), "reach": range(7200, 7300)},
+    "blind": {"tiny": range(5000, 5100), "dense": range(6000, 6020), "reach": range(7300, 7400)},
 }
 LONDON_SEED = 20261219
 
@@ -172,7 +172,87 @@ def dense(seed: int) -> dict:
             "people": people, "locks": locks}
 
 
-FAMILIES = {"tiny": tiny, "dense": dense}
+def reach(seed: int) -> dict:
+    """Like `tiny`, but each person starts and ends on actual calls of a trip (sometimes changing
+    once onto another trip at a listed change), so most scenarios are reachable and share
+    vehicles. Added 19 December 2026 after the first sweep: 151 of 200 `tiny` training
+    scenarios had an unreachable person, leaving too few scored cases. No heuristic had been
+    chosen from any pool when it was registered."""
+    rng = random.Random(seed)
+    stops = [chr(65 + i) for i in range(rng.randint(5, 9))]
+    groups = {s: s for s in stops}
+    if rng.random() < 0.2:
+        a, b = rng.sample(stops, 2)
+        groups[b] = groups[a]
+    trips: dict[str, list] = {}
+    for li in range(rng.randint(3, 5)):
+        line = rng.sample(stops, rng.randint(3, min(5, len(stops))))
+        start = rng.randrange(0, 400, 10)
+        for k in range(rng.randint(1, 3)):
+            t = start + k * rng.choice((60, 120, 240))
+            calls = []
+            for ci, s in enumerate(line):
+                dwell = rng.choice((0, 0, 0, 30)) if 0 < ci < len(line) - 1 else 0
+                calls.append([s, t, t + dwell, int(ci < len(line) - 1 and rng.random() > 0.05),
+                              int(ci > 0 and rng.random() > 0.05)])
+                t += dwell + (0 if rng.random() < 0.06 else rng.choice((60, 120, 180, 240, 300)))
+            trips[f"t{li}{k}"] = calls
+    called = sorted({c[0] for calls in trips.values() for c in calls})
+    changes = {(s, s): rng.choice((0, 0, 30, 60, 120)) for s in called if rng.random() < 0.85}
+    walks = []
+    for _ in range(rng.randint(0, 2)):
+        a, b = rng.sample(called, 2)
+        if (a, b) not in {(x[0], x[1]) for x in walks}:
+            w = rng.choice((60, 120, 180))
+            walks.append([a, b, w + rng.choice((0, 60)), w])
+    links = []
+    for t, calls in sorted(trips.items()):
+        for u, cu in sorted(trips.items()):
+            if u != t and cu[0][0] == calls[-1][0] and cu[0][2] >= calls[-1][1] and rng.random() < 0.15:
+                links.append([t, len(calls), u, 1, "continuation"])
+    people = []
+    names = sorted(trips)
+    for i in range(rng.randint(2, 4)):
+        t = rng.choice(names)
+        calls = trips[t]
+        a = rng.randrange(0, len(calls) - 1)
+        b = rng.randrange(a + 1, len(calls))
+        dest = calls[b][0]
+        if rng.random() < 0.4:  # change once onto a trip leaving that stop later
+            onward = [(u, j) for u in names if u != t for j, c in enumerate(trips[u][:-1])
+                      if c[0] == calls[b][0] and c[2] >= calls[b][1]]
+            if onward:
+                u, j = rng.choice(onward)
+                dest = trips[u][rng.randrange(j + 1, len(trips[u]))][0]
+                changes.setdefault((calls[b][0], calls[b][0]), rng.choice((0, 60)))
+        if dest == calls[a][0]:
+            continue
+        people.append({"id": f"p{len(people)}", "origin": calls[a][0], "access": rng.choice((0, 0, 0, 60)),
+                       "dest": dest, "egress": rng.choice((0, 0, 0, 90)),
+                       "ready": max(0, calls[a][2] - rng.choice((0, 30, 120, 300))), "onboard": None,
+                       "slack": rng.choice((600, 900))})
+    if len(people) >= 2 and rng.random() < 0.12:  # the first person is already aboard
+        t = rng.choice(names)
+        calls = trips[t]
+        n = rng.randint(2, len(calls))
+        moment = rng.randint(calls[n - 2][1], calls[n - 1][1])
+        people[0].update({"origin": None, "access": 0, "onboard": [t, n], "ready": moment})
+        if people[0]["dest"] == calls[n - 1][0] or all(c[0] != people[0]["dest"] for c in calls[n - 1:]):
+            people[0]["dest"] = calls[-1][0] if calls[-1][0] != calls[n - 2][0] else calls[n - 1][0]
+        for p in people[1:]:
+            p["ready"] = max(p["ready"], moment)
+    locks = []
+    if len(people) >= 2 and rng.random() < 0.35:
+        a, b = rng.sample([p["id"] for p in people], 2)
+        kind = rng.choice(("shared_segment", "shared_segment", "final_ride", "station_handoff", "delivery"))
+        locks.append({"members": [a, b], "min_shared": rng.choice((60, 120, 300)), "kind": kind,
+                      "recipient": b if kind != "shared_segment" else None})
+    return {"id": f"reach-{seed}", "stops": groups, "trips": trips,
+            "changes": [[a, b, m, 0] for (a, b), m in sorted(changes.items())] + walks, "links": links,
+            "people": people, "locks": locks}
+
+
+FAMILIES = {"tiny": tiny, "dense": dense, "reach": reach}
 
 
 def scenarios(pool: str) -> list[dict]:

@@ -158,6 +158,7 @@ class _AllBits(dict):
 class _EveryGroupReachable:
     """A future in which every station group stays reachable: the unrestricted visited sets."""
     rc = after = _AllBits()
+    default = -1  # Engineering 4.5: the mask for anything the future does not list
 
     @staticmethod
     def next_on_trip(ti, c):

@@ -145,6 +145,13 @@ def replay_journey(
                     links = graph.in_seat_links.get((state[1], state[2]), ())
                     if not any(l.to_trip_id == s.trip_id and l.to_seq == s.from_seq for l in links):
                         r.fail(f"step {i}: no stay-aboard link {state[1]}@{state[2]} -> {s.trip_id}@{s.from_seq}")
+                    else:
+                        # A link can only be stayed aboard at one station, onward no earlier than arrival
+                        here = _alight_stop(graph, state)
+                        if graph.hub_or_parent(here or "") != graph.hub_or_parent(board.stop_id):
+                            r.fail(f"step {i}: stay-aboard link joins calls at different stations")
+                        elif board.departure_sec < state[3]:
+                            r.fail(f"step {i}: stay-aboard link departs before the arrival it continues")
             else:
                 if state[0] == "aboard":
                     r.fail(f"step {i}: boards {s.trip_id} without alighting or a change")
@@ -165,7 +172,7 @@ def replay_journey(
                 if not board.pickup_allowed:
                     r.fail(f"step {i}: boards {s.trip_id} where pick-up is not allowed")
             for c0, c1 in zip(calls, calls[1:]):
-                if c1.arrival_sec > ready0:
+                if c1.arrival_sec > ready0 or c0.departure_sec >= ready0:  # not over before the request
                     r.movements.append((trip.trip_id, c0.seq, max(c0.departure_sec, ready0), c1.arrival_sec))
             through = isinstance(nxt, RideLeg) and nxt.in_seat_from_previous
             if not through and not alight.dropoff_allowed:
@@ -513,6 +520,9 @@ def revisits_station(graph: TimetableGraph, j: IndividualJourney) -> bool:
     Bermondsey and coming back to London Bridge is a revisit even without alighting.
     """
     seen: list[str] = []
+    first = j.steps[0] if j.steps else None
+    if isinstance(first, TransferLeg) and first.from_stop_id not in ("ORIGIN", "DESTINATION"):
+        seen.append(graph.hub_or_parent(first.from_stop_id))  # the start stop, left by a walk (Engineering 4.5)
     for s in j.steps:
         if isinstance(s, RideLeg):
             for a in s.atoms:
