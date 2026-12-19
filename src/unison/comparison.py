@@ -5,11 +5,10 @@ separate journey, on the same readiness, endpoints, graph and payment assumption
 from __future__ import annotations
 
 from unison.models import CollectivePlan, PersonComparison
-from unison.validation import ReplayResult
+from unison.validation import FRAGILE_MARGIN_SEC, ReplayResult, fragile_connections  # noqa: F401
 
-# A change with less spare time than this, resting on an estimated, assumed or straight-line
-# time rather than a published or verified one, is flagged as fragile. Provisional.
-FRAGILE_MARGIN_SEC = 120
+# Not replay-verified (outside the timetable proof): fares, tie fares, the cheaper separate
+# journey and the saving's fare inputs come from the fare engine and the planner's own search.
 
 
 def compare_person(
@@ -38,7 +37,7 @@ def compare_person(
     connections = tuple(replay.connections) if replay is not None else ()
     # Every change is examined: a tight assumed change is fragile even if a tighter published
     # change exists elsewhere in the journey.
-    weak = tuple(c for c in connections if c[0] < FRAGILE_MARGIN_SEC and c[2] in ("assumed", "estimated", "uncertain"))
+    weak = fragile_connections(connections)
     fragile = bool(weak)
     return PersonComparison(
         traveller_id=traveller_id,

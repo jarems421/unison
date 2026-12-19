@@ -27,7 +27,7 @@ from unison.routing.collective import _start_states, plan_collective_journey
 from unison.routing.exact import compact, traveller_bounds
 from unison.routing.individual import CompiledTimetableIndex, build_ride_leg
 from unison.routing.oracle import enumerate_all_feasible_journeys
-from unison.validation import replay_journey
+from unison.validation import replay_journey, replay_plan
 
 
 def graph(stops: str, *trips) -> TimetableGraph:
@@ -141,6 +141,52 @@ class ChainedChangeTests(unittest.TestCase):
         egress = TransferLeg("egress", "Y", "DESTINATION", 660, 780, 120, 120)
         rep = replay_journey(g, r, IndividualJourney("A", 0, 0, 780, (build_ride_leg(g, g.trips["in"], 0, 1), walk, egress)))
         self.assertTrue(rep.ok, rep.reasons)
+
+
+def locked_choice(tight: str = "a", slack: str = "z"):
+    """A locked pair shares a 400 s trunk; B alights at X. A continues on one of two trains
+    arriving together after identical estimated 180 s changes: one leaves no spare time, the
+    other 180 s (review, test_transfer_margin_stable_under_trip_renaming)."""
+    g = graph("OXYZD", ("trunk", (("O", 0, 0), ("X", 400, 400))),
+              (tight, (("Y", 580, 580), ("D", 1000, 1000))),
+              (slack, (("Z", 760, 760), ("D", 1000, 1000))))
+    for d in "YZ":
+        g.add_transfer(TransferEdge("X", d, 180, 180, "hub_interchange_policy", "estimated"))
+    rs = (req("A", "O", "D"), req("B", "O", "X"))
+    locks = (CompanionConstraint(("A", "B")),)
+    res = plan_collective_journey(CompiledTimetableIndex.build(g), rs, locks)
+    return g, dict(zip("AB", rs)), locks, res
+
+
+class ReplayedSummaryTests(unittest.TestCase):
+    """R3: clearing `fragile` on a real plan with zero spare seconds still replayed, and a member
+    missing from the comparison escaped checking."""
+
+    def setUp(self) -> None:
+        self.g, self.reqs, self.locks, res = locked_choice()
+        self.plan = res.recommended_by_category["Balanced"]
+        self.assertTrue(replay_plan(self.g, self.reqs, self.plan, self.locks).ok)
+
+    def check(self, plan) -> bool:
+        return replay_plan(self.g, self.reqs, plan, self.locks).ok
+
+    def test_a_fragile_warning_cannot_be_removed_or_invented(self) -> None:
+        comp = self.plan.comparison["A"]
+        hidden = replace(comp, fragile=not comp.fragile, fragile_connections=())
+        self.assertFalse(self.check(replace(self.plan, comparison={**self.plan.comparison, "A": hidden})))
+        wrong = replace(comp, tightest_connection=(999, "Y", "published"))
+        self.assertFalse(self.check(replace(self.plan, comparison={**self.plan.comparison, "A": wrong})))
+
+    def test_every_member_needs_their_own_comparison(self) -> None:
+        self.assertFalse(self.check(replace(self.plan, comparison={"A": self.plan.comparison["A"]})))
+        swapped = {"A": self.plan.comparison["B"], "B": self.plan.comparison["A"]}
+        self.assertFalse(self.check(replace(self.plan, comparison=swapped)))
+
+    def test_the_line_shown_must_be_the_trip_s_line(self) -> None:
+        j = self.plan.journeys["A"]
+        steps = tuple(replace(s, line_name="Imaginary") if isinstance(s, RideLeg) else s for s in j.steps)
+        bad = replace(self.plan, journeys={**self.plan.journeys, "A": replace(j, steps=steps)})
+        self.assertFalse(self.check(bad))
 
 
 if __name__ == "__main__":

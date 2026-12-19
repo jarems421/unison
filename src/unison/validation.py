@@ -29,6 +29,17 @@ from unison.models import (
 DEFAULT_SAME_STOP_SEC = 60  # matches CompiledTimetableIndex.default_same_stop_transfer_sec
 
 
+# A change with less spare time than this, resting on an estimated, assumed or straight-line
+# time rather than a published or verified one, is fragile. Provisional. Replay derives the
+# warning from its own connection facts, so a plan cannot drop or invent one (review R3).
+FRAGILE_MARGIN_SEC = 120
+WEAK_CERTAINTY = ("assumed", "estimated", "uncertain")
+
+
+def fragile_connections(connections) -> tuple[tuple[int, str, str], ...]:
+    return tuple(c for c in connections if c[0] < FRAGILE_MARGIN_SEC and c[2] in WEAK_CERTAINTY)
+
+
 @dataclass
 class ReplayResult:
     traveller_id: str
@@ -120,6 +131,9 @@ def replay_journey(
                              for a in s.atoms]
             if claimed_atoms != expected_atoms or any(a.trip_id != s.trip_id for a in s.atoms):
                 r.fail(f"step {i}: movements listed on {s.trip_id} differ from its calls")
+            if (s.line_name, s.mode) != (trip.line_name, trip.mode) or any(
+                    (a.line_name, a.mode) != (trip.line_name, trip.mode) for a in s.atoms):
+                r.fail(f"step {i}: line or mode shown for {s.trip_id} differs from the trip")
             if state[0] == "riding":
                 if s.trip_id != state[1] or s.from_seq != state[2]:
                     r.fail(f"step {i}: first ride is not the vehicle the traveller is aboard")
@@ -387,10 +401,20 @@ def replay_plan(
             if not last or not members_c <= riders.get((last[-1][0], last[-1][1]), set()):
                 reasons.append(f"escort of {c.escorted_traveller_id} does not ride its final movement together")
 
+    if plan.comparison and set(plan.comparison) != set(plan.journeys):
+        reasons.append("comparison does not cover exactly the plan's members")
     for t, comp in plan.comparison.items():
         res = members.get(t)
         if res is None:
             continue
+        j = plan.journeys[t]
+        weak = fragile_connections(res.connections)
+        tight = min(res.connections) if res.connections else None
+        if (comp.fragile, tuple(comp.fragile_connections), comp.tightest_connection) != (bool(weak), weak, tight):
+            reasons.append(f"{t}: fragile-change warning does not follow from the replayed changes")
+        if (comp.changes, comp.walking_sec, comp.waiting_sec) != (j.vehicle_changes, j.walking_sec,
+                                                                  j.waiting_and_dwell_sec):
+            reasons.append(f"{t}: changes, walking or waiting shown differ from the journey")
         shared_t = sum(duration[k] for k, v in riders.items() if t in v and len(v) >= 2)
         companions = tuple(sorted({u for k, v in riders.items() if t in v for u in v} - {t}))
         if (comp.arrive_sec, comp.leave_sec, comp.ready_sec, comp.shared_moving_sec, comp.companions) != (
