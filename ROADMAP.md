@@ -2,7 +2,7 @@
 
 18 December 2026 · Current engineering sequence after Engineering 1. [Independent review and reproductions](docs/engineering/02-independent-review.md) · [Founder requirements](docs/product-discovery/06-requirements-register.md) · [Decision register](docs/product-discovery/09-decision-and-traceability-register.md) · [Evaluation gates](docs/product-discovery/08-evaluation-and-roadmap-gates.md)
 
-**Next assignment — Engineering 4, collective quality and scale** (below), with the Engineering 3 adjustments. Engineering 3 is complete: see [its report](docs/engineering/05-credible-inputs.md). Earlier stages: [Engineering 2](docs/engineering/03-journey-integrity.md) and [2.1](docs/engineering/04-integrity-closure.md). A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
+**Next assignment — Engineering 5, validate value with groups** (below), with the Engineering 4 adjustments. Engineering 4 is complete: see [its report](docs/engineering/07-collective-scale.md). Engineering 3: [its report](docs/engineering/05-credible-inputs.md). Earlier stages: [Engineering 2](docs/engineering/03-journey-integrity.md) and [2.1](docs/engineering/04-integrity-closure.md). A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
 
 ## Authority and status
 
@@ -88,7 +88,33 @@ After Engineering 2, run these tracks in parallel. Freeze evaluation splits befo
 | 3C · Fare evidence (OPT-04/12) | Build dated tap histories from whole journeys. Reconcile against [fare research](docs/research/05-fares.md) and permitted FareTo or Single Fare Finder quotes. Cover gate exits, out-of-station interchange, boundary zones, peak direction and tap time, bus/tram Hopper, mixed rail, pink readers, discount eligibility and caps. Start with adult PAYG. | Publish supported counts, unknown rate, error in pence and reversed savings by class. Reconcile all supported golden fixtures including S4 ties and S1. Changing a companion's split never reprices a continuing rider. Unsupported cases stay unknown or conditional. |
 | 3D · Benchmark design (OPEN-R07) | Register 30–50 public or synthetic scenarios across endpoint patterns, dense and sparse branches, party sizes through 12, districts, weekends, late departures, planned and spontaneous trips, negative controls and difficult locks. Reserve whole dates and corridors. | Version requests, independent comparators, route signatures, failure codes and evaluation scripts before looking at held-out rankings. Expand only as needed to cover gaps. |
 
-## Engineering 4 · Collective quality and scale
+## Engineering 4 · Collective quality and scale — completed (4.2 delivered; 4.1 and 4.3 partly)
+
+**Status (19 December 2026).** Delivered on `engineering/collective-scale`. Report: [docs/engineering/07-collective-scale.md](docs/engineering/07-collective-scale.md). Sources: [research 13](docs/research/13-engineering-4-sources.md). Evidence: [Experiment 14](experiments/14_performance/README.md) (performance and quality, immutable records) and [Experiment 15](experiments/15_robustness/README.md) (fixed-ride robustness).
+* **Prerequisites.** The review's R1–R5 and stable-choice findings are fixed with regression tests. All optimisations were measured against the corrected planner.
+* **4.2 · Performance.**
+  * All 30 benchmark groups now finish within a 120 s budget, against 22. The median falls from 33.4 s to 2.9 s and the slowest from over 120 s to 67 s.
+  * On the 22 groups both versions finish, CPU time falls by a median 9.8×.
+  * The gains are algorithmic and exact:
+    * split-tree bound pruning;
+    * visited sets restricted to reachable station groups (up to 100× fewer labels);
+    * reachable-restricted profiles and viable-only deadline scans;
+    * frontier Pareto filtering and replay memoisation;
+    * a large-group DP without per-state recomputation.
+  * `gc.freeze` is a separate runtime gain (11%). Run-to-run noise is ±10%.
+  * The planner enforces its own budget.
+* **4.1 · Alternatives.**
+  * Exact run-anchored menus replace bounded label searches as the default.
+  * They found better plans in four groups and a worse one in G21.
+  * Robust siblings keep spare-time alternatives available.
+  * The independent event oracle is not built.
+* **4.3 · Extensions.** Not started. There are no converging-origin scenarios; joins are rare in the benchmark.
+* **4.4 · Gate.**
+  * Each exact speed-up is checked against its reference by randomised tests and frontier comparisons on all split-tree groups.
+  * Bounded methods are compared on the frozen benchmark.
+  * Mutation check covers 51 rules.
+
+The original assignment text follows for the record.
 
 **Adjustments from Engineering 3** (see its report §9):
 * **Performance is on the critical path.** Group planning took a median of 46 s and up to about 20 minutes on the benchmark. Two strict-requirement groups with point catchments exceeded a 180 s cap; the bounded menu search ran over 40 minutes uncapped. Do 4.2's profiling and dominance work first, measured on the registered groups.
@@ -107,6 +133,12 @@ Retain the common-origin split tree as the reference for its stated objectives. 
 4. **Gate.** Verify feasibility and two-way frontier agreement for each declared exact domain against tiny brute force. For bounded methods report useful-plan recall, individual regret, missed locks, worst delay and fare increase, continuity, diversity, timeout and unknown rates by stratum. Report both per-case and pooled results. Compare on a common audited candidate universe where possible. Require no invalid recommendations, false proofs or silent relaxation. Publish omissions and conditional results before promoting a new default.
 
 ## Engineering 5 · Validate value with groups
+
+**Adjustments from Engineering 4** (see its report §11):
+* **Budget every request and show progress.** Most groups plan in seconds, but large and strict groups take 15–67 s. A study session should show the incomplete status rather than wait silently.
+* **Show spare time per change, not a fragile flag.** Experiment 15 found nearly every option fragile on estimated interchange times, together or alone. Maximum Time Together is the least robust category, and its explanation should say so.
+* **Use hybrid menus for large-group studies, or label G21-like cases.** Run-anchored menus lost a better plan in G21.
+* **Still outside this stage:** measured interchange times, the independent event oracle, and converging-origin scenarios (Engineering 4 report §11).
 
 Use audited, priced options from stages 3–4. Prototype guest planning for one organiser without accounts. Compare a group timeline and branching map with individual cards, alternate splits, personal arrival and cost, uncertainty, onward steps and “stay on board” cues. Distinguish illustrative transit geometry from navigable walking directions. Test comprehension before investing in production screens.
 

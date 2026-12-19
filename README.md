@@ -2,7 +2,7 @@
 
 **Collective public-transport journey planning: find the best way for a group to travel, together for as long as it is worth it.**
 
-> **Research prototype.** The London CLI finds shared journeys on a dated timetable. Every journey it reports is independently replayed against the timetable, and each traveller sees their extra time, saving (or why it is withheld), their tightest change and any fragile change. [Engineering 2](docs/engineering/03-journey-integrity.md) fixed the defects the [independent review](docs/engineering/02-independent-review.md) found, and [Engineering 2.1](docs/engineering/04-integrity-closure.md) closed those found by a second review. [Engineering 3](docs/engineering/05-credible-inputs.md) checked the inputs against TfL: two timetable defects fixed, fares verified against TfL's official fares, and walking and interchange times based on measured paths and TfL planner evidence. Within-station change times, real walking times and mixed TfL and National Rail fares are still uncertain; see the [roadmap](ROADMAP.md). No app or live service yet.
+> **Research prototype.** The London CLI finds shared journeys on a dated timetable. Every journey it reports is independently replayed against the timetable, and each traveller sees their extra time, saving (or why it is withheld), their tightest change and any fragile change. [Engineering 2](docs/engineering/03-journey-integrity.md) fixed the defects the [independent review](docs/engineering/02-independent-review.md) found, and [Engineering 2.1](docs/engineering/04-integrity-closure.md) closed those found by a second review. [Engineering 3](docs/engineering/05-credible-inputs.md) checked the inputs against TfL: two timetable defects fixed, fares verified against TfL's official fares, and walking and interchange times based on measured paths and TfL planner evidence. [Engineering 4](docs/engineering/07-collective-scale.md) made group planning fast: all 30 benchmark groups finish within a 120 s budget (median 2.9 s, slowest 67 s, against 22 groups and a 33 s median before), with every recommendation still replayed. Within-station change times, real walking times and mixed TfL and National Rail fares are still uncertain; see the [roadmap](ROADMAP.md). No app or live service yet.
 
 ## The idea
 
@@ -15,7 +15,8 @@ The confirmed product scope ([decision register](docs/product-discovery/09-decis
 * A London evening snapshot with 21,909 stops, 47,327 trips and 1.7 million connections. It combines TfL TransXChange, GB Transit rail GTFS, NaPTAN and TfL station data.
 * Earliest-arrival scans and profiles for individual comparisons. Seeded tests compare small scheduled journeys with exhaustive enumeration.
 * A split-tree search for 2–4 travellers starting together. It supports cascading splits and subgroups. Its objectives are individual arrivals and accompanied moving time. Backtracking restrictions and limited suffix choices can lose alternatives.
-* Bounded menus for other patterns, joins and strict companions. A failed search can miss a feasible plan.
+* Bounded menus for other patterns, joins and strict companions, built from exact journeys through each candidate shared run, and a beam-limited combination for groups of 5–12. A failed search can miss a feasible plan.
+* A planner time budget: a search that runs out of time says so and claims nothing.
 * Provisional Balanced, Fastest, Cheapest and Maximum Time Together recommendations. Prices are estimates where available. The example below depends on an assumed three-minute interchange at Canada Water with no spare time.
 
 ```text
@@ -42,7 +43,7 @@ Python 3.11+, standard library only.
 python -m unison.ingestion.acquire        # download raw inputs listed in data/sources.txt (~200 MB)
 python -m unison.cli build                # parse into data/processed/ (~70 s, cached)
 python -m unison.cli plan --origin 940GZZLUWCY --destinations 910GPCKHMRY 910GDEPTFD --time 19:30
-python -m unittest discover -s tests      # offline, deterministic, < 1 s
+python -m unittest discover -s tests      # offline, deterministic, about 15 s
 ```
 
 On Windows PowerShell set `$env:PYTHONPATH = "src"` first (or `pip install -e .`).
@@ -58,6 +59,8 @@ src/unison/
   recommendations.py, cli.py, models.py
 tests/         seeded synthetic timetables; exactness checks against brute force
 experiments/   01 TfL API probe · 02 research checks · 03 engine reuse · 04 London validation · 05 review probes · 06 integrity traces
+               · 07 mutation check · 08 benchmark · 09 TfL comparator · 10 fares · 11 walking · 12 groups
+               · 13 review checks · 14 performance · 15 robustness
 docs/
   engineering/      what was built, validated and decided (start here)
   research/         research bank and roadmap that this phase implements

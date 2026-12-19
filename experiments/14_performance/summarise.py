@@ -22,13 +22,14 @@ ATTEMPTS = HERE / "results" / "attempts.jsonl"
 
 
 def load(path: Path) -> dict[str, dict[str, dict]]:
-    """label -> group -> latest record."""
+    """run -> group -> latest record; a run is the label, plus ":variant" for a non-default variant."""
     out: dict[str, dict[str, dict]] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         rec = json.loads(line)
-        prev = out.setdefault(rec["label"], {}).get(rec["group"])
+        run = rec["label"] + ("" if rec.get("variant", "default") == "default" else f":{rec['variant']}")
+        prev = out.setdefault(run, {}).get(rec["group"])
         if prev is None or rec["executed_at_utc"] >= prev["executed_at_utc"]:
-            out[rec["label"]][rec["group"]] = rec
+            out[run][rec["group"]] = rec
     return out
 
 
