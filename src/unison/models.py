@@ -625,6 +625,7 @@ class CollectiveResult:
       unreachable_traveller       a traveller has no journey within the horizon (exact scan)
       unsupported_request         the request cannot be represented (e.g. unknown onboard trip)
       search_error                an internal result failed independent replay
+      search_incomplete           the search stopped at its time budget; nothing is claimed
     """
 
     status: Literal[
@@ -635,6 +636,7 @@ class CollectiveResult:
         "unreachable_traveller",
         "unsupported_request",
         "search_error",
+        "search_incomplete",
     ]
     graph_version: str
     service_date: str
