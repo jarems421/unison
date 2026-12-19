@@ -279,6 +279,8 @@ class SplitTreeSolver:
         self._memo: dict[tuple, list[_Outcome]] = {}
         self._alive_thr: dict[tuple[str, ...], dict[int, int]] = {}  # members -> stop -> latest ready time
         self._futures: dict[tuple[str, ...], _Future] = {}
+        self._joint: dict[tuple[str, ...], tuple[list[int], list[int]]] = {}  # block -> positions, departures
+        self._lb: dict[tuple[str, int], int] = {}
         self._sbit: list[int] | None = None  # stop -> bit of its station group (0: never tested)
         # (traveller, connection) pairs where leaving the group sends that traveller back
         # through a station they already passed; see `solve` for how these are found.
@@ -341,14 +343,26 @@ class SplitTreeSolver:
         return fut
 
     def _member_lb(self, m: str, pos: int) -> int:
-        """Earliest arrival for `m` from being aboard just after riding connection `pos`."""
-        prof = self.bounds[m].profile
-        best = prof.aboard_after(pos)
-        if self.ct.drop[pos]:
-            alight = prof.after_alighting(self.ct.to[pos], self.ct.arr[pos])
-            if alight < best:
-                best = alight
+        """Earliest arrival for `m` from being aboard just after riding connection `pos` (it depends
+        on nothing else, so it is cached across every block and sub-solve)."""
+        best = self._lb.get((m, pos))
+        if best is None:
+            prof = self.bounds[m].profile
+            best = prof.aboard_after(pos)
+            if self.ct.drop[pos]:
+                alight = prof.after_alighting(self.ct.to[pos], self.ct.arr[pos])
+                if alight < best:
+                    best = alight
+            self._lb[(m, pos)] = best
         return best
+
+    def _joint_positions(self, members: tuple[str, ...]) -> tuple[list[int], list[int]]:
+        """The block's joint viable connections in scan order, with their departures."""
+        jp = self._joint.get(members)
+        if jp is None:
+            pos = sorted(set.intersection(*(self.bounds[m].viable for m in members)))
+            jp = self._joint[members] = (pos, [self.ct.dep[p] for p in pos])
+        return jp
 
     # -- core recursion ------------------------------------------------------
 
@@ -368,7 +382,7 @@ class SplitTreeSolver:
         self.stats["joint_scans"] += 1
         ct = self.ct
         deadlines = {m: self.bounds[m].deadline for m in members}
-        joint = set.intersection(*(self.bounds[m].viable for m in members))
+        joint_pos, joint_dep = self._joint_positions(members)
 
         stop_labels: dict[int, list[_StopLabel]] = {}
         aboard: dict[int, list[_AboardLabel]] = {}
@@ -426,7 +440,7 @@ class SplitTreeSolver:
                     if len(block) == 1:
                         options.append([_Outcome((origin_arr[block[0]],), 0, _Leaf(block[0], "origin"))])
                     else:
-                        options.append(self._solve(block, ("origin",), frozenset()))
+                        options.append(self._solve(block, ("origin",), 0))
                 if any(not o for o in options):
                     continue
                 for combo in product(*options):
@@ -438,21 +452,26 @@ class SplitTreeSolver:
         dep, arr_, frm, to, trip, call, pick, drop = (
             ct.dep, ct.arr, ct.frm, ct.to, ct.trip, ct.call, ct.pick, ct.drop
         )
-        for pos in sorted(p for p in joint if dep[p] >= t_start):
+        group_of = ct.group_of
+        for jx in range(bisect_left(joint_dep, t_start), len(joint_pos)):
+            pos = joint_pos[jx]
             if self.budget is not None:
                 self.budget.tick(256)
             ti, ci, u, v, d, a = trip[pos], call[pos], frm[pos], to[pos], dep[pos], arr_[pos]
-            cum = self._cumulative(ti)
-            bucket = aboard.setdefault(ti, [])
+            bucket = aboard.get(ti)
             if pick[pos] and u in stop_labels:
+                cum = self._cumulative(ti)
                 for L in stop_labels[u]:
                     if L.ready <= d:
+                        if bucket is None:
+                            bucket = aboard[ti] = []
                         if _insert_aboard(bucket,
                                           _AboardLabel(L.shared - cum[ci], L.rides + 1, L.visited & fut.rc.get(pos, 0),
                                                        ci, ("board", L, ti))):
                             self.stats["labels"] += 1
             if not bucket:
                 continue
+            cum = self._cumulative(ti)
 
             gv, gu = ct.group_of[v], ct.group_of[u]
             sv, after_pos = sbit[v], fut.after.get(pos, 0)
@@ -463,6 +482,10 @@ class SplitTreeSolver:
 
             survivors: list[_AboardLabel] = []
             leaves = {m: [_Outcome((lbs[m],), 0, _Leaf(m, "split", pos))] for m in members}
+            # Walks after alighting here are the same for every label: test each once.
+            alight_edges = [(w, m_, wk, sbit[w], fut.reach_stop(w, a + m_), group_of[w] != gv)
+                            for w, m_, wk in ct.out_edges[v]
+                            if self._stop_alive(members, deadlines, w, a + m_)] if drop[pos] else ()
             # Everyone leaving here arrives at `lbs` whichever label they ride with, so only the
             # first label with the most shared time can give that outcome a frontier place (any
             # other is dominated or an exact repeat the frontier drops).
@@ -515,16 +538,12 @@ class SplitTreeSolver:
                             outcomes.append(_Outcome(arr_t, shared,
                                                      _Group(members, A2, pos, tuple(o.node for o in combo))))
 
-                if drop[pos]:
-                    for w, m_, wk in ct.out_edges[v]:
-                        if A2.visited & sbit[w] and ct.group_of[w] != gv:
-                            continue
-                        if not self._stop_alive(members, deadlines, w, a + m_):
-                            continue
-                        _insert_stop(stop_labels.setdefault(w, []),
-                                     _StopLabel(a + m_, shared_now, A2.rides,
-                                                (A2.visited | sbit[w]) & fut.reach_stop(w, a + m_),
-                                                ("alight", A2, pos, w, m_, wk)))
+                for w, m_, wk, sw, reach, other_group in alight_edges:
+                    if A2.visited & sw and other_group:
+                        continue
+                    _insert_stop(stop_labels.setdefault(w, []),
+                                 _StopLabel(a + m_, shared_now, A2.rides, (A2.visited | sw) & reach,
+                                            ("alight", A2, pos, w, m_, wk)))
                 for nti, k in ct.links.get((ti, ci + 1), ()):
                     _insert_aboard(aboard.setdefault(nti, []),
                                    _AboardLabel(shared_now - self._cumulative(nti)[k], A2.rides,
