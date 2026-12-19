@@ -250,5 +250,29 @@ def enumerate_all_feasible_journeys(
                 steps=init_steps,
                 initial_access_walk=acc.walk_seconds,
             )
+            # Admissible access (Engineering 4, review R1): any change edge from the origin
+            # stop before the first boarding, or a walk straight to a destination stop.
+            for edge in index.outgoing_transfers_with_self(acc.stop_id):
+                if edge.to_stop_id == acc.stop_id:
+                    continue
+                meta = dict(walk_seconds=edge.walk_seconds, min_required_seconds=edge.min_seconds,
+                            provenance=edge.provenance, certainty=edge.certainty)
+                if edge.to_stop_id in dest_egress:
+                    walk = TransferLeg(kind="walk", from_stop_id=acc.stop_id, to_stop_id=edge.to_stop_id,
+                                       start_sec=t0, end_sec=t0 + edge.walk_seconds, **meta)
+                    finish(req.ready_time_sec, t0 + edge.walk_seconds, init_steps + (walk,), edge.to_stop_id,
+                           dest_egress[edge.to_stop_id])
+                xfer = TransferLeg(kind="transfer", from_stop_id=acc.stop_id, to_stop_id=edge.to_stop_id,
+                                   start_sec=t0, end_sec=t0 + edge.board_after_sec, **meta)
+                explore_from_stop(
+                    stop_id=edge.to_stop_id,
+                    ready_sec=t0 + edge.board_after_sec,
+                    leave_sec=req.ready_time_sec,
+                    changes_used=0,
+                    visited_hubs=frozenset({h0, graph.hub_or_parent(edge.to_stop_id)}),
+                    visited_trips=frozenset(),
+                    steps=init_steps + (xfer,),
+                    initial_access_walk=acc.walk_seconds,
+                )
 
     return results

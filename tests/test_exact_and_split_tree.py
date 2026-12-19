@@ -32,7 +32,7 @@ from unison.routing.exact import (
 from unison.routing.individual import CompiledTimetableIndex
 from unison.routing.oracle import enumerate_all_feasible_journeys
 from unison.routing.split_tree import merge_same_trip_legs, solve_split_tree
-from unison.validation import replay_plan
+from unison.validation import replay_journey, replay_plan
 
 SEEDS = range(40)
 
@@ -97,7 +97,8 @@ class ExactScanTests(unittest.TestCase):
             if res.journey is not None:
                 compared += 1
                 self.assertEqual(res.journey.arrival_sec, expected)
-                self.assertTrue(any(isinstance(s, RideLeg) for s in res.journey.steps) or o == d)
+                # A walk along a change edge from the origin is a valid journey (review R1)
+                self.assertTrue(replay_journey(g, req, res.journey).ok, f"seed {seed}")
         self.assertGreater(compared, 10)
 
     def test_fewest_rides_at_earliest_arrival_matches_exhaustive_enumeration(self) -> None:
@@ -138,7 +139,7 @@ class ExactScanTests(unittest.TestCase):
                 for t in (0, 600, 1500, 2700):
                     fwd = forward_earliest(idx, "X", [ReadyAt(s, t)], {d: 0}, t, reconstruct=False)
                     want = fwd.arrival_sec if fwd.arrival_sec <= deadline else INF
-                    got = prof.at_stop(ct.stop_idx[s], t)
+                    got = prof.from_state(ReadyAt(s, t))  # board at s, or take a change edge first
                     self.assertEqual(min(got, INF), want, f"seed {seed} stop {s} t {t}")
             for tid, trip in g.trips.items():
                 for ci in range(len(trip.calls) - 1):
@@ -160,9 +161,22 @@ def _tree_outcomes(journeys_a, journeys_b, group_of) -> set[tuple[int, int, int]
                 k += 1
             if {(x.trip_id, x.from_seq) for x in aa[k:]} & {(x.trip_id, x.from_seq) for x in ab[k:]}:
                 continue  # shared again after splitting: not a tree
+            # Stations visited by the joint prefix, walks included: a walk from the origin
+            # before the first boarding visits the origin (the solver's loop rule, review R1)
             visits: list[str] = []
-            for x in aa[:k]:
-                for s in (x.from_stop_id, x.to_stop_id):
+            seen = 0
+            for step in ja.steps:
+                if seen >= k:
+                    break
+                if isinstance(step, RideLeg):
+                    stops = []
+                    for x in step.atoms:
+                        if seen < k:
+                            stops += [x.from_stop_id, x.to_stop_id]
+                            seen += 1
+                else:
+                    stops = [x for x in (step.from_stop_id, step.to_stop_id) if x not in ("ORIGIN", "DESTINATION")]
+                for s in stops:
                     if not visits or visits[-1] != group_of(s):
                         visits.append(group_of(s))
             if len(visits) != len(set(visits)):

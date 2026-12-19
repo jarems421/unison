@@ -324,6 +324,18 @@ def forward_earliest(
                 ready[s] = st.time_sec
                 stop_bp[s] = ("start", st)
             relax_dest_from_ready(s, st.time_sec, ("start", st))
+            # Admissible access (Engineering 4, review R1): from a start stop the traveller may
+            # take any change edge before the first boarding, as after alighting. Search,
+            # profiles, the oracle and the split tree all share this contract.
+            for w, m, wk in ct.out_edges[s]:
+                if w == s:
+                    continue
+                if w in egress and st.time_sec + wk + egress[w] < best_arr:
+                    best_arr = st.time_sec + wk + egress[w]
+                    best_end = ("start_walk_end", st, w, wk)
+                if st.time_sec + m < ready[w]:
+                    ready[w] = st.time_sec + m
+                    stop_bp[w] = ("start_walk", st, w, m, wk)
         elif isinstance(st, Aboard):
             ti = ct.trip_idx.get(st.trip_id)
             if ti is not None and st.call_idx < boarded_call.get(ti, INF):
@@ -409,6 +421,12 @@ def _reconstruct(
             return None
         return TransferLeg("egress", ct.stop_ids[stop], "DESTINATION", t, t + w, w, w)
 
+    def access_legs(st: ReadyAt) -> list[JourneyStep]:
+        if st.walk_sec > 0:
+            return [TransferLeg("access", "ORIGIN", st.stop_id, st.time_sec - st.walk_sec,
+                                st.time_sec, st.walk_sec, st.walk_sec)]
+        return []
+
     def ride_chain(ti: int, alight_call: int, boarding: tuple) -> list[JourneyStep]:
         """Forward-ordered steps ending aboard trip `ti` arriving at call `alight_call`, reached
         by `boarding` = (board call, trip back-pointer) as captured when the ride ended."""
@@ -426,11 +444,12 @@ def _reconstruct(
         """Forward-ordered steps that make the traveller ready at stop `s`."""
         bp = stop_bp[s]
         if bp[0] == "start":
-            st: ReadyAt = bp[1]
-            if st.walk_sec > 0:
-                return [TransferLeg("access", "ORIGIN", st.stop_id, st.time_sec - st.walk_sec,
-                                    st.time_sec, st.walk_sec, st.walk_sec)]
-            return []
+            return access_legs(bp[1])
+        if bp[0] == "start_walk":
+            _, st, w, m, wk = bp
+            return access_legs(st) + [TransferLeg("transfer", st.stop_id, ct.stop_ids[w], st.time_sec,
+                                                  st.time_sec + m, wk,
+                                                  *_edge_meta(index, st.stop_id, ct.stop_ids[w]))]
         if bp[0] == "alighted":
             # Always an explicit change, even at the same stop: the minimum still applies and
             # an independent replay must see the traveller leave one vehicle before the next.
@@ -455,6 +474,14 @@ def _reconstruct(
             steps.append(TransferLeg("walk", al.stop_id, ct.stop_ids[w], al.time_sec,
                                      al.time_sec + wk, wk, *_edge_meta(index, al.stop_id, ct.stop_ids[w])))
             tail = egress_leg(w, al.time_sec + wk)
+        if tail:
+            steps.append(tail)
+    elif end[0] == "start_walk_end":
+        _, st, w, wk = end
+        steps = access_legs(st) + [TransferLeg("walk", st.stop_id, ct.stop_ids[w], st.time_sec,
+                                               st.time_sec + wk, wk,
+                                               *_edge_meta(index, st.stop_id, ct.stop_ids[w]))]
+        tail = egress_leg(w, st.time_sec + wk)
         if tail:
             steps.append(tail)
     elif end[0] == "ready":
@@ -503,17 +530,17 @@ def finalise_journey(
         pre = steps[:first_ride]
         if not pre or all(isinstance(s, TransferLeg) for s in pre):
             ride = steps[first_ride]
-            needed = sum(s.min_required_seconds for s in pre if isinstance(s, TransferLeg))
+            needed = sum(s.end_sec - s.start_sec for s in pre if isinstance(s, TransferLeg))
             leave = max(ready_time_sec, ride.departure_sec - needed)  # type: ignore[union-attr]
             shift = leave - ready_time_sec
             if shift > 0 and pre and pre[0].from_stop_id == "ORIGIN":
                 t = leave
                 shifted: list[JourneyStep] = []
                 for s in pre:
-                    shifted.append(TransferLeg(s.kind, s.from_stop_id, s.to_stop_id, t,
-                                               t + s.min_required_seconds, s.walk_seconds,
+                    span = s.end_sec - s.start_sec
+                    shifted.append(TransferLeg(s.kind, s.from_stop_id, s.to_stop_id, t, t + span, s.walk_seconds,
                                                s.min_required_seconds, s.provenance, s.certainty))
-                    t += s.min_required_seconds
+                    t += span
                 steps = tuple(shifted) + steps[first_ride:]
             elif pre and pre[0].from_stop_id != "ORIGIN":
                 leave = ready_time_sec
@@ -586,7 +613,9 @@ class ArrivalProfile:
     def from_state(self, st: ReadyAt | Aboard | Alighted | Riding) -> int:
         if isinstance(st, ReadyAt):
             s = self.ct.stop_idx.get(st.stop_id)
-            return INF if s is None else self.at_stop(s, st.time_sec)
+            if s is None:
+                return INF
+            return min(self.at_stop(s, st.time_sec), self.after_alighting(s, st.time_sec))
         if isinstance(st, Alighted):
             s = self.ct.stop_idx.get(st.stop_id)
             return INF if s is None else self.after_alighting(s, st.time_sec)
@@ -757,7 +786,31 @@ def fewest_rides_journey(
         s = ct.stop_idx.get(st.stop_id)
         if s is not None and st.time_sec < prev.get(s, (INF,))[0]:
             prev[s] = (st.time_sec, ("start", st))
+    for st in starts:  # admissible access walks (see forward_earliest)
+        s = ct.stop_idx.get(st.stop_id)
+        if s is None:
+            continue
+        for w, m, wk in ct.out_edges[s]:
+            if w != s and st.time_sec + m < prev.get(w, (INF,))[0]:
+                prev[w] = (st.time_sec + m, ("start_walk", st, m, wk))
     rounds: list[tuple[dict[int, tuple], dict[int, tuple[int, tuple]]]] = [({}, dict(prev))]
+    for st in starts:  # zero rides: a walk along one change edge to a destination
+        s = ct.stop_idx.get(st.stop_id)
+        if s is None:
+            continue
+        for w, m, wk in ct.out_edges[s]:
+            if w != s and w in egress and st.time_sec + wk + egress[w] <= target_arrival:
+                steps: list[JourneyStep] = []
+                if st.walk_sec > 0:
+                    steps.append(TransferLeg("access", "ORIGIN", st.stop_id, st.time_sec - st.walk_sec,
+                                             st.time_sec, st.walk_sec, st.walk_sec))
+                steps.append(TransferLeg("walk", st.stop_id, ct.stop_ids[w], st.time_sec, st.time_sec + wk, wk,
+                                         *_edge_meta(index, st.stop_id, ct.stop_ids[w])))
+                t = st.time_sec + wk
+                if egress[w] > 0:
+                    steps.append(TransferLeg("egress", ct.stop_ids[w], "DESTINATION", t, t + egress[w],
+                                             egress[w], egress[w]))
+                return finalise_journey(traveller_id, ready_sec, t + egress[w], tuple(steps))
     lo, hi = bisect_left(ct.dep, ready_sec), bisect_right(ct.dep, target_arrival)
     for r in range(1, max_rides + 1):
         boarded: dict[int, tuple] = {}  # trip -> (board call, ("board", stop) | ("inseat", trip, call))
@@ -807,12 +860,17 @@ def _rebuild_rounds(index, ct, traveller_id, rounds, r, end, dest_egress, ready_
 
     def stop_steps(rr: int, s: int) -> list[JourneyStep]:
         _, bp = rounds[rr][1][s]
-        if bp[0] == "start":
+        if bp[0] in ("start", "start_walk"):
             st = bp[1]
+            out: list[JourneyStep] = []
             if st.walk_sec > 0:
-                return [TransferLeg("access", "ORIGIN", st.stop_id, st.time_sec - st.walk_sec,
-                                    st.time_sec, st.walk_sec, st.walk_sec)]
-            return []
+                out.append(TransferLeg("access", "ORIGIN", st.stop_id, st.time_sec - st.walk_sec,
+                                       st.time_sec, st.walk_sec, st.walk_sec))
+            if bp[0] == "start_walk":
+                _, _, m, wk = bp
+                out.append(TransferLeg("transfer", st.stop_id, ct.stop_ids[s], st.time_sec, st.time_sec + m, wk,
+                                       *_edge_meta(index, st.stop_id, ct.stop_ids[s])))
+            return out
         _, r_set, ti, alight_call, m, wk = bp
         call = graph.trips[ct.trip_ids[ti]].calls[alight_call]
         return trip_steps(r_set, ti, alight_call) + [
