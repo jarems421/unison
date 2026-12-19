@@ -289,9 +289,14 @@ def derive_sharing(
         for i, k in enumerate(seq):
             after[(t, k)] = seq[i + 1] if i + 1 < len(seq) else None
 
+    positions: dict[str, dict[int, int]] = {}
+
     def calls(trip_id: str, seq: int):
         trip = graph.trips[trip_id]
-        k = next(i for i, c in enumerate(trip.calls) if c.seq == seq)
+        index_of = positions.get(trip_id)
+        if index_of is None:
+            index_of = positions[trip_id] = {c.seq: i for i, c in enumerate(trip.calls)}
+        k = index_of[seq]
         return trip.calls[k], trip.calls[k + 1]
 
     intervals: set[tuple] = set()
@@ -352,9 +357,14 @@ def replay_plan(
     constraints: tuple[CompanionConstraint, ...] = (),
     deadlines: dict[str, int] | None = None,
     default_same_stop_sec: int = DEFAULT_SAME_STOP_SEC,
+    cache: dict | None = None,
 ) -> PlanReplay:
     """Replay every member, re-derive shared intervals, events and totals from replayed rides,
-    check companion requirements and, if present, the per-person comparison."""
+    check companion requirements and, if present, the per-person comparison.
+
+    `cache` (one dict per planning call) memoises member replays: a member journey's replay
+    depends only on the graph, its request, deadline and default, all fixed within a call, and
+    thousands of candidate plans share a few dozen journeys (Engineering 4)."""
     reasons: list[str] = []
     members: dict[str, ReplayResult] = {}
     if set(plan.journeys) != set(requests):
@@ -362,7 +372,14 @@ def replay_plan(
     for t, j in plan.journeys.items():
         if t not in requests:
             continue
-        res = replay_journey(graph, requests[t], j, (deadlines or {}).get(t), default_same_stop_sec)
+        deadline = (deadlines or {}).get(t)
+        key = (t, id(j), deadline, default_same_stop_sec)
+        res = cache.get(key) if cache is not None else None
+        if res is None or res[0] is not j:
+            res = (j, replay_journey(graph, requests[t], j, deadline, default_same_stop_sec))
+            if cache is not None:
+                cache[key] = res
+        res = res[1]
         members[t] = res
         reasons.extend(f"{t}: {x}" for x in res.reasons)
     if reasons:
@@ -402,6 +419,21 @@ def replay_plan(
             if not last or not members_c <= riders.get((last[-1][0], last[-1][1]), set()):
                 reasons.append(f"escort of {c.escorted_traveller_id} does not ride its final movement together")
 
+    reasons += check_comparison(plan, requests, members)
+    return PlanReplay(not reasons, members, reasons, accompanied)
+
+
+def check_comparison(plan: CollectivePlan, requests: dict[str, TravellerRequest],
+                     members: dict[str, ReplayResult]) -> list[str]:
+    """Reasons the per-person comparison does not follow from the replayed members (empty if it
+    does). Usable on its own after `replay_plan` has replayed the same journeys."""
+    reasons: list[str] = []
+    riders: dict[tuple[str, int], set[str]] = {}
+    duration: dict[tuple[str, int], int] = {}
+    for t, res in members.items():
+        for trip_id, seq, dep, arr in res.movements:
+            riders.setdefault((trip_id, seq), set()).add(t)
+            duration[(trip_id, seq)] = arr - dep
     if plan.comparison and set(plan.comparison) != set(plan.journeys):
         reasons.append("comparison does not cover exactly the plan's members")
     for t, comp in plan.comparison.items():
@@ -436,7 +468,7 @@ def replay_plan(
                 comp.saving_pence is not None and (comp.baseline_ties_unpriced or decide is None or decide_base is None
                                                    or comp.saving_pence != decide_base - decide)):
             reasons.append(f"{t}: comparison fares or saving do not follow from the plan")
-    return PlanReplay(not reasons, members, reasons, accompanied)
+    return reasons
 
 
 @dataclass
