@@ -245,6 +245,13 @@ class SplitTreeSolver:
                     _insert(stop_labels.setdefault(s, []),
                             _StopLabel(st.time_sec, 0, 0, frozenset({ct.group_of[s]}), ("start", st)),
                             _dominates_stop)
+                    # Admissible access (review R1): a change edge before the first boarding
+                    for w, m, wk in ct.out_edges[s]:
+                        if w != s:
+                            _insert(stop_labels.setdefault(w, []),
+                                    _StopLabel(st.time_sec + m, 0, 0, frozenset({ct.group_of[s], ct.group_of[w]}),
+                                               ("start_walk", st, w, m, wk)),
+                                    _dominates_stop)
         else:
             pos0 = start[1]
             ti, ci = ct.trip[pos0], ct.call[pos0]
@@ -394,8 +401,13 @@ class SplitTreeSolver:
                 return steps
             L: _StopLabel = A.bp[1]
             while True:
-                if L.bp[0] == "start":
+                if L.bp[0] in ("start", "start_walk"):
                     st: ReadyAt = L.bp[1]
+                    if L.bp[0] == "start_walk":
+                        _, _, w, m_, wk = L.bp
+                        steps.insert(0, TransferLeg("transfer", st.stop_id, ct.stop_ids[w], st.time_sec,
+                                                    st.time_sec + m_, wk,
+                                                    *_edge_meta(self.index, st.stop_id, ct.stop_ids[w])))
                     if st.walk_sec > 0:
                         steps.insert(0, TransferLeg("access", "ORIGIN", st.stop_id,
                                                     st.time_sec - st.walk_sec, st.time_sec,
