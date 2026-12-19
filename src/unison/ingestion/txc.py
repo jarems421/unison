@@ -136,11 +136,13 @@ def _profile_operates_on(
                 if not refs:
                     continue
                 inside = [_in_serviced_period(serviced or {}, ref, period, target_iso) for ref in refs]
-                if any(x is None for x in inside) and counts is not None:
-                    counts["txc_serviced_organisation_unknown"] += 1
-                known = [x for x in inside if x is not None]
-                if not known:
-                    continue
+                if any(x is None for x in inside):
+                    # Applicability unknown: quarantine rather than run it on every matching
+                    # weekday (Engineering 4, review R4). Counted as an ingestion exception.
+                    if counts is not None:
+                        counts["txc_serviced_organisation_unknown"] += 1
+                    return False
+                known = inside
                 if (only and not any(known)) or (not only and any(known)):
                     if counts is not None:
                         counts["journeys_excluded_by_school_term"] += 1
@@ -636,6 +638,9 @@ def ingest_tfl_syndication_bundles(
     for doc in kept:
         added = add_txc_document_to_graph(doc, graph, naptan_rows, tfl_stations, atco_to_station)
         counts["bus_trips" if doc.mode == "bus" else "rail_like_trips"] += added
+    # Counts from every contributing document, including those left with no trips at all
+    # (e.g. every journey quarantined); superseded versions contribute nothing.
+    for doc in [*kept, *(d for d in docs if not d.trips)]:
         for reason, n in doc.counts:
             if reason == "journeys_excluded_by_school_term":
                 counts[reason] = counts.get(reason, 0) + n

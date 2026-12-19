@@ -204,6 +204,8 @@ class TimetableGraph:
     # (kind 'walk' | 'bound', from station, to station, from line, to line) -> seconds, from the
     # TfL planner survey (ingestion.interchange_survey)
     planner_interchanges: dict[tuple[str, str, str, str, str], int] = field(default_factory=dict)
+    # Stations (or stops) whose fare zones came from the StopPoint table, not the station export
+    zones_from_stoppoint: set[str] = field(default_factory=set)
 
     def add_stop(self, stop: Stop) -> None:
         self.stops[stop.stop_id] = stop

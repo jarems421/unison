@@ -24,7 +24,8 @@ from unison.models import TimetableGraph
 # v8: TransXChange school-term operation (ServicedOrganisationDayType) applied
 # v9: fare zones from TfL StopPoint for stations the station export omits (tfl_zones.json)
 # v10: TfL planner interchange allowances carried on the graph (tfl_interchanges.json)
-SNAPSHOT_SCHEMA = "unison.base-graph.v10"
+# v11: unknown school calendars quarantined; zone provenance recorded; survey date-checked
+SNAPSHOT_SCHEMA = "unison.base-graph.v11"
 RAW_INPUTS = ("synd.zip", "gb.zip", "station.zip", "naptan.csv", "naptan940.csv", "adjacent.csv", "tfl_zones.json",
               "tfl_interchanges.json")
 

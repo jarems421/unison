@@ -79,16 +79,30 @@ def departures(service_date: str) -> tuple[set[int], dict[str, int]]:
 class SchoolTermTests(unittest.TestCase):
     def test_term_day_runs_term_journeys_and_drops_holiday_only_ones(self) -> None:
         minutes, counts = departures("2026-12-18")  # Friday, school term
-        self.assertEqual(minutes, {0, 10, 30})
+        self.assertEqual(minutes, {0, 10})  # 30 has an unknown calendar: quarantined
         self.assertEqual(counts["journeys_excluded_by_school_term"], 1)
 
     def test_holiday_runs_holiday_journeys_and_drops_term_only_ones(self) -> None:
         minutes, _ = departures("2026-12-22")  # Tuesday, school holiday
-        self.assertEqual(minutes, {0, 20, 30})
+        self.assertEqual(minutes, {0, 20})
 
     def test_an_unknown_calendar_is_counted_not_guessed(self) -> None:
         _, counts = departures("2026-12-18")
         self.assertEqual(counts["txc_serviced_organisation_unknown"], 1)
+
+    def test_unknown_references_quarantine_under_either_polarity_and_when_mixed(self) -> None:
+        """Engineering 4 (review R4): an unresolved calendar ran on every matching weekday."""
+        mixed = ("<DaysOfOperation><Holidays><ServicedOrganisationRef>SOId_XX-school</ServicedOrganisationRef>"
+                 "<ServicedOrganisationRef>missing</ServicedOrganisationRef></Holidays></DaysOfOperation>")
+        cases = {"op": holidays("DaysOfOperation", "missing"), "non_op": holidays("DaysOfNonOperation", "missing"),
+                 "mixed": mixed}
+        for name, school in cases.items():
+            xml = TEMPLATE.format(journeys=journey("only", "18:30:00", school)).encode()
+            for date in ("2026-12-18", "2026-12-22"):
+                doc = parse_txc_document(xml, "tfl_1-T-_-y05-1.xml", date)
+                self.assertEqual(doc.trips, (), (name, date))
+                # every journey rejected, yet the document still reports why
+                self.assertEqual(dict(doc.counts)["txc_serviced_organisation_unknown"], 1, (name, date))
 
 
 if __name__ == "__main__":
