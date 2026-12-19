@@ -148,87 +148,61 @@ def content_signature(plan: CollectivePlan) -> tuple:
 
 
 def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
-    """Retain non-dominated collective plans over individual arrivals, shared movement, fares, and changes.
+    """Retain non-dominated collective plans over individual arrivals, durations, shared movement,
+    decision-grade fares, changes and robustness (`07-recommendations.md` §3).
 
-    Respects `07-recommendations.md` §3:
-    - Never lets an unknown fare dominate a known fare.
-    - Never lets an uncertain transfer dominate a verified/estimated transfer.
+    - An unknown or approximate fare never dominates a known one; an uncertain change never
+      dominates a firmer one; a less robust plan never removes a more robust one.
+    - Exact ties keep the plan with the smaller content signature, never the earlier input.
+
+    Dominance here is a strict partial order, so filtering each plan against the current frontier
+    (in a sorted order) gives exactly the set of plans no other plan dominates, without comparing
+    every pair (Engineering 4: 4,256 candidates took 19.6 s; metrics are now computed once).
     """
-    tids = sorted(plans[0].journeys.keys()) if plans else []
-    kept: list[CollectivePlan] = []
+    if not plans:
+        return []
+    tids = sorted(plans[0].journeys)
 
-    for i, cand in enumerate(plans):
-        dominated = False
-        cand_uncertain = any(j.has_uncertain_transfer for j in cand.journeys.values())
-        cand_frag, cand_spare = robustness(cand)
-        for j_idx, other in enumerate(plans):
-            if i == j_idx:
-                continue
-            other_uncertain = any(j.has_uncertain_transfer for j in other.journeys.values())
-            if other_uncertain and not cand_uncertain:
-                continue
-            other_frag, other_spare = robustness(other)
-            if other_frag > cand_frag or other_spare < cand_spare:
-                continue  # a less robust plan never removes a more robust one
+    def metrics(p: CollectivePlan) -> tuple:
+        js = [p.journeys[t] for t in tids]
+        frag, spare = robustness(p)
+        return (tuple(j.arrival_sec for j in js), tuple(j.duration_after_leaving_sec for j in js),
+                sum(j.vehicle_changes for j in js), p.accompanied_person_moving_sec, p.full_party_moving_sec,
+                p.longest_continuous_shared_sec, tuple(decision_fare(j.fare) for j in js),
+                any(j.has_uncertain_transfer for j in js), frag, spare, content_signature(p))
 
-            # Compare fares safely: other can only be <= on fare if other has known fare <= cand's known fare,
-            # or both have identical unknown status
-            fare_le = True
-            fare_lt = False
-            for t in tids:
-                fo = decision_fare(other.journeys[t].fare)
-                fc = decision_fare(cand.journeys[t].fare)
-                if fo is None and fc is not None:
-                    fare_le = False
-                    break
-                if fo is not None and fc is not None:
-                    if fo > fc:
-                        fare_le = False
-                        break
-                    if fo < fc:
-                        fare_lt = True
-            if not fare_le:
-                continue
+    def dominates(o: tuple, c: tuple) -> bool:
+        o_arr, o_dur, o_chg, o_acc, o_full, o_long, o_fare, o_unc, o_frag, o_spare, o_sig = o
+        c_arr, c_dur, c_chg, c_acc, c_full, c_long, c_fare, c_unc, c_frag, c_spare, c_sig = c
+        if (o_unc and not c_unc) or o_frag > c_frag or o_spare < c_spare:
+            return False
+        fare_lt = False
+        for fo, fc in zip(o_fare, c_fare):
+            if fo is None and fc is not None:
+                return False
+            if fo is not None and fc is not None:
+                if fo > fc:
+                    return False
+                fare_lt |= fo < fc
+        if not (all(a <= b for a, b in zip(o_arr, c_arr)) and all(a <= b for a, b in zip(o_dur, c_dur))
+                and o_chg <= c_chg and o_acc >= c_acc and o_full >= c_full and o_long >= c_long):
+            return False
+        if (fare_lt or any(a < b for a, b in zip(o_arr, c_arr)) or any(a < b for a, b in zip(o_dur, c_dur))
+                or o_acc > c_acc or o_long > c_long or (not o_unc and c_unc) or o_frag < c_frag
+                or o_spare > c_spare):
+            return True
+        return o_acc == c_acc and o_arr == c_arr and o_sig < c_sig  # exact tie: by content
 
-            arr_le = all(other.journeys[t].arrival_sec <= cand.journeys[t].arrival_sec for t in tids)
-            dur_le = all(
-                other.journeys[t].duration_after_leaving_sec <= cand.journeys[t].duration_after_leaving_sec
-                for t in tids
-            )
-            chg_le = sum(other.journeys[t].vehicle_changes for t in tids) <= sum(
-                cand.journeys[t].vehicle_changes for t in tids
-            )
-            shr_ge = (
-                other.accompanied_person_moving_sec >= cand.accompanied_person_moving_sec
-                and other.full_party_moving_sec >= cand.full_party_moving_sec
-                and other.longest_continuous_shared_sec >= cand.longest_continuous_shared_sec
-            )
-
-            if arr_le and dur_le and chg_le and shr_ge:
-                strictly_better = (
-                    fare_lt
-                    or any(other.journeys[t].arrival_sec < cand.journeys[t].arrival_sec for t in tids)
-                    or any(
-                        other.journeys[t].duration_after_leaving_sec < cand.journeys[t].duration_after_leaving_sec
-                        for t in tids
-                    )
-                    or other.accompanied_person_moving_sec > cand.accompanied_person_moving_sec
-                    or other.longest_continuous_shared_sec > cand.longest_continuous_shared_sec
-                    or (not other_uncertain and cand_uncertain)
-                )
-                if strictly_better:
-                    dominated = True
-                    break
-                if j_idx < i and (
-                    other.accompanied_person_moving_sec == cand.accompanied_person_moving_sec
-                    and [other.journeys[t].arrival_sec for t in tids] == [cand.journeys[t].arrival_sec for t in tids]
-                ):
-                    dominated = True
-                    break
-        if not dominated:
-            kept.append(cand)
-    return kept
-
+    m = [metrics(p) for p in plans]
+    order = sorted(range(len(plans)), key=lambda i: (sum(m[i][0]), sum(m[i][1]), m[i][2], -m[i][3], m[i][10]))
+    frontier: list[int] = []
+    for i in order:
+        if any(dominates(m[k], m[i]) for k in frontier):
+            continue
+        frontier = [k for k in frontier if not dominates(m[i], m[k])]
+        frontier.append(i)
+    keep = set(frontier)
+    return [p for i, p in enumerate(plans) if i in keep]
 
 # Provisional recommendation parameters (OPEN-R02). None of these is an approved product
 # threshold; they decide only which frontier plan carries the "Balanced" label. Every

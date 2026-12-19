@@ -63,7 +63,7 @@ from unison.routing.exact import (
 )
 from unison.routing.individual import CompiledTimetableIndex, find_individual_journeys
 from unison.routing.split_tree import SplitTreeSolver
-from unison.validation import PlanReplay, replay_journey, replay_plan, revisits_station
+from unison.validation import PlanReplay, check_comparison, replay_journey, replay_plan, revisits_station
 
 MAX_PARTY = 12
 MENU_LIMIT = 24
@@ -758,10 +758,11 @@ def _plan_collective_journey(
     budget.stage("replay_gate")
     replayed: list[tuple[CollectivePlan, PlanReplay]] = []
     rejected: Counter[str] = Counter()
+    replay_cache: dict = {}  # member replays are shared by thousands of candidate plans
     for p in candidate_plans:
         budget.tick(16)
         rep = replay_plan(graph, req_by_id, p, companion_constraints, deadlines,
-                          index.default_same_stop_transfer_sec)
+                          index.default_same_stop_transfer_sec, cache=replay_cache)
         if rep.ok:
             replayed.append((p, rep))
         else:
@@ -789,13 +790,15 @@ def _plan_collective_journey(
     valid: list[CollectivePlan] = []
     for p, rep in replayed:
         p = replace(p, comparison=compare_plan(p, rep.members, tie_fares, ties_unpriced, cheaper_solo))
-        check = replay_plan(graph, req_by_id, p, companion_constraints, deadlines,
-                            index.default_same_stop_transfer_sec)
-        if check.ok:
+        # The journeys, sharing and locks were replayed above for this very plan; only the new
+        # comparison needs checking, against the same replayed members.
+        problems = check_comparison(p, req_by_id, rep.members)
+        if not problems:
             valid.append(p)
         else:
-            rejected[check.reasons[0].split(": ", 1)[-1][:80]] += 1
+            rejected[problems[0].split(": ", 1)[-1][:80]] += 1
     diagnostics["replay_checked"] = len(candidate_plans)
+    diagnostics["replay_journeys_unique"] = len(replay_cache)
     diagnostics["replay_rejected"] = sum(rejected.values())
     for reason, n in rejected.most_common(3):
         diagnostics[f"replay_reason: {reason}"] = n

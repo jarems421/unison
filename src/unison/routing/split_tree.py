@@ -210,6 +210,15 @@ class SplitTreeSolver:
             self._cum[ti] = cum
         return cum
 
+    def _stop_alive(self, members: tuple[str, ...], deadlines: dict[str, int], w: int, t: int) -> bool:
+        """Whether a block ready to board at stop `w` from time `t` could still get every member
+        home by their deadline (exact profiles). A stop label only leads to boarding there, so a
+        label failing this can never contribute an outcome; skipping it leaves the frontier
+        unchanged (Engineering 4: G10 spent 299 s on 760 million dominance checks)."""
+        if self.budget is not None:
+            self.budget.tick(4096)
+        return all(self.bounds[m].profile.at_stop(w, t) <= deadlines[m] for m in members)
+
     def _member_lb(self, m: str, pos: int) -> int:
         """Earliest arrival for `m` from being aboard just after riding connection `pos`."""
         prof = self.bounds[m].profile
@@ -244,12 +253,13 @@ class SplitTreeSolver:
             for st in self.starts:
                 s = ct.stop_idx.get(st.stop_id)
                 if s is not None:
-                    _insert(stop_labels.setdefault(s, []),
-                            _StopLabel(st.time_sec, 0, 0, frozenset({ct.group_of[s]}), ("start", st)),
-                            _dominates_stop)
+                    if self._stop_alive(members, deadlines, s, st.time_sec):
+                        _insert(stop_labels.setdefault(s, []),
+                                _StopLabel(st.time_sec, 0, 0, frozenset({ct.group_of[s]}), ("start", st)),
+                                _dominates_stop)
                     # Admissible access (review R1): a change edge before the first boarding
                     for w, m, wk in ct.out_edges[s]:
-                        if w != s:
+                        if w != s and self._stop_alive(members, deadlines, w, st.time_sec + m):
                             _insert(stop_labels.setdefault(w, []),
                                     _StopLabel(st.time_sec + m, 0, 0, frozenset({ct.group_of[s], ct.group_of[w]}),
                                                ("start_walk", st, w, m, wk)),
@@ -273,6 +283,8 @@ class SplitTreeSolver:
                 for w, m_, wk in ct.out_edges[v]:
                     gw = ct.group_of[w]
                     if gw in visited and gw != ct.group_of[v]:
+                        continue
+                    if not self._stop_alive(members, deadlines, w, a + m_):
                         continue
                     _insert(stop_labels.setdefault(w, []),
                             _StopLabel(a + m_, 0, 1, visited | {gw}, ("split_alight", pos0, w, m_, wk)),
@@ -370,6 +382,8 @@ class SplitTreeSolver:
                     for w, m_, wk in ct.out_edges[v]:
                         gw = ct.group_of[w]
                         if gw in A2.visited and gw != gv:
+                            continue
+                        if not self._stop_alive(members, deadlines, w, a + m_):
                             continue
                         _insert(stop_labels.setdefault(w, []),
                                 _StopLabel(a + m_, shared_now, A2.rides, A2.visited | {gw},
