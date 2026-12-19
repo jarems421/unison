@@ -35,7 +35,7 @@ def main() -> None:
     ap.add_argument("groups", nargs="+")
     ap.add_argument("--budget", type=float, default=90.0)
     ap.add_argument("--top", type=int, default=22)
-    ap.add_argument("--menu-search", default="auto")
+    ap.add_argument("--menu-search", default="runs")
     args = ap.parse_args()
     reg = json.loads((ROOT / "experiments/08_benchmark/registry.json").read_text(encoding="utf-8"))
     graph = load_london_graph(CALIBRATED_POLICY, verbose=False)

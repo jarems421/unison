@@ -279,7 +279,8 @@ def _combine_layers_dp(
     Engineering 4: an option's movements, local sharing, delay and fare do not depend on the
     state, so they are computed once per option rather than once per state and option, and a
     state is keyed by its nonzero occupancies among movements later layers use (the same
-    information as the full occupancy tuple, so the same states, order and result).
+    information as the full occupancy tuple, so the same states, order and result), and
+    movements used by exactly the same options are merged into one class.
     """
     holders: dict[tuple[str, int], set[int]] = {}
     dur: dict[tuple[str, int], int] = {}
@@ -291,15 +292,15 @@ def _combine_layers_dp(
                     dur[(a.trip_id, a.from_seq)] = a.duration_sec
     universe = sorted(k for k, h in holders.items() if len(h) >= 2)
     idx_of = {k: i for i, k in enumerate(universe)}
-    last_layer = [max(holders[k]) for k in universe]
-    dur_u = [dur[k] for k in universe]
-    states: dict[tuple, tuple[float, tuple[int, ...]]] = {(): (0.0, ())}
-    truncated = False
+    raw_rows: list[list[tuple[Counter, int, int, int]]] = []
+    users: list[list[tuple[int, int, int]]] = [[] for _ in universe]  # movement -> (layer, option, riders)
     for li, (members, options) in enumerate(layers):
         rows = []
-        for combo in options:
+        for oi, combo in enumerate(options):
             counts = Counter(idx_of[(a.trip_id, a.from_seq)] for j in combo for a in j.ride_atoms
                              if (a.trip_id, a.from_seq) in idx_of)
+            for a, n in counts.items():
+                users[a].append((li, oi, n))
             # Movements no other layer can use still count when members of this (locked)
             # layer share them: n >= 2 riders contribute n x duration.
             local = Counter((a.trip_id, a.from_seq) for j in combo for a in j.ride_atoms
@@ -310,24 +311,65 @@ def _combine_layers_dp(
                 (j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
                 for j in combo
             )
-            rows.append((tuple(counts.items()), local_inc, delay, fare))
-        later = {a for a in range(len(universe)) if last_layer[a] > li}
-        nxt: dict[tuple, tuple[float, tuple[int, ...]]] = {}
-        for occ_key, (score, choices) in states.items():
-            occ = dict(occ_key)
-            kept = [(a, v) for a, v in occ_key if a in later]
-            for oi, (counts, local_inc, delay, fare) in enumerate(rows):
+            rows.append((counts, local_inc, delay, fare))
+        raw_rows.append(rows)
+    # Movements used by exactly the same options (with the same riders) have the same occupancy
+    # in every state, and the gain is linear in duration, so each such class is one element with
+    # their summed duration: the same states, scores and result over far fewer elements.
+    class_of: dict[tuple, int] = {}
+    cls = [class_of.setdefault(tuple(u), len(class_of)) for u in users]
+    dur_u = [0] * len(class_of)
+    last_layer = [0] * len(class_of)
+    for a, c in enumerate(cls):
+        dur_u[c] += dur[universe[a]]
+        last_layer[c] = max(li for li, _, _ in users[a])
+    def own_part(local_inc: int, delay: int, fare: int) -> float:
+        """The objective's score for an option with no shared movement."""
+        if objective == "max_together":
+            return local_inc - 0.05 * delay
+        if objective == "fastest":
+            return -delay + 0.05 * local_inc
+        if objective == "cheapest":
+            return -10.0 * fare + 0.1 * local_inc - 0.2 * delay
+        return local_inc - 1.2 * delay - 0.5 * fare
+
+    # Options of a layer with the same shared usage reach the same next state from any state and
+    # gain the same shared seconds there, so only the best of them (earliest on a tie) can win
+    # it. Each group keeps the place of its first option, so states arise in the same order.
+    all_rows: list[list[tuple[int, tuple, int, int, int]]] = []
+    for rows in raw_rows:
+        groups: dict[tuple, tuple[int, tuple, int, int, int]] = {}
+        for oi, (counts, local_inc, delay, fare) in enumerate(rows):
+            sig = tuple(sorted({cls[a]: n for a, n in counts.items()}.items()))
+            best = groups.get(sig)
+            if best is None or own_part(local_inc, delay, fare) > own_part(*best[2:]):
+                groups[sig] = (oi, sig, local_inc, delay, fare)
+        all_rows.append(list(groups.values()))
+    # A state is its occupancy (0, 1 or 2) of every class a later layer uses, packed two bits
+    # per class into one integer: cheap to update, hash and compare.
+    states: dict[int, tuple[float, tuple[int, ...]]] = {0: (0.0, ())}
+    truncated = False
+    for li, (members, options) in enumerate(layers):
+        rows = [(oi, tuple((2 * c, n, dur_u[c]) for c, n in sig), local_inc, delay, fare)
+                for oi, sig, local_inc, delay, fare in all_rows[li]]
+        later = 0
+        for c, last in enumerate(last_layer):
+            if last > li:
+                later |= 3 << (2 * c)
+        nxt: dict[int, tuple[float, tuple[int, ...]]] = {}
+        for occ, (score, choices) in states.items():
+            for oi, counts, local_inc, delay, fare in rows:
                 if budget is not None:
                     budget.tick(4096)
                 inc = local_inc
-                upd: dict[int, int] = {}
-                for a, n in counts:
-                    o = occ.get(a, 0)
-                    d = dur_u[a]
-                    upd[a] = min(2, o + n)
+                key = occ
+                for sh, n, d in counts:
+                    o = (occ >> sh) & 3
+                    key += ((o + n if o + n < 2 else 2) - o) << sh
                     for _ in range(n):
-                        inc += (0, 2 * d, d)[min(o, 2)]
+                        inc += (0, 2 * d, d)[o if o < 2 else 2]
                         o += 1
+                key &= later
                 if objective == "max_together":
                     delta = inc - 0.05 * delay
                 elif objective == "fastest":
@@ -336,8 +378,6 @@ def _combine_layers_dp(
                     delta = -10.0 * fare + 0.1 * inc - 0.2 * delay
                 else:
                     delta = inc - 1.2 * delay - 0.5 * fare
-                key = tuple(sorted([(a, v) for a, v in kept if a not in upd]
-                                   + [(a, v) for a, v in upd.items() if a in later]))
                 cand = (score + delta, choices + (oi,))
                 if key not in nxt or cand[0] > nxt[key][0]:
                     nxt[key] = cand
