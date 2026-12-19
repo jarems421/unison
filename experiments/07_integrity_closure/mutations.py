@@ -69,7 +69,7 @@ MUTATIONS = [
      "tie_pool[t] = _unique(tie_pool[t] + [j for j in found if j.arrival_sec == bounds[t].earliest_arrival])",
      "tie_pool[t] = tie_pool[t]"),
     ("M20", "compressed DP counts sharing inside a locked group", "routing/collective.py",
-     "inc += sum(dur[k] * n for k, n in local.items() if n >= 2)", "inc += 0"),
+     "local_inc = sum(dur[k] * n for k, n in local.items() if n >= 2)", "local_inc = 0"),
     ("M21", "menu journeys of onboard travellers are not priced", "routing/collective.py",
      "merged[sig] = _priced(graph, j, req)", "merged[sig] = replace(j, fare=evaluate_journey_fare(graph, j, req))"),
     ("M22", "parting events are reported", "recommendations.py",
@@ -137,6 +137,12 @@ MUTATIONS = [
     ("M47", "the bounds scan runs on to the deadline", "routing/exact.py",
      "scan_past_arrival_sec=max_detour_sec, reconstruct=True)",
      "scan_past_arrival_sec=max_detour_sec // 2, reconstruct=True)"),
+    ("M48", "a label's future includes stations it could walk to", "routing/split_tree.py",
+     "                    acc |= sbit[w] | self.reach_stop(w, a + m)", "                    acc |= self.reach_stop(w, a + m)"),
+    ("M49", "a label's future includes staying aboard", "routing/split_tree.py",
+     "            acc = self.next_on_trip(ti, ci + 1)\n", "            acc = 0\n"),
+    ("M50", "a label's future includes the station the next ride reaches", "routing/split_tree.py",
+     "            rc[pos] = acc | sbit[v]", "            rc[pos] = acc"),
 ]
 
 

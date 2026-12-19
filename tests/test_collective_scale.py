@@ -13,7 +13,8 @@ import unittest
 from test_exact_and_split_tree import random_graph
 from test_recommendation_rules import _plan
 
-from unison.models import AccessStop
+from unison.models import AccessStop, TravellerRequest
+from unison.routing import split_tree
 from unison.routing.exact import (
     INF,
     Alighted,
@@ -147,6 +148,164 @@ class RestrictedScanTests(unittest.TestCase):
                     self.assertEqual((a.arrival_sec, a.journey.steps), (f.arrival_sec, f.journey.steps))
         self.assertGreater(cases, 30)
         self.assertGreater(restricted, cases // 2)  # the restriction must actually bite
+
+
+class _AllBits(dict):
+    def get(self, key, default=None):
+        return -1
+
+
+class _EveryGroupReachable:
+    """A future in which every station group stays reachable: the unrestricted visited sets."""
+    rc = after = _AllBits()
+
+    @staticmethod
+    def next_on_trip(ti, c):
+        return -1
+
+    @staticmethod
+    def reach_stop(w, t):
+        return -1
+
+
+class ProjectedVisitedTests(unittest.TestCase):
+    def test_projecting_visited_sets_keeps_every_outcome(self) -> None:
+        """Restricting each label's visited groups to those its state can still reach must give
+        the same frontier as keeping every visited group (three travellers, so sub-blocks and
+        their memoised frontiers are exercised)."""
+        original = split_tree.SplitTreeSolver._future
+
+        def unrestricted(self, members):
+            original(self, members)  # builds the group bits
+            return _EveryGroupReachable()
+
+        nontrivial = 0
+        for seed in range(40):
+            g = random_graph(seed, n_stops=8, n_trips=26, rich=seed % 2 == 1)
+            idx = CompiledTimetableIndex.build(g)
+            rng = random.Random(seed + 11)
+            o, *ds = rng.sample(sorted(g.stops), 4)
+            trav = tuple(TravellerRequest(t, (AccessStop(o),), (AccessStop(d),), 0, 25 * 60)
+                         for t, d in zip("ABC", ds))
+            outcomes = []
+            for patch in (None, unrestricted):
+                if patch is not None:
+                    split_tree.SplitTreeSolver._future = patch
+                try:
+                    res = split_tree.solve_split_tree(idx, trav, max_plans=None, forbid_backtracking=False)
+                finally:
+                    split_tree.SplitTreeSolver._future = original
+                outcomes.append(sorted((tuple(p.journeys[t].arrival_sec for t in "ABC"),
+                                        p.accompanied_person_moving_sec) for p in res.plans))
+            self.assertEqual(outcomes[0], outcomes[1], f"seed {seed}")
+            nontrivial += any(shared > 0 for _, shared in outcomes[0])
+        self.assertGreater(nontrivial, 10)
+
+
+def _reference_dp(layers, baselines, objective, beam):
+    """The combination DP as it was before Engineering 4 (dense occupancy tuples), verbatim
+    apart from the beam parameter."""
+    from collections import Counter
+    holders, dur = {}, {}
+    for li, (_, options) in enumerate(layers):
+        for combo in options:
+            for j in combo:
+                for a in j.ride_atoms:
+                    holders.setdefault((a.trip_id, a.from_seq), set()).add(li)
+                    dur[(a.trip_id, a.from_seq)] = a.duration_sec
+    universe = sorted(k for k, h in holders.items() if len(h) >= 2)
+    idx_of = {k: i for i, k in enumerate(universe)}
+    last_layer = [max(holders[k]) for k in universe]
+    states = {(): (0.0, ())}
+    prev_active = []
+    truncated = False
+    for li, (members, options) in enumerate(layers):
+        prev_slot = {a: s for s, a in enumerate(prev_active)}
+        next_active = [a for a in range(len(universe)) if last_layer[a] > li]
+        nxt = {}
+        for occ, (score, choices) in states.items():
+            for oi, combo in enumerate(options):
+                used = [idx_of[(a.trip_id, a.from_seq)] for j in combo for a in j.ride_atoms
+                        if (a.trip_id, a.from_seq) in idx_of]
+                inc = 0
+                counts = Counter(used)
+                for a, n in counts.items():
+                    o = occ[prev_slot[a]] if a in prev_slot else 0
+                    for _ in range(n):
+                        inc += (0, 2 * dur[universe[a]], dur[universe[a]])[min(o, 2)]
+                        o += 1
+                local = Counter((a.trip_id, a.from_seq) for j in combo for a in j.ride_atoms
+                                if (a.trip_id, a.from_seq) not in idx_of)
+                inc += sum(dur[k] * n for k, n in local.items() if n >= 2)
+                delay = sum(max(0, j.arrival_sec - baselines[t].arrival_sec) for t, j in zip(members, combo))
+                fare = sum((j.fare.amount_pence if j.fare and j.fare.amount_pence is not None else 10**5)
+                           for j in combo)
+                if objective == "max_together":
+                    delta = inc - 0.05 * delay
+                elif objective == "fastest":
+                    delta = -delay + 0.05 * inc
+                elif objective == "cheapest":
+                    delta = -10.0 * fare + 0.1 * inc - 0.2 * delay
+                else:
+                    delta = inc - 1.2 * delay - 0.5 * fare
+                key = tuple(min(2, (occ[prev_slot[a]] if a in prev_slot else 0) + counts.get(a, 0))
+                            for a in next_active)
+                cand = (score + delta, choices + (oi,))
+                if key not in nxt or cand[0] > nxt[key][0]:
+                    nxt[key] = cand
+        if len(nxt) > beam:
+            truncated = True
+            nxt = dict(sorted(nxt.items(), key=lambda kv: kv[1][0], reverse=True)[:beam])
+        states, prev_active = nxt, next_active
+    if not states:
+        return None, truncated
+    _, choices = max(states.values(), key=lambda v: v[0])
+    out = {}
+    for (members, options), oi in zip(layers, choices):
+        out.update(zip(members, options[oi]))
+    return out, truncated
+
+
+class CombinationDpTests(unittest.TestCase):
+    def test_sparse_dp_matches_the_reference_dp(self) -> None:
+        from unison.models import FareEstimate
+        from unison.routing import collective
+        from unison.routing.oracle import enumerate_all_feasible_journeys
+        compared = 0
+        for seed in range(30):
+            g = random_graph(seed, n_stops=7, n_trips=24, rich=seed % 2 == 1)
+            idx = CompiledTimetableIndex.build(g)
+            rng = random.Random(seed + 3)
+            stops = sorted(g.stops)
+            menus, baselines = {}, {}
+            for t in "ABCDE":
+                o, d = rng.sample(stops, 2)
+                req = TravellerRequest(t, (AccessStop(o),), (AccessStop(d),), 0, 30 * 60)
+                js = enumerate_all_feasible_journeys(idx, req, 3600, max_changes=3, allow_hub_revisit=True)
+                if not js:
+                    break
+                js = sorted(js, key=lambda j: (j.arrival_sec, len(j.steps)))[:6]
+                menus[t] = [replace(j, fare=FareEstimate(rng.choice((150, 280, 310)), "verified_tariff", "t"))
+                            if rng.random() < 0.7 else j for j in js]
+                baselines[t] = js[0]
+            if len(menus) < 5:
+                continue
+            pair = list(itertools.product(menus["A"], menus["B"]))[:12]
+            layers = [(("A", "B"), pair)] + [((t,), [(j,) for j in menus[t]]) for t in "CDE"]
+            for objective in ("balanced", "fastest", "cheapest", "max_together"):
+                for beam in (3, 25_000):
+                    saved = collective.DP_BEAM
+                    collective.DP_BEAM = beam
+                    try:
+                        got = collective._combine_layers_dp(layers, baselines, objective)
+                    finally:
+                        collective.DP_BEAM = saved
+                    want = _reference_dp(layers, baselines, objective, beam)
+                    self.assertEqual(got[1], want[1])
+                    self.assertEqual({t: j.steps for t, j in got[0].items()},
+                                     {t: j.steps for t, j in want[0].items()}, f"seed {seed} {objective} {beam}")
+                    compared += 1
+        self.assertGreater(compared, 40)
 
 
 if __name__ == "__main__":
