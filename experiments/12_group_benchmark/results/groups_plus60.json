@@ -1,0 +1,3739 @@
+{
+ "experiment": "12_group_benchmark",
+ "label": "plus60",
+ "policy": "calibrated",
+ "interchange_delta_sec": 60,
+ "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:bf63e420-full-w1020-1440-v10-acc180-stn180-pol:d985c999",
+ "planner_cap_sec": 180,
+ "executed_at_utc": "2026-12-19T02:27:12Z",
+ "rows": [
+  {
+   "id": "G01",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 9.51,
+   "replay_checked": 8,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1190,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1190,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1198,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1198,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G02",
+   "split": "dev",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 9.24,
+   "replay_checked": 9,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "Y18355_20261214_20270514:9-10",
+       "VJ_45-343-_-y05-61717-48-Fr:38-43"
+      ],
+      "B": [
+       "Y18355_20261214_20270514:9-11"
+      ]
+     },
+     "accompanied_min": 16.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 8.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 8.0,
+       "fragile": false
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "Y18355_20261214_20270514:9-10",
+       "VJ_45-343-_-y05-61717-48-Fr:38-43"
+      ],
+      "B": [
+       "Y18355_20261214_20270514:9-11"
+      ]
+     },
+     "accompanied_min": 16.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 8.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 8.0,
+       "fragile": false
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_48-BL1-_-y05-1-113-MF:3-5",
+       "VJ_59-53-_-y05-61326-175-FrSc:42-49",
+       "VJ_45-42-_-y05-61357-97-MF:31-37"
+      ],
+      "B": [
+       "VJ_48-BL1-_-y05-1-113-MF:3-5",
+       "VJ_59-53-_-y05-61326-175-FrSc:42-53",
+       "VJ_1-BAK-_-y05-635202-492-T0:1-3"
+      ]
+     },
+     "accompanied_min": 44.8,
+     "people": {
+      "A": {
+       "extra_min": 11.8,
+       "fare_pence": 185,
+       "saving_pence": null,
+       "shared_min": 22.4,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 18.0,
+       "fare_pence": 485,
+       "saving_pence": null,
+       "shared_min": 22.4,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_48-BL1-_-y05-1-113-MF:3-6",
+       "VJ_45-78-_-y05-2-31-Fr:18-27"
+      ],
+      "B": [
+       "VJ_48-BL1-_-y05-1-113-MF:3-9",
+       "VJ_21-C10-_-y05-61365-182-MF:33-34"
+      ]
+     },
+     "accompanied_min": 36.6,
+     "people": {
+      "A": {
+       "extra_min": 10.8,
+       "fare_pence": 185,
+       "saving_pence": null,
+       "shared_min": 18.3,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 10.9,
+       "fare_pence": 185,
+       "saving_pence": null,
+       "shared_min": 18.3,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1220,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1219,
+     "delta_min": 1
+    },
+    "B": {
+     "unison_arr_min": 1215,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1214,
+     "delta_min": 1
+    }
+   }
+  },
+  {
+   "id": "G03",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 34.71,
+   "replay_checked": 15,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-267-T0:16-35"
+      ],
+      "B": [
+       "VJ_45-343-_-y05-61717-243-Fr:1-4",
+       "Y05969_20261214_20270514:3-5"
+      ],
+      "C": [
+       "VJ_45-343-_-y05-61717-243-Fr:1-4",
+       "L34823_20261214_20270514:7-12"
+      ]
+     },
+     "accompanied_min": 22.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 360,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 715,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 645,
+       "saving_pence": 0,
+       "shared_min": 11.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-267-T0:16-35"
+      ],
+      "B": [
+       "VJ_45-343-_-y05-61717-243-Fr:1-4",
+       "Y05969_20261214_20270514:3-5"
+      ],
+      "C": [
+       "VJ_45-343-_-y05-61717-243-Fr:1-4",
+       "L34823_20261214_20270514:7-12"
+      ]
+     },
+     "accompanied_min": 22.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 360,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 715,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 645,
+       "saving_pence": 0,
+       "shared_min": 11.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_45-100-_-y05-61719-105-MF:14-17",
+       "VJ_21-344-_-y05-61910-113-Fr:3-4",
+       "VJ_8-141-_-y05-56675-241-Fr:46-47",
+       "VJ_1-DIS-_-y05-2155200-434-T0:21-39"
+      ],
+      "B": [
+       "VJ_45-100-_-y05-61719-105-MF:14-17",
+       "VJ_21-344-_-y05-61910-113-Fr:3-4",
+       "VJ_8-141-_-y05-56675-241-Fr:46-48",
+       "Y05961_20261214_20270514:2-7"
+      ],
+      "C": [
+       "VJ_45-100-_-y05-61719-105-MF:14-17",
+       "VJ_21-344-_-y05-61910-113-Fr:3-4",
+       "VJ_8-141-_-y05-56675-241-Fr:46-48",
+       "Y05961_20261214_20270514:2-3",
+       "Y19859_20261214_20270514:3-7"
+      ]
+     },
+     "accompanied_min": 55.3,
+     "people": {
+      "A": {
+       "extra_min": 15.0,
+       "fare_pence": 545,
+       "saving_pence": -185,
+       "shared_min": 13.2,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 6.0,
+       "fare_pence": 715,
+       "saving_pence": null,
+       "shared_min": 21.1,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 13.0,
+       "fare_pence": 645,
+       "saving_pence": 0,
+       "shared_min": 21.1,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-267-T0:16-35"
+      ],
+      "B": [
+       "VJ_45-343-_-y05-61717-243-Fr:1-4",
+       "Y05969_20261214_20270514:3-5"
+      ],
+      "C": [
+       "VJ_45-343-_-y05-61717-243-Fr:1-4",
+       "L34823_20261214_20270514:7-12"
+      ]
+     },
+     "accompanied_min": 22.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 360,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 715,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 645,
+       "saving_pence": 0,
+       "shared_min": 11.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1121,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1115,
+     "delta_min": 6
+    },
+    "B": {
+     "unison_arr_min": 1119,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1119,
+     "delta_min": 0
+    },
+    "C": {
+     "unison_arr_min": 1115,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1119,
+     "delta_min": -4
+    }
+   }
+  },
+  {
+   "id": "G04",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 446.23,
+   "replay_checked": 19,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_1-DIS-_-y05-2155200-170-T0:18-22",
+       "L35050_20261214_20270514:21-24"
+      ],
+      "B": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_21-270-_-y05-59072-135-MFSc:2-28"
+      ],
+      "C": [
+       "VJ_21-378-_-y05-56485-112-MF:4-5",
+       "VJ_49-209-_-y05-56483-93-MF:10-24",
+       "VJ_1-HAM-_-y05-6266101-192-T6:1-11",
+       "VJ_1-MET-_-y05-2515212-348-T6:9-13"
+      ]
+     },
+     "accompanied_min": 23.6,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 11.5,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 11.5,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 545,
+       "saving_pence": 0,
+       "shared_min": 0.6,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_1-DIS-_-y05-2155200-170-T0:18-22",
+       "L35050_20261214_20270514:21-24"
+      ],
+      "B": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_21-270-_-y05-59072-135-MFSc:2-28"
+      ],
+      "C": [
+       "VJ_21-378-_-y05-56485-112-MF:4-5",
+       "VJ_49-209-_-y05-56483-93-MF:10-24",
+       "VJ_1-HAM-_-y05-6266101-192-T6:1-11",
+       "VJ_1-MET-_-y05-2515212-348-T6:9-13"
+      ]
+     },
+     "accompanied_min": 23.6,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 11.5,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 11.5,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 545,
+       "saving_pence": 0,
+       "shared_min": 0.6,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_21-270-_-y05-59072-135-MFSc:2-10",
+       "VJ_21-156-_-y05-60888-26-MFSc:22-37",
+       "VJ_48-93-_-y05-57748-35-Fr:19-29"
+      ],
+      "B": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_21-270-_-y05-59072-135-MFSc:2-10",
+       "VJ_21-156-_-y05-60888-26-MFSc:22-37",
+       "L34724_20261218_20261218:8-10"
+      ],
+      "C": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_21-270-_-y05-59072-135-MFSc:2-3",
+       "VJ_49-220-_-y05-61905-26-Fr:8-10",
+       "VJ_1-DIS-_-y05-2155200-614-T0:5-13",
+       "VJ_1-BAK-_-y05-635202-157-T0:9-12",
+       "VJ_1-MET-_-y05-2515212-266-T6:9-13"
+      ]
+     },
+     "accompanied_min": 86.8,
+     "people": {
+      "A": {
+       "extra_min": 11.9,
+       "fare_pence": 185,
+       "saving_pence": null,
+       "shared_min": 36.7,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 12.1,
+       "fare_pence": 455,
+       "saving_pence": -270,
+       "shared_min": 36.7,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 11.0,
+       "fare_pence": 545,
+       "saving_pence": 0,
+       "shared_min": 13.4,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_21-378-_-y05-56485-112-MF:4-14",
+       "VJ_48-93-_-y05-57748-34-Fr:2-29"
+      ],
+      "B": [
+       "VJ_21-378-_-y05-56485-112-MF:4-15",
+       "VJ_21-270-_-y05-59072-135-MFSc:2-28"
+      ],
+      "C": [
+       "VJ_49-209-_-y05-56483-93-MF:9-18",
+       "VJ_54-190-_-y05-59309-17-Fr:23-28",
+       "VJ_49-65-_-y05-59967-328-MF:22-43",
+       "VJ_54-483-_-y05-54648-127-MFSc:11-22",
+       "VJ_54-245-_-y05-58331-117-MFSc:1-5",
+       "VJ_54-182-_-y05-60987-17-MFSc:26-31",
+       "VJ_61-H9-_-y05-60976-239-MF:45-46"
+      ]
+     },
+     "accompanied_min": 21.7,
+     "people": {
+      "A": {
+       "extra_min": 1.9,
+       "fare_pence": 185,
+       "saving_pence": null,
+       "shared_min": 10.8,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 10.8,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 17.6,
+       "fare_pence": 370,
+       "saving_pence": 175,
+       "shared_min": 0.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1323,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1323,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1320,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1331,
+     "delta_min": -11
+    },
+    "C": {
+     "unison_arr_min": 1342,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1341,
+     "delta_min": 1
+    }
+   }
+  },
+  {
+   "id": "G05",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 376.59,
+   "replay_checked": 24,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-19",
+       "VJ_63-TR-_-y05-132-456-MF:24-27",
+       "Y29701_20261214_20270514:7-9",
+       "P59297_20261214_20270514:13-14"
+      ],
+      "B": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-19",
+       "VJ_63-TR-_-y05-132-456-MF:24-27",
+       "Y28839_20261214_20270514:4-7"
+      ],
+      "C": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-19",
+       "VJ_63-TR-_-y05-132-456-MF:24-27",
+       "Y29701_20261214_20270514:7-9",
+       "W36768_20261214_20270514:1-2"
+      ],
+      "D": [
+       "L35033_20261214_20270514:24-28",
+       "VJ_51-SL7-_-y05-15-25-MF:10-12",
+       "VJ_51-463-_-y05-58715-256-MF:30-44"
+      ]
+     },
+     "accompanied_min": 52.6,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 485,
+       "saving_pence": null,
+       "shared_min": 19.9,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 505,
+       "saving_pence": 0,
+       "shared_min": 12.9,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 19.9,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 485,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-19",
+       "VJ_63-TR-_-y05-132-456-MF:24-27",
+       "Y29701_20261214_20270514:7-9",
+       "P59297_20261214_20270514:13-14"
+      ],
+      "B": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-19",
+       "VJ_63-TR-_-y05-132-456-MF:24-27",
+       "Y28839_20261214_20270514:4-7"
+      ],
+      "C": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-19",
+       "VJ_63-TR-_-y05-132-456-MF:24-27",
+       "Y29701_20261214_20270514:7-9",
+       "W36768_20261214_20270514:1-2"
+      ],
+      "D": [
+       "L35033_20261214_20270514:24-28",
+       "VJ_51-SL7-_-y05-15-25-MF:10-12",
+       "VJ_51-463-_-y05-58715-256-MF:30-44"
+      ]
+     },
+     "accompanied_min": 52.6,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 485,
+       "saving_pence": null,
+       "shared_min": 19.9,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 505,
+       "saving_pence": 0,
+       "shared_min": 12.9,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 19.9,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 485,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "L35033_20261214_20270514:24-28",
+       "P58289_20261214_20270514:4-16"
+      ],
+      "B": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-25",
+       "VJ_48-164-_-y05-58082-25-MFSc:2-3",
+       "VJ_48-163-_-y05-58084-145-MFSc:24-26",
+       "Y29325_20261214_20270514:5-8"
+      ],
+      "C": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-25",
+       "VJ_48-164-_-y05-58082-25-MFSc:2-3",
+       "VJ_48-163-_-y05-58084-145-MFSc:24-26",
+       "Y28149_20261214_20270514:15-17",
+       "VJ_21-C3-_-y05-11-126-MF:2-14"
+      ],
+      "D": [
+       "L35033_20261214_20270514:24-28",
+       "P58289_20261214_20270514:4-7",
+       "VJ_8-289-_-y05-61296-112-MF:35-44",
+       "VJ_8-405-_-y05-60388-9-FrSc:16-23"
+      ]
+     },
+     "accompanied_min": 75.9,
+     "people": {
+      "A": {
+       "extra_min": 15.0,
+       "fare_pence": 370,
+       "saving_pence": null,
+       "shared_min": 19.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 14.0,
+       "fare_pence": 505,
+       "saving_pence": 0,
+       "shared_min": 19.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 17.5,
+       "fare_pence": 485,
+       "saving_pence": null,
+       "shared_min": 19.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 9.1,
+       "fare_pence": 485,
+       "saving_pence": 0,
+       "shared_min": 19.0,
+       "fragile": false
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "L35033_20261214_20270514:24-28",
+       "P58289_20261214_20270514:4-16"
+      ],
+      "B": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-24",
+       "VJ_21-156-_-y05-60888-121-MFSc:1-3",
+       "Y29325_20261214_20270514:5-8"
+      ],
+      "C": [
+       "VJ_48-93-_-y05-57748-86-Fr:29-30",
+       "VJ_48-93-_-y05-57748-194-Fr:14-24",
+       "VJ_21-156-_-y05-60888-121-MFSc:1-3",
+       "VJ_1-DIS-_-y05-2155200-608-T0:1-7",
+       "VJ_21-306-_-y05-12-98-MF:22-26"
+      ],
+      "D": [
+       "L35033_20261214_20270514:24-28",
+       "P58289_20261214_20270514:4-7",
+       "VJ_8-289-_-y05-61296-112-MF:35-44",
+       "VJ_8-405-_-y05-60388-9-FrSc:16-23"
+      ]
+     },
+     "accompanied_min": 72.1,
+     "people": {
+      "A": {
+       "extra_min": 15.0,
+       "fare_pence": 370,
+       "saving_pence": null,
+       "shared_min": 19.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 14.0,
+       "fare_pence": 505,
+       "saving_pence": 0,
+       "shared_min": 17.1,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 13.2,
+       "fare_pence": 415,
+       "saving_pence": null,
+       "shared_min": 17.1,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 9.1,
+       "fare_pence": 485,
+       "saving_pence": 0,
+       "shared_min": 19.0,
+       "fragile": false
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1250,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1246,
+     "delta_min": 4
+    },
+    "B": {
+     "unison_arr_min": 1238,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1249,
+     "delta_min": -11
+    },
+    "C": {
+     "unison_arr_min": 1252,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1252,
+     "delta_min": 0
+    },
+    "D": {
+     "unison_arr_min": 1254,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1259,
+     "delta_min": -5
+    }
+   }
+  },
+  {
+   "id": "G06",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 8.1,
+   "replay_checked": 4,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-896-T0:3-11"
+      ],
+      "B": [
+       "VJ_1-DIS-_-y05-2155200-896-T0:3-10",
+       "VJ_1-DIS-_-y05-2155200-309-T0:33-41",
+       "Y28652_20261214_20270514:5-7"
+      ]
+     },
+     "accompanied_min": 28.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": 0,
+       "shared_min": 14.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 14.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-896-T0:3-11"
+      ],
+      "B": [
+       "VJ_1-DIS-_-y05-2155200-896-T0:3-10",
+       "VJ_1-DIS-_-y05-2155200-309-T0:33-41",
+       "Y28652_20261214_20270514:5-7"
+      ]
+     },
+     "accompanied_min": 28.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": 0,
+       "shared_min": 14.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 14.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-896-T0:3-11"
+      ],
+      "B": [
+       "VJ_1-DIS-_-y05-2155200-896-T0:3-10",
+       "VJ_1-DIS-_-y05-2155200-309-T0:33-41",
+       "Y28652_20261214_20270514:5-7"
+      ]
+     },
+     "accompanied_min": 28.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": 0,
+       "shared_min": 14.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 14.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1188,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1188,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1233,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1233,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G07",
+   "split": "dev",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 260.59,
+   "replay_checked": 28,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-36"
+      ],
+      "B": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-28",
+       "Y30390_20261214_20270514:13-17",
+       "VJ_48-93-_-y05-57748-32-Fr:4-32"
+      ],
+      "C": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-33",
+       "VJ_1-DIS-_-y05-2155200-477-T0:40-42",
+       "VJ_1-PIC-_-y05-6256827-429-T6:29-33"
+      ]
+     },
+     "accompanied_min": 31.9,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 12.6,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 485,
+       "saving_pence": 0,
+       "shared_min": 6.6,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 12.6,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-36"
+      ],
+      "B": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-28",
+       "Y30390_20261214_20270514:13-17",
+       "VJ_48-93-_-y05-57748-32-Fr:4-32"
+      ],
+      "C": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-33",
+       "VJ_1-DIS-_-y05-2155200-477-T0:40-42",
+       "VJ_1-PIC-_-y05-6256827-429-T6:29-33"
+      ]
+     },
+     "accompanied_min": 31.9,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 12.6,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 485,
+       "saving_pence": 0,
+       "shared_min": 6.6,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 12.6,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_49-235-_-y05-61467-57-MF:6-11",
+       "VJ_54-237-_-y05-60524-716-MF:17-37"
+      ],
+      "B": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_49-235-_-y05-61467-57-MF:6-11",
+       "VJ_54-237-_-y05-60524-716-MF:17-38",
+       "VJ_1-DIS-_-y05-2155200-928-T0:5-10",
+       "VJ_1-DIS-_-y05-2155200-170-T0:14-22",
+       "L35050_20261214_20270514:21-25"
+      ],
+      "C": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_49-235-_-y05-61467-57-MF:6-11",
+       "VJ_54-237-_-y05-60524-716-MF:17-32",
+       "VJ_1-DIS-_-y05-2155200-483-T0:40-41",
+       "VJ_1-PIC-_-y05-6256827-158-T6:28-33"
+      ]
+     },
+     "accompanied_min": 78.5,
+     "people": {
+      "A": {
+       "extra_min": 16.6,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 28.1,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 13.8,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 28.1,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 11.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 22.1,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-36"
+      ],
+      "B": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-28",
+       "Y30390_20261214_20270514:13-17",
+       "VJ_48-93-_-y05-57748-32-Fr:4-32"
+      ],
+      "C": [
+       "VJ_54-E2-_-y05-60906-44-MFSc:26-28",
+       "VJ_54-237-_-y05-60524-715-MF:23-33",
+       "VJ_1-DIS-_-y05-2155200-477-T0:40-42",
+       "VJ_1-PIC-_-y05-6256827-429-T6:29-33"
+      ]
+     },
+     "accompanied_min": 31.9,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 12.6,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 485,
+       "saving_pence": 0,
+       "shared_min": 6.6,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 12.6,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1258,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1269,
+     "delta_min": -11
+    },
+    "B": {
+     "unison_arr_min": 1311,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1316,
+     "delta_min": -5
+    },
+    "C": {
+     "unison_arr_min": 1287,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1295,
+     "delta_min": -8
+    }
+   }
+  },
+  {
+   "id": "G08",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 114.65,
+   "replay_checked": 198,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-12",
+       "VJ_1-NTN-_-y05-4266806-603-T6:17-22"
+      ],
+      "B": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-12",
+       "VJ_1-NTN-_-y05-4266806-603-T6:17-18",
+       "Y20251_20261214_20270514:3-8"
+      ],
+      "C": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-12",
+       "VJ_1-DIS-_-y05-2155200-383-T0:21-23"
+      ],
+      "D": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-15",
+       "VJ_1-PIC-_-y05-6256827-465-T6:16-26"
+      ]
+     },
+     "accompanied_min": 50.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 310,
+       "saving_pence": 0,
+       "shared_min": 13.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 13.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 310,
+       "saving_pence": 0,
+       "shared_min": 12.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": -100,
+       "shared_min": 12.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-12",
+       "VJ_1-NTN-_-y05-4266806-603-T6:17-22"
+      ],
+      "B": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-12",
+       "VJ_1-NTN-_-y05-4266806-603-T6:17-18",
+       "Y20251_20261214_20270514:3-8"
+      ],
+      "C": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-12",
+       "VJ_1-DIS-_-y05-2155200-383-T0:21-23"
+      ],
+      "D": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-15",
+       "VJ_1-PIC-_-y05-6256827-465-T6:16-26"
+      ]
+     },
+     "accompanied_min": 50.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 310,
+       "saving_pence": 0,
+       "shared_min": 13.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 13.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 310,
+       "saving_pence": 0,
+       "shared_min": 12.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": -100,
+       "shared_min": 12.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-9",
+       "VJ_1-DIS-_-y05-2155200-383-T0:16-29",
+       "VJ_1-VIC-_-y05-420897-354-T6:12-15",
+       "VJ_1-NTN-_-y05-4266806-1534-T6:10-11"
+      ],
+      "B": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-9",
+       "VJ_1-CEN-_-y05-710810-210-T6:8-13",
+       "VJ_54-17-_-y05-61639-140-MF:23-33",
+       "Y17599_20261214_20270514:3-7"
+      ],
+      "C": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-9",
+       "VJ_1-CEN-_-y05-710810-210-T6:8-13",
+       "VJ_54-17-_-y05-61639-140-MF:23-30"
+      ],
+      "D": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-9",
+       "VJ_1-DIS-_-y05-2155200-383-T0:16-29",
+       "VJ_1-VIC-_-y05-420897-756-T6:5-12",
+       "VJ_1-PIC-_-y05-6256827-610-T6:28-32"
+      ]
+     },
+     "accompanied_min": 104.0,
+     "people": {
+      "A": {
+       "extra_min": 18.0,
+       "fare_pence": 310,
+       "saving_pence": 0,
+       "shared_min": 27.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 11.0,
+       "fare_pence": 895,
+       "saving_pence": null,
+       "shared_min": 25.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 15.7,
+       "fare_pence": 495,
+       "saving_pence": -185,
+       "shared_min": 25.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 18.0,
+       "fare_pence": 330,
+       "saving_pence": -100,
+       "shared_min": 27.0,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-12",
+       "VJ_1-NTN-_-y05-4266806-603-T6:17-22"
+      ],
+      "B": [
+       "VJ_1-JUB-_-y05-190200-144-T6:1-4",
+       "VJ_45-132-_-y05-61539-135-MF:1-19",
+       "VJ_59-314-_-y05-57910-205-MF:4-12"
+      ],
+      "C": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-9",
+       "VJ_1-DIS-_-y05-2155200-383-T0:16-23"
+      ],
+      "D": [
+       "VJ_1-CEN-_-y05-710810-406-T6:8-15",
+       "VJ_1-PIC-_-y05-6256827-465-T6:16-26"
+      ]
+     },
+     "accompanied_min": 28.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 310,
+       "saving_pence": 0,
+       "shared_min": 12.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 8.5,
+       "fare_pence": 405,
+       "saving_pence": null,
+       "shared_min": 0.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 310,
+       "saving_pence": 0,
+       "shared_min": 4.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": -100,
+       "shared_min": 12.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1241,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1241,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1268,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1268,
+     "delta_min": 0
+    },
+    "C": {
+     "unison_arr_min": 1234,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1234,
+     "delta_min": 0
+    },
+    "D": {
+     "unison_arr_min": 1258,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1247,
+     "delta_min": 11
+    }
+   }
+  },
+  {
+   "id": "G09",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 7.93,
+   "replay_checked": 10,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_25-DLR-_-y05-266-248-T0:2-8",
+       "VJ_1-JUB-_-y05-190200-201-T6:2-12",
+       "VJ_1-VIC-_-y05-420897-409-T6:11-12",
+       "Y17836_20261214_20270514:1-2",
+       "Y18633_20261214_20270514:4-5"
+      ],
+      "B": [
+       "VJ_25-DLR-_-y05-266-248-T0:2-8",
+       "VJ_1-JUB-_-y05-190200-201-T6:2-12",
+       "VJ_1-PIC-_-y05-6256827-629-T6:20-23"
+      ]
+     },
+     "accompanied_min": 60.0,
+     "people": {
+      "A": {
+       "extra_min": 6.7,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 30.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 3.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 30.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_25-DLR-_-y05-266-248-T0:2-6",
+       "VJ_1-JUB-_-y05-190200-389-T6:3-12",
+       "VJ_1-VIC-_-y05-420897-352-T6:11-12",
+       "Y17836_20261214_20270514:1-2",
+       "Y18633_20261214_20270514:4-5"
+      ],
+      "B": [
+       "VJ_25-DLR-_-y05-266-248-T0:2-6",
+       "VJ_1-JUB-_-y05-190200-389-T6:3-12",
+       "VJ_1-PIC-_-y05-6256827-465-T6:12-15"
+      ]
+     },
+     "accompanied_min": 52.0,
+     "people": {
+      "A": {
+       "extra_min": 6.7,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 26.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 26.0,
+       "fragile": false
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_25-DLR-_-y05-266-248-T0:2-8",
+       "VJ_1-JUB-_-y05-190200-201-T6:2-11",
+       "VJ_1-DIS-_-y05-2155200-189-T0:8-10",
+       "Y17836_20261214_20270514:1-2",
+       "Y18633_20261214_20270514:4-5"
+      ],
+      "B": [
+       "VJ_25-DLR-_-y05-266-248-T0:2-8",
+       "VJ_1-JUB-_-y05-190200-201-T6:2-11",
+       "VJ_1-DIS-_-y05-2155200-189-T0:8-10",
+       "VJ_1-VIC-_-y05-420897-667-T6:5-6",
+       "VJ_1-PIC-_-y05-6256827-630-T6:20-23"
+      ]
+     },
+     "accompanied_min": 62.0,
+     "people": {
+      "A": {
+       "extra_min": 6.7,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 31.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 15.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 31.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1258,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1262,
+     "delta_min": -4
+    },
+    "B": {
+     "unison_arr_min": 1234,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1231,
+     "delta_min": 3
+    }
+   }
+  },
+  {
+   "id": "G11",
+   "split": "dev",
+   "pattern": "common-origin",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 18.84,
+   "replay_checked": 116,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1260,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1260,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1278,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1273,
+     "delta_min": 5
+    },
+    "C": {
+     "unison_arr_min": 1270,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1270,
+     "delta_min": 0
+    },
+    "D": {
+     "unison_arr_min": 1298,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1298,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G12",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 48.58,
+   "replay_checked": 35,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "W20735_20261214_20270514:9-11",
+       "VJ_54-483-_-y05-54648-136-MFSc:13-18",
+       "VJ_54-487-_-y05-60199-101-MF:21-22"
+      ],
+      "B": [
+       "VJ_61-SL9-_-y05-7-311-MF:4-10",
+       "VJ_1-CEN-_-y05-710810-1011-T6:4-5"
+      ],
+      "C": [
+       "W20735_20261214_20270514:9-11",
+       "VJ_54-483-_-y05-54648-136-MFSc:13-18"
+      ]
+     },
+     "accompanied_min": 36.2,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 18.1,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 18.1,
+       "fragile": false
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "W20735_20261214_20270514:9-11",
+       "VJ_54-483-_-y05-54648-136-MFSc:13-18",
+       "VJ_54-487-_-y05-60199-101-MF:21-22"
+      ],
+      "B": [
+       "VJ_61-SL9-_-y05-7-311-MF:4-10",
+       "VJ_1-CEN-_-y05-710810-1011-T6:4-5"
+      ],
+      "C": [
+       "W20735_20261214_20270514:9-11",
+       "VJ_54-483-_-y05-54648-136-MFSc:13-18"
+      ]
+     },
+     "accompanied_min": 36.2,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 18.1,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 18.1,
+       "fragile": false
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_49-H98-_-y05-61553-183-FrSc:25-27",
+       "VJ_54-140-_-y05-60981-165-MF:5-24",
+       "VJ_1-CEN-_-y05-710810-1011-T6:4-7",
+       "VJ_54-487-_-y05-60199-102-MF:21-22"
+      ],
+      "B": [
+       "VJ_49-H98-_-y05-61553-183-FrSc:25-27",
+       "VJ_54-140-_-y05-60981-165-MF:5-24",
+       "VJ_1-CEN-_-y05-710810-1011-T6:4-5"
+      ],
+      "C": [
+       "VJ_49-H98-_-y05-61553-183-FrSc:25-27",
+       "VJ_54-140-_-y05-60981-165-MF:5-24",
+       "VJ_1-CEN-_-y05-710810-1011-T6:4-7"
+      ]
+     },
+     "accompanied_min": 86.5,
+     "people": {
+      "A": {
+       "extra_min": 16.0,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 30.2,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 26.2,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 9.8,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 30.2,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "W20735_20261214_20270514:9-11",
+       "VJ_54-483-_-y05-54648-136-MFSc:13-18",
+       "VJ_54-487-_-y05-60199-101-MF:21-22"
+      ],
+      "B": [
+       "VJ_61-SL9-_-y05-7-311-MF:4-10",
+       "VJ_1-CEN-_-y05-710810-1011-T6:4-5"
+      ],
+      "C": [
+       "W20735_20261214_20270514:9-11",
+       "VJ_54-483-_-y05-54648-136-MFSc:13-18"
+      ]
+     },
+     "accompanied_min": 36.2,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 18.1,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 415,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 425,
+       "saving_pence": 0,
+       "shared_min": 18.1,
+       "fragile": false
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1242,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1241,
+     "delta_min": 1
+    },
+    "B": {
+     "unison_arr_min": 1243,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1243,
+     "delta_min": 0
+    },
+    "C": {
+     "unison_arr_min": 1237,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1235,
+     "delta_min": 2
+    }
+   }
+  },
+  {
+   "id": "G13",
+   "split": "dev",
+   "pattern": "common-origin",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 5.16,
+   "replay_checked": 9,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1216,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1216,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1223,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1223,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G14",
+   "split": "heldout",
+   "pattern": "common-origin",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 19.14,
+   "replay_checked": 89,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-11",
+       "VJ_1-JUB-_-y05-190200-591-T6:12-16",
+       "L33343_20261214_20270514:1-4"
+      ],
+      "B": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-11",
+       "VJ_1-JUB-_-y05-190200-591-T6:12-16",
+       "L33343_20261214_20270514:1-5"
+      ],
+      "C": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-10",
+       "VJ_1-CEN-_-y05-710810-665-T6:11-25",
+       "VJ_1-CEN-_-y05-710810-568-T6:1-3"
+      ],
+      "D": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-12",
+       "VJ_1-DIS-_-y05-2155200-170-T0:10-15",
+       "W36773_20261214_20270514:3-4"
+      ]
+     },
+     "accompanied_min": 101.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 34.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 34.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 3.0,
+       "fare_pence": 360,
+       "saving_pence": 45,
+       "shared_min": 16.0,
+       "fragile": false
+      },
+      "D": {
+       "extra_min": 6.5,
+       "fare_pence": 330,
+       "saving_pence": 185,
+       "shared_min": 17.0,
+       "fragile": false
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-11",
+       "VJ_1-JUB-_-y05-190200-591-T6:12-16",
+       "L33343_20261214_20270514:1-4"
+      ],
+      "B": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-11",
+       "VJ_1-JUB-_-y05-190200-591-T6:12-16",
+       "L33343_20261214_20270514:1-5"
+      ],
+      "C": [
+       "VJ_1-VIC-_-y05-420897-1010-T6:14-15",
+       "VJ_8-158-_-y05-59433-405-MF:20-37",
+       "VJ_1-CEN-_-y05-710810-838-T6:23-31",
+       "VJ_1-CEN-_-y05-710810-36-T6:1-3"
+      ],
+      "D": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-10",
+       "VJ_1-CEN-_-y05-710810-407-T6:17-24",
+       "VJ_49-C1-_-y05-61374-18-Fr:2-5"
+      ]
+     },
+     "accompanied_min": 84.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 34.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 34.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 635,
+       "saving_pence": -230,
+       "shared_min": 0.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 515,
+       "saving_pence": 0,
+       "shared_min": 16.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-16",
+       "VJ_45-322-_-y05-57830-15-MF:10-20",
+       "L33337_20261214_20270514:7-10"
+      ],
+      "B": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-16",
+       "VJ_45-322-_-y05-57830-15-MF:10-20",
+       "L33337_20261214_20270514:7-9"
+      ],
+      "C": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-10",
+       "VJ_1-CEN-_-y05-710810-665-T6:11-25",
+       "VJ_1-CEN-_-y05-710810-568-T6:1-3"
+      ],
+      "D": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-14",
+       "Y28460_20261214_20270514:2-3",
+       "P60272_20261214_20270514:7-10"
+      ]
+     },
+     "accompanied_min": 129.0,
+     "people": {
+      "A": {
+       "extra_min": 15.0,
+       "fare_pence": 815,
+       "saving_pence": null,
+       "shared_min": 45.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 8.0,
+       "fare_pence": 815,
+       "saving_pence": null,
+       "shared_min": 45.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 3.0,
+       "fare_pence": 360,
+       "saving_pence": 45,
+       "shared_min": 16.0,
+       "fragile": false
+      },
+      "D": {
+       "extra_min": 11.5,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 23.0,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-15",
+       "VJ_1-NTN-_-y05-4266806-667-T6:23-24",
+       "W40510_20261214_20270514:3-5"
+      ],
+      "B": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-14",
+       "VJ_45-185-_-y05-60026-26-MF:6-25"
+      ],
+      "C": [
+       "VJ_48-123-_-y05-4-166-Fr:15-43",
+       "VJ_60-167-_-y05-61837-60-MF:10-24"
+      ],
+      "D": [
+       "VJ_1-VIC-_-y05-420897-251-T6:3-10",
+       "VJ_1-CEN-_-y05-710810-407-T6:17-24",
+       "VJ_49-C1-_-y05-61374-18-Fr:2-5"
+      ]
+     },
+     "accompanied_min": 62.0,
+     "people": {
+      "A": {
+       "extra_min": 4.0,
+       "fare_pence": 330,
+       "saving_pence": null,
+       "shared_min": 23.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 4.2,
+       "fare_pence": 515,
+       "saving_pence": null,
+       "shared_min": 23.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.6,
+       "fare_pence": 185,
+       "saving_pence": 220,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 515,
+       "saving_pence": 0,
+       "shared_min": 16.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1301,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1305,
+     "delta_min": -4
+    },
+    "B": {
+     "unison_arr_min": 1304,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1306,
+     "delta_min": -2
+    },
+    "C": {
+     "unison_arr_min": 1312,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1295,
+     "delta_min": 17
+    },
+    "D": {
+     "unison_arr_min": 1297,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1300,
+     "delta_min": -3
+    }
+   }
+  },
+  {
+   "id": "G15",
+   "split": "heldout",
+   "pattern": "meet-at-destination",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "No shared riding of at least 5 continuous minutes was found among the searched plans within the detour allowances; fastest separate journeys returned. The searched candidates are bounded, so such riding may exist."
+   ],
+   "planner_seconds": 2.45,
+   "replay_checked": 197,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1275,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1275,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1303,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1303,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G16",
+   "split": "heldout",
+   "pattern": "meet-at-destination",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 40.52,
+   "replay_checked": 478,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1234,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1234,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1231,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1233,
+     "delta_min": -2
+    }
+   }
+  },
+  {
+   "id": "G17",
+   "split": "dev",
+   "pattern": "meet-at-destination",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 23.44,
+   "replay_checked": 4032,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1093,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1093,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1119,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1128,
+     "delta_min": -9
+    },
+    "C": {
+     "unison_arr_min": 1089,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1089,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G18",
+   "split": "dev",
+   "pattern": "meet-at-destination",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 78.04,
+   "replay_checked": 420,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1200,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1200,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1208,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1208,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G19",
+   "split": "dev",
+   "pattern": "meet-at-destination",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 87.67,
+   "replay_checked": 6156,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "W36565_20261214_20270514:9-12",
+       "VJ_1-DIS-_-y05-2155200-953-T0:35-38"
+      ],
+      "B": [
+       "VJ_1-CEN-_-y05-710810-445-T6:7-11",
+       "VJ_1-DIS-_-y05-2155200-953-T0:28-38"
+      ],
+      "C": [
+       "VJ_8-SL2-_-y05-14-160-MF:3-6",
+       "VJ_1-DIS-_-y05-2155200-953-T0:35-38"
+      ]
+     },
+     "accompanied_min": 18.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 320,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 340,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 435,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "W36565_20261214_20270514:9-12",
+       "VJ_1-DIS-_-y05-2155200-953-T0:35-38"
+      ],
+      "B": [
+       "VJ_1-CEN-_-y05-710810-445-T6:7-11",
+       "VJ_1-DIS-_-y05-2155200-953-T0:28-38"
+      ],
+      "C": [
+       "VJ_8-SL2-_-y05-14-160-MF:3-6",
+       "VJ_1-DIS-_-y05-2155200-953-T0:35-38"
+      ]
+     },
+     "accompanied_min": 18.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 320,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 340,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 435,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_60-257-_-y05-60588-270-Fr:12-15",
+       "VJ_60-145-_-y05-60838-157-Fr:59-60",
+       "VJ_1-CEN-_-y05-710810-131-T6:6-9",
+       "VJ_1-DIS-_-y05-2155200-842-T0:27-37"
+      ],
+      "B": [
+       "VJ_60-145-_-y05-60838-157-Fr:56-60",
+       "VJ_1-CEN-_-y05-710810-131-T6:6-9",
+       "VJ_1-DIS-_-y05-2155200-842-T0:27-37"
+      ],
+      "C": [
+       "VJ_25-DLR-_-y05-266-551-T0:2-9",
+       "VJ_60-323-_-y05-60867-59-Fr:13-14",
+       "VJ_1-JUB-_-y05-190200-874-T6:25-26",
+       "VJ_1-DIS-_-y05-2155200-842-T0:30-37"
+      ]
+     },
+     "accompanied_min": 79.7,
+     "people": {
+      "A": {
+       "extra_min": 14.0,
+       "fare_pence": 525,
+       "saving_pence": -205,
+       "shared_min": 32.4,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 14.0,
+       "fare_pence": 525,
+       "saving_pence": -185,
+       "shared_min": 32.4,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 14.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 15.0,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "W36565_20261214_20270514:9-12",
+       "VJ_1-DIS-_-y05-2155200-953-T0:35-38"
+      ],
+      "B": [
+       "VJ_1-CEN-_-y05-710810-445-T6:7-11",
+       "VJ_1-DIS-_-y05-2155200-953-T0:28-38"
+      ],
+      "C": [
+       "VJ_16-474-_-y05-8-197-Fr:27-32",
+       "VJ_60-173-_-y05-57623-173-MF:1-19"
+      ]
+     },
+     "accompanied_min": 12.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 320,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 340,
+       "saving_pence": 0,
+       "shared_min": 6.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 17.0,
+       "fare_pence": 185,
+       "saving_pence": 250,
+       "shared_min": 0.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1109,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1109,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1109,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1109,
+     "delta_min": 0
+    },
+    "C": {
+     "unison_arr_min": 1109,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1109,
+     "delta_min": 0
+    }
+   }
+  },
+  {
+   "id": "G20",
+   "split": "dev",
+   "pattern": "meet-at-destination",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 36.68,
+   "replay_checked": 5817,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-607-T0:10-11",
+       "VJ_1-CEN-_-y05-710810-214-T6:22-28"
+      ],
+      "B": [
+       "VJ_49-E3-_-y05-60429-35-MF:5-20",
+       "VJ_5-218-_-y05-8-106-MF:17-22"
+      ],
+      "C": [
+       "Y30387_20261214_20270514:7-9",
+       "VJ_49-E3-_-y05-60429-35-MF:5-20",
+       "VJ_5-218-_-y05-8-106-MF:17-22"
+      ]
+     },
+     "accompanied_min": 48.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.7,
+       "fare_pence": 185,
+       "saving_pence": 220,
+       "shared_min": 24.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 455,
+       "saving_pence": 0,
+       "shared_min": 24.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-607-T0:10-11",
+       "VJ_1-CEN-_-y05-710810-214-T6:22-28"
+      ],
+      "B": [
+       "VJ_49-E3-_-y05-60429-35-MF:5-20",
+       "VJ_5-218-_-y05-8-106-MF:17-22"
+      ],
+      "C": [
+       "Y30387_20261214_20270514:7-9",
+       "VJ_49-E3-_-y05-60429-35-MF:5-20",
+       "VJ_5-218-_-y05-8-106-MF:17-22"
+      ]
+     },
+     "accompanied_min": 48.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.7,
+       "fare_pence": 185,
+       "saving_pence": 220,
+       "shared_min": 24.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": 455,
+       "saving_pence": 0,
+       "shared_min": 24.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-DIS-_-y05-2155200-607-T0:10-11",
+       "VJ_1-CEN-_-y05-710810-214-T6:22-28"
+      ],
+      "B": [
+       "Y30387_20261214_20270514:9-10",
+       "VJ_21-267-_-y05-61834-20-MFSc:31-39",
+       "VJ_54-237-_-y05-60524-716-MF:36-49",
+       "VJ_1-CEN-_-y05-710810-348-T6:27-31"
+      ],
+      "C": [
+       "Y30387_20261214_20270514:7-10",
+       "VJ_21-267-_-y05-61834-20-MFSc:31-39",
+       "VJ_54-237-_-y05-60524-716-MF:36-49",
+       "VJ_1-CEN-_-y05-710810-348-T6:27-31"
+      ]
+     },
+     "accompanied_min": 70.9,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 330,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 18.0,
+       "fare_pence": 685,
+       "saving_pence": -280,
+       "shared_min": 35.5,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 17.3,
+       "fare_pence": 685,
+       "saving_pence": -230,
+       "shared_min": 35.5,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_54-9-_-y05-16-145-Fr:19-28",
+       "VJ_5-218-_-y05-8-106-MF:1-22"
+      ],
+      "B": [
+       "VJ_49-E3-_-y05-60429-35-MF:5-19",
+       "VJ_5-218-_-y05-8-106-MF:16-22"
+      ],
+      "C": [
+       "VJ_48-265-_-y05-58939-30-MF:37-42",
+       "VJ_49-220-_-y05-61905-29-Fr:9-27",
+       "VJ_1-CEN-_-y05-710810-348-T6:28-31"
+      ]
+     },
+     "accompanied_min": 10.9,
+     "people": {
+      "A": {
+       "extra_min": 12.7,
+       "fare_pence": 185,
+       "saving_pence": 145,
+       "shared_min": 5.4,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.7,
+       "fare_pence": 185,
+       "saving_pence": 220,
+       "shared_min": 5.4,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 17.3,
+       "fare_pence": 415,
+       "saving_pence": 40,
+       "shared_min": 0.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1269,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1269,
+     "delta_min": 0
+    },
+    "B": {
+     "unison_arr_min": 1281,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1271,
+     "delta_min": 10
+    },
+    "C": {
+     "unison_arr_min": 1281,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1280,
+     "delta_min": 1
+    }
+   }
+  },
+  {
+   "id": "G21",
+   "split": "heldout",
+   "pattern": "large-group",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 120.8,
+   "replay_checked": 7,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_25-DLR-_-y05-266-560-T0:6-9",
+       "VJ_1-JUB-_-y05-190200-153-T6:3-6",
+       "W40274_20261214_20270514:9-11"
+      ],
+      "B": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-7",
+       "VJ_1-MET-_-y05-2515212-239-T6:5-6",
+       "VJ_1-PIC-_-y05-6256827-456-T6:18-23"
+      ],
+      "C": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "VJ_16-474-_-y05-8-153-Fr:10-11",
+       "W21024_20261214_20270514:8-9",
+       "VJ_45-244-_-y05-61953-37-MF:26-28",
+       "VJ_59-161-_-y05-60821-37-MF:21-35"
+      ],
+      "D": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-5",
+       "W39651_20261214_20270514:15-20"
+      ],
+      "E": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-7",
+       "L35038_20261214_20270514:11-18"
+      ],
+      "F": [
+       "VJ_25-DLR-_-y05-266-560-T0:6-9",
+       "VJ_1-JUB-_-y05-190200-153-T6:3-8",
+       "VJ_1-NTN-_-y05-4266806-799-T6:17-24"
+      ]
+     },
+     "accompanied_min": 61.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 14.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 2.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 9.0,
+       "fragile": true
+      },
+      "E": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 14.0,
+       "fragile": true
+      },
+      "F": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_25-DLR-_-y05-266-560-T0:6-9",
+       "VJ_1-JUB-_-y05-190200-153-T6:3-6",
+       "W40274_20261214_20270514:9-11"
+      ],
+      "B": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-7",
+       "VJ_1-MET-_-y05-2515212-239-T6:5-6",
+       "VJ_1-PIC-_-y05-6256827-456-T6:18-23"
+      ],
+      "C": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "VJ_16-474-_-y05-8-153-Fr:10-11",
+       "W21024_20261214_20270514:8-9",
+       "VJ_45-244-_-y05-61953-37-MF:26-28",
+       "VJ_59-161-_-y05-60821-37-MF:21-35"
+      ],
+      "D": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-5",
+       "W39651_20261214_20270514:15-20"
+      ],
+      "E": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-7",
+       "L35038_20261214_20270514:11-18"
+      ],
+      "F": [
+       "VJ_25-DLR-_-y05-266-560-T0:6-9",
+       "VJ_1-JUB-_-y05-190200-153-T6:3-8",
+       "VJ_1-NTN-_-y05-4266806-799-T6:17-24"
+      ]
+     },
+     "accompanied_min": 61.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 14.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 2.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 9.0,
+       "fragile": true
+      },
+      "E": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 14.0,
+       "fragile": true
+      },
+      "F": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_25-DLR-_-y05-266-560-T0:6-16",
+       "VJ_45-343-_-y05-61717-178-Fr:1-4",
+       "L33331_20261214_20270514:1-3"
+      ],
+      "B": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-5",
+       "W39651_20261214_20270514:15-21",
+       "VJ_45-21-_-y05-61493-210-Fr:47-50",
+       "VJ_1-PIC-_-y05-6256827-607-T6:26-29"
+      ],
+      "C": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "VJ_16-474-_-y05-8-153-Fr:10-11",
+       "W21024_20261214_20270514:8-9",
+       "VJ_45-244-_-y05-61953-37-MF:26-28",
+       "VJ_59-161-_-y05-60821-37-MF:21-35"
+      ],
+      "D": [
+       "VJ_16-304-_-y05-46505-78-MF:30-32",
+       "W20552_20261214_20270514:3-5",
+       "W39651_20261214_20270514:15-20"
+      ],
+      "E": [
+       "VJ_25-DLR-_-y05-266-560-T0:6-16",
+       "VJ_45-343-_-y05-61717-178-Fr:1-4",
+       "L33331_20261214_20270514:1-8"
+      ],
+      "F": [
+       "VJ_25-DLR-_-y05-266-560-T0:6-13",
+       "VJ_25-DLR-_-y05-266-788-T0:13-16",
+       "VJ_1-NTN-_-y05-4266806-477-T6:17-25"
+      ]
+     },
+     "accompanied_min": 117.0,
+     "people": {
+      "A": {
+       "extra_min": 10.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 33.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 12.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 19.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 2.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 19.0,
+       "fragile": true
+      },
+      "E": {
+       "extra_min": 11.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 33.0,
+       "fragile": true
+      },
+      "F": {
+       "extra_min": 9.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 11.0,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_16-147-_-y05-60393-224-MF:29-36",
+       "VJ_16-474-_-y05-8-91-Fr:48-50",
+       "VJ_1-JUB-_-y05-190200-443-T6:3-6",
+       "W40274_20261214_20270514:9-11"
+      ],
+      "B": [
+       "VJ_16-147-_-y05-60393-224-MF:29-36",
+       "VJ_16-474-_-y05-8-91-Fr:48-50",
+       "VJ_1-JUB-_-y05-190200-443-T6:3-12",
+       "VJ_1-PIC-_-y05-6256827-694-T6:20-31"
+      ],
+      "C": [
+       "VJ_60-241-_-y05-60285-182-MF:27-28",
+       "VJ_16-129-_-y05-14-219-MF:17-23",
+       "VJ_45-132-_-y05-61539-140-MF:2-16"
+      ],
+      "D": [
+       "VJ_16-474-_-y05-8-91-Fr:41-50",
+       "VJ_1-JUB-_-y05-190200-901-T6:25-27",
+       "W36884_20261214_20270514:1-6"
+      ],
+      "E": [
+       "VJ_16-474-_-y05-8-91-Fr:41-50",
+       "VJ_1-JUB-_-y05-190200-443-T6:3-8",
+       "VJ_1-NTN-_-y05-4266806-477-T6:18-27",
+       "VJ_21-315-_-y05-59228-11-MFSc:6-12"
+      ],
+      "F": [
+       "VJ_16-147-_-y05-60393-224-MF:29-36",
+       "VJ_16-474-_-y05-8-91-Fr:48-50",
+       "VJ_1-JUB-_-y05-190200-443-T6:3-6",
+       "W40274_20261214_20270514:9-14"
+      ]
+     },
+     "accompanied_min": 94.6,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 405,
+       "saving_pence": null,
+       "shared_min": 23.9,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 15.0,
+       "fare_pence": 495,
+       "saving_pence": null,
+       "shared_min": 19.9,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 3.0,
+       "fare_pence": 185,
+       "saving_pence": null,
+       "shared_min": 0.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 15.0,
+       "fare_pence": 405,
+       "saving_pence": null,
+       "shared_min": 8.0,
+       "fragile": true
+      },
+      "E": {
+       "extra_min": 16.3,
+       "fare_pence": 515,
+       "saving_pence": null,
+       "shared_min": 19.0,
+       "fragile": true
+      },
+      "F": {
+       "extra_min": 4.5,
+       "fare_pence": 405,
+       "saving_pence": null,
+       "shared_min": 23.9,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1198,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1197,
+     "delta_min": 1
+    },
+    "B": {
+     "unison_arr_min": 1203,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1203,
+     "delta_min": 0
+    },
+    "C": {
+     "unison_arr_min": 1202,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1203,
+     "delta_min": -1
+    },
+    "D": {
+     "unison_arr_min": 1191,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1191,
+     "delta_min": 0
+    },
+    "E": {
+     "unison_arr_min": 1214,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1214,
+     "delta_min": 0
+    },
+    "F": {
+     "unison_arr_min": 1206,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1202,
+     "delta_min": 4
+    }
+   }
+  },
+  {
+   "id": "G22",
+   "split": "dev",
+   "pattern": "large-group",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 121.29,
+   "replay_checked": 7,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "Y29679_20261214_20270514:3-10",
+       "Y30664_20261214_20270514:2-11"
+      ],
+      "B": [
+       "Y29679_20261214_20270514:3-10",
+       "Y30664_20261214_20270514:2-9"
+      ],
+      "C": [
+       "Y29679_20261214_20270514:3-7",
+       "VJ_1-DIS-_-y05-2155200-659-T0:1-9",
+       "VJ_1-DIS-_-y05-2155200-472-T0:33-39"
+      ],
+      "D": [
+       "Y29679_20261214_20270514:3-10",
+       "Y30664_20261214_20270514:2-10"
+      ],
+      "E": [
+       "Y29679_20261214_20270514:3-9",
+       "L32941_20261214_20270514:3-6"
+      ],
+      "F": [
+       "VJ_49-406-_-y05-59299-93-MFSc:14-29"
+      ],
+      "G": [
+       "Y29679_20261214_20270514:3-7",
+       "L34681_20261214_20270514:8-11",
+       "L33319_20261214_20270514:8-12"
+      ],
+      "H": [
+       "Y29679_20261214_20270514:3-7",
+       "VJ_1-DIS-_-y05-2155200-659-T0:1-9"
+      ]
+     },
+     "accompanied_min": 241.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 48.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 46.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 32.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 48.0,
+       "fragile": false
+      },
+      "E": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 21.0,
+       "fragile": false
+      },
+      "F": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "G": {
+       "extra_min": 0.0,
+       "fare_pence": 400,
+       "saving_pence": 0,
+       "shared_min": 14.0,
+       "fragile": false
+      },
+      "H": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 32.0,
+       "fragile": false
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "Y29679_20261214_20270514:3-10",
+       "Y30664_20261214_20270514:2-11"
+      ],
+      "B": [
+       "Y29679_20261214_20270514:3-10",
+       "Y30664_20261214_20270514:2-9"
+      ],
+      "C": [
+       "Y29679_20261214_20270514:3-7",
+       "VJ_1-DIS-_-y05-2155200-659-T0:1-9",
+       "VJ_1-DIS-_-y05-2155200-472-T0:33-39"
+      ],
+      "D": [
+       "Y29679_20261214_20270514:3-10",
+       "Y30664_20261214_20270514:2-10"
+      ],
+      "E": [
+       "Y29679_20261214_20270514:3-9",
+       "L32941_20261214_20270514:3-6"
+      ],
+      "F": [
+       "VJ_49-406-_-y05-59299-93-MFSc:14-29"
+      ],
+      "G": [
+       "Y29679_20261214_20270514:3-7",
+       "L34681_20261214_20270514:8-11",
+       "L33319_20261214_20270514:8-12"
+      ],
+      "H": [
+       "Y29679_20261214_20270514:3-7",
+       "VJ_1-DIS-_-y05-2155200-659-T0:1-9"
+      ]
+     },
+     "accompanied_min": 241.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 48.0,
+       "fragile": false
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 46.0,
+       "fragile": false
+      },
+      "C": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 32.0,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 48.0,
+       "fragile": false
+      },
+      "E": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 21.0,
+       "fragile": false
+      },
+      "F": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "G": {
+       "extra_min": 0.0,
+       "fare_pence": 400,
+       "saving_pence": 0,
+       "shared_min": 14.0,
+       "fragile": false
+      },
+      "H": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 32.0,
+       "fragile": false
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_49-281-_-y05-60338-74-FrSc:1-15",
+       "VJ_49-406-_-y05-59299-6-MFSc:28-33",
+       "VJ_49-65-_-y05-59967-373-MF:3-30",
+       "Y30370_20261214_20270514:10-12"
+      ],
+      "B": [
+       "VJ_49-281-_-y05-60338-74-FrSc:1-15",
+       "VJ_49-406-_-y05-59299-6-MFSc:28-33",
+       "VJ_49-65-_-y05-59967-373-MF:3-33",
+       "VJ_54-237-_-y05-60524-706-MF:25-28"
+      ],
+      "C": [
+       "VJ_49-281-_-y05-60338-74-FrSc:1-15",
+       "VJ_49-406-_-y05-59299-6-MFSc:28-33",
+       "VJ_49-65-_-y05-59967-373-MF:3-21",
+       "VJ_1-DIS-_-y05-2155200-917-T0:1-4"
+      ],
+      "D": [
+       "VJ_49-281-_-y05-60338-74-FrSc:1-15",
+       "VJ_49-406-_-y05-59299-6-MFSc:28-33",
+       "VJ_49-65-_-y05-59967-373-MF:3-34"
+      ],
+      "E": [
+       "VJ_49-K1-_-y05-55833-88-FrSc:29-33",
+       "VJ_48-213-_-y05-58478-377-Fr:20-25",
+       "Y28137_20261214_20270514:12-17",
+       "L33533_20261214_20270514:3-6"
+      ],
+      "F": [
+       "VJ_49-406-_-y05-59299-93-MFSc:14-29"
+      ],
+      "G": [
+       "VJ_49-K1-_-y05-55833-88-FrSc:29-33",
+       "VJ_48-213-_-y05-58478-377-Fr:20-25",
+       "Y28137_20261214_20270514:12-17",
+       "L32386_20261214_20270514:3-8"
+      ],
+      "H": [
+       "VJ_49-K1-_-y05-55833-88-FrSc:29-33",
+       "VJ_48-213-_-y05-58478-377-Fr:20-25",
+       "Y28137_20261214_20270514:12-15",
+       "VJ_1-DIS-_-y05-2155200-550-T0:1-9"
+      ]
+     },
+     "accompanied_min": 377.1,
+     "people": {
+      "A": {
+       "extra_min": 15.0,
+       "fare_pence": 485,
+       "saving_pence": -5,
+       "shared_min": 68.3,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 13.6,
+       "fare_pence": 370,
+       "saving_pence": 110,
+       "shared_min": 71.3,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 5.0,
+       "fare_pence": 505,
+       "saving_pence": null,
+       "shared_min": 52.3,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 14.5,
+       "fare_pence": 185,
+       "saving_pence": 295,
+       "shared_min": 71.3,
+       "fragile": true
+      },
+      "E": {
+       "extra_min": 14.0,
+       "fare_pence": 585,
+       "saving_pence": -105,
+       "shared_min": 40.3,
+       "fragile": true
+      },
+      "F": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "G": {
+       "extra_min": 5.0,
+       "fare_pence": 585,
+       "saving_pence": -185,
+       "shared_min": 40.3,
+       "fragile": true
+      },
+      "H": {
+       "extra_min": 14.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 33.3,
+       "fragile": true
+      }
+     }
+    },
+    "Cheapest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_49-281-_-y05-60338-74-FrSc:1-36",
+       "VJ_21-267-_-y05-61834-32-MFSc:1-22"
+      ],
+      "B": [
+       "VJ_49-406-_-y05-59299-6-MFSc:18-33",
+       "VJ_49-65-_-y05-59967-373-MF:4-30"
+      ],
+      "C": [
+       "VJ_49-281-_-y05-60338-74-FrSc:1-20",
+       "VJ_49-65-_-y05-59967-373-MF:4-21",
+       "VJ_1-DIS-_-y05-2155200-846-T0:1-4"
+      ],
+      "D": [
+       "VJ_49-406-_-y05-59299-6-MFSc:18-33",
+       "VJ_49-65-_-y05-59967-373-MF:4-34"
+      ],
+      "E": [
+       "Y29679_20261214_20270514:3-9",
+       "L32941_20261214_20270514:3-6"
+      ],
+      "F": [
+       "VJ_49-406-_-y05-59299-93-MFSc:14-29"
+      ],
+      "G": [
+       "Y29679_20261214_20270514:3-7",
+       "L34681_20261214_20270514:8-11",
+       "L33319_20261214_20270514:8-12"
+      ],
+      "H": [
+       "Y29679_20261214_20270514:3-6",
+       "VJ_48-131-_-y05-59686-233-MFSc:24-32",
+       "VJ_1-DIS-_-y05-2155200-788-T0:1-9"
+      ]
+     },
+     "accompanied_min": 239.9,
+     "people": {
+      "A": {
+       "extra_min": 17.2,
+       "fare_pence": 185,
+       "saving_pence": 295,
+       "shared_min": 30.5,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 4.8,
+       "fare_pence": 185,
+       "saving_pence": 295,
+       "shared_min": 60.0,
+       "fragile": true
+      },
+      "C": {
+       "extra_min": 9.0,
+       "fare_pence": 425,
+       "saving_pence": null,
+       "shared_min": 51.5,
+       "fragile": true
+      },
+      "D": {
+       "extra_min": 14.5,
+       "fare_pence": 185,
+       "saving_pence": 295,
+       "shared_min": 60.0,
+       "fragile": true
+      },
+      "E": {
+       "extra_min": 0.0,
+       "fare_pence": 480,
+       "saving_pence": 0,
+       "shared_min": 14.0,
+       "fragile": false
+      },
+      "F": {
+       "extra_min": 0.0,
+       "fare_pence": 185,
+       "saving_pence": 0,
+       "shared_min": 0.0,
+       "fragile": false
+      },
+      "G": {
+       "extra_min": 0.0,
+       "fare_pence": 400,
+       "saving_pence": 0,
+       "shared_min": 14.0,
+       "fragile": false
+      },
+      "H": {
+       "extra_min": 10.0,
+       "fare_pence": 795,
+       "saving_pence": null,
+       "shared_min": 10.0,
+       "fragile": true
+      }
+     }
+    }
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1150,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1146,
+     "delta_min": 4
+    },
+    "B": {
+     "unison_arr_min": 1145,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1136,
+     "delta_min": 9
+    },
+    "C": {
+     "unison_arr_min": 1145,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1139,
+     "delta_min": 6
+    },
+    "D": {
+     "unison_arr_min": 1147,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1147,
+     "delta_min": 0
+    },
+    "E": {
+     "unison_arr_min": 1134,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1134,
+     "delta_min": 0
+    },
+    "F": {
+     "unison_arr_min": 1106,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1116,
+     "delta_min": -10
+    },
+    "G": {
+     "unison_arr_min": 1148,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1148,
+     "delta_min": 0
+    },
+    "H": {
+     "unison_arr_min": 1130,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1128,
+     "delta_min": 2
+    }
+   }
+  },
+  {
+   "id": "G25",
+   "split": "heldout",
+   "pattern": "strict-shared_segment",
+   "status": "timeout",
+   "conflicts": [],
+   "planner_seconds": null,
+   "categories": {},
+   "baselines": {},
+   "comparators": {}
+  },
+  {
+   "id": "G26",
+   "split": "heldout",
+   "pattern": "strict-shared_segment",
+   "status": "no_plan_found",
+   "conflicts": [
+    "No plan in the searched candidates meets the companion requirements. The search does not cover every combination, so a feasible plan may exist. Separate journeys are shown only as a proposal to relax the requirements."
+   ],
+   "planner_seconds": 24.19,
+   "replay_checked": 0,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "baselines": {
+    "A": 1293,
+    "B": 1272,
+    "C": 1285
+   },
+   "comparators": {
+    "A": {
+     "unison_arr_min": 1293,
+     "tfl_status": "ok",
+     "tfl_arr_min": 1286,
+     "delta_min": 7
+    },
+    "B": {
+     "unison_arr_min": 1272,
+     "tfl_status": "not_fetched",
+     "tfl_arr_min": null,
+     "delta_min": null
+    },
+    "C": {
+     "unison_arr_min": 1285,
+     "tfl_status": "not_fetched",
+     "tfl_arr_min": null,
+     "delta_min": null
+    }
+   }
+  },
+  {
+   "id": "G27",
+   "split": "heldout",
+   "pattern": "strict-escort_to_destination",
+   "status": "timeout",
+   "conflicts": [],
+   "planner_seconds": null,
+   "categories": {},
+   "baselines": {},
+   "comparators": {}
+  },
+  {
+   "id": "G28",
+   "split": "heldout",
+   "pattern": "onboard-join",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 48.48,
+   "replay_checked": 270,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "baselines": {
+    "A": 1246,
+    "B": 1256
+   },
+   "comparators": {
+    "B": {
+     "unison_arr_min": 1256,
+     "tfl_status": "not_fetched",
+     "tfl_arr_min": null,
+     "delta_min": null
+    }
+   }
+  },
+  {
+   "id": "G29",
+   "split": "dev",
+   "pattern": "onboard-join",
+   "status": "no_worthwhile_shared_route",
+   "conflicts": [
+    "Every shared option found costs more than it gives under the provisional Balanced rule; fastest separate journeys returned (shared options listed as alternatives). The search is not exhaustive over fares, so a worthwhile option may exist."
+   ],
+   "planner_seconds": 39.78,
+   "replay_checked": 270,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {},
+   "baselines": {
+    "A": 1275,
+    "B": 1282
+   },
+   "comparators": {
+    "B": {
+     "unison_arr_min": 1282,
+     "tfl_status": "not_fetched",
+     "tfl_arr_min": null,
+     "delta_min": null
+    }
+   }
+  },
+  {
+   "id": "G30",
+   "split": "heldout",
+   "pattern": "onboard-join",
+   "status": "ok",
+   "conflicts": [],
+   "planner_seconds": 39.56,
+   "replay_checked": 376,
+   "replay_rejected": 0,
+   "coverage_complete": false,
+   "categories": {
+    "Balanced": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-NTN-_-y05-4266806-1564-T6:4-12",
+       "VJ_1-NTN-_-y05-4266806-1056-T6:3-19"
+      ],
+      "B": [
+       "VJ_1-NTN-_-y05-4266806-1564-T6:6-12",
+       "VJ_1-NTN-_-y05-4266806-1056-T6:3-15"
+      ]
+     },
+     "accompanied_min": 60.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 30.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 390,
+       "saving_pence": 0,
+       "shared_min": 30.0,
+       "fragile": true
+      }
+     }
+    },
+    "Fastest": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-NTN-_-y05-4266806-1564-T6:4-12",
+       "VJ_1-NTN-_-y05-4266806-1056-T6:3-19"
+      ],
+      "B": [
+       "VJ_1-NTN-_-y05-4266806-1564-T6:6-12",
+       "VJ_1-NTN-_-y05-4266806-1056-T6:3-15"
+      ]
+     },
+     "accompanied_min": 60.0,
+     "people": {
+      "A": {
+       "extra_min": 0.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 30.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 0.0,
+       "fare_pence": 390,
+       "saving_pence": 0,
+       "shared_min": 30.0,
+       "fragile": true
+      }
+     }
+    },
+    "Maximum Time Together": {
+     "replay_ok": true,
+     "signature": {
+      "A": [
+       "VJ_1-NTN-_-y05-4266806-1564-T6:4-5",
+       "VJ_1-NTN-_-y05-4266806-1423-T6:5-28"
+      ],
+      "B": [
+       "VJ_1-NTN-_-y05-4266806-1423-T6:6-25"
+      ]
+     },
+     "accompanied_min": 74.0,
+     "people": {
+      "A": {
+       "extra_min": 8.0,
+       "fare_pence": null,
+       "saving_pence": null,
+       "shared_min": 37.0,
+       "fragile": true
+      },
+      "B": {
+       "extra_min": 15.9,
+       "fare_pence": 390,
+       "saving_pence": 0,
+       "shared_min": 37.0,
+       "fragile": false
+      }
+     }
+    }
+   },
+   "baselines": {
+    "A": 1124,
+    "B": 1125
+   },
+   "comparators": {
+    "B": {
+     "unison_arr_min": 1125,
+     "tfl_status": "not_fetched",
+     "tfl_arr_min": null,
+     "delta_min": null
+    }
+   }
+  }
+ ]
+}

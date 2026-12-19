@@ -27,40 +27,88 @@ from unison.models import (
 BUS_HOPPER_PENCE = 185
 BUS_HOPPER_WINDOW_SEC = 3600  # 60 minutes from initial charged bus touch-in
 
-# Adult PAYG single fares in pence: (off_peak, peak). Provenance per entry matters:
-# VERIFIED against TfL FareTo / single fare finder quotes recorded in
-# docs/research/05-fares.md (effective 1 Nov 2026): TfL (1,2) = 310/360 (White City to
-# Bond Street), TfL (2,2) = 220/230 (Zone-1-avoiding White City to Peckham Rye), mixed
-# TfL + National Rail (1,2) = 510/590 (White City to Peckham Rye / Deptford default).
-# Bus/tram Hopper 185 is verified. EVERY OTHER ENTRY IS UNVERIFIED and was entered from
-# memory in an earlier session; fares that depend on them carry "rule_estimated".
-TFL_RAIL_SCALE: dict[tuple[int, int], tuple[int, int]] = {
-    (1, 1): (280, 290),
+# Adult PAYG single fares in pence: (off_peak, peak); None where the evidence gives no single
+# value for that time class (an unknown fare, never a guess).
+#
+# VERIFIED 18 Dec 2026 against TfL's Single Fare Finder data (StopPoint/FareTo, adult pay as
+# you go, valid 1 Nov 2026 to 1 Nov 2027) on two station pairs per cell, sampled from the
+# timetable so that the train's own route stays within the cell's zones
+# (experiments/10_fare_evidence/tariff_cells.py). A few time classes the sample left open were
+# filled from the benchmark's dev split only. Cells whose samples disagreed are left out: those
+# fares depend on the station pair (special fares, operators), not just the zones.
+# The Engineering 2 values "entered from memory" were wrong in 16 of 29 benchmark comparisons.
+TFL_RAIL_SCALE: dict[tuple[int, int], tuple[int | None, int | None]] = {
+    (1, 1): (300, 310),
     (1, 2): (310, 360),
-    (1, 3): (340, 400),
-    (1, 4): (360, 460),
+    (1, 3): (330, 390),
+    (1, 4): (360, 480),
+    (1, 5): (380, 530),
+    (1, 6): (400, None),
+    (1, 7): (520, None),
+    (1, 9): (770, None),
     (2, 2): (220, 230),
-    (2, 3): (220, 230),
-    (2, 4): (240, 260),
+    (2, 3): (230, 250),
+    (2, 4): (240, 320),
+    (2, 5): (None, 340),
+    (2, 6): (None, 380),
+    (2, 7): (370, None),
+    (2, 8): (420, 710),
+    (2, 9): (380, 590),
     (3, 3): (220, 230),
+    (3, 4): (230, 250),
+    (3, 5): (240, 320),
+    (3, 6): (250, 340),
+    (3, 9): (470, 780),
+    (4, 4): (220, 230),
+    (4, 5): (230, 250),
+    (4, 7): (240, 340),
+    (5, 5): (220, 230),
+    (5, 7): (240, 310),
+    (6, 7): (210, None),
+    (7, 7): (200, 210),
+    (7, 9): (220, 240),
 }
 
-NATIONAL_RAIL_ONLY_SCALE: dict[tuple[int, int], tuple[int, int]] = {
-    (1, 1): (300, 350),
-    (1, 2): (340, 410),
-    (1, 3): (390, 470),
-    (2, 2): (250, 310),
+# National Rail fares are point to point (TfL guidance), so a zonal scale is an approximation;
+# these cells were consistent across their samples, and most are not TfL's values.
+NATIONAL_RAIL_ONLY_SCALE: dict[tuple[int, int], tuple[int | None, int | None]] = {
+    (1, 1): (300, 310),
+    (1, 3): (370, 460),
+    (1, 4): (400, 530),
+    (1, 6): (520, None),
+    (1, 7): (520, None),
+    (1, 8): (570, None),
     (2, 3): (300, 360),
-    (2, 4): (330, 410),
+    (2, 4): (320, 400),
+    (2, 5): (370, 480),
+    (2, 6): (390, 550),
+    (2, 8): (420, 650),
+    (2, 9): (530, 730),
+    (3, 3): (270, 300),
+    (3, 4): (300, 360),
+    (3, 5): (320, 400),
+    (3, 6): (370, 480),
+    (3, 8): (370, 580),
+    (4, 4): (270, 300),
+    (4, 5): (300, 360),
+    (4, 6): (320, 400),
+    (4, 8): (370, 480),
+    (4, 9): (360, None),
+    (5, 5): (270, 300),
+    (5, 6): (300, 360),
+    (5, 7): (240, 310),
+    (5, 8): (370, 480),
+    (5, 9): (300, 360),
+    (6, 6): (270, 300),
+    (6, 8): (320, 400),
+    (6, 9): (200, 220),
+    (7, 7): (200, 210),
 }
 
-MIXED_TFL_AND_NR_SCALE: dict[tuple[int, int], tuple[int, int]] = {
-    (1, 1): (480, 550),
+# Mixed TfL and National Rail journeys are point to point and varied too much to tabulate.
+# Only the cell verified in docs/research/05-fares.md (White City to Peckham Rye) is kept.
+MIXED_TFL_AND_NR_SCALE: dict[tuple[int, int], tuple[int | None, int | None]] = {
     (1, 2): (510, 590),
-    (1, 3): (540, 660),
-    (1, 4): (580, 730),
-    (2, 2): (360, 430),
-    (2, 3): (405, 490),
 }
 
 
@@ -235,6 +283,12 @@ def evaluate_journey_fare(
             )
 
         block_fare = pair[1] if peak else pair[0]
+        if block_fare is None:
+            return FareEstimate(
+                amount_pence=None,
+                confidence="partial_or_unknown",
+                tariff_basis=f"No single verified {'peak' if peak else 'off-peak'} fare for zones {span} on {basis_tag}",
+            )
         if req is not None and req.railcard_discount and not peak:
             # 1/3 off eligible off-peak adult rail PAYG fares (floored to 5p increment)
             block_fare = int((block_fare * 2 // 3) // 5 * 5)

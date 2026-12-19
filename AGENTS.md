@@ -49,3 +49,12 @@ When operating in this repository, adhere strictly to the following rules:
 - **Future only.** `IndividualJourney.ride_atoms` starts at readiness. Never count movement before the request towards shared time, companion requirements or comparisons. A request with someone aboard has one request moment.
 - **Every derived claim is replay-checked.** A new field in `PersonComparison`, a plan or an explanation must either be verified by `replay_plan` or be documented as unverified.
 - **Mutation-check new rules.** Add each new integrity rule to `experiments/07_integrity_closure/mutations.py` and make sure a test fails when it is disabled.
+
+## 7. Evidence Rules (from engineering assignment 3)
+
+- Read [`docs/engineering/05-credible-inputs.md`](docs/engineering/05-credible-inputs.md) and [`docs/research/12-engineering-3-sources.md`](docs/research/12-engineering-3-sources.md) before changing inputs, walking, interchanges or fares.
+- **Generated inputs are inputs.** `data/raw/tfl_zones.json` (`python -m unison.ingestion.zones`) and `data/raw/tfl_interchanges.json` (`python -m unison.ingestion.interchange_survey`) are hashed into the graph version like downloaded feeds. Regenerate them with their commands; never edit them by hand.
+- **Never enter a value from memory.** A fare, interchange time or walking parameter needs a source and a provenance label. With no evidence, return unknown (fares) or keep the labelled default (`estimated`/`assumed`), never a guess presented as fact.
+- **TfL's planner is a reference, not ground truth.** It skips departures its own timetables list. Use agreement with it to find defects, never as an objective to tune. Only a walk TfL shows becomes an allowance; a gap it accepts is an upper bound that may only shorten a longer default (`tfl_planner_model` ranks below published rules, above every Unison default).
+- **The benchmark is frozen.** Calibrate on `dev` only, evaluate on `heldout`, and never change requests in `experiments/08_benchmark/registry.json`. Regenerate only as a new registry version.
+- **Ingestion follows the source's calendar.** TransXChange school-term operation (`ServicedOrganisationDayType`) applies, and an unknown calendar reference is counted in `graph.ingestion_exceptions`, never guessed.

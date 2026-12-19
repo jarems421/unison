@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from datetime import date
@@ -51,11 +52,51 @@ def parse_iso_duration_sec(raw: str | None) -> int:
     return int(round(hours * 3600 + mins * 60 + secs))
 
 
+def _serviced_organisations(root: ET.Element, ns: dict[str, str]) -> dict[str, dict[str, list[tuple[str, str]]]]:
+    """Organisation code -> {"WorkingDays": [(start, end)], "Holidays": [(start, end)]}.
+
+    TfL uses one organisation, the school calendar, to mark journeys that run only in term
+    time or only in school holidays (ServicedOrganisationDayType)."""
+    out: dict[str, dict[str, list[tuple[str, str]]]] = {}
+    for org in root.findall("t:ServicedOrganisations/t:ServicedOrganisation", ns):
+        code = org.findtext("t:OrganisationCode", default="", namespaces=ns).strip()
+        if not code:
+            continue
+        periods: dict[str, list[tuple[str, str]]] = {}
+        for period in ("WorkingDays", "Holidays"):
+            for dr in org.findall(f"t:{period}/t:DateRange", ns):
+                start = dr.findtext("t:StartDate", default="", namespaces=ns).strip()
+                end = dr.findtext("t:EndDate", default="", namespaces=ns).strip() or start
+                if start:
+                    periods.setdefault(period, []).append((start, end))
+        out[code] = periods
+    return out
+
+
+def _in_serviced_period(
+    serviced: dict[str, dict[str, list[tuple[str, str]]]], ref: str, period: str, target_iso: str
+) -> bool | None:
+    """Whether the date falls in the organisation's working days or holidays; None if unknown.
+
+    An organisation that lists only holidays is working on every other day (and vice versa)."""
+    org = serviced.get(ref)
+    if org is None:
+        return None
+    other = "Holidays" if period == "WorkingDays" else "WorkingDays"
+    if period in org:
+        return any(s <= target_iso <= e for s, e in org[period])
+    if other in org:
+        return not any(s <= target_iso <= e for s, e in org[other])
+    return None
+
+
 def _profile_operates_on(
     op_el: ET.Element | None,
     fallback_el: ET.Element | None,
     target_iso: str,
     ns: dict[str, str],
+    serviced: dict[str, dict[str, list[tuple[str, str]]]] | None = None,
+    counts: Counter | None = None,
 ) -> bool:
     prof = op_el if op_el is not None else fallback_el
     if prof is None:
@@ -83,6 +124,27 @@ def _profile_operates_on(
         bh_non = prof.find("t:BankHolidayOperation/t:DaysOfNonOperation", ns)
         if bh_non is not None and len(list(bh_non)) > 0:
             return False
+
+    # 2b. School term: run only on (DaysOfOperation) or never on (DaysOfNonOperation) the
+    #     referenced organisation's working days or holidays.
+    so = prof.find("t:ServicedOrganisationDayType", ns)
+    if so is not None:
+        for kind, only in (("DaysOfOperation", True), ("DaysOfNonOperation", False)):
+            for period in ("WorkingDays", "Holidays"):
+                refs = [r.text.strip() for r in so.findall(f"t:{kind}/t:{period}/t:ServicedOrganisationRef", ns)
+                        if r.text and r.text.strip()]
+                if not refs:
+                    continue
+                inside = [_in_serviced_period(serviced or {}, ref, period, target_iso) for ref in refs]
+                if any(x is None for x in inside) and counts is not None:
+                    counts["txc_serviced_organisation_unknown"] += 1
+                known = [x for x in inside if x is not None]
+                if not known:
+                    continue
+                if (only and not any(known)) or (not only and any(known)):
+                    if counts is not None:
+                        counts["journeys_excluded_by_school_term"] += 1
+                    return False
 
     # 3. RegularDayType days of week
     wkday = date.fromisoformat(target_iso).weekday()
@@ -125,6 +187,7 @@ class TxcDocument:
     period_end: str
     trips: tuple[Trip, ...]
     stop_names: dict[str, str]
+    counts: tuple[tuple[str, int], ...] = ()  # e.g. journeys excluded by school term, unknown references
 
     @property
     def period_days(self) -> int:
@@ -179,6 +242,8 @@ def parse_txc_document(
         mode = raw_mode
 
     svc_profile = svc.find("t:OperatingProfile", ns)
+    serviced = _serviced_organisations(root, ns)
+    counts: Counter = Counter()
 
     # Local StopPoint names
     local_stop_names: dict[str, str] = {}
@@ -234,7 +299,7 @@ def parse_txc_document(
     trips: list[Trip] = []
     for vj in vj_elements:
         vj_op = vj.find("t:OperatingProfile", ns)
-        if not _profile_operates_on(vj_op, svc_profile, service_date, ns):
+        if not _profile_operates_on(vj_op, svc_profile, service_date, ns, serviced, counts):
             continue
 
         dep_str = vj.findtext("t:DepartureTime", default="", namespaces=ns).strip()
@@ -389,6 +454,7 @@ def parse_txc_document(
         period_end=end_date,
         trips=tuple(trips),
         stop_names=local_stop_names,
+        counts=tuple(sorted(counts.items())),
     )
 
 
@@ -570,4 +636,9 @@ def ingest_tfl_syndication_bundles(
     for doc in kept:
         added = add_txc_document_to_graph(doc, graph, naptan_rows, tfl_stations, atco_to_station)
         counts["bus_trips" if doc.mode == "bus" else "rail_like_trips"] += added
+        for reason, n in doc.counts:
+            if reason == "journeys_excluded_by_school_term":
+                counts[reason] = counts.get(reason, 0) + n
+            else:  # a reference that cannot be resolved is an ingestion exception, never a default
+                graph.note_exception(reason, n)
     return counts

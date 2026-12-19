@@ -21,8 +21,12 @@ from unison.models import TimetableGraph
 
 # v6: named-call stay-aboard links, type-dispatched transfers, ingestion exception counts
 # v7: a linked-trip row naming two different stations is quarantined, not applied
-SNAPSHOT_SCHEMA = "unison.base-graph.v7"
-RAW_INPUTS = ("synd.zip", "gb.zip", "station.zip", "naptan.csv", "naptan940.csv", "adjacent.csv")
+# v8: TransXChange school-term operation (ServicedOrganisationDayType) applied
+# v9: fare zones from TfL StopPoint for stations the station export omits (tfl_zones.json)
+# v10: TfL planner interchange allowances carried on the graph (tfl_interchanges.json)
+SNAPSHOT_SCHEMA = "unison.base-graph.v10"
+RAW_INPUTS = ("synd.zip", "gb.zip", "station.zip", "naptan.csv", "naptan940.csv", "adjacent.csv", "tfl_zones.json",
+              "tfl_interchanges.json")
 
 
 def snapshot_key(

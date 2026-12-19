@@ -12,6 +12,7 @@ TransferProvenance = Literal[
     "same_platform",
     "station_pathway_measured",
     "feed_transfer_rule",
+    "tfl_planner_model",
     "hub_interchange_policy",
     "rail_to_street_estimate",
     "street_walk_estimate",
@@ -33,10 +34,13 @@ PROVENANCE_PRECEDENCE: dict[str, int] = {
     "in_seat_continuation": 0,
     "station_pathway_measured": 1,
     "feed_transfer_rule": 2,
-    "hub_interchange_policy": 3,
-    "same_platform": 4,
-    "rail_to_street_estimate": 5,
-    "street_walk_estimate": 6,
+    # TfL's planner allowances (Wi-Fi-calibrated model, Engineering 3 survey): weaker than a
+    # published rule, stronger than any Unison default, assumption or straight-line estimate
+    "tfl_planner_model": 3,
+    "hub_interchange_policy": 4,
+    "same_platform": 5,
+    "rail_to_street_estimate": 6,
+    "street_walk_estimate": 7,
 }
 
 FareConfidence = Literal["official_route_quote", "rule_estimated", "partial_or_unknown"]
@@ -197,6 +201,9 @@ class TimetableGraph:
     unresolved_stops: set[str] = field(default_factory=set)
     conflict_log: list[str] = field(default_factory=list)
     manifest_summary: dict[str, str] = field(default_factory=dict)
+    # (kind 'walk' | 'bound', from station, to station, from line, to line) -> seconds, from the
+    # TfL planner survey (ingestion.interchange_survey)
+    planner_interchanges: dict[tuple[str, str, str, str, str], int] = field(default_factory=dict)
 
     def add_stop(self, stop: Stop) -> None:
         self.stops[stop.stop_id] = stop

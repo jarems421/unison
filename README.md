@@ -2,7 +2,7 @@
 
 **Collective public-transport journey planning: find the best way for a group to travel, together for as long as it is worth it.**
 
-> **Research prototype.** The London CLI finds shared journeys on a dated timetable. Every journey it reports is independently replayed against the timetable, and each traveller sees their extra time, saving (or why it is withheld), their tightest change and any fragile change. [Engineering 2](docs/engineering/03-journey-integrity.md) fixed the defects the [independent review](docs/engineering/02-independent-review.md) found, and [Engineering 2.1](docs/engineering/04-integrity-closure.md) closed those found by a second review. Interchange times, walking and fares are still estimates; see the [roadmap](ROADMAP.md). No app or live service yet.
+> **Research prototype.** The London CLI finds shared journeys on a dated timetable. Every journey it reports is independently replayed against the timetable, and each traveller sees their extra time, saving (or why it is withheld), their tightest change and any fragile change. [Engineering 2](docs/engineering/03-journey-integrity.md) fixed the defects the [independent review](docs/engineering/02-independent-review.md) found, and [Engineering 2.1](docs/engineering/04-integrity-closure.md) closed those found by a second review. [Engineering 3](docs/engineering/05-credible-inputs.md) checked the inputs against TfL: two timetable defects fixed, fares verified against TfL's official fares, and walking and interchange times based on measured paths and TfL planner evidence. Within-station change times, real walking times and mixed TfL and National Rail fares are still uncertain; see the [roadmap](ROADMAP.md). No app or live service yet.
 
 ## The idea
 

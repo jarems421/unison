@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 
 from unison.ingestion.gtfs import load_gtfs_into_graph
+from unison.ingestion.interchange_survey import SOURCE_URL as SURVEY_URL
+from unison.ingestion.interchange_survey import SURVEY_FILE, load_allowances, norm_line as survey_line
 from unison.ingestion.manifest import FeedArtifactRecord, record_artifact
 from unison.ingestion.naptan import (
     PINK_VALIDATOR_STATIONS,
@@ -16,7 +18,8 @@ from unison.ingestion.naptan import (
     load_tfl_station_hierarchy,
 )
 from unison.ingestion.txc import ingest_tfl_syndication_bundles
-from unison.models import AccessStop, Stop, TimetableGraph, TransferEdge
+from unison.ingestion.zones import SOURCE_URL, ZONES_FILE, apply_zones, load_zone_table
+from unison.models import PROVENANCE_PRECEDENCE, AccessStop, Stop, TimetableGraph, TransferEdge
 
 
 # Parent-to-hub grouping bridging TfL 940GZZLU*/940GZZDL* and National Rail/Overground 910G*
@@ -63,6 +66,10 @@ ASSUMED_INTERCHANGE_SECONDS: dict[tuple[str, str], tuple[int, str]] = {
 }
 
 STREET_MODES = {"bus", "tram"}
+# Bump when wire_london_transfers changes behaviour, so graph versions never collide.
+# 2: platforms inherit their parent station's hub (Engineering 3).
+# 3: TfL planner interchange allowances applied to platform pairs (Engineering 3).
+WIRING_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -80,22 +87,41 @@ class TransferPolicy:
     station_access_sec: int = 180
     walk_speed_mps: float = 1.25
     walk_detour_factor: float = 1.3
+    walk_fixed_m: float = 0.0  # added to every street walk (getting around the first and last block)
+    # Entrance to platform at a point's own station (platforms within 150 m of it). Kept 0:
+    # on the Engineering 3 dev split, 120-240 s made agreement with TfL's planner collapse.
+    own_station_access_sec: int = 0
     max_street_walk_m: float = 400.0
     max_rail_street_walk_m: float = 500.0
     max_rail_rail_walk_m: float = 800.0
+    # Sensitivity: added to every assumed or estimated station interchange (same station, same
+    # hub, assumed table); published feed rules are never shifted.
+    interchange_delta_sec: int = 0
 
     def walk_seconds(self, distance_m: float, rail_ends: int) -> int:
-        street = distance_m * self.walk_detour_factor / self.walk_speed_mps
+        street = (distance_m * self.walk_detour_factor + self.walk_fixed_m) / self.walk_speed_mps
         return int(math.ceil(street)) + rail_ends * self.station_access_sec
 
     def tag(self) -> str:
         """Short, complete identity of every policy input, including the assumed interchange
         table, so two graphs built under different assumptions never share a version."""
-        payload = json.dumps({"policy": self.__dict__,
+        payload = json.dumps({"policy": self.__dict__, "wiring": WIRING_VERSION,
                               "assumed": sorted((list(k), v) for k, v in ASSUMED_INTERCHANGE_SECONDS.items())},
                              sort_keys=True, default=str)
         digest = hashlib.sha256(payload.encode()).hexdigest()[:8]
         return f"acc{self.station_access_sec}-stn{self.default_same_station_sec}-pol:{digest}"
+
+
+# Engineering 3 policy. Street walks follow the OSM path-length fit (path = 1.2 x straight line
+# + 30 m; experiments/11_walking_interchange, validated on river tiles not used in the fit).
+# Own-station access stays 0: on the dev split, any 120-240 s made agreement with TfL collapse
+# (46% -> 13-17%). Interchange evidence (TfL planner survey), school terms, hubs and zones are
+# graph inputs and apply under every policy.
+CALIBRATED_POLICY = TransferPolicy(walk_detour_factor=1.2, walk_fixed_m=30.0)
+
+
+def walk_policy_note(policy: TransferPolicy) -> str:
+    return (f"x{policy.walk_detour_factor:g}" + (f" + {policy.walk_fixed_m:g} m" if policy.walk_fixed_m else ""))
 
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -158,6 +184,18 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                 hub_id=inferred_hub,
                 has_pink_validator=st.has_pink_validator or inferred_hub in PINK_VALIDATOR_STATIONS,
             )
+    # A platform belongs to its station's interchange complex: rail platforms (9100...) carry
+    # no hub of their own, while their parent station (910G...) has TfL's hub code. Without
+    # this, changes between rail and Underground at 287 platforms (West Brompton, Clapham
+    # Junction, Liverpool Street, Waterloo...) fell back to street walks (Engineering 3).
+    for sid, st in list(graph.stops.items()):
+        parent = graph.stops.get(st.parent_station or "")
+        if not st.hub_id and parent is not None and parent.hub_id:
+            graph.stops[sid] = replace(
+                st,
+                hub_id=parent.hub_id,
+                has_pink_validator=st.has_pink_validator or parent.hub_id in PINK_VALIDATOR_STATIONS,
+            )
 
     # Backfill missing platform coordinates from a sibling in the same station/hub
     group_coords: dict[str, tuple[float, float]] = {}
@@ -207,7 +245,7 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
     # 2. Platforms of the same station
     for parent, members in by_parent.items():
         assumed = ASSUMED_INTERCHANGE_SECONDS.get((parent, parent))
-        sec = assumed[0] if assumed else policy.default_same_station_sec
+        sec = max(0, (assumed[0] if assumed else policy.default_same_station_sec) + policy.interchange_delta_sec)
         cert = "assumed" if assumed else "estimated"
         note = assumed[1] if assumed else f"Default same-station change ({parent})"
         for u in members:
@@ -228,11 +266,38 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                     ASSUMED_INTERCHANGE_SECONDS.get((pu, pv))
                     or ASSUMED_INTERCHANGE_SECONDS.get((hub_id, hub_id))
                 )
-                sec = assumed[0] if assumed else 300
+                sec = max(0, (assumed[0] if assumed else 300) + policy.interchange_delta_sec)
                 cert = "assumed" if assumed else "estimated"
                 note = assumed[1] if assumed else f"Default interchange within {hub_id}"
                 add(u, v, sec, "hub_interchange_policy", cert, note)
                 counts["same_hub"] += 1
+
+    # 3b. TfL planner evidence for observed changes, between the platforms serving the observed
+    #     lines (interchange_survey). A walk TfL showed is its allowance: it outranks every
+    #     Unison default and assumption, never a published rule, and is shifted by the
+    #     sensitivity delta like other estimates. Upper bounds are applied in step 6.
+    planner_pairs: list[tuple[str, str, str, str, int]] = []
+    if graph.planner_interchanges:
+        serves: dict[str, set[str]] = {}
+        for trip in graph.trips.values():
+            line = survey_line(trip.line_name)
+            for c in trip.calls:
+                serves.setdefault(c.stop_id, set()).add(line)
+        kids: dict[str, list[str]] = {}
+        for sid, st in graph.stops.items():
+            if sid in serves:
+                kids.setdefault(st.parent_station or sid, []).append(sid)
+                kids.setdefault(sid, []).append(sid)
+        for (kind, fa, fb, la, lb), sec in graph.planner_interchanges.items():
+            for u in (u for u in kids.get(fa, ()) if la in serves.get(u, ())):
+                for v in (v for v in kids.get(fb, ()) if lb in serves.get(v, ())):
+                    if u != v:
+                        planner_pairs.append((kind, u, v, f"{fa}->{fb} {la}->{lb}", sec))
+    for kind, u, v, label, sec in planner_pairs:
+        if kind == "walk":
+            add(u, v, max(0, sec + policy.interchange_delta_sec), "tfl_planner_model", "estimated",
+                f"TfL planner walk {label}")
+            counts["planner_walk"] = counts.get("planner_walk", 0) + 1
 
     # 4. Straight-line street walks between stops of different stations
     geo = [st for st in boardable if st.lat is not None and st.lon is not None]
@@ -254,7 +319,7 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                 policy.walk_seconds(dist, rail_ends),
                 "rail_to_street_estimate" if rail_ends else "street_walk_estimate",
                 "uncertain",
-                f"{int(dist)} m straight line x{policy.walk_detour_factor:g} + {rail_ends} station access",
+                f"{int(dist)} m straight line {walk_policy_note(policy)} + {rail_ends} station access",
                 dist,
             )
             counts["street_walk"] += 1
@@ -275,6 +340,19 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                 edges[i] = replace(e, min_seconds=floor, walk_seconds=floor,
                                    notes=f"{e.notes}; raised from {e.min_seconds}s to platform estimate")
                 counts["fixed_links_raised"] = counts.get("fixed_links_raised", 0) + 1
+
+    # 6. TfL made these changes without showing a walk, within the scheduled gap: a Unison
+    #    default, assumption or estimate longer than that gap is shortened to it (never a
+    #    published rule, never lengthened); a change Unison lacked entirely is added.
+    for kind, u, v, label, sec in planner_pairs:
+        if kind != "bound":
+            continue
+        bound = max(0, sec + policy.interchange_delta_sec)
+        cur = next((e for e in graph.transfers_from.get(u, ()) if e.to_stop_id == v), None)
+        if cur is None or (PROVENANCE_PRECEDENCE[cur.provenance] > PROVENANCE_PRECEDENCE["tfl_planner_model"]
+                           and cur.board_after_sec > bound):
+            add(u, v, bound, "tfl_planner_model", "estimated", f"TfL made {label} within {sec} s (upper bound)")
+            counts["planner_bound"] = counts.get("planner_bound", 0) + 1
 
     return counts
 
@@ -298,7 +376,7 @@ def access_stops_near(
     out: list[AccessStop] = []
     for st, dist in grid.near(lat, lon, radius_m):
         rail = st.mode_hint not in STREET_MODES
-        walk = 0 if (rail and dist <= 150.0) else policy.walk_seconds(dist, 1 if rail else 0)
+        walk = policy.own_station_access_sec if (rail and dist <= 150.0) else policy.walk_seconds(dist, 1 if rail else 0)
         out.append(AccessStop(st.stop_id, walk, f"{int(dist)} m"))
     return tuple(sorted(out, key=lambda a: (a.walk_seconds, a.stop_id)))
 
@@ -325,6 +403,8 @@ def build_london_base_graph(
     naptan_path = raw_dir / "naptan.csv"
     metro_path = raw_dir / "naptan940.csv"
     adjacent_path = raw_dir / "adjacent.csv"
+    zones_path = raw_dir / ZONES_FILE
+    survey_path = raw_dir / SURVEY_FILE
 
     manifest = [
         record_artifact(
@@ -373,6 +453,11 @@ def build_london_base_graph(
             )
         )
 
+    if zones_path.exists():
+        manifest.append(record_artifact("tfl_stoppoint_zones", zones_path, SOURCE_URL, "OGL-v3.0 / TfL"))
+    if survey_path.exists():
+        manifest.append(record_artifact("tfl_planner_interchanges", survey_path, SURVEY_URL, "OGL-v3.0 / TfL"))
+
     # Area 490 holds London bus stops; Underground, DLR and tram platforms are in area 940.
     naptan_rows = load_naptan_csvs([naptan_path, metro_path, adjacent_path])
     tfl_stations, atco_to_station = load_tfl_station_hierarchy(station_path)
@@ -419,8 +504,16 @@ def build_london_base_graph(
         workers=workers,
     )
 
+    # 3. Zones for stations the TfL station export omits (National Rail stations in London)
+    zone_counts = {"stops_zoned_from_stoppoint": apply_zones(graph, load_zone_table(zones_path))} \
+        if zones_path.exists() else {}
+    # 4. TfL planner interchange allowances (applied to platforms when transfers are wired)
+    if survey_path.exists():
+        graph.planner_interchanges = load_allowances(survey_path)
+        zone_counts["planner_interchange_observations"] = len(graph.planner_interchanges)
+
     graph.manifest_summary.update(
-        {f"count_{k}": str(v) for k, v in {**rail_counts, **txc_counts}.items()}
+        {f"count_{k}": str(v) for k, v in {**rail_counts, **txc_counts, **zone_counts}.items()}
     )
     return graph, manifest
 
@@ -447,3 +540,4 @@ def build_london_multimodal_graph(
         raw_dir, service_date, time_window_sec, lul_lines, bus_lines, workers
     )
     return apply_transfer_policy(graph, transfer_policy or TransferPolicy()), manifest
+

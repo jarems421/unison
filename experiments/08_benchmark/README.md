@@ -25,6 +25,13 @@ A fixed, stratified set of London requests for Engineering 3 (roadmap 3D). It wa
 * **Regenerating needs a version bump.** It is deterministic for the pinned v7 snapshot and seed 20261218, but a new graph changes the station pool. Regenerate only with a new registry version, and keep this one for comparison.
 * **Departures are on the snapshot date,** Friday 18 December 2026, between 17:15 and 22:15, so journeys finish inside the snapshot window.
 
+## Correction after freezing
+
+On 19 December the first group run crashed at G25. The generator had serialized each companion requirement as its key names only (`list(dict)`), losing the values.
+
+* **The fix.** The three requirements (G25–G27: A and B together for at least 600 s, with B escorted in G27) were restored in place from the generator's own values, and the generator was fixed.
+* **What did not change.** No request, endpoint or time changed; the diff touches only those three entries and the note.
+
 ## Limits
 
 * Stations are drawn uniformly, so busy central stations are not over-represented as they would be in real demand.

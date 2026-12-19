@@ -1,0 +1,117 @@
+{
+ "experiment": "11c_calibration_dev",
+ "graph_version": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:bf63e420-full-w1020-1440-v10-acc180-stn180-pol:3b7a22a9",
+ "split": "dev",
+ "results": [
+  {
+   "walk": "engineering1",
+   "own_station_access_sec": 0,
+   "n": 46,
+   "agree_share": 0.457,
+   "earlier": 21,
+   "later": 4,
+   "mean_delta_min": -4.22,
+   "median_delta_min": 0.0
+  },
+  {
+   "walk": "engineering1",
+   "own_station_access_sec": 60,
+   "n": 46,
+   "agree_share": 0.435,
+   "earlier": 19,
+   "later": 7,
+   "mean_delta_min": -2.85,
+   "median_delta_min": 0.0
+  },
+  {
+   "walk": "engineering1",
+   "own_station_access_sec": 120,
+   "n": 46,
+   "agree_share": 0.174,
+   "earlier": 18,
+   "later": 20,
+   "mean_delta_min": -1.48,
+   "median_delta_min": 1.0
+  },
+  {
+   "walk": "engineering1",
+   "own_station_access_sec": 180,
+   "n": 46,
+   "agree_share": 0.174,
+   "earlier": 16,
+   "later": 22,
+   "mean_delta_min": -0.65,
+   "median_delta_min": 1.0
+  },
+  {
+   "walk": "engineering1",
+   "own_station_access_sec": 240,
+   "n": 46,
+   "agree_share": 0.152,
+   "earlier": 16,
+   "later": 23,
+   "mean_delta_min": -0.22,
+   "median_delta_min": 1.5
+  },
+  {
+   "walk": "osm_fit",
+   "own_station_access_sec": 0,
+   "n": 46,
+   "agree_share": 0.435,
+   "earlier": 20,
+   "later": 6,
+   "mean_delta_min": -3.85,
+   "median_delta_min": 0.0
+  },
+  {
+   "walk": "osm_fit",
+   "own_station_access_sec": 60,
+   "n": 46,
+   "agree_share": 0.413,
+   "earlier": 18,
+   "later": 9,
+   "mean_delta_min": -2.48,
+   "median_delta_min": 1.0
+  },
+  {
+   "walk": "osm_fit",
+   "own_station_access_sec": 120,
+   "n": 46,
+   "agree_share": 0.152,
+   "earlier": 17,
+   "later": 22,
+   "mean_delta_min": -1.11,
+   "median_delta_min": 1.0
+  },
+  {
+   "walk": "osm_fit",
+   "own_station_access_sec": 180,
+   "n": 46,
+   "agree_share": 0.174,
+   "earlier": 14,
+   "later": 24,
+   "mean_delta_min": -0.24,
+   "median_delta_min": 2.0
+  },
+  {
+   "walk": "osm_fit",
+   "own_station_access_sec": 240,
+   "n": 46,
+   "agree_share": 0.13,
+   "earlier": 14,
+   "later": 26,
+   "mean_delta_min": 0.28,
+   "median_delta_min": 2.0
+  }
+ ],
+ "chosen": {
+  "walk": "engineering1",
+  "own_station_access_sec": 0,
+  "n": 46,
+  "agree_share": 0.457,
+  "earlier": 21,
+  "later": 4,
+  "mean_delta_min": -4.22,
+  "median_delta_min": 0.0
+ }
+}

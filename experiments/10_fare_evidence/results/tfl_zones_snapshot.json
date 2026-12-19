@@ -1,0 +1,546 @@
+{
+ "source": "https://api.tfl.gov.uk/StopPoint/{ids}",
+ "licence": "OGL-v3.0 / TfL Open Data",
+ "fetched_at_utc": "2026-12-18T22:34:00Z",
+ "zones": {
+  "910GABWD": [],
+  "910GADLESTN": [],
+  "910GALBNYPK": [
+   5
+  ],
+  "910GALEXNDP": [
+   3
+  ],
+  "910GASFDMSX": [],
+  "910GASHD": [],
+  "910GBANSTED": [
+   6
+  ],
+  "910GBARNES": [
+   3
+  ],
+  "910GBATABAL": [],
+  "910GBCWD": [],
+  "910GBELM": [
+   5
+  ],
+  "910GBELVEDR": [
+   5
+  ],
+  "910GBEXLEY": [
+   6
+  ],
+  "910GBNSBDGE": [
+   3
+  ],
+  "910GBNTFORD": [
+   4
+  ],
+  "910GBOOKHAM": [],
+  "910GBORWGAW": [],
+  "910GBOWESPK": [
+   3,
+   4
+  ],
+  "910GBOXHAWH": [],
+  "910GBRLANDS": [
+   5
+  ],
+  "910GBRNHRST": [
+   6
+  ],
+  "910GBROMLYN": [
+   4
+  ],
+  "910GBXLYHTH": [
+   5
+  ],
+  "910GBYFLANH": [],
+  "910GCATERHM": [
+   6
+  ],
+  "910GCBARPAR": [
+   4
+  ],
+  "910GCBHMSDA": [],
+  "910GCHADHDD": [],
+  "910GCHEAM": [
+   5
+  ],
+  "910GCHISWCK": [
+   3
+  ],
+  "910GCHLSFLD": [
+   6
+  ],
+  "910GCHSD": [
+   6
+  ],
+  "910GCHSLHRS": [
+   5
+  ],
+  "910GCHSSN": [
+   6
+  ],
+  "910GCHSSS": [
+   6
+  ],
+  "910GCHTSEY": [],
+  "910GCLANDON": [],
+  "910GCLOCKHS": [
+   4
+  ],
+  "910GCLYGATE": [],
+  "910GCOLSTWN": [
+   6
+  ],
+  "910GCRFD": [
+   6
+  ],
+  "910GCRHL": [
+   6
+  ],
+  "910GCRSHLTB": [
+   5
+  ],
+  "910GCUFFLEY": [
+   9
+  ],
+  "910GCUSTMHS": [],
+  "910GDENHAM": [],
+  "910GDENHMGC": [],
+  "910GDGNHMDC": [
+   5
+  ],
+  "910GDRAYGRN": [
+   4
+  ],
+  "910GDRYP": [
+   2
+  ],
+  "910GDTNG": [],
+  "910GEBSFDOM": [],
+  "910GEDPK": [
+   5
+  ],
+  "910GEFNGHMJ": [],
+  "910GEGHAM": [],
+  "910GELMW": [
+   4
+  ],
+  "910GELTHAM": [
+   4
+  ],
+  "910GENFC": [
+   5
+  ],
+  "910GEPSDNS": [
+   6
+  ],
+  "910GEPSM": [
+   9
+  ],
+  "910GERITH": [
+   6
+  ],
+  "910GERLFLD": [
+   3
+  ],
+  "910GESHER": [],
+  "910GESSEXRD": [
+   2
+  ],
+  "910GEWELLE": [
+   6
+  ],
+  "910GEWELW": [
+   6
+  ],
+  "910GEYNSFD": [],
+  "910GFALCNWD": [
+   4
+  ],
+  "910GFELTHAM": [
+   6
+  ],
+  "910GFRNNGRD": [],
+  "910GFULWELL": [
+   6
+  ],
+  "910GGERRDSX": [],
+  "910GGIPSYH": [
+   3
+  ],
+  "910GGNHT": [],
+  "910GGORDONH": [
+   5
+  ],
+  "910GGRAYS": [],
+  "910GGRPK": [
+   5
+  ],
+  "910GGRSTH": [],
+  "910GGRVPK": [
+   4
+  ],
+  "910GHADLYWD": [
+   6
+  ],
+  "910GHAMPTON": [
+   6
+  ],
+  "910GHAMWICK": [
+   6
+  ],
+  "910GHAYS": [
+   5
+  ],
+  "910GHCRT": [],
+  "910GHERSHAM": [],
+  "910GHNCHLYW": [],
+  "910GHOUNSLW": [
+   5
+  ],
+  "910GHOWWOOD": [],
+  "910GHRGY": [
+   3
+  ],
+  "910GHRNSY": [
+   3
+  ],
+  "910GHRSLEY": [],
+  "910GHTHRGRN": [
+   3
+  ],
+  "910GISLEWTH": [
+   4
+  ],
+  "910GIVER": [],
+  "910GKEMSING": [],
+  "910GKENTHOS": [
+   4
+  ],
+  "910GKEWBDGE": [
+   3
+  ],
+  "910GKGSTON": [
+   6
+  ],
+  "910GKGWD": [
+   6
+  ],
+  "910GKIDBROK": [
+   3
+  ],
+  "910GKLGL": [],
+  "910GKMPTNPK": [],
+  "910GKNCKHLT": [
+   6
+  ],
+  "910GKNLY": [
+   6
+  ],
+  "910GLANGLEY": [],
+  "910GLDYW": [
+   3
+  ],
+  "910GLEEE": [
+   3
+  ],
+  "910GLGFD": [],
+  "910GLSYDNHM": [
+   4
+  ],
+  "910GMALDENM": [
+   4
+  ],
+  "910GMERSTHM": [],
+  "910GMOTNGHM": [
+   4
+  ],
+  "910GMOTSPRP": [
+   4
+  ],
+  "910GMRTLKE": [
+   3
+  ],
+  "910GNBCKNHM": [
+   4
+  ],
+  "910GNEWMLDN": [
+   4
+  ],
+  "910GNORBURY": [
+   3
+  ],
+  "910GNRBITON": [
+   5
+  ],
+  "910GNRTHFLT": [],
+  "910GNSHEEN": [
+   3
+  ],
+  "910GNTHOLTP": [
+   5
+  ],
+  "910GNWELTHM": [
+   4
+  ],
+  "910GOCKENDN": [],
+  "910GOTFORD": [],
+  "910GOXSHOTT": [],
+  "910GOXTED": [],
+  "910GPALMRSG": [
+   4
+  ],
+  "910GPNGEE": [
+   4
+  ],
+  "910GPOTRSBR": [],
+  "910GPURFLET": [],
+  "910GPURLEYO": [
+   6
+  ],
+  "910GPUTNEY": [
+   2,
+   3
+  ],
+  "910GQPRK": [],
+  "910GQTRDBAT": [
+   2
+  ],
+  "910GRADLETT": [],
+  "910GRAYNSPK": [
+   4
+  ],
+  "910GRDLSDWN": [
+   6
+  ],
+  "910GREEDHMS": [
+   6
+  ],
+  "910GRNHAME": [
+   6
+  ],
+  "910GSBRMNDS": [
+   2
+  ],
+  "910GSDBRYHH": [
+   4
+  ],
+  "910GSDBRYHR": [
+   4
+  ],
+  "910GSDSD": [
+   6
+  ],
+  "910GSELHRST": [
+   4
+  ],
+  "910GSGFORD": [
+   4
+  ],
+  "910GSHENFLD": [],
+  "910GSHEPRTN": [],
+  "910GSHRMKT": [],
+  "910GSIDCUP": [
+   5
+  ],
+  "910GSNDP": [
+   4
+  ],
+  "910GSTAINES": [],
+  "910GSTCR": [],
+  "910GSTJOHNS": [
+   2
+  ],
+  "910GSTLEIGH": [
+   5
+  ],
+  "910GSTMGTS": [
+   4
+  ],
+  "910GSTRHCOM": [
+   3
+  ],
+  "910GSTRWBYH": [
+   5
+  ],
+  "910GSUNBURY": [],
+  "910GSUNYMDS": [],
+  "910GSURBITN": [
+   6
+  ],
+  "910GSVNOAKS": [],
+  "910GSWNSCMB": [],
+  "910GSYDNHMH": [
+   3
+  ],
+  "910GSYONLA": [
+   4
+  ],
+  "910GTADWTH": [
+   6
+  ],
+  "910GTATNHMC": [
+   6
+  ],
+  "910GTDITTON": [
+   6
+  ],
+  "910GTEDNGTN": [
+   6
+  ],
+  "910GTHTH": [
+   4
+  ],
+  "910GTOLWTH": [
+   5
+  ],
+  "910GTWCKNHM": [
+   5
+  ],
+  "910GUHALIFD": [],
+  "910GUWRLNGH": [],
+  "910GWADDON": [
+   5
+  ],
+  "910GWALNGTN": [
+   5
+  ],
+  "910GWANDCMN": [
+   3
+  ],
+  "910GWATFDJ": [],
+  "910GWATFDN": [],
+  "910GWBYFLET": [],
+  "910GWDMNSTR": [
+   6
+  ],
+  "910GWDULWCH": [
+   3
+  ],
+  "910GWDWTOWN": [
+   2
+  ],
+  "910GWELLING": [
+   4
+  ],
+  "910GWEMBLSM": [
+   4
+  ],
+  "910GWEYBDGB": [],
+  "910GWHTTON": [
+   5
+  ],
+  "910GWHYTELF": [
+   6
+  ],
+  "910GWHYTLFS": [
+   6
+  ],
+  "910GWLDNGHM": [],
+  "910GWNMHILL": [
+   4
+  ],
+  "910GWNORWOD": [
+   3
+  ],
+  "910GWOKING": [],
+  "910GWOLWCDY": [
+   3
+  ],
+  "910GWONT": [],
+  "910GWRCSTRP": [
+   4
+  ],
+  "910GWRYSBRY": [],
+  "910GWWICKHM": [
+   5
+  ],
+  "9400ZZBPSUST": [],
+  "9400ZZCRADD1": [],
+  "9400ZZCRADD2": [],
+  "9400ZZCRADV1": [],
+  "9400ZZCRADV2": [],
+  "9400ZZCRAMP1": [],
+  "9400ZZCRAMP2": [],
+  "9400ZZCRARA1": [],
+  "9400ZZCRARA2": [],
+  "9400ZZCRAVE1": [],
+  "9400ZZCRAVE2": [],
+  "9400ZZCRBED1": [],
+  "9400ZZCRBED2": [],
+  "9400ZZCRBEK1": [],
+  "9400ZZCRBGV1": [],
+  "9400ZZCRBGV2": [],
+  "9400ZZCRBIR1": [],
+  "9400ZZCRBLA1": [],
+  "9400ZZCRBLA2": [],
+  "9400ZZCRBRD1": [],
+  "9400ZZCRCEN1": [],
+  "9400ZZCRCHR1": [],
+  "9400ZZCRCOO1": [],
+  "9400ZZCRCOO2": [],
+  "9400ZZCRCTR1": [],
+  "9400ZZCRDDR1": [],
+  "9400ZZCRDDR2": [],
+  "9400ZZCRECR1": [],
+  "9400ZZCRECR2": [],
+  "9400ZZCRELM1": [],
+  "9400ZZCRFLD1": [],
+  "9400ZZCRFLD2": [],
+  "9400ZZCRGRA1": [],
+  "9400ZZCRGRA2": [],
+  "9400ZZCRHAR1": [],
+  "9400ZZCRHAR2": [],
+  "9400ZZCRKGH1": [],
+  "9400ZZCRKGH2": [],
+  "9400ZZCRLEB1": [],
+  "9400ZZCRLEB2": [],
+  "9400ZZCRLOY1": [],
+  "9400ZZCRLOY2": [],
+  "9400ZZCRMCH1": [],
+  "9400ZZCRMCH2": [],
+  "9400ZZCRMDN1": [],
+  "9400ZZCRMDN2": [],
+  "9400ZZCRMJT1": [],
+  "9400ZZCRMJT2": [],
+  "9400ZZCRMTP1": [],
+  "9400ZZCRMTP2": [],
+  "9400ZZCRNWA1": [],
+  "9400ZZCRPHI1": [],
+  "9400ZZCRPHI2": [],
+  "9400ZZCRRVC1": [],
+  "9400ZZCRSAN1": [],
+  "9400ZZCRSAN2": [],
+  "9400ZZCRTPA1": [],
+  "9400ZZCRTPA2": [],
+  "9400ZZCRWAD1": [],
+  "9400ZZCRWAD2": [],
+  "9400ZZCRWAN1": [],
+  "9400ZZCRWAN2": [],
+  "9400ZZCRWCR1": [],
+  "9400ZZCRWEL1": [],
+  "9400ZZCRWMB1": [],
+  "9400ZZCRWOD1": [],
+  "9400ZZCRWOD2": [],
+  "9400ZZNEUGST": [],
+  "940GZZDLBNK": [],
+  "940GZZDLCAN": [],
+  "940GZZDLCGT": [],
+  "940GZZDLCUS": [],
+  "940GZZDLCUT": [],
+  "940GZZDLGRE": [],
+  "940GZZDLLCA": [],
+  "940GZZDLLEW": [],
+  "940GZZDLLIM": [],
+  "940GZZDLSHA": [],
+  "940GZZDLTWG": [],
+  "940GZZDLWLA": [],
+  "940GZZLUAMS": [],
+  "940GZZLUHRC": [],
+  "940GZZLUHSN": [],
+  "940GZZLUKOY": []
+ }
+}

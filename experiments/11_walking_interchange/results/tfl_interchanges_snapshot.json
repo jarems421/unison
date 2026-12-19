@@ -1,0 +1,2818 @@
+{
+ "source": "https://api.tfl.gov.uk/Journey/JourneyResults/{from}/to/{to}",
+ "licence": "OGL-v3.0 / TfL Open Data",
+ "date": "20261218",
+ "fetched_at_utc": "2026-12-18T23:11:33Z",
+ "targets": 228,
+ "observations": [
+  {
+   "from": "910GSLADEGN",
+   "to": "910GSLADEGN",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GCRYSTLP",
+   "to": "910GCRYSTLP",
+   "from_line": "southern",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GLETHRHD",
+   "to": "910GLETHRHD",
+   "from_line": "south western railway",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 22
+  },
+  {
+   "from": "910GLETHRHD",
+   "to": "910GLETHRHD",
+   "from_line": "south western railway",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 22
+  },
+  {
+   "from": "910GLETHRHD",
+   "to": "910GLETHRHD",
+   "from_line": "south western railway",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 22
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GBICKLEY",
+   "to": "910GBICKLEY",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GBICKLEY",
+   "to": "910GBICKLEY",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 13
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GSHRTLND",
+   "to": "910GSHRTLND",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 16
+  },
+  {
+   "from": "910GSHRTLND",
+   "to": "910GSHRTLND",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "910GSTCR",
+   "to": "910GSTCR",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "southeastern",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 13
+  },
+  {
+   "from": "910GDENMRKH",
+   "to": "910GDENMRKH",
+   "from_line": "windrush",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GCLPHMJ1",
+   "to": "910GCLPHMJC",
+   "from_line": "windrush",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GWATRLMN",
+   "to": "940GZZLUWLO",
+   "from_line": "south western railway",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUEMB",
+   "to": "940GZZLUEMB",
+   "from_line": "bakerloo",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GCLPHHS",
+   "to": "940GZZLUCPN",
+   "from_line": "windrush",
+   "to_line": "northern",
+   "walk_min": 10,
+   "gap_min": 12
+  },
+  {
+   "from": "940GZZLUBNK",
+   "to": "940GZZLUMMT",
+   "from_line": "northern",
+   "to_line": "district",
+   "walk_min": 5,
+   "gap_min": 5
+  },
+  {
+   "from": "910GLNDNBDC",
+   "to": "910GLNDNBDC",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GEPSM",
+   "to": "910GEPSM",
+   "from_line": "southern",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GEPSM",
+   "to": "910GEPSM",
+   "from_line": "southern",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GEPSM",
+   "to": "910GEPSM",
+   "from_line": "southern",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GMITCHMJ",
+   "to": "940GZZCRMJT",
+   "from_line": "thameslink",
+   "to_line": "tramway tram",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZCRWMB",
+   "to": "910GWDON",
+   "from_line": "tramway tram",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSYDENHM",
+   "to": "910GSYDENHM",
+   "from_line": "windrush",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GSYDENHM",
+   "to": "910GSYDENHM",
+   "from_line": "southern",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 14
+  },
+  {
+   "from": "910GNORWDJ",
+   "to": "910GNORWDJ",
+   "from_line": "southern",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GHERNEH",
+   "to": "910GHERNEH",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GHERNEH",
+   "to": "910GHERNEH",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GHERNEH",
+   "to": "910GHERNEH",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GALEXNDP",
+   "to": "910GALEXNDP",
+   "from_line": "great northern",
+   "to_line": "great northern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GNUNHEAD",
+   "to": "910GNUNHEAD",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "910GLEWISHM",
+   "to": "910GLEWISHM",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GNUNHEAD",
+   "to": "910GNUNHEAD",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "910GOTFORD",
+   "to": "910GOTFORD",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GOTFORD",
+   "to": "910GOTFORD",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 23
+  },
+  {
+   "from": "910GOTFORD",
+   "to": "910GOTFORD",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "southern",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "southern",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "southern",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GDENMRKH",
+   "to": "910GDENMRKH",
+   "from_line": "windrush",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GPCKHMRY",
+   "to": "910GPCKHMRY",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GECROYDN",
+   "to": "910GECROYDN",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GECROYDN",
+   "to": "910GECROYDN",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GPURLEYO",
+   "to": "910GSDSD",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 11,
+   "gap_min": 11
+  },
+  {
+   "from": "910GCATFORD",
+   "to": "910GCATFBDG",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 10,
+   "gap_min": 12
+  },
+  {
+   "from": "910GSHRTLND",
+   "to": "910GSHRTLND",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GCATFORD",
+   "to": "910GCATFBDG",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 10,
+   "gap_min": 12
+  },
+  {
+   "from": "910GDARTFD",
+   "to": "910GDARTFD",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 13
+  },
+  {
+   "from": "910GSTCR",
+   "to": "910GSTCR",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 0
+  },
+  {
+   "from": "910GGRVSEND",
+   "to": "910GGRVSEND",
+   "from_line": "thameslink",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GDARTFD",
+   "to": "910GDARTFD",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GVICTRIC",
+   "to": "910GVICTRIC",
+   "from_line": "southern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GBROMLYS",
+   "to": "910GBROMLYS",
+   "from_line": "southeastern",
+   "to_line": "southeastern",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GSWLY",
+   "to": "910GSWLY",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GSWLY",
+   "to": "910GSWLY",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GSWLY",
+   "to": "910GSWLY",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "910GWEALING",
+   "to": "910GWEALING",
+   "from_line": "great western railway",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GWEALING",
+   "to": "910GWEALING",
+   "from_line": "great western railway",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GWEALING",
+   "to": "910GWEALING",
+   "from_line": "great western railway",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUECM",
+   "to": "940GZZLUECM",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "940GZZLUECM",
+   "to": "940GZZLUECM",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "940GZZLUECM",
+   "to": "940GZZLUECM",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "940GZZLUACT",
+   "to": "940GZZLUACT",
+   "from_line": "piccadilly",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUACT",
+   "to": "940GZZLUACT",
+   "from_line": "piccadilly",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUACT",
+   "to": "940GZZLUACT",
+   "from_line": "piccadilly",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUHSD",
+   "to": "940GZZLUHSD",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "bakerloo",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "bakerloo",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "bakerloo",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "piccadilly",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "piccadilly",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "piccadilly",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUEMB",
+   "to": "940GZZLUEMB",
+   "from_line": "circle",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUEMB",
+   "to": "940GZZLUEMB",
+   "from_line": "district",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUEMB",
+   "to": "940GZZLUEMB",
+   "from_line": "district",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUEMB",
+   "to": "940GZZLUEMB",
+   "from_line": "northern",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUEMB",
+   "to": "940GZZLUEMB",
+   "from_line": "northern",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUEMB",
+   "to": "940GZZLUEMB",
+   "from_line": "northern",
+   "to_line": "circle",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUFYR",
+   "to": "940GZZLUFYR",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "940GZZLUFYR",
+   "to": "940GZZLUFYR",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "940GZZLUFYR",
+   "to": "940GZZLUFYR",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "jubilee",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "jubilee",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "jubilee",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUSKW",
+   "to": "940GZZLUSKW",
+   "from_line": "northern",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "bakerloo",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUGPK",
+   "to": "940GZZLUGPK",
+   "from_line": "jubilee",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUECT",
+   "to": "940GZZLUECT",
+   "from_line": "district",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "940GZZLUTCR",
+   "from_line": "northern",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "940GZZLUTCR",
+   "from_line": "northern",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "940GZZLUTCR",
+   "from_line": "northern",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUGTR",
+   "to": "940GZZLUGTR",
+   "from_line": "district",
+   "to_line": "circle",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "940GZZLUWSM",
+   "to": "940GZZLUWSM",
+   "from_line": "jubilee",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUWSM",
+   "to": "940GZZLUWSM",
+   "from_line": "jubilee",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUWSM",
+   "to": "940GZZLUWSM",
+   "from_line": "jubilee",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "940GZZLUTCR",
+   "from_line": "northern",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLULSQ",
+   "to": "940GZZLULSQ",
+   "from_line": "northern",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLULSQ",
+   "to": "940GZZLULSQ",
+   "from_line": "northern",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUMED",
+   "to": "940GZZLUMED",
+   "from_line": "hammersmith & city",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 1
+  },
+  {
+   "from": "940GZZLUMED",
+   "to": "940GZZLUMED",
+   "from_line": "district",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 1
+  },
+  {
+   "from": "940GZZLUMED",
+   "to": "940GZZLUMED",
+   "from_line": "district",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 1
+  },
+  {
+   "from": "940GZZLUNHG",
+   "to": "940GZZLUNHG",
+   "from_line": "district",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUNHG",
+   "to": "940GZZLUNHG",
+   "from_line": "circle",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUNHG",
+   "to": "940GZZLUNHG",
+   "from_line": "district",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUPCC",
+   "to": "940GZZLUPCC",
+   "from_line": "bakerloo",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUPCC",
+   "to": "940GZZLUPCC",
+   "from_line": "bakerloo",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLULSQ",
+   "to": "940GZZLULSQ",
+   "from_line": "northern",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUPCC",
+   "to": "940GZZLUPCC",
+   "from_line": "piccadilly",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUPCC",
+   "to": "940GZZLUPCC",
+   "from_line": "piccadilly",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUPCC",
+   "to": "940GZZLUPCC",
+   "from_line": "piccadilly",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "piccadilly",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "piccadilly",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "piccadilly",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLURYL",
+   "to": "940GZZLURYL",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUSKS",
+   "to": "940GZZLUSKS",
+   "from_line": "circle",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "940GZZLUACT",
+   "to": "940GZZLUACT",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUHSD",
+   "to": "940GZZLUHSD",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUACT",
+   "to": "940GZZLUACT",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "central",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "central",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "central",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "jubilee",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "jubilee",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "jubilee",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUWYP",
+   "to": "940GZZLUWYP",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUBLM",
+   "to": "910GBALHAM",
+   "from_line": "northern",
+   "to_line": "southern",
+   "walk_min": 8,
+   "gap_min": 10
+  },
+  {
+   "from": "940GZZLUBLM",
+   "to": "910GBALHAM",
+   "from_line": "northern",
+   "to_line": "southern",
+   "walk_min": 8,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUBLM",
+   "to": "910GBALHAM",
+   "from_line": "northern",
+   "to_line": "southern",
+   "walk_min": 8,
+   "gap_min": 9
+  },
+  {
+   "from": "910GBALHAM",
+   "to": "940GZZLUBLM",
+   "from_line": "southern",
+   "to_line": "northern",
+   "walk_min": 8,
+   "gap_min": 9
+  },
+  {
+   "from": "910GBALHAM",
+   "to": "940GZZLUBLM",
+   "from_line": "southern",
+   "to_line": "northern",
+   "walk_min": 8,
+   "gap_min": 8
+  },
+  {
+   "from": "910GBALHAM",
+   "to": "940GZZLUBLM",
+   "from_line": "southern",
+   "to_line": "northern",
+   "walk_min": 8,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUBNK",
+   "to": "940GZZLUBNK",
+   "from_line": "central",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUBNK",
+   "to": "940GZZLUBNK",
+   "from_line": "central",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUBNK",
+   "to": "940GZZLUBNK",
+   "from_line": "central",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUBND",
+   "to": "910GBONDST",
+   "from_line": "jubilee",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUBND",
+   "to": "910GBONDST",
+   "from_line": "jubilee",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUBND",
+   "to": "910GBONDST",
+   "from_line": "jubilee",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUBND",
+   "to": "940GZZLUBND",
+   "from_line": "jubilee",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUBND",
+   "to": "940GZZLUBND",
+   "from_line": "jubilee",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUBND",
+   "to": "940GZZLUBND",
+   "from_line": "jubilee",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "910GTOTCTRD",
+   "from_line": "northern",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "910GTOTCTRD",
+   "from_line": "northern",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "910GTOTCTRD",
+   "from_line": "northern",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "910GTOTCTRD",
+   "from_line": "northern",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "910GTOTCTRD",
+   "from_line": "northern",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "910GTOTCTRD",
+   "from_line": "northern",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GBARKING",
+   "to": "940GZZLUBKG",
+   "from_line": "c2c",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GBARKING",
+   "to": "940GZZLUBKG",
+   "from_line": "c2c",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GBARKING",
+   "to": "940GZZLUBKG",
+   "from_line": "c2c",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GBARKING",
+   "to": "940GZZLUBKG",
+   "from_line": "c2c",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GBARKING",
+   "to": "940GZZLUBKG",
+   "from_line": "c2c",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GBARKING",
+   "to": "940GZZLUBKG",
+   "from_line": "c2c",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GHROW",
+   "to": "910GHROW",
+   "from_line": "west midlands trains",
+   "to_line": "lioness",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GHROW",
+   "to": "910GHROW",
+   "from_line": "west midlands trains",
+   "to_line": "lioness",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GHROW",
+   "to": "910GHROW",
+   "from_line": "west midlands trains",
+   "to_line": "lioness",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GCUSTMHS",
+   "to": "940GZZDLCUS",
+   "from_line": "elizabeth",
+   "to_line": "dlr",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GCUSTMHS",
+   "to": "940GZZDLCUS",
+   "from_line": "elizabeth",
+   "to_line": "dlr",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLULNB",
+   "to": "940GZZLULNB",
+   "from_line": "jubilee",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUCWR",
+   "to": "910GCNDAW",
+   "from_line": "jubilee",
+   "to_line": "windrush",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GWCHAPEL",
+   "to": "910GWCHAPXR",
+   "from_line": "windrush",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLULNB",
+   "to": "940GZZLULNB",
+   "from_line": "jubilee",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GCLPHMJC",
+   "to": "910GCLPHMJC",
+   "from_line": "south western railway",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "910GCLPHMJC",
+   "to": "910GCLPHMJC",
+   "from_line": "south western railway",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GCLPHMJC",
+   "to": "910GCLPHMJC",
+   "from_line": "south western railway",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUEAC",
+   "to": "910GELPHNAC",
+   "from_line": "northern",
+   "to_line": "thameslink",
+   "walk_min": 10,
+   "gap_min": 10
+  },
+  {
+   "from": "910GTULSEH",
+   "to": "910GTULSEH",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUEAC",
+   "to": "910GELPHNAC",
+   "from_line": "northern",
+   "to_line": "thameslink",
+   "walk_min": 10,
+   "gap_min": 12
+  },
+  {
+   "from": "940GZZLUEUS",
+   "to": "940GZZLUEUS",
+   "from_line": "victoria",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUEUS",
+   "to": "940GZZLUEUS",
+   "from_line": "victoria",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUEUS",
+   "to": "940GZZLUEUS",
+   "from_line": "victoria",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUEUS",
+   "to": "940GZZLUEUS",
+   "from_line": "northern",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUEUS",
+   "to": "940GZZLUEUS",
+   "from_line": "northern",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUEUS",
+   "to": "940GZZLUEUS",
+   "from_line": "northern",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "metropolitan",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "hammersmith & city",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "metropolitan",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUHAI",
+   "to": "910GHGHI",
+   "from_line": "victoria",
+   "to_line": "great northern",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GALEXNDP",
+   "to": "910GALEXNDP",
+   "from_line": "great northern",
+   "to_line": "great northern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GHGHI",
+   "to": "910GHGHI",
+   "from_line": "mildmay",
+   "to_line": "great northern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GHGHI",
+   "to": "910GHGHI",
+   "from_line": "mildmay",
+   "to_line": "great northern",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GHGHI",
+   "to": "940GZZLUHAI",
+   "from_line": "mildmay",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUHSD",
+   "to": "940GZZLUHSD",
+   "from_line": "district",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "hammersmith & city",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "metropolitan",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GFRNDXR",
+   "to": "910GFRNDNLT",
+   "from_line": "elizabeth",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GFRNDXR",
+   "to": "910GFRNDNLT",
+   "from_line": "elizabeth",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GFRNDXR",
+   "to": "910GFRNDNLT",
+   "from_line": "elizabeth",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUQPS",
+   "to": "910GQPRK",
+   "from_line": "bakerloo",
+   "to_line": "lioness",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUKSL",
+   "to": "910GKENSLG",
+   "from_line": "bakerloo",
+   "to_line": "lioness",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUQPS",
+   "to": "910GQPRK",
+   "from_line": "bakerloo",
+   "to_line": "lioness",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GKNTSHTN",
+   "to": "940GZZLUKSH",
+   "from_line": "thameslink",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "910GKNTSHTN",
+   "to": "940GZZLUKSH",
+   "from_line": "thameslink",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 12
+  },
+  {
+   "from": "910GKNTSHTN",
+   "to": "940GZZLUKSH",
+   "from_line": "thameslink",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "victoria",
+   "to_line": "metropolitan",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUTCR",
+   "to": "910GTOTCTRD",
+   "from_line": "northern",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUKSX",
+   "to": "940GZZLUKSX",
+   "from_line": "victoria",
+   "to_line": "circle",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GLNDNBDC",
+   "to": "940GZZLULNB",
+   "from_line": "southeastern",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 14
+  },
+  {
+   "from": "910GLNDNBDC",
+   "to": "940GZZLULNB",
+   "from_line": "southeastern",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 14
+  },
+  {
+   "from": "910GLNDNBDC",
+   "to": "940GZZLULNB",
+   "from_line": "southeastern",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 14
+  },
+  {
+   "from": "940GZZLULNB",
+   "to": "910GLNDNBDC",
+   "from_line": "northern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 15
+  },
+  {
+   "from": "940GZZLULNB",
+   "to": "910GLNDNBDC",
+   "from_line": "northern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 14
+  },
+  {
+   "from": "940GZZLULNB",
+   "to": "910GLNDNBDC",
+   "from_line": "northern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 16
+  },
+  {
+   "from": "910GECROYDN",
+   "to": "910GECROYDN",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUWPL",
+   "to": "910GWCHAPXR",
+   "from_line": "district",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUWPL",
+   "to": "910GWCHAPXR",
+   "from_line": "district",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUWPL",
+   "to": "910GWCHAPXR",
+   "from_line": "district",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUMED",
+   "to": "940GZZLUMED",
+   "from_line": "central",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 1
+  },
+  {
+   "from": "940GZZLUMED",
+   "to": "940GZZLUMED",
+   "from_line": "central",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 1
+  },
+  {
+   "from": "940GZZLUMED",
+   "to": "940GZZLUMED",
+   "from_line": "central",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 2
+  },
+  {
+   "from": "910GSTRHCOM",
+   "to": "910GSTRHCOM",
+   "from_line": "southern",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 19
+  },
+  {
+   "from": "910GESTFLDS",
+   "to": "910GESTFLDS",
+   "from_line": "southern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 28
+  },
+  {
+   "from": "910GSTRHCOM",
+   "to": "910GSTRHCOM",
+   "from_line": "southern",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 18
+  },
+  {
+   "from": "910GHERNEH",
+   "to": "910GHERNEH",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GHERNEH",
+   "to": "910GHERNEH",
+   "from_line": "southeastern",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GNORWDJ",
+   "to": "910GNORWDJ",
+   "from_line": "windrush",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GNORWDJ",
+   "to": "910GNORWDJ",
+   "from_line": "thameslink",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUVIC",
+   "to": "910GVICTRIC",
+   "from_line": "district",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "910GPADTON",
+   "to": "940GZZLUPAC",
+   "from_line": "elizabeth",
+   "to_line": "bakerloo",
+   "walk_min": 8,
+   "gap_min": 10
+  },
+  {
+   "from": "910GPADTON",
+   "to": "940GZZLUPAC",
+   "from_line": "elizabeth",
+   "to_line": "bakerloo",
+   "walk_min": 8,
+   "gap_min": 10
+  },
+  {
+   "from": "910GPADTON",
+   "to": "940GZZLUPAC",
+   "from_line": "elizabeth",
+   "to_line": "bakerloo",
+   "walk_min": 8,
+   "gap_min": 11
+  },
+  {
+   "from": "940GZZLUSBC",
+   "to": "910GSHPDSB",
+   "from_line": "central",
+   "to_line": "mildmay",
+   "walk_min": 7,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUSBC",
+   "to": "910GSHPDSB",
+   "from_line": "central",
+   "to_line": "mildmay",
+   "walk_min": 7,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUSBC",
+   "to": "910GSHPDSB",
+   "from_line": "central",
+   "to_line": "mildmay",
+   "walk_min": 7,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUWJN",
+   "to": "910GWLSDJHL",
+   "from_line": "bakerloo",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GWLSDJHL",
+   "to": "910GWLSDJHL",
+   "from_line": "lioness",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUWJN",
+   "to": "910GWLSDJHL",
+   "from_line": "bakerloo",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSTFD",
+   "to": "940GZZLUSTD",
+   "from_line": "elizabeth",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GSTFD",
+   "to": "940GZZLUSTD",
+   "from_line": "elizabeth",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSTFD",
+   "to": "940GZZLUSTD",
+   "from_line": "elizabeth",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUSTD",
+   "to": "910GSTFD",
+   "from_line": "central",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUSTD",
+   "to": "910GSTFD",
+   "from_line": "central",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUSTD",
+   "to": "910GSTFD",
+   "from_line": "central",
+   "to_line": "elizabeth",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GSRUISLP",
+   "to": "940GZZLUSRP",
+   "from_line": "chiltern railways",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "940GZZLUSRP",
+   "to": "910GSRUISLP",
+   "from_line": "central",
+   "to_line": "chiltern railways",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUSRP",
+   "to": "910GSRUISLP",
+   "from_line": "central",
+   "to_line": "chiltern railways",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUSRP",
+   "to": "910GSRUISLP",
+   "from_line": "central",
+   "to_line": "chiltern railways",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUSVS",
+   "to": "910GSEVNSIS",
+   "from_line": "victoria",
+   "to_line": "weaver",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUSVS",
+   "to": "910GSEVNSIS",
+   "from_line": "victoria",
+   "to_line": "weaver",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUSVS",
+   "to": "910GSEVNSIS",
+   "from_line": "victoria",
+   "to_line": "weaver",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSEVNSIS",
+   "to": "940GZZLUSVS",
+   "from_line": "weaver",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSEVNSIS",
+   "to": "940GZZLUSVS",
+   "from_line": "weaver",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSEVNSIS",
+   "to": "940GZZLUSVS",
+   "from_line": "weaver",
+   "to_line": "victoria",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "910GCRYSTLP",
+   "to": "910GCRYSTLP",
+   "from_line": "windrush",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 11
+  },
+  {
+   "from": "910GCRYSTLP",
+   "to": "910GCRYSTLP",
+   "from_line": "windrush",
+   "to_line": "southern",
+   "walk_min": 0,
+   "gap_min": 13
+  },
+  {
+   "from": "910GTOTCTRD",
+   "to": "940GZZLUTCR",
+   "from_line": "elizabeth",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "central",
+   "to_line": "bakerloo",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GTOTCTRD",
+   "to": "940GZZLUTCR",
+   "from_line": "elizabeth",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUVIC",
+   "to": "940GZZLUVIC",
+   "from_line": "victoria",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUVIC",
+   "to": "940GZZLUVIC",
+   "from_line": "victoria",
+   "to_line": "circle",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUVIC",
+   "to": "940GZZLUVIC",
+   "from_line": "victoria",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUPCC",
+   "to": "940GZZLUPCC",
+   "from_line": "bakerloo",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUPCC",
+   "to": "940GZZLUPCC",
+   "from_line": "bakerloo",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLULSQ",
+   "to": "940GZZLULSQ",
+   "from_line": "northern",
+   "to_line": "piccadilly",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUWLO",
+   "to": "940GZZLUWLO",
+   "from_line": "jubilee",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUWLO",
+   "to": "940GZZLUWLO",
+   "from_line": "jubilee",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLULSQ",
+   "to": "940GZZLULSQ",
+   "from_line": "piccadilly",
+   "to_line": "northern",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GWBRMPTN",
+   "to": "940GZZLUWBN",
+   "from_line": "mildmay",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GPUTNEY",
+   "to": "940GZZLUEPY",
+   "from_line": "south western railway",
+   "to_line": "district",
+   "walk_min": 16,
+   "gap_min": 18
+  },
+  {
+   "from": "910GWBRMPTN",
+   "to": "940GZZLUWBN",
+   "from_line": "mildmay",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZDLWHM",
+   "to": "940GZZLUWHM",
+   "from_line": "dlr",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZDLWHM",
+   "to": "940GZZLUWHM",
+   "from_line": "dlr",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZDLWHM",
+   "to": "940GZZLUWHM",
+   "from_line": "dlr",
+   "to_line": "district",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUKBN",
+   "to": "910GBRBY",
+   "from_line": "jubilee",
+   "to_line": "mildmay",
+   "walk_min": 9,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUKBN",
+   "to": "910GBRBY",
+   "from_line": "jubilee",
+   "to_line": "mildmay",
+   "walk_min": 9,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUKBN",
+   "to": "910GBRBY",
+   "from_line": "jubilee",
+   "to_line": "mildmay",
+   "walk_min": 9,
+   "gap_min": 10
+  },
+  {
+   "from": "910GWHMPSTM",
+   "to": "940GZZLUWHP",
+   "from_line": "thameslink",
+   "to_line": "jubilee",
+   "walk_min": 8,
+   "gap_min": 8
+  },
+  {
+   "from": "910GWHMPSTM",
+   "to": "940GZZLUWHP",
+   "from_line": "thameslink",
+   "to_line": "jubilee",
+   "walk_min": 8,
+   "gap_min": 9
+  },
+  {
+   "from": "910GWHMPSTM",
+   "to": "940GZZLUWHP",
+   "from_line": "thameslink",
+   "to_line": "jubilee",
+   "walk_min": 8,
+   "gap_min": 11
+  },
+  {
+   "from": "910GWLSDJHL",
+   "to": "910GWLSDJHL",
+   "from_line": "lioness",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUWJN",
+   "to": "910GWLSDJHL",
+   "from_line": "bakerloo",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 9
+  },
+  {
+   "from": "940GZZLUWJN",
+   "to": "910GWLSDJHL",
+   "from_line": "bakerloo",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GWDON",
+   "to": "910GWIMBLDN",
+   "from_line": "south western railway",
+   "to_line": "thameslink",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GBALHAM",
+   "to": "940GZZLUBLM",
+   "from_line": "southern",
+   "to_line": "northern",
+   "walk_min": 8,
+   "gap_min": 9
+  },
+  {
+   "from": "910GBALHAM",
+   "to": "940GZZLUBLM",
+   "from_line": "southern",
+   "to_line": "northern",
+   "walk_min": 8,
+   "gap_min": 8
+  },
+  {
+   "from": "910GWIMBLDN",
+   "to": "910GWDON",
+   "from_line": "thameslink",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GWIMBLDN",
+   "to": "910GWDON",
+   "from_line": "thameslink",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "910GWIMBLDN",
+   "to": "910GWDON",
+   "from_line": "thameslink",
+   "to_line": "south western railway",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUWJN",
+   "to": "910GWLSDJHL",
+   "from_line": "bakerloo",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 10
+  },
+  {
+   "from": "940GZZLUWJN",
+   "to": "910GWLSDJHL",
+   "from_line": "bakerloo",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUWJN",
+   "to": "910GWLSDJHL",
+   "from_line": "bakerloo",
+   "to_line": "mildmay",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUOXC",
+   "to": "940GZZLUOXC",
+   "from_line": "victoria",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 4
+  },
+  {
+   "from": "910GCNDAW",
+   "to": "940GZZLUCWR",
+   "from_line": "windrush",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "910GCNDAW",
+   "to": "940GZZLUCWR",
+   "from_line": "windrush",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 3
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 8
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 7
+  },
+  {
+   "from": "940GZZLUBST",
+   "to": "940GZZLUBST",
+   "from_line": "metropolitan",
+   "to_line": "jubilee",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUBNK",
+   "to": "940GZZLUMMT",
+   "from_line": "northern",
+   "to_line": "district",
+   "walk_min": 5,
+   "gap_min": 6
+  },
+  {
+   "from": "940GZZLUBNK",
+   "to": "940GZZLUMMT",
+   "from_line": "northern",
+   "to_line": "district",
+   "walk_min": 5,
+   "gap_min": 5
+  },
+  {
+   "from": "940GZZLUBNK",
+   "to": "940GZZLUMMT",
+   "from_line": "northern",
+   "to_line": "district",
+   "walk_min": 5,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSTFD",
+   "to": "940GZZLUSTD",
+   "from_line": "elizabeth",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 5
+  },
+  {
+   "from": "910GSTFD",
+   "to": "940GZZLUSTD",
+   "from_line": "elizabeth",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 6
+  },
+  {
+   "from": "910GSTFD",
+   "to": "940GZZLUSTD",
+   "from_line": "elizabeth",
+   "to_line": "central",
+   "walk_min": 0,
+   "gap_min": 7
+  }
+ ],
+ "allowance_sec": {
+  "910GBALHAM|940GZZLUBLM|southern|northern": 480,
+  "910GCATFORD|910GCATFBDG|thameslink|southeastern": 600,
+  "910GCLPHHS|940GZZLUCPN|windrush|northern": 600,
+  "910GPADTON|940GZZLUPAC|elizabeth|bakerloo": 480,
+  "910GPURLEYO|910GSDSD|southern|thameslink": 660,
+  "910GPUTNEY|940GZZLUEPY|south western railway|district": 960,
+  "910GWHMPSTM|940GZZLUWHP|thameslink|jubilee": 480,
+  "940GZZLUBLM|910GBALHAM|northern|southern": 480,
+  "940GZZLUBNK|940GZZLUMMT|northern|district": 300,
+  "940GZZLUEAC|910GELPHNAC|northern|thameslink": 600,
+  "940GZZLUKBN|910GBRBY|jubilee|mildmay": 540,
+  "940GZZLUSBC|910GSHPDSB|central|mildmay": 420
+ },
+ "upper_bound_sec": {
+  "910GALEXNDP|910GALEXNDP|great northern|great northern": 359,
+  "910GBARKING|940GZZLUBKG|c2c|district": 239,
+  "910GBICKLEY|910GBICKLEY|thameslink|southeastern": 719,
+  "910GBROMLYS|910GBROMLYS|southeastern|southeastern": 659,
+  "910GBROMLYS|910GBROMLYS|thameslink|southeastern": 539,
+  "910GCLPHMJ1|910GCLPHMJC|windrush|south western railway": 479,
+  "910GCLPHMJC|910GCLPHMJC|south western railway|southern": 539,
+  "910GCNDAW|940GZZLUCWR|windrush|jubilee": 239,
+  "910GCRYSTLP|910GCRYSTLP|southern|southern": 359,
+  "910GCRYSTLP|910GCRYSTLP|windrush|southern": 719,
+  "910GCUSTMHS|940GZZDLCUS|elizabeth|dlr": 299,
+  "910GDARTFD|910GDARTFD|southeastern|southeastern": 599,
+  "910GDENMRKH|910GDENMRKH|windrush|thameslink": 299,
+  "910GECROYDN|910GECROYDN|southern|thameslink": 479,
+  "910GECROYDN|910GECROYDN|thameslink|southern": 539,
+  "910GEPSM|910GEPSM|southern|south western railway": 659,
+  "910GESTFLDS|910GESTFLDS|southern|thameslink": 1739,
+  "910GFRNDXR|910GFRNDNLT|elizabeth|thameslink": 299,
+  "910GGRVSEND|910GGRVSEND|thameslink|southeastern": 239,
+  "910GHERNEH|910GHERNEH|southeastern|thameslink": 359,
+  "910GHERNEH|910GHERNEH|thameslink|southeastern": 719,
+  "910GHGHI|910GHGHI|mildmay|great northern": 419,
+  "910GHGHI|940GZZLUHAI|mildmay|victoria": 479,
+  "910GHROW|910GHROW|west midlands trains|lioness": 659,
+  "910GKNTSHTN|940GZZLUKSH|thameslink|northern": 599,
+  "910GLETHRHD|910GLETHRHD|south western railway|southern": 1379,
+  "910GLEWISHM|910GLEWISHM|southeastern|southeastern": 359,
+  "910GLNDNBDC|910GLNDNBDC|southeastern|thameslink": 719,
+  "910GLNDNBDC|940GZZLULNB|southeastern|northern": 899,
+  "910GMITCHMJ|940GZZCRMJT|thameslink|tramway tram": 359,
+  "910GNORWDJ|910GNORWDJ|southern|windrush": 539,
+  "910GNORWDJ|910GNORWDJ|thameslink|southern": 419,
+  "910GNORWDJ|910GNORWDJ|windrush|thameslink": 539,
+  "910GNUNHEAD|910GNUNHEAD|thameslink|southeastern": 599,
+  "910GOTFORD|910GOTFORD|southeastern|thameslink": 719,
+  "910GPCKHMRY|910GPCKHMRY|southeastern|windrush": 359,
+  "910GPCKHMRY|910GPCKHMRY|southern|thameslink": 359,
+  "910GPCKHMRY|910GPCKHMRY|southern|windrush": 479,
+  "910GPCKHMRY|910GPCKHMRY|thameslink|southern": 599,
+  "910GSEVNSIS|940GZZLUSVS|weaver|victoria": 419,
+  "910GSHRTLND|910GSHRTLND|southeastern|thameslink": 779,
+  "910GSHRTLND|910GSHRTLND|thameslink|southeastern": 299,
+  "910GSLADEGN|910GSLADEGN|thameslink|southeastern": 359,
+  "910GSRUISLP|940GZZLUSRP|chiltern railways|central": 719,
+  "910GSTCR|910GSTCR|southeastern|thameslink": 59,
+  "910GSTCR|910GSTCR|thameslink|southeastern": 719,
+  "910GSTFD|940GZZLUSTD|elizabeth|central": 359,
+  "910GSTRHCOM|910GSTRHCOM|southern|southern": 1139,
+  "910GSWLY|910GSWLY|southeastern|thameslink": 479,
+  "910GSYDENHM|910GSYDENHM|southern|windrush": 899,
+  "910GSYDENHM|910GSYDENHM|windrush|windrush": 359,
+  "910GTOTCTRD|940GZZLUTCR|elizabeth|northern": 239,
+  "910GTULSEH|910GTULSEH|southern|thameslink": 239,
+  "910GTULSEH|910GTULSEH|thameslink|southern": 659,
+  "910GVICTRIC|910GVICTRIC|southern|southeastern": 779,
+  "910GWATRLMN|940GZZLUWLO|south western railway|bakerloo": 539,
+  "910GWBRMPTN|940GZZLUWBN|mildmay|district": 299,
+  "910GWCHAPEL|910GWCHAPXR|windrush|elizabeth": 239,
+  "910GWDON|910GWIMBLDN|south western railway|thameslink": 419,
+  "910GWEALING|910GWEALING|great western railway|elizabeth": 539,
+  "910GWIMBLDN|910GWDON|thameslink|south western railway": 539,
+  "910GWLSDJHL|910GWLSDJHL|lioness|mildmay": 539,
+  "940GZZCRWMB|910GWDON|tramway tram|south western railway": 419,
+  "940GZZDLWHM|940GZZLUWHM|dlr|district": 419,
+  "940GZZLUACT|940GZZLUACT|district|piccadilly": 239,
+  "940GZZLUACT|940GZZLUACT|piccadilly|district": 299,
+  "940GZZLUBND|910GBONDST|jubilee|elizabeth": 479,
+  "940GZZLUBND|940GZZLUBND|jubilee|central": 419,
+  "940GZZLUBNK|940GZZLUBNK|central|northern": 359,
+  "940GZZLUBST|940GZZLUBST|bakerloo|metropolitan": 359,
+  "940GZZLUBST|940GZZLUBST|jubilee|metropolitan": 419,
+  "940GZZLUBST|940GZZLUBST|metropolitan|jubilee": 419,
+  "940GZZLUCWR|910GCNDAW|jubilee|windrush": 299,
+  "940GZZLUECM|940GZZLUECM|district|piccadilly": 659,
+  "940GZZLUECT|940GZZLUECT|district|district": 239,
+  "940GZZLUEMB|940GZZLUEMB|bakerloo|district": 419,
+  "940GZZLUEMB|940GZZLUEMB|circle|bakerloo": 419,
+  "940GZZLUEMB|940GZZLUEMB|district|bakerloo": 419,
+  "940GZZLUEMB|940GZZLUEMB|northern|circle": 359,
+  "940GZZLUEMB|940GZZLUEMB|northern|district": 419,
+  "940GZZLUEUS|940GZZLUEUS|northern|victoria": 299,
+  "940GZZLUEUS|940GZZLUEUS|victoria|northern": 359,
+  "940GZZLUFYR|940GZZLUFYR|metropolitan|jubilee": 179,
+  "940GZZLUGPK|940GZZLUGPK|jubilee|victoria": 539,
+  "940GZZLUGTR|940GZZLUGTR|district|circle": 179,
+  "940GZZLUHAI|910GHGHI|victoria|great northern": 239,
+  "940GZZLUHSD|940GZZLUHSD|district|piccadilly": 179,
+  "940GZZLUKSL|910GKENSLG|bakerloo|lioness": 299,
+  "940GZZLUKSX|940GZZLUKSX|hammersmith & city|piccadilly": 479,
+  "940GZZLUKSX|940GZZLUKSX|hammersmith & city|victoria": 479,
+  "940GZZLUKSX|940GZZLUKSX|metropolitan|piccadilly": 419,
+  "940GZZLUKSX|940GZZLUKSX|metropolitan|victoria": 419,
+  "940GZZLUKSX|940GZZLUKSX|victoria|circle": 419,
+  "940GZZLUKSX|940GZZLUKSX|victoria|metropolitan": 479,
+  "940GZZLULNB|910GLNDNBDC|northern|thameslink": 899,
+  "940GZZLULNB|940GZZLULNB|jubilee|northern": 419,
+  "940GZZLULSQ|940GZZLULSQ|northern|piccadilly": 299,
+  "940GZZLULSQ|940GZZLULSQ|piccadilly|northern": 299,
+  "940GZZLUMED|940GZZLUMED|central|district": 119,
+  "940GZZLUMED|940GZZLUMED|district|central": 119,
+  "940GZZLUMED|940GZZLUMED|hammersmith & city|central": 119,
+  "940GZZLUNHG|940GZZLUNHG|circle|central": 299,
+  "940GZZLUNHG|940GZZLUNHG|district|central": 299,
+  "940GZZLUOXC|940GZZLUOXC|bakerloo|victoria": 299,
+  "940GZZLUOXC|940GZZLUOXC|central|bakerloo": 299,
+  "940GZZLUOXC|940GZZLUOXC|central|victoria": 299,
+  "940GZZLUOXC|940GZZLUOXC|victoria|bakerloo": 179,
+  "940GZZLUOXC|940GZZLUOXC|victoria|central": 299,
+  "940GZZLUPCC|940GZZLUPCC|bakerloo|piccadilly": 239,
+  "940GZZLUPCC|940GZZLUPCC|piccadilly|bakerloo": 299,
+  "940GZZLUQPS|910GQPRK|bakerloo|lioness": 479,
+  "940GZZLURYL|940GZZLURYL|metropolitan|piccadilly": 299,
+  "940GZZLURYL|940GZZLURYL|piccadilly|metropolitan": 419,
+  "940GZZLUSKS|940GZZLUSKS|circle|district": 179,
+  "940GZZLUSKW|940GZZLUSKW|northern|victoria": 239,
+  "940GZZLUSRP|910GSRUISLP|central|chiltern railways": 479,
+  "940GZZLUSTD|910GSTFD|central|elizabeth": 359,
+  "940GZZLUSVS|910GSEVNSIS|victoria|weaver": 419,
+  "940GZZLUTCR|910GTOTCTRD|northern|elizabeth": 239,
+  "940GZZLUTCR|940GZZLUTCR|northern|central": 299,
+  "940GZZLUVIC|910GVICTRIC|district|southern": 659,
+  "940GZZLUVIC|940GZZLUVIC|victoria|circle": 239,
+  "940GZZLUVIC|940GZZLUVIC|victoria|district": 239,
+  "940GZZLUWJN|910GWLSDJHL|bakerloo|mildmay": 359,
+  "940GZZLUWLO|940GZZLUWLO|jubilee|northern": 419,
+  "940GZZLUWPL|910GWCHAPXR|district|elizabeth": 299,
+  "940GZZLUWSM|940GZZLUWSM|jubilee|district": 299,
+  "940GZZLUWYP|940GZZLUWYP|jubilee|metropolitan": 299,
+  "940GZZLUWYP|940GZZLUWYP|metropolitan|jubilee": 239
+ }
+}
