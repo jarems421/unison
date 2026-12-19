@@ -73,7 +73,7 @@ MUTATIONS = [
     ("M21", "menu journeys of onboard travellers are not priced", "routing/collective.py",
      "merged[sig] = _priced(graph, j, req)", "merged[sig] = replace(j, fare=evaluate_journey_fare(graph, j, req))"),
     ("M22", "parting events are reported", "recommendations.py",
-     "                elif not stay:", "                elif False:"),
+     "                elif not stay and not through:", "                elif False:"),
     ("M23", "one pessimistic fare map for ranking and fallback", "recommendations.py",
      "worst_known = pessimistic_fare if pessimistic_fare is not None else pessimistic_fares(list(frontier))",
      "worst_known = pessimistic_fares([p for p in frontier if is_useful_shared_plan(p)])"),
@@ -178,6 +178,44 @@ MUTATIONS = [
     ("M63", "a split-tree plan its reconstruction disagrees with is never published", "routing/split_tree.py",
      "                    continue  # never publish a plan the search and its reconstruction disagree on",
      "                    pass"),
+    # Engineering 4.5 P3: companion contracts, actions and events, continuity, final gate
+    ("M64", "an unknown companion mode is refused", "routing/collective.py",
+     "        if c.mode not in COMPANION_MODES:", "        if False:"),
+    ("M65", "a through rider is not told to alight (journey side)", "recommendations.py",
+     "            exit_ = \"stay\" if k + 1 < len(atoms) else (\"through\" if through_after else \"alight\")",
+     "            exit_ = \"stay\" if k + 1 < len(atoms) else \"alight\""),
+    ("M66", "a through rider is not told to alight (replay side)", "validation.py",
+     "                                \"stay\" if k + 1 < len(counted) else (\"through\" if through else \"alight\")))",
+     "                                \"stay\" if k + 1 < len(counted) else \"alight\"))"),
+    ("M67", "events are compared with their vehicle and multiplicity", "validation.py",
+     "    claimed_ev = Counter((e.kind, e.stop_id, e.time_sec, e.physical_run_id, frozenset(e.staying_aboard),",
+     "    claimed_ev = Counter((e.kind, e.stop_id, e.time_sec, e.physical_run_id if False else e.physical_run_id, frozenset(e.staying_aboard),"),
+    ("M68", "replay rejects an event reported twice", "validation.py",
+     "    for extra in sorted((claimed_ev - events).elements(), key=str):",
+     "    for extra in sorted(set(claimed_ev) - set(events), key=str):"),
+    ("M69", "a station handoff needs the escort to get off with the recipient (replay)", "validation.py",
+     "        if handover not in acts:", "        if False:"),
+    ("M70", "delivery needs the walk to the door or the same finish (replay)", "validation.py",
+     "        if not (same_finish or walked):", "        if False:"),
+    ("M71", "a handover needs the escort to get off with the recipient (planner)", "routing/collective.py",
+     "            return False  # does not get off with the recipient", "            continue"),
+    ("M72", "the continuous measure needs one uninterrupted stretch", "validation.py",
+     "    if c.measure == \"continuous\":", "    if False:"),
+    ("M73", "continuity is measured per pair across joins and links", "models.py",
+     "        return max(pair_continuous_sec(self.journeys).values(), default=0)",
+     "        return max((iv.moving_seconds for iv in self.shared_intervals), default=0)"),
+    ("M74", "the final gate needs a comparison for every member", "validation.py",
+     "        reasons.append(\"a shown plan needs a comparison for every member\")", "        pass"),
+    ("M75", "the final gate re-derives every comparison field", "validation.py",
+     "        wrong = [k for k, v in expected.items() if getattr(comp, k) != v]", "        wrong = []"),
+    ("M76", "the final gate reprices every journey independently", "validation.py",
+     "                reasons.append(f\"{t}: {label} does not match an independent repricing\")", "                pass"),
+    ("M77", "the final gate holds the plan to the fixed comparator evidence", "validation.py",
+     "            reasons.append(f\"{t}: the plan's comparator is not the one the evidence fixed\")", "            pass"),
+    ("M78", "an escort leaving the station is priced as two journeys", "fares.py",
+     "        if isinstance(leg, TransferLeg) and leg.kind == \"escort\":", "        if False:"),
+    ("M79", "an onboard journey is marked and checked as starting aboard", "validation.py",
+     "    if journey.started_aboard != (req.onboard is not None):", "    if False:"),
 ]
 
 
@@ -196,6 +234,9 @@ def main() -> None:
         work = Path(tmp)
         tests = work / "tests"
         shutil.copytree(ROOT / "tests", tests)
+        # Engineering 4.5 tests read the registered pools and ledger of Experiment 17 beside tests/
+        shutil.copytree(ROOT / "experiments/17_engineering_4_5", work / "experiments/17_engineering_4_5",
+                        ignore=shutil.ignore_patterns("results", "__pycache__"))
         ok, _ = run_suite(ROOT / "src", tests)
         if not ok:
             raise SystemExit("the unmutated suite fails; fix it before mutating")

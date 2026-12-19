@@ -21,24 +21,62 @@ from unison.validation import WEAK_CERTAINTY
 SHARING_DEFINITION = """\
 Movement: one dated trip between two consecutive calls, identified by (trip_id, from_seq);
 a ride already in progress counts from the request time.
+After each movement a rider stays aboard (rides the next movement of the same trip), goes
+through (stays seated across a stay-aboard link onto another trip) or alights. Before each
+movement a rider boards there, was already aboard (stayed aboard, or aboard at the request) or
+came through a link.
 Shared interval: a maximal run of consecutive movements on one trip (each starting at the
 call where the previous ended) ridden by the same set of two or more travellers.
-Events, per trip, from the riders of consecutive movements m -> n:
-  join      riders of n include some of m and some newcomers (n shared): at n's first call
-  split     riders of m (shared) include some who stay for n and some who leave: at m's last call
-At the end of a shared movement after which nobody of its riders stays on the trip, the riders
-part (an event) unless each one's next movement is the same (still together) or none of them
-has a next movement and they finish at the same stop:
+Events name the vehicle (trip) and count once per occurrence:
+  join      at the first call of a movement n ridden by two or more: some board there, others
+            are already aboard or come through a link (staying = those aboard, joining = boarders)
+  couple    as join, but nobody boards: riders come through a link onto riders already aboard
+            (staying = those already on the trip, joining = those coming through)
+  split     at the last call of a movement m ridden by two or more: some alight, others stay
+            aboard or go through (staying = those who remain seated, alighting = the others)
+  divide    nobody alights but they continue on different trips: portions part
+            (staying = those staying on the trip, alighting = those going through)
+When everyone alights after a shared movement, the riders part (an event) unless each one's
+next movement is the same (still together) or none of them has a next movement and they finish
+at the same stop:
   handover  if one of them finishes there and another goes on
   split     otherwise (staying_aboard empty)
 """
+
+
+def ride_roles(j: IndividualJourney) -> list[tuple[tuple[str, int], RideAtom, str, str]]:
+    """Each movement ridden from readiness, with how the rider got onto it ("board", "aboard" or
+    "through") and how they left it ("stay", "through" or "alight")."""
+    out = []
+    steps = j.steps
+    first_ride = True
+    for i, s in enumerate(steps):
+        if not isinstance(s, RideLeg):
+            continue
+        atoms = [a if a.departure_sec >= j.ready_time_sec else replace(a, departure_sec=j.ready_time_sec)
+                 for a in s.atoms if not (a.arrival_sec <= j.ready_time_sec and a.departure_sec < j.ready_time_sec)]
+        nxt = steps[i + 1] if i + 1 < len(steps) else None
+        through_after = isinstance(nxt, RideLeg) and nxt.in_seat_from_previous
+        for k, a in enumerate(atoms):
+            if k > 0:
+                entry = "aboard"
+            elif s.in_seat_from_previous:
+                entry = "through"
+            elif first_ride and j.started_aboard:
+                entry = "aboard"  # already riding when the request was made
+            else:
+                entry = "board"
+            exit_ = "stay" if k + 1 < len(atoms) else ("through" if through_after else "alight")
+            out.append(((a.trip_id, a.from_seq), a, entry, exit_))
+        first_ride = False
+    return out
 
 
 def extract_shared_intervals_and_events(
     graph: TimetableGraph,
     journeys: dict[str, IndividualJourney],
 ) -> tuple[tuple[SharedRideInterval, ...], tuple[CoordinationEvent, ...]]:
-    """Shared intervals and join/split events, following SHARING_DEFINITION exactly.
+    """Shared intervals and coordination events, following SHARING_DEFINITION exactly.
 
     The independent replay (`validation.replay_plan`) derives the same structure from the
     timetable and requires an exact match, so this function and that check must both follow
@@ -46,17 +84,19 @@ def extract_shared_intervals_and_events(
     """
     movement: dict[tuple[str, int], RideAtom] = {}
     riders: dict[tuple[str, int], set[str]] = {}
+    entry: dict[tuple[str, tuple[str, int]], str] = {}
+    exit_: dict[tuple[str, tuple[str, int]], str] = {}
     sequence: dict[str, list[tuple[str, int]]] = {}
     for tid, j in journeys.items():
         sequence[tid] = []
-        for a in j.ride_atoms:
-            key = (a.trip_id, a.from_seq)
+        for key, a, how_in, how_out in ride_roles(j):
             movement.setdefault(key, a)
             riders.setdefault(key, set()).add(tid)
+            entry[(tid, key)], exit_[(tid, key)] = how_in, how_out
             sequence[tid].append(key)
     next_of = {(t, k): (seq[i + 1] if i + 1 < len(seq) else None)
                for t, seq in sequence.items() for i, k in enumerate(seq)}
-    final_stop = {t: (journeys[t].ride_atoms[-1].to_stop_id if journeys[t].ride_atoms else None) for t in journeys}
+    final_stop = {t: (movement[sequence[t][-1]].to_stop_id if sequence[t] else None) for t in journeys}
 
     by_trip: dict[str, list[tuple[str, int]]] = {}
     for key in sorted(movement, key=lambda k: (k[0], k[1])):
@@ -70,6 +110,9 @@ def extract_shared_intervals_and_events(
 
     def label(stop: str) -> str:
         return graph.stop_label(stop)
+
+    def names(xs) -> str:
+        return ", ".join(sorted(xs))
 
     for trip_id, keys in by_trip.items():
         run: list[tuple[str, int]] = []
@@ -87,9 +130,6 @@ def extract_shared_intervals_and_events(
         for i, key in enumerate(keys):
             a, here = movement[key], riders[key]
             prev = keys[i - 1] if i and follows(keys[i - 1], key) else None
-            nxt = keys[i + 1] if i + 1 < len(keys) and follows(key, keys[i + 1]) else None
-            before = riders[prev] if prev else set()
-            after = riders[nxt] if nxt else set()
 
             if len(here) >= 2 and run and riders[run[-1]] == here and prev == run[-1]:
                 run.append(key)
@@ -97,20 +137,36 @@ def extract_shared_intervals_and_events(
                 close_run()
                 run = [key] if len(here) >= 2 else []
 
-            if len(here) >= 2 and before & here and here - before:
-                stay, new = sorted(before & here), sorted(here - before)
-                events.append(CoordinationEvent(
-                    "join", a.from_stop_id, a.departure_sec, tuple(stay), tuple(new), trip_id,
-                    f"{', '.join(new)} board(s) {a.line_name} at {label(a.from_stop_id)} to join "
-                    f"{', '.join(stay)} already aboard."))
             if len(here) >= 2:
-                stay, leave = sorted(here & after), sorted(here - after)
-                if stay and leave:
+                boarders = {t for t in here if entry[(t, key)] == "board"}
+                aboard = {t for t in here if entry[(t, key)] == "aboard"}
+                through_in = {t for t in here if entry[(t, key)] == "through"}
+                if boarders and (aboard or through_in):
                     events.append(CoordinationEvent(
-                        "split", a.to_stop_id, a.arrival_sec, tuple(stay), tuple(leave), trip_id,
-                        f"At {label(a.to_stop_id)}: {', '.join(leave)} alight(s); "
-                        f"{', '.join(stay)} stay(s) seated on {a.line_name}."))
-                elif not stay:
+                        "join", a.from_stop_id, a.departure_sec, tuple(sorted(aboard | through_in)), tuple(sorted(boarders)),
+                        trip_id, f"{names(boarders)} board(s) {a.line_name} at {label(a.from_stop_id)} to join "
+                                 f"{names(aboard | through_in)} already aboard."))
+                elif not boarders and aboard and through_in:
+                    events.append(CoordinationEvent(
+                        "couple", a.from_stop_id, a.departure_sec, tuple(sorted(aboard)), tuple(sorted(through_in)),
+                        trip_id, f"At {label(a.from_stop_id)} the portion carrying {names(through_in)} joins "
+                                 f"{a.line_name} carrying {names(aboard)}; everyone stays seated."))
+
+                stay = {t for t in here if exit_[(t, key)] == "stay"}
+                through = {t for t in here if exit_[(t, key)] == "through"}
+                leave = here - stay - through
+                seated_on = {next_of[(t, key)][0] for t in through} | ({trip_id} if stay else set())
+                if leave and (stay or through):
+                    events.append(CoordinationEvent(
+                        "split", a.to_stop_id, a.arrival_sec, tuple(sorted(stay | through)), tuple(sorted(leave)), trip_id,
+                        f"At {label(a.to_stop_id)}: {names(leave)} alight(s); {names(stay | through)} stay(s) seated"
+                        + (f" on {a.line_name}." if not through else " (the train continues under another service).")))
+                elif not leave and len(seated_on) > 1:
+                    events.append(CoordinationEvent(
+                        "divide", a.to_stop_id, a.arrival_sec, tuple(sorted(stay)), tuple(sorted(through)), trip_id,
+                        f"At {label(a.to_stop_id)} the train divides: {names(stay)} stay(s) in this portion; "
+                        f"{names(through)} stay(s) seated in the portion that continues separately."))
+                elif not stay and not through:
                     group = sorted(here)
                     onward = {next_of[(t, key)] for t in group}
                     together = len(onward) == 1 and (
@@ -127,7 +183,7 @@ def extract_shared_intervals_and_events(
         close_run()
 
     intervals.sort(key=lambda iv: (iv.departure_sec, iv.arrival_sec, iv.physical_run_id))
-    events.sort(key=lambda ev: (ev.time_sec, ev.stop_id, ev.kind))
+    events.sort(key=lambda ev: (ev.time_sec, ev.stop_id, ev.kind, ev.physical_run_id))
     return tuple(intervals), tuple(events)
 
 

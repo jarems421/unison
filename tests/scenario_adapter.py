@@ -215,13 +215,24 @@ def check_events(scn, plan, words: dict) -> list[str]:
         if calls is None:
             out.append(f"{ev.kind} names unknown vehicle {ev.physical_run_id}")
             continue
-        if ev.kind == "join":
+        if ev.kind in ("join", "couple"):
             idx = [i for i, c in enumerate(calls) if c[0] == ev.stop_id and c[2] == ev.time_sec]
             for t in ev.joining_or_alighting:
-                if not any(("board", ev.physical_run_id, i) in words[t] for i in idx):
-                    out.append(f"{t} is told to board {ev.physical_run_id} at {ev.stop_id} but does not")
+                boards = any(("board", ev.physical_run_id, i) in words[t] for i in idx)
+                linked = any(a[0] == "link" and a[3] == ev.physical_run_id and a[4] in idx for a in words[t])
+                if (ev.kind == "join" and not boards) or (ev.kind == "couple" and not linked):
+                    out.append(f"{t} is told to {'board' if ev.kind == 'join' else 'come through onto'} "
+                               f"{ev.physical_run_id} at {ev.stop_id} but does not")
             continue
         idx = [i for i, c in enumerate(calls) if c[0] == ev.stop_id and c[1] == ev.time_sec]
+        if ev.kind == "divide":
+            for t in ev.joining_or_alighting:  # stay seated onto another portion
+                if not any(a[0] == "link" and a[1] == ev.physical_run_id and a[2] in idx for a in words[t]):
+                    out.append(f"{t} is told to stay seated in the other portion at {ev.stop_id} but does not")
+            for t in ev.staying_aboard:
+                if any(a[0] in ("alight", "link") and a[1] == ev.physical_run_id and a[2] in idx for a in words[t]):
+                    out.append(f"{t} is told to stay on {ev.physical_run_id} at {ev.stop_id} but does not")
+            continue
         for t in ev.joining_or_alighting:
             if not any(("alight", ev.physical_run_id, i) in words[t] for i in idx):
                 out.append(f"{t} is told to alight from {ev.physical_run_id} at {ev.stop_id} but stays aboard")

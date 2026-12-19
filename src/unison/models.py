@@ -341,14 +341,47 @@ class TravellerRequest:
     onboard: OnboardState | None = None
 
 
+COMPANION_MODES = ("shared_segment", "final_ride", "station_handoff", "escort_to_destination")
+SHARED_MEASURES = ("total", "continuous")
+
+
 @dataclass(frozen=True)
 class CompanionConstraint:
-    """Explicit strict co-travel or deliberate destination-accompaniment requirement (GRP-09, GRP-10)."""
+    """Explicit strict co-travel or deliberate accompaniment requirement (GRP-09, GRP-10).
+
+    Every mode needs the members to ride the same movements for at least `min_shared_sec`:
+    in total (`measure="total"`) or in one uninterrupted stretch all of them ride, staying aboard
+    or across a stay-aboard link together (`measure="continuous"`). The modes then add, for the
+    `escorted_traveller_id` (the recipient) and every other member (an escort):
+
+    * shared_segment: nothing more.
+    * final_ride: escorts ride the recipient's last movement with them. This is the weaker
+      relation Engineering 4 checked under the name escort_to_destination; it promises nothing
+      about getting off or reaching the door.
+    * station_handoff: final_ride, and every escort gets off at that same call with the recipient
+      (an agreed handover at the station, not delivery beyond it).
+    * escort_to_destination: station_handoff, and every escort accompanies the recipient to their
+      destination: either finishing with the same final walk, or walking there and back (a
+      recorded `escort` leg of twice the recipient's time from the platform to the door) and then
+      travelling on. Escorts may take `extra_allowance_sec` beyond their own detour allowance for
+      this, knowingly; the onward journey must still reach their own destination in time.
+
+    The mode is validated when a request is planned: an unknown mode is refused, never read as
+    ordinary sharing (review F3).
+    """
 
     traveller_ids: tuple[str, ...]
-    mode: Literal["shared_segment", "escort_to_destination"] = "shared_segment"
+    mode: str = "shared_segment"
     escorted_traveller_id: str | None = None
     min_shared_sec: int = 120
+    measure: str = "total"
+    extra_allowance_sec: int = 0
+
+    @property
+    def escorts(self) -> tuple[str, ...]:
+        if self.mode == "shared_segment" or self.escorted_traveller_id is None:
+            return ()
+        return tuple(t for t in self.traveller_ids if t != self.escorted_traveller_id)
 
 
 @dataclass(frozen=True)
@@ -376,7 +409,10 @@ class RideLeg:
 
 @dataclass(frozen=True)
 class TransferLeg:
-    kind: Literal["walk", "access", "egress", "transfer"] = "transfer"
+    """A leg on foot. `escort`: leave the network at a stop to walk a companion to their door and
+    back (from_stop_id == to_stop_id), then start afresh there, as from an origin."""
+
+    kind: Literal["walk", "access", "egress", "transfer", "escort"] = "transfer"
     from_stop_id: str = ""
     to_stop_id: str = ""
     start_sec: int = 0
@@ -412,6 +448,9 @@ class IndividualJourney:
     arrival_sec: int
     steps: tuple[JourneyStep, ...]
     fare: FareEstimate | None = None
+    # Already riding the first movement when the request was made (an onboard request). Replay
+    # checks it against the request; events use it so that rider is never told to board.
+    started_aboard: bool = False
 
     @property
     def elapsed_from_readiness_sec(self) -> int:
@@ -473,6 +512,57 @@ class IndividualJourney:
         )
 
 
+def seated_successors(j: IndividualJourney) -> dict[tuple[str, int], tuple[str, int]]:
+    """Movement -> the next movement this traveller rides without leaving their seat: the next
+    call of the same trip, or the first movement after a stay-aboard link. A change of vehicle,
+    even to the same line, is an interruption."""
+    out: dict[tuple[str, int], tuple[str, int]] = {}
+    prev: tuple[str, int] | None = None
+    for s in j.steps:
+        if isinstance(s, RideLeg):
+            for k, a in enumerate(a for a in s.atoms
+                                  if not (a.arrival_sec <= j.ready_time_sec and a.departure_sec < j.ready_time_sec)):
+                key = (a.trip_id, a.from_seq)
+                if prev is not None and (k > 0 or s.in_seat_from_previous):
+                    out[prev] = key
+                prev = key
+        else:
+            prev = None
+    return out
+
+
+def pair_continuous_sec(journeys: dict[str, IndividualJourney]) -> dict[tuple[str, str], int]:
+    """For each pair, the longest run of consecutive movements both ride without interruption
+    (see `seated_successors`), in moving seconds counted from readiness."""
+    dur: dict[tuple[str, int], int] = {}
+    moves: dict[str, set[tuple[str, int]]] = {}
+    succ: dict[str, dict] = {}
+    for t, j in journeys.items():
+        moves[t] = set()
+        for a in j.ride_atoms:
+            dur[(a.trip_id, a.from_seq)] = a.duration_sec
+            moves[t].add((a.trip_id, a.from_seq))
+        succ[t] = seated_successors(j)
+    out: dict[tuple[str, str], int] = {}
+    ids = sorted(journeys)
+    for x, a in enumerate(ids):
+        for b in ids[x + 1:]:
+            common = moves[a] & moves[b]
+            heads = common - {succ[a][m] for m in common if m in succ[a] and succ[a][m] == succ[b].get(m)}
+            best = 0
+            for m in heads:
+                total, cur = 0, m
+                while cur in common:
+                    total += dur[cur]
+                    nxt = succ[a].get(cur)
+                    if nxt is None or nxt != succ[b].get(cur):
+                        break
+                    cur = nxt
+                best = max(best, total)
+            out[(a, b)] = best
+    return out
+
+
 @dataclass(frozen=True)
 class SharedRideInterval:
     travellers: tuple[str, ...]
@@ -489,7 +579,7 @@ class SharedRideInterval:
 
 @dataclass(frozen=True)
 class CoordinationEvent:
-    kind: Literal["join", "split", "handover"]
+    kind: Literal["join", "couple", "split", "divide", "handover"]
     stop_id: str
     time_sec: int
     staying_aboard: tuple[str, ...]
@@ -573,7 +663,11 @@ class CollectivePlan:
 
     @cached_property
     def longest_continuous_shared_sec(self) -> int:
-        return max((iv.moving_seconds for iv in self.shared_intervals), default=0)
+        """Longest stretch some pair rides together without interruption: consecutive movements
+        both ride, staying aboard or across a stay-aboard link both take, whoever else joins or
+        leaves meanwhile (review F4). Dwell is not moving time. `shared_intervals` keep the
+        fixed-membership pieces for display."""
+        return max(pair_continuous_sec(self.journeys).values(), default=0)
 
     @property
     def all_fares_known(self) -> bool:

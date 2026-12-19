@@ -28,6 +28,10 @@ import time
 from unison.comparison import compare_plan
 from unison.fares import evaluate_journey_fare
 from unison.models import (
+    COMPANION_MODES,
+    TransferLeg,
+    seated_successors,
+    SHARED_MEASURES,
     CollectivePlan,
     format_clock_hhmm,
     CollectiveResult,
@@ -66,7 +70,16 @@ from unison.routing.exact import (
 )
 from unison.routing.individual import CompiledTimetableIndex, find_individual_journeys
 from unison.routing.split_tree import SplitTreeSolver
-from unison.validation import PlanReplay, check_comparison, replay_journey, replay_plan, revisits_station
+from unison.routing.witness import escort_journeys
+from unison.validation import (
+    ComparatorEvidence,
+    PlanReplay,
+    check_comparison,
+    finalise_plan,
+    replay_journey,
+    replay_plan,
+    revisits_station,
+)
 
 MAX_PARTY = 12
 MENU_LIMIT = 24
@@ -105,9 +118,15 @@ def _start_states(index: CompiledTimetableIndex, req: TravellerRequest) -> tuple
     return [], f"onboard trip has no call {req.onboard.next_call_seq}"
 
 
+def _is_count(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool) and x >= 0
+
+
 def _validate_request(
     travellers: tuple[TravellerRequest, ...], constraints: tuple[CompanionConstraint, ...]
 ) -> str | None:
+    """A reason the request cannot be planned as stated, or None. Annotations are not validation:
+    every field a search or a promise depends on is checked here (review F3)."""
     ids = [t.traveller_id for t in travellers]
     if not travellers:
         return "no travellers"
@@ -118,6 +137,12 @@ def _validate_request(
     for t in travellers:
         if not t.destinations:
             return f"{t.traveller_id} has no destination stops"
+        if not _is_count(t.ready_time_sec) or not _is_count(t.max_detour_sec):
+            return f"{t.traveller_id}: ready time and detour allowance must be whole non-negative seconds"
+        if any(not _is_count(a.walk_seconds) for a in (*t.origins, *t.destinations)):
+            return f"{t.traveller_id}: walking times must be whole non-negative seconds"
+        if t.onboard is not None and t.origins:
+            return f"{t.traveller_id} is described both as aboard a vehicle and as starting from origin stops"
     # Shared time is counted from each person's readiness, so a request with someone already
     # aboard needs one request moment that nobody is ready before; otherwise the same movement
     # would be clipped differently for different riders.
@@ -128,11 +153,29 @@ def _validate_request(
         early = [t.traveller_id for t in travellers if t.ready_time_sec < min(moments)]
         if early:
             return f"{', '.join(early)} would be ready before the request time of those already aboard"
+    seen: set[tuple] = set()
     for c in constraints:
+        if c.mode not in COMPANION_MODES:
+            return (f"companion requirement {c.traveller_ids} has an unknown mode {c.mode!r}; "
+                    f"expected one of {', '.join(COMPANION_MODES)}")
+        if c.measure not in SHARED_MEASURES:
+            return f"companion requirement {c.traveller_ids} has an unknown measure {c.measure!r}"
+        if len(set(c.traveller_ids)) != len(c.traveller_ids):
+            return f"companion requirement {c.traveller_ids} names someone twice"
         if len(set(c.traveller_ids)) < 2 or not set(c.traveller_ids) <= set(ids):
             return f"companion requirement {c.traveller_ids} names unknown or too few travellers"
-        if c.mode == "escort_to_destination" and c.escorted_traveller_id not in c.traveller_ids:
+        if not _is_count(c.min_shared_sec) or not _is_count(c.extra_allowance_sec):
+            return f"companion requirement {c.traveller_ids}: times must be whole non-negative seconds"
+        if c.mode == "shared_segment":
+            if c.escorted_traveller_id is not None or c.extra_allowance_sec:
+                return (f"companion requirement {c.traveller_ids} names someone to escort or an escort allowance, "
+                        "but its mode is plain shared riding")
+        elif c.escorted_traveller_id not in c.traveller_ids:
             return "escorted traveller must be a member of the escort requirement"
+        key = (frozenset(c.traveller_ids), c.mode, c.escorted_traveller_id, c.measure)
+        if key in seen:
+            return f"companion requirement {c.traveller_ids} ({c.mode}) is declared twice"
+        seen.add(key)
     return None
 
 
@@ -142,11 +185,18 @@ def _priced(graph: TimetableGraph, j: IndividualJourney, req: TravellerRequest) 
                             "Journey began before this request; the fare depends on the original tap")
     else:
         fare = evaluate_journey_fare(graph, j, req)
-    return replace(j, fare=fare)
+    return replace(j, fare=fare, started_aboard=req.onboard is not None)
 
 
 def _ride_signature(j: IndividualJourney) -> tuple:
     return tuple((s.trip_id, s.from_seq, s.to_seq) for s in j.steps if isinstance(s, RideLeg)), j.arrival_sec
+
+
+def _action_key(j: IndividualJourney) -> tuple:
+    """Everything a person does, in order: rides by trip and calls, every leg on foot with its
+    kind, ends and clock, and the arrival (two journeys equal here are the same instructions)."""
+    return tuple((s.trip_id, s.from_seq, s.to_seq, s.in_seat_from_previous) if isinstance(s, RideLeg)
+                 else (s.kind, s.from_stop_id, s.to_stop_id, s.start_sec, s.end_sec) for s in j.steps) + (j.arrival_sec,)
 
 
 def _unique(journeys: list[IndividualJourney]) -> list[IndividualJourney]:
@@ -191,22 +241,71 @@ def _satisfies_constraint(
     graph: TimetableGraph,
     constraint: CompanionConstraint,
 ) -> bool:
-    """All members ride the same movements for at least `min_shared_sec`; an escort also
-    rides the escorted traveller's final movement with them. Delivery through the final
-    walk is not modelled."""
+    """Whether these journeys keep the requirement (contract: `models.CompanionConstraint`).
+    Replay checks the same contract again from the timetable (`validation.contract_problems`)."""
     members = set(constraint.traveller_ids)
     if not members.issubset(journeys.keys()):
         return False
     moves = {t: _movements(journeys[t]) for t in members}
     common = set.intersection(*(set(m) for m in moves.values()))
     any_member = next(iter(members))
-    if sum(moves[any_member][k][0] for k in common) < constraint.min_shared_sec:
+    if constraint.measure == "continuous":
+        succ = {t: seated_successors(journeys[t]) for t in members}
+        best = 0
+        for head in common:
+            if any(all(succ[t].get(p) == head for t in members) for p in common):
+                continue
+            total, cur = 0, head
+            while cur in common:
+                total += moves[any_member][cur][0]
+                nxt = {succ[t].get(cur) for t in members}
+                if len(nxt) != 1 or None in nxt:
+                    break
+                cur = nxt.pop()
+            best = max(best, total)
+        together = best
+    else:
+        together = sum(moves[any_member][k][0] for k in common)
+    if together < constraint.min_shared_sec:
         return False
-    if constraint.mode == "escort_to_destination" and constraint.escorted_traveller_id:
-        escorted = journeys[constraint.escorted_traveller_id].ride_atoms
-        if not escorted or (escorted[-1].trip_id, escorted[-1].from_seq) not in common:
+    if constraint.mode == "shared_segment":
+        return True
+    r = constraint.escorted_traveller_id
+    escorted = journeys[r].ride_atoms
+    if not escorted or (escorted[-1].trip_id, escorted[-1].from_seq) not in common:
+        return False
+    if constraint.mode == "final_ride":
+        return True
+    handover = _final_alight(journeys[r])
+    if handover is None:
+        return False
+    k_r, leg_r = handover
+    r_tail = journeys[r].steps[k_r + 1:]
+    for e in constraint.escorts:
+        steps = journeys[e].steps
+        k = next((i for i, s in enumerate(steps) if isinstance(s, RideLeg) and s.trip_id == leg_r.trip_id
+                  and s.to_seq == leg_r.to_seq and not (i + 1 < len(steps) and isinstance(steps[i + 1], RideLeg)
+                                                         and steps[i + 1].in_seat_from_previous)), None)
+        if k is None:
+            return False  # does not get off with the recipient
+        if any(isinstance(s, RideLeg) and s.trip_id == leg_r.trip_id and s.from_seq >= leg_r.to_seq for s in steps[k + 1:]):
+            return False  # back on the same train: staying aboard in effect
+        if constraint.mode == "station_handoff" or journeys[r].arrival_sec == leg_r.arrival_sec:
+            continue
+        tail = steps[k + 1:]
+        same_finish = tuple(tail) == tuple(r_tail) and journeys[e].arrival_sec == journeys[r].arrival_sec
+        delivered = bool(tail) and isinstance(tail[0], TransferLeg) and tail[0].kind == "escort" and (
+            tail[0].start_sec == leg_r.arrival_sec
+            and tail[0].end_sec - tail[0].start_sec == 2 * (journeys[r].arrival_sec - leg_r.arrival_sec))
+        if not (same_finish or delivered):
             return False
     return True
+
+
+def _final_alight(j: IndividualJourney) -> tuple[int, RideLeg] | None:
+    """Index and leg of the journey's last ride it gets off (not a stay-aboard continuation)."""
+    rides = [(i, s) for i, s in enumerate(j.steps) if isinstance(s, RideLeg)]
+    return rides[-1] if rides else None
 
 
 def _viable_positions(index: CompiledTimetableIndex, req: TravellerRequest, b: TravellerBounds) -> set[int]:
@@ -487,6 +586,11 @@ def plan_collective_journey(
     - "always": the label-search menus even when the split tree covers the request (validation).
     Coverage of whatever ran is reported in `result.coverage`.
 
+    Heuristic knobs, not guarantees (Engineering 4.5): `max_changes` caps changes only inside the
+    label-search menus (`menu_search="auto"`/`"always"`); run-anchored menus and the split tree are
+    bounded by each person's detour allowance instead, so a plan may contain more changes.
+    `cartesian_exact_limit` decides when menus are combined exhaustively rather than by the DP.
+
     `budget_sec` bounds planner wall time cooperatively. A search that reaches it returns
     `search_incomplete`, naming the stage, and claims nothing about what exists. Every result
     records wall milliseconds per stage in `search_diagnostics` (`stage_ms_*`).
@@ -552,6 +656,9 @@ def _plan_collective_journey(
     # Stage 2: exact bounds and a fairly priced individual comparator per traveller
     budget.stage("individual")
     req_by_id = {r.traveller_id: r for r in travellers}
+    # An escort may knowingly take extra time to accompany someone (GRP-10): their deadline grows
+    allowance = {t: r.max_detour_sec + max((c.extra_allowance_sec for c in companion_constraints if t in c.escorts),
+                                          default=0) for t, r in req_by_id.items()}
     bounds: dict[str, TravellerBounds] = {}
     baselines: dict[str, IndividualJourney] = {}
     tie_fares: dict[str, tuple[int, ...]] = {}
@@ -565,7 +672,7 @@ def _plan_collective_journey(
             return _result("unsupported_request", graph, conflicts=(f"{req.traveller_id}: {why}",))
         dest = {d.stop_id: d.walk_seconds for d in req.destinations}
         b = traveller_bounds(index, req.traveller_id, starts, dest,
-                             req.ready_time_sec, req.max_detour_sec, horizon_padding_sec)
+                             req.ready_time_sec, allowance[req.traveller_id], horizon_padding_sec)
         if b.baseline is None:
             gap = proof_gap(req.ready_time_sec + horizon_padding_sec)
             if gap:
@@ -685,7 +792,7 @@ def _plan_collective_journey(
         has_escort = any(c.mode == "escort_to_destination" for c in companion_constraints)
         for req in travellers:
             tid = req.traveller_id
-            deadline = earliest_arr[tid] + req.max_detour_sec
+            deadline = bounds[tid].deadline
             v_slice = viable_conns_by_traveller[tid]
 
             if menu_search == "runs":
@@ -818,6 +925,27 @@ def _plan_collective_journey(
                         menu_list.append(_priced(graph, r, req))
             menus[tid] = menu_list
 
+        # Obligations before options: an escort's menu holds, for every journey of the person they
+        # escort, a journey getting off with them there (and for delivery, walking them to the door
+        # and back), outside the cap, so a handover or delivery is never lost to menu size.
+        witnesses = 0
+        for c in companion_constraints:
+            if c.mode not in ("station_handoff", "escort_to_destination"):
+                continue
+            r = c.escorted_traveller_id
+            for e in c.escorts:
+                have = {_action_key(j) for j in menus[e]}
+                for rj in menus[r]:
+                    for j in escort_journeys(index, req_by_id[e], bounds[e], rj, c.mode == "escort_to_destination",
+                                             budget):
+                        key = _action_key(j)
+                        if key not in have:
+                            have.add(key)
+                            menus[e].append(_priced(graph, j, req_by_id[e]))
+                            witnesses += 1
+        if witnesses:
+            diagnostics["escort_witnesses"] = witnesses
+
         t_ids = [r.traveller_id for r in travellers]
         menu_product = 1
         for tid in t_ids:
@@ -829,6 +957,8 @@ def _plan_collective_journey(
         diagnostics.update({f"menu_missed_earliest_sec_{t}": g for t, g in menu_gap_sec.items() if g})
         largest = max((len(m) for m in menus.values()), default=0)
         if menu_search == "runs":
+            limits.append("The max_changes setting applies only to label-search menus; these menus are bounded by "
+                          "each person's detour allowance, not by a number of changes.")
             limits.append(f"Menus hold up to {largest} journeys per traveller: tied earliest and fare-class journeys, "
                           f"and for up to {ANCHORED_RUNS} shared runs the exact earliest and longest journeys through "
                           "each. A better or feasible plan can exist outside them.")
@@ -966,6 +1096,11 @@ def _plan_collective_journey(
             cheap = min(priced_found, key=lambda j: (decision_fare(j.fare), j.arrival_sec))
             if decision_fare(cheap.fare) < base_fare:  # type: ignore[operator]
                 cheaper_solo[t] = (decision_fare(cheap.fare), cheap.arrival_sec)  # type: ignore[assignment]
+    # Comparator evidence is fixed here, once, before anything is ranked; every comparison is built
+    # from it and the final gate re-derives each one from it independently.
+    version = f"{graph.graph_version}|comparator:tied-earliest+group-found|policy:{index.default_same_stop_transfer_sec}"
+    evidence = {t: ComparatorEvidence(t, baselines[t], tie_fares[t], ties_unpriced[t], cheaper_solo.get(t), version)
+                for t in req_by_id}
     # The comparison is built from replay results, then replayed too, so every number a person
     # is shown has been checked against the timetable and the plan's own data.
     valid: list[CollectivePlan] = []
@@ -1024,6 +1159,25 @@ def _plan_collective_journey(
     frontier = filter_pareto_plans(valid)
     diagnostics["pareto_input"] = len(valid)
     diagnostics["pareto_output"] = len(frontier)
+    # Final gate, separate from candidate replay: nothing reaches a category, an alternative or an
+    # explanation without a complete, independently re-derived comparison (review F7).
+    budget.stage("final_gate")
+    price = (lambda j, r: _priced(graph, j, r).fare)  # noqa: E731
+    gated: list[CollectivePlan] = []
+    final_rejected: Counter[str] = Counter()
+    for p in frontier:
+        budget.tick(4)
+        problems = finalise_plan(graph, req_by_id, p, companion_constraints, deadlines, evidence, price,
+                                 index.default_same_stop_transfer_sec, cache=replay_cache)
+        if problems:
+            final_rejected[problems[0].split(": ", 1)[-1][:80]] += 1
+        else:
+            gated.append(p)
+    diagnostics["final_gate_rejected"] = sum(final_rejected.values())
+    for reason, n in final_rejected.most_common(2):
+        diagnostics[f"final_gate_reason: {reason}"] = n
+    frontier = gated
+    budget.stage("ranking")
     if trace is not None:
         trace["valid"] = list(valid)
         trace["frontier"] = list(frontier)

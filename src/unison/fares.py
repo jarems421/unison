@@ -21,6 +21,7 @@ from unison.models import (
     IndividualJourney,
     RideLeg,
     TimetableGraph,
+    TransferLeg,
     TravellerRequest,
 )
 
@@ -198,7 +199,17 @@ def evaluate_journey_fare(
     rail_blocks: list[list[RideLeg]] = []
     current_rail_block: list[RideLeg] = []
 
-    for leg in ride_legs:
+    exits: list[str] = []
+    for leg in journey.steps:
+        if isinstance(leg, TransferLeg) and leg.kind == "escort":
+            # Leaving the station to accompany someone home, then entering again: two journeys
+            if current_rail_block:
+                rail_blocks.append(current_rail_block)
+                current_rail_block = []
+            exits.append(leg.from_stop_id)
+            continue
+        if not isinstance(leg, RideLeg):
+            continue
         if leg.mode in ("bus", "tram"):  # TfL bus and tram share the flat fare and Hopper
             if current_rail_block:
                 rail_blocks.append(current_rail_block)
@@ -329,6 +340,8 @@ def evaluate_journey_fare(
         notes.append(
             f"Touch pink card reader at {', '.join(pink_stops)} to confirm Zone-1 avoidance."
         )
+    for stop in exits:
+        notes.append(f"Touch out at {stop} to accompany a companion, then touch in again: two journeys.")
 
     order = ("partial_or_unknown", "rule_estimated", "verified_tariff", "official_route_quote")
     confidence = min(grades, key=order.index) if grades else "verified_tariff"

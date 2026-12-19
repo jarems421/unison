@@ -144,9 +144,10 @@ class ReplayTests(unittest.TestCase):
 
     def test_onboard_journey_must_start_on_the_current_vehicle(self) -> None:
         r = TravellerRequest("A", (), (AccessStop("D"),), 50, onboard=OnboardState("T1", 2))
-        self.ok(replace(self.change, ready_time_sec=50, leave_origin_sec=50), r)
-        other = IndividualJourney("A", 50, 50, 1500, (replace(self.l2),))
+        self.ok(replace(self.change, ready_time_sec=50, leave_origin_sec=50, started_aboard=True), r)
+        other = IndividualJourney("A", 50, 50, 1500, (replace(self.l2),), started_aboard=True)
         self.bad(other, "not the vehicle", r)
+        self.bad(replace(self.change, ready_time_sec=50, leave_origin_sec=50), "started aboard", r)
 
 
 class PlanReplayTests(unittest.TestCase):

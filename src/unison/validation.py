@@ -13,9 +13,11 @@ phantom through-running, double fares) and anything a solver reconstructs incorr
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 
 from unison.models import (
+    DECISION_GRADE,
     CollectivePlan,
     CompanionConstraint,
     IndividualJourney,
@@ -54,6 +56,12 @@ class ReplayResult:
     connections: list[tuple[int, str, str]] = field(default_factory=list)
     # Movements ridden from readiness onwards: (trip, from_seq, departure clipped at ready, arrival)
     movements: list[tuple[str, int, int, int]] = field(default_factory=list)
+    # Per movement: how the rider got on ("board", "aboard", "through") and off ("stay", "through",
+    # "alight"), re-derived from the steps and the timetable (SHARING_DEFINITION)
+    roles: list[tuple[str, str]] = field(default_factory=list)
+    # What the traveller physically does, in order: ("alight", trip, seq, time),
+    # ("escort", stop, start, end), ("walk", from, to, start, end), ("egress", stop, start, end)
+    actions: list[tuple] = field(default_factory=list)
     final_stop: str | None = None
 
     @property
@@ -82,6 +90,8 @@ def replay_journey(
     r = ReplayResult(journey.traveller_id)
     if journey.traveller_id != req.traveller_id:
         r.fail("journey belongs to a different traveller")
+    if journey.started_aboard != (req.onboard is not None):
+        r.fail("journey says the traveller started aboard, the request does not (or the reverse)")
     if journey.ready_time_sec != req.ready_time_sec:
         r.fail("journey readiness differs from the request")
     ready0 = req.ready_time_sec
@@ -171,10 +181,16 @@ def replay_journey(
                     r.fail(f"step {i}: ride after the journey ended")
                 if not board.pickup_allowed:
                     r.fail(f"step {i}: boards {s.trip_id} where pick-up is not allowed")
-            for c0, c1 in zip(calls, calls[1:]):
-                if c1.arrival_sec > ready0 or c0.departure_sec >= ready0:  # not over before the request
-                    r.movements.append((trip.trip_id, c0.seq, max(c0.departure_sec, ready0), c1.arrival_sec))
             through = isinstance(nxt, RideLeg) and nxt.in_seat_from_previous
+            first_entry = "aboard" if state[0] == "riding" else ("through" if s.in_seat_from_previous else "board")
+            counted = [(c0, c1) for c0, c1 in zip(calls, calls[1:])
+                       if c1.arrival_sec > ready0 or c0.departure_sec >= ready0]  # not over before the request
+            for k, (c0, c1) in enumerate(counted):
+                r.movements.append((trip.trip_id, c0.seq, max(c0.departure_sec, ready0), c1.arrival_sec))
+                r.roles.append((first_entry if k == 0 else "aboard",
+                                "stay" if k + 1 < len(counted) else ("through" if through else "alight")))
+            if not through:
+                r.actions.append(("alight", trip.trip_id, s.to_seq, alight.arrival_sec))
             if not through and not alight.dropoff_allowed:
                 r.fail(f"step {i}: alights {s.trip_id} where set-down is not allowed")
             state = ("aboard", trip.trip_id, s.to_seq, alight.arrival_sec)
@@ -184,8 +200,8 @@ def replay_journey(
         # TransferLeg
         assert isinstance(s, TransferLeg)
         prev = steps[i - 1] if i else None
-        if (s.kind != "egress" and s.from_stop_id != "ORIGIN" and isinstance(prev, TransferLeg)
-                and prev.kind != "egress" and prev.from_stop_id != "ORIGIN"):
+        if (s.kind not in ("egress", "escort") and s.from_stop_id != "ORIGIN" and isinstance(prev, TransferLeg)
+                and prev.kind not in ("egress", "escort") and prev.from_stop_id != "ORIGIN"):
             # One change edge between rides (search never emits more). A chain would let a
             # later edge reset readiness and lose an earlier published minimum or a
             # prohibition (Engineering 4, review R2).
@@ -218,7 +234,19 @@ def replay_journey(
                 r.fail(f"step {i}: {s.from_stop_id} is not an accepted destination stop")
             elif s.end_sec - s.start_sec < dests[s.from_stop_id] or s.walk_seconds != dests[s.from_stop_id]:
                 r.fail(f"step {i}: egress differs from the {dests[s.from_stop_id]} s walk")
+            r.actions.append(("egress", s.from_stop_id, s.start_sec, s.end_sec))
             state = ("done", s.end_sec)
+            continue
+        if s.kind == "escort":
+            # Out of the station to walk someone to their door and back; whether the duration
+            # matches that person's walk is a plan-level check (replay_plan). Afterwards the
+            # traveller is back at the stop, as at an origin.
+            if not isinstance(prev, RideLeg) or s.to_stop_id != s.from_stop_id:
+                r.fail(f"step {i}: an escort walk must start where the traveller got off and return there")
+            if s.walk_seconds != s.end_sec - s.start_sec or s.walk_seconds < 0:
+                r.fail(f"step {i}: escort walk duration is inconsistent")
+            r.actions.append(("escort", s.from_stop_id, s.start_sec, s.end_sec))
+            state = ("stop", s.to_stop_id, s.end_sec, s.end_sec, None)
             continue
         if (s.from_stop_id, s.to_stop_id) in graph.prohibited_transfers:
             r.fail(f"step {i}: change {s.from_stop_id}->{s.to_stop_id} is prohibited")
@@ -238,6 +266,8 @@ def replay_journey(
         # Ready to board once the edge's rule allows it AND the recorded leg has ended: a
         # traveller still walking cannot board, whatever the minimum says (Engineering 3, Astra).
         state = ("stop", s.to_stop_id, max(s.end_sec, s.start_sec + e.board_after_sec), s.end_sec, e.certainty)
+        if s.kind == "walk":
+            r.actions.append(("walk", s.from_stop_id, s.to_stop_id, s.start_sec, s.end_sec))
 
     # Arrival
     if state[0] == "done":
@@ -277,19 +307,22 @@ def _alight_stop(graph: TimetableGraph, state: tuple) -> str | None:
 
 def derive_sharing(
     graph: TimetableGraph, members: dict[str, ReplayResult]
-) -> tuple[set[tuple], set[tuple]]:
-    """Shared intervals and events re-derived from replayed movements (timetable calls, not the
-    plan's legs), following `recommendations.SHARING_DEFINITION`. Returned as comparable keys:
-    intervals (travellers, trip, board stop, alight stop, departure, arrival, moving seconds) and
-    events (kind, stop, time, staying set, joining/alighting set)."""
+) -> tuple[set[tuple], Counter]:
+    """Shared intervals and events re-derived from replayed movements and roles (timetable calls,
+    not the plan's legs), following `recommendations.SHARING_DEFINITION`. Returned as comparable
+    keys: intervals (travellers, trip, board stop, alight stop, departure, arrival, moving
+    seconds) and a multiset of events (kind, stop, time, vehicle, staying set, joining/alighting
+    set): an event reported twice or on the wrong vehicle does not match (review F2)."""
     riders: dict[tuple[str, int], set[str]] = {}
     span: dict[tuple[str, int], tuple[int, int]] = {}
+    role: dict[tuple[str, tuple[str, int]], tuple[str, str]] = {}
     order: dict[str, list[tuple[str, int]]] = {}
     for t, res in members.items():
         order[t] = []
-        for trip_id, seq, dep, arr in res.movements:
+        for (trip_id, seq, dep, arr), rl in zip(res.movements, res.roles):
             riders.setdefault((trip_id, seq), set()).add(t)
             span[(trip_id, seq)] = (dep, arr)
+            role[(t, (trip_id, seq))] = rl
             order[t].append((trip_id, seq))
     after: dict[tuple[str, tuple[str, int]], tuple[str, int] | None] = {}
     for t, seq in order.items():
@@ -307,7 +340,7 @@ def derive_sharing(
         return trip.calls[k], trip.calls[k + 1]
 
     intervals: set[tuple] = set()
-    events: set[tuple] = set()
+    events: Counter = Counter()
     trips = sorted({k[0] for k in riders})
     for trip_id in trips:
         keys = sorted(k for k in riders if k[0] == trip_id)
@@ -316,27 +349,39 @@ def derive_sharing(
             c0, c1 = calls(*key)
             here = riders[key]
             prev = keys[i - 1] if i and calls(*keys[i - 1])[1].seq == c0.seq else None
-            nxt = keys[i + 1] if i + 1 < len(keys) and calls(*keys[i + 1])[0].seq == c1.seq else None
-            before, later = (riders[prev] if prev else set()), (riders[nxt] if nxt else set())
             if len(here) >= 2 and current and riders[current[-1]] == here and prev == current[-1]:
                 current.append(key)
             else:
                 if current:
                     intervals.add(_interval_key(graph, current, riders, span, calls))
                 current = [key] if len(here) >= 2 else []
-            if len(here) >= 2 and before & here and here - before:
-                events.add(("join", c0.stop_id, span[key][0], frozenset(before & here), frozenset(here - before)))
-            if len(here) >= 2:
-                stay, leave = here & later, here - later
-                if stay and leave:
-                    events.add(("split", c1.stop_id, c1.arrival_sec, frozenset(stay), frozenset(leave)))
-                elif not stay:
-                    onward = {after[(t, key)] for t in here}
-                    finals = {members[t].final_stop for t in here}
-                    if not (len(onward) == 1 and (None not in onward or len(finals) == 1)):
-                        finishing = {t for t in here if after[(t, key)] is None}
-                        kind = "handover" if finishing and finishing != here else "split"
-                        events.add((kind, c1.stop_id, c1.arrival_sec, frozenset(), frozenset(here)))
+            if len(here) < 2:
+                continue
+            got_on = {t: role[(t, key)][0] for t in here}
+            boarders = {t for t in here if got_on[t] == "board"}
+            on_trip = {t for t in here if got_on[t] == "aboard"}
+            via_link = {t for t in here if got_on[t] == "through"}
+            if boarders and (on_trip or via_link):
+                events[("join", c0.stop_id, span[key][0], trip_id, frozenset(on_trip | via_link),
+                        frozenset(boarders))] += 1
+            elif not boarders and on_trip and via_link:
+                events[("couple", c0.stop_id, span[key][0], trip_id, frozenset(on_trip), frozenset(via_link))] += 1
+            got_off = {t: role[(t, key)][1] for t in here}
+            stay = {t for t in here if got_off[t] == "stay"}
+            through = {t for t in here if got_off[t] == "through"}
+            leave = here - stay - through
+            onward_trips = {after[(t, key)][0] for t in through if after[(t, key)]} | ({trip_id} if stay else set())
+            if leave and (stay or through):
+                events[("split", c1.stop_id, c1.arrival_sec, trip_id, frozenset(stay | through), frozenset(leave))] += 1
+            elif not leave and len(onward_trips) > 1:
+                events[("divide", c1.stop_id, c1.arrival_sec, trip_id, frozenset(stay), frozenset(through))] += 1
+            elif not stay and not through:
+                onward = {after[(t, key)] for t in here}
+                finals = {members[t].final_stop for t in here}
+                if not (len(onward) == 1 and (None not in onward or len(finals) == 1)):
+                    finishing = {t for t in here if after[(t, key)] is None}
+                    kind = "handover" if finishing and finishing != here else "split"
+                    events[(kind, c1.stop_id, c1.arrival_sec, trip_id, frozenset(), frozenset(here))] += 1
         if current:
             intervals.add(_interval_key(graph, current, riders, span, calls))
     return intervals, events
@@ -405,29 +450,88 @@ def replay_plan(
     intervals, events = derive_sharing(graph, members)
     claimed_iv = {(iv.travellers, iv.physical_run_id, iv.board_stop_id, iv.alight_stop_id,
                    iv.departure_sec, iv.arrival_sec, iv.moving_seconds) for iv in plan.shared_intervals}
-    claimed_ev = {(e.kind, e.stop_id, e.time_sec, frozenset(e.staying_aboard), frozenset(e.joining_or_alighting))
-                  for e in plan.events}
+    claimed_ev = Counter((e.kind, e.stop_id, e.time_sec, e.physical_run_id, frozenset(e.staying_aboard),
+                          frozenset(e.joining_or_alighting)) for e in plan.events)
     for missing in sorted(intervals - claimed_iv, key=str):
         reasons.append(f"shared interval not reported: {missing[0]} on {missing[1]} {missing[2]}->{missing[3]}")
     for extra in sorted(claimed_iv - intervals, key=str):
         reasons.append(f"shared interval not ridden together: {extra[0]} on {extra[1]} {extra[2]}->{extra[3]}")
-    for missing in sorted(events - claimed_ev, key=str):
-        reasons.append(f"coordination event not reported: {missing[0]} at {missing[1]}")
-    for extra in sorted(claimed_ev - events, key=str):
-        reasons.append(f"coordination event did not happen: {extra[0]} at {extra[1]}")
+    for missing in sorted((events - claimed_ev).elements(), key=str):
+        reasons.append(f"coordination event not reported: {missing[0]} at {missing[1]} on {missing[3]}")
+    for extra in sorted((claimed_ev - events).elements(), key=str):
+        reasons.append(f"coordination event did not happen: {extra[0]} at {extra[1]} on {extra[3]}")
 
     for c in constraints:
-        members_c = set(c.traveller_ids)
-        together = sum(duration[k] for k, v in riders.items() if members_c <= v)
-        if together < c.min_shared_sec:
-            reasons.append(f"companion requirement {c.traveller_ids} not met ({together}s together)")
-        if c.mode == "escort_to_destination" and c.escorted_traveller_id in members:
-            last = members[c.escorted_traveller_id].movements
-            if not last or not members_c <= riders.get((last[-1][0], last[-1][1]), set()):
-                reasons.append(f"escort of {c.escorted_traveller_id} does not ride its final movement together")
+        reasons.extend(contract_problems(c, members, riders, duration))
 
     reasons += check_comparison(plan, requests, members)
     return PlanReplay(not reasons, members, reasons, accompanied)
+
+
+def contract_problems(c: CompanionConstraint, members: dict[str, ReplayResult],
+                      riders: dict[tuple[str, int], set[str]], duration: dict[tuple[str, int], int]) -> list[str]:
+    """Whether replayed journeys keep a companion requirement, read from replayed movements and
+    actions only (models.CompanionConstraint gives the contract of each mode)."""
+    out: list[str] = []
+    members_c = set(c.traveller_ids)
+    if not members_c <= members.keys():
+        return [f"companion requirement {c.traveller_ids} names someone not in the plan"]
+    if c.measure == "continuous":
+        succ = {t: {m[:2]: n[:2] for m, n, rl in zip(members[t].movements, members[t].movements[1:], members[t].roles)
+                    if rl[1] in ("stay", "through")} for t in members_c}
+        common = {k for k, v in riders.items() if members_c <= v}
+        together = 0
+        for head in common:
+            if any(all(succ[t].get(p) == head for t in members_c) for p in common):
+                continue
+            total, cur = 0, head
+            while cur in common:
+                total += duration[cur]
+                nxt = {succ[t].get(cur) for t in members_c}
+                if len(nxt) != 1 or None in nxt:
+                    break
+                cur = nxt.pop()
+            together = max(together, total)
+    else:
+        together = sum(duration[k] for k, v in riders.items() if members_c <= v)
+    if together < c.min_shared_sec:
+        out.append(f"companion requirement {c.traveller_ids} not met ({together}s {c.measure} together)")
+    if c.mode == "shared_segment":
+        return out
+    r = c.escorted_traveller_id
+    last = members[r].movements
+    if not last or not members_c <= riders.get(last[-1][:2], set()):
+        out.append(f"escort of {r} does not ride their final movement together")
+        return out
+    if c.mode == "final_ride":
+        return out
+    r_actions = members[r].actions
+    alight = next((k for k in range(len(r_actions) - 1, -1, -1) if r_actions[k][0] == "alight"), None)
+    if alight is None:
+        return out + [f"{r} never gets off, so there is no handover"]
+    handover, r_tail = r_actions[alight], r_actions[alight + 1:]
+    r_arrival = members[r].arrival_sec or 0
+    for e in c.escorts:
+        acts = members[e].actions
+        if handover not in acts:
+            out.append(f"{e} does not get off with {r} at {handover[1]} call {handover[2]}")
+            continue
+        k = acts.index(handover)
+        reboard = any(m[0] == handover[1] and m[1] >= handover[2] for m in members[e].movements
+                      if m[2] >= handover[3])
+        if reboard:
+            out.append(f"{e} gets back on {handover[1]} after the handover, so stays aboard in effect")
+        if c.mode == "station_handoff":
+            continue
+        if not r_tail or r_arrival == handover[3]:
+            continue  # the destination is the stop itself: the handover there is delivery
+        tail = acts[k + 1:]
+        same_finish = tail == r_tail and members[e].arrival_sec == r_arrival
+        walked = bool(tail) and tail[0][0] == "escort" and tail[0][2] == handover[3] and (
+            tail[0][3] - tail[0][2] == 2 * (r_arrival - handover[3]))
+        if not (same_finish or walked):
+            out.append(f"{e} does not accompany {r} from the platform to their destination")
+    return out
 
 
 def check_comparison(plan: CollectivePlan, requests: dict[str, TravellerRequest],
@@ -475,6 +579,92 @@ def check_comparison(plan: CollectivePlan, requests: dict[str, TravellerRequest]
                 comp.saving_pence is not None and (comp.baseline_ties_unpriced or decide is None or decide_base is None
                                                    or comp.saving_pence != decide_base - decide)):
             reasons.append(f"{t}: comparison fares or saving do not follow from the plan")
+    return reasons
+
+
+@dataclass(frozen=True)
+class ComparatorEvidence:
+    """What one person's comparison rests on, fixed before any plan is ranked: their comparator
+    journey (the practical, cheapest-known tied earliest journey), the decision-grade fares of every
+    tied earliest journey found, how many were unpriced, a cheaper separate journey found and the
+    version of the search that produced them. The final gate re-derives every comparison field
+    from replay and this evidence; nothing in a plan's own comparison is trusted (review F7)."""
+
+    traveller_id: str
+    baseline: IndividualJourney
+    tie_fares: tuple[int, ...]
+    ties_unpriced: int
+    cheaper_solo: tuple[int, int] | None
+    version: str
+
+
+def finalise_plan(
+    graph: TimetableGraph,
+    requests: dict[str, TravellerRequest],
+    plan: CollectivePlan,
+    constraints: tuple[CompanionConstraint, ...],
+    deadlines: dict[str, int],
+    evidence: dict[str, ComparatorEvidence],
+    price,
+    default_same_stop_sec: int = DEFAULT_SAME_STOP_SEC,
+    cache: dict | None = None,
+) -> list[str]:
+    """The last check before a plan is shown (reasons it fails; empty if it passes).
+
+    Separate from the candidate replay: it needs a complete comparison for every member, the
+    comparator evidence the comparison claims to use, an independent repricing of every journey
+    (`price(journey, request)`), a replayable separate journey for everyone (the fallback), and an
+    exact re-derivation of every comparison field. Movements, sharing, events and companion
+    contracts are replayed again from the timetable."""
+    rep = replay_plan(graph, requests, plan, constraints, deadlines, default_same_stop_sec, cache=cache)
+    reasons = list(rep.reasons)
+    if not rep.members:
+        return reasons or ["nothing replayed"]
+    if set(plan.comparison) != set(plan.journeys):
+        reasons.append("a shown plan needs a comparison for every member")
+    if set(plan.baselines) != set(plan.journeys):
+        reasons.append("the plan's comparators do not cover exactly its members")
+    riders: dict[tuple[str, int], set[str]] = {}
+    duration: dict[tuple[str, int], int] = {}
+    for t, res in rep.members.items():
+        for trip_id, seq, dep, arr in res.movements:
+            riders.setdefault((trip_id, seq), set()).add(t)
+            duration[(trip_id, seq)] = arr - dep
+    for t, j in sorted(plan.journeys.items()):
+        ev, comp, res = evidence.get(t), plan.comparison.get(t), rep.members.get(t)
+        if ev is None or res is None:
+            reasons.append(f"{t}: no comparator evidence")
+            continue
+        if plan.baselines.get(t) != ev.baseline:
+            reasons.append(f"{t}: the plan's comparator is not the one the evidence fixed")
+        base_rep = replay_journey(graph, requests[t], ev.baseline, None, default_same_stop_sec)
+        if not base_rep.ok:
+            reasons.append(f"{t}: the separate journey offered as fallback does not replay")
+        fresh, fresh_base = price(j, requests[t]), price(ev.baseline, requests[t])
+        for label, got, want in (("fare", j.fare, fresh), ("comparator fare", ev.baseline.fare, fresh_base)):
+            if got is None or (got.amount_pence, got.confidence, got.tariff_basis) != (
+                    want.amount_pence, want.confidence, want.tariff_basis):
+                reasons.append(f"{t}: {label} does not match an independent repricing")
+        if comp is None:
+            continue
+        decide = fresh.amount_pence if fresh.confidence in DECISION_GRADE else None
+        decide_base = fresh_base.amount_pence if fresh_base.confidence in DECISION_GRADE else None
+        shared = sum(duration[k] for k, v in riders.items() if t in v and len(v) >= 2)
+        riding = sum(arr - dep for _, _, dep, arr in res.movements)
+        expected = {
+            "traveller_id": t, "ready_sec": requests[t].ready_time_sec, "leave_sec": res.leave_sec,
+            "arrive_sec": res.arrival_sec, "baseline_arrive_sec": base_rep.arrival_sec,
+            "extra_time_sec": (res.arrival_sec or 0) - (base_rep.arrival_sec or 0),
+            "fare_pence": fresh.amount_pence, "baseline_fare_pence": fresh_base.amount_pence,
+            "saving_pence": None if decide is None or decide_base is None or ev.ties_unpriced else decide_base - decide,
+            "fare_basis": fresh.tariff_basis, "baseline_tie_fares": tuple(sorted(set(ev.tie_fares))),
+            "baseline_ties_unpriced": ev.ties_unpriced, "shared_moving_sec": shared,
+            "alone_moving_sec": riding - shared, "cheaper_solo": ev.cheaper_solo,
+            "companions": tuple(sorted({u for k, v in riders.items() if t in v for u in v} - {t})),
+        }
+        wrong = [k for k, v in expected.items() if getattr(comp, k) != v]
+        if wrong:
+            reasons.append(f"{t}: comparison {', '.join(wrong)} not derivable from replay and evidence")
     return reasons
 
 
@@ -530,6 +720,11 @@ def revisits_station(graph: TimetableGraph, j: IndividualJourney) -> bool:
                     g = graph.hub_or_parent(stop)
                     if not seen or seen[-1] != g:
                         seen.append(g)
+        elif isinstance(s, TransferLeg) and s.kind == "escort":
+            # An agreed delivery: the journey onwards from the door is a return, judged on its own
+            if len(seen) != len(set(seen)):
+                return True
+            seen = [graph.hub_or_parent(s.to_stop_id)]
         elif isinstance(s, TransferLeg) and s.to_stop_id not in ("DESTINATION", "ORIGIN"):
             g = graph.hub_or_parent(s.to_stop_id)
             if not seen or seen[-1] != g:
