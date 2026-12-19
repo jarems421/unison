@@ -393,14 +393,19 @@ def plan_collective_journey(
     max_changes: int = 4,
     cartesian_exact_limit: int = 12000,
     use_split_tree: bool = True,
-    menu_search: str = "auto",
+    menu_search: str = "runs",
     budget_sec: float | None = None,
 ) -> CollectiveResult:
     """Plan coordinated journeys for 1..12 travellers (see the module docstring).
 
-    `menu_search`: "auto" skips the bounded menus when the split tree covers the request and
-    no strict companion requirement is present; "always" runs both (validation); "never"
-    behaves like "auto". Coverage of whatever ran is reported in `result.coverage`.
+    `menu_search` (menus run when the split tree does not cover the request or a strict
+    companion requirement is present):
+    - "runs" (default since Engineering 4): each menu holds the traveller's tied earliest and
+      fare-class journeys plus, for each candidate shared run, the exact earliest and longest
+      journeys through it, built from the forward scan and profile already computed.
+    - "auto": the Engineering 1-3 menus from bounded label searches ("never" is an alias).
+    - "always": the label-search menus even when the split tree covers the request (validation).
+    Coverage of whatever ran is reported in `result.coverage`.
 
     `budget_sec` bounds planner wall time cooperatively. A search that reaches it returns
     `search_incomplete`, naming the stage, and claims nothing about what exists. Every result

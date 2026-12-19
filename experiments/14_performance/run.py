@@ -108,7 +108,7 @@ def main() -> None:
     ap.add_argument("--budget", type=float, default=120.0)
     ap.add_argument("--only", default="")
     ap.add_argument("--variant", default="default", help="free-form tag for an experimental planner setting")
-    ap.add_argument("--menu-search", default="auto", help="planner menu_search mode (auto or runs)")
+    ap.add_argument("--menu-search", default="runs", help="planner menu_search mode (runs, auto or always)")
     ap.add_argument("--src", default=str(ROOT / "src"), help="planner source tree (default: this checkout)")
     ap.add_argument("--gc-freeze", action="store_true", help="freeze the loaded graph out of the cyclic GC")
     args = ap.parse_args()
