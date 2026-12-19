@@ -64,7 +64,7 @@ class CheapestCoverageTests(unittest.TestCase):
         """R4: rail 0-600 vs bus 60-660 for two identical travellers. Auto found 440p, both 370p."""
         g = graph(("rail", "O", "D", 0, 600, "underground"), ("bus", "O", "D", 60, 660, "bus"))
         idx = CompiledTimetableIndex.build(g)
-        for mode in ("auto", "always"):
+        for mode in ("runs", "auto", "always"):
             res = plan_collective_journey(idx, pair(), menu_search=mode)
             cheapest = res.recommended_by_category["Cheapest"]
             self.assertEqual(cheapest.total_known_fare_pence, 370, mode)
