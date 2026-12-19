@@ -53,8 +53,9 @@ AGREE_MIN = 1
 
 
 def policy_named(name: str) -> TransferPolicy:
-    if name == "baseline":
-        return TransferPolicy()
+    if name == "baseline":  # Engineering 1-2 walking, as in the original baseline runs
+        from unison.ingestion.london import ENGINEERING1_POLICY
+        return ENGINEERING1_POLICY
     from unison.ingestion.london import CALIBRATED_POLICY  # defined after calibration (Experiment 11)
     return CALIBRATED_POLICY
 

@@ -31,7 +31,8 @@ from unison.models import parse_hhmmss  # noqa: E402
 from unison.routing.individual import CompiledTimetableIndex  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-WALKS = {"engineering1": TransferPolicy(), "osm_fit": TransferPolicy(walk_detour_factor=1.2, walk_fixed_m=30.0)}
+WALKS = {"engineering1": TransferPolicy(walk_detour_factor=1.3, walk_fixed_m=0.0),
+         "osm_fit": TransferPolicy(walk_detour_factor=1.2, walk_fixed_m=30.0)}
 ACCESS = (0, 60, 120, 180, 240)
 
 

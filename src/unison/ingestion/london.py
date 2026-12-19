@@ -86,8 +86,10 @@ class TransferPolicy:
     same_stop_sec: int = 60
     station_access_sec: int = 180
     walk_speed_mps: float = 1.25
-    walk_detour_factor: float = 1.3
-    walk_fixed_m: float = 0.0  # added to every street walk (getting around the first and last block)
+    # Street walk = (straight line x factor + fixed) / speed. Defaults are the Engineering 3 OSM
+    # fit (path = 1.2 x straight line + 30 m); ENGINEERING1_POLICY keeps x1.3 for comparisons.
+    walk_detour_factor: float = 1.2
+    walk_fixed_m: float = 30.0
     # Entrance to platform at a point's own station (platforms within 150 m of it). Kept 0:
     # on the Engineering 3 dev split, 120-240 s made agreement with TfL's planner collapse.
     own_station_access_sec: int = 0
@@ -117,7 +119,10 @@ class TransferPolicy:
 # Own-station access stays 0: on the dev split, any 120-240 s made agreement with TfL collapse
 # (46% -> 13-17%). Interchange evidence (TfL planner survey), school terms, hubs and zones are
 # graph inputs and apply under every policy.
-CALIBRATED_POLICY = TransferPolicy(walk_detour_factor=1.2, walk_fixed_m=30.0)
+CALIBRATED_POLICY = TransferPolicy()
+# Engineering 1-2 walking (straight line x 1.3), named so historical comparisons stay explicit.
+# The CLI and the product use the default policy (review: CLI and experiments had diverged).
+ENGINEERING1_POLICY = TransferPolicy(walk_detour_factor=1.3, walk_fixed_m=0.0)
 
 
 def walk_policy_note(policy: TransferPolicy) -> str:

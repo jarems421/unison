@@ -620,8 +620,10 @@ def plan_collective_journey(
             menu_product *= max(1, len(menus[tid]))
         diagnostics["menu_product_size"] = menu_product
         diagnostics.update({f"menu_missed_earliest_sec_{t}": g for t, g in menu_gap_sec.items() if g})
-        limits.append(f"Menus are bounded (up to {MENU_LIMIT} journeys per traveller, {ANCHORED_RUNS} shared "
-                      "runs forced, 3 journeys each): a better or feasible plan can exist outside them.")
+        largest = max((len(m) for m in menus.values()), default=0)
+        limits.append(f"Menus are bounded (up to {largest} journeys per traveller: {MENU_LIMIT} diverse plus every "
+                      f"tied earliest journey; {ANCHORED_RUNS} shared runs forced, 3 journeys each): a better or "
+                      "feasible plan can exist outside them.")
         if menu_product <= cartesian_exact_limit:
             for combo in product(*(menus[t] for t in t_ids)):
                 jmap = dict(zip(t_ids, combo))

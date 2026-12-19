@@ -130,9 +130,10 @@ class TransferWiringTests(unittest.TestCase):
 
     def test_osm_walking_rule_adds_a_fixed_term(self) -> None:
         """Engineering 3: path = 1.2 x straight line + 30 m (OSM fit), at the policy's speed."""
-        from unison.ingestion.london import CALIBRATED_POLICY
+        from unison.ingestion.london import CALIBRATED_POLICY, ENGINEERING1_POLICY
         self.assertEqual(CALIBRATED_POLICY.walk_seconds(200, 0), 216)  # (240 + 30) / 1.25
-        self.assertEqual(TransferPolicy().walk_seconds(200, 0), 208)   # Engineering 1: 200 x 1.3 / 1.25
+        self.assertEqual(TransferPolicy().walk_seconds(200, 0), 216)   # the default is the same policy
+        self.assertEqual(ENGINEERING1_POLICY.walk_seconds(200, 0), 208)  # Engineering 1: 200 x 1.3 / 1.25
 
     def test_station_centred_access_has_zero_walk_for_own_platforms(self) -> None:
         g = self._graph()
