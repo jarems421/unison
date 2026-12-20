@@ -137,9 +137,12 @@ def _rendered_actions(plan: CollectivePlan, who: str) -> tuple[list[dict], list]
             elif s.kind == "egress":
                 out.append({"action": "walk_to_destination", "from": s.from_stop_id, "walk_sec": s.walk_seconds})
             else:
+                # minimum_sec: what the plan allows (for slower walkers under the trial policy);
+                # typical_sec: the time for a typical walker (Engineering 4.6, interchange reliability)
                 out.append({"action": "change" if s.kind == "transfer" else "walk", "from": s.from_stop_id,
                             "to": s.to_stop_id, "walk_sec": s.walk_seconds, "minimum_sec": s.min_required_seconds,
-                            "evidence": s.certainty})
+                            "typical_sec": s.typical_seconds if s.typical_seconds is not None else s.min_required_seconds,
+                            "evidence": s.certainty, "provenance": s.provenance})
     out.append({"action": "arrive", "time": _clock(j.arrival_sec)})
     return out, [e for k, e in enumerate(events) if k not in shown]
 

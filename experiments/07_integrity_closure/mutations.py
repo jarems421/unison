@@ -297,6 +297,10 @@ MUTATIONS = [
      "                if remaining <= 0:", "                if False:"),
     ("M108", "a past service day is refused (C5)", "service.py",
      "    if day < today and not allow_past_dates:", "    if False:"),
+    ("M109", "the slower-walker policy scales walking-based change times (interchange reliability)",
+     "ingestion/london.py", "        return int(math.ceil(sec * self.interchange_scale))", "        return sec"),
+    ("M110", "replay checks a change's typical-walker time (interchange reliability)", "validation.py",
+     "        if s.typical_seconds is not None and s.typical_seconds != e.typical_seconds:", "        if False:"),
 ]
 
 

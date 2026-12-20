@@ -52,6 +52,17 @@ def snapshot_key(
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def _upgrade_edges(graph) -> None:
+    """Edges pickled before Engineering 4.6 lack `typical_seconds` (a slot added then). Their value is
+    None by definition: the base graph holds published feed rules, whose time is the typical time."""
+    for edges in graph.transfers_from.values():
+        for e in edges:
+            try:
+                e.typical_seconds
+            except AttributeError:
+                object.__setattr__(e, "typical_seconds", None)
+
+
 def load_or_build_base_graph(
     raw_dir: Path = Path("data/raw"),
     service_date: str = "2026-12-18",
@@ -68,6 +79,7 @@ def load_or_build_base_graph(
     if path.exists():
         with path.open("rb") as fh:
             graph = pickle.load(fh)
+        _upgrade_edges(graph)
         if verbose:
             print(f"[snapshot] loaded {path.name} in {time.perf_counter() - t0:.1f}s")
         return graph

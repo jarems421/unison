@@ -72,6 +72,8 @@ STREET_MODES = {"bus", "tram"}
 WIRING_VERSION = 3
 
 
+CALIBRATED_WALK_MPS = 1.25  # the Engineering 3 street walking speed (the typical walker)
+
 @dataclass(frozen=True)
 class TransferPolicy:
     """Walking and interchange assumptions, parameterised for sensitivity runs.
@@ -85,7 +87,7 @@ class TransferPolicy:
     default_same_station_sec: int = 180
     same_stop_sec: int = 60
     station_access_sec: int = 180
-    walk_speed_mps: float = 1.25
+    walk_speed_mps: float = 1.25  # CALIBRATED_WALK_MPS
     # Street walk = (straight line x factor + fixed) / speed. Defaults are the Engineering 3 OSM
     # fit (path = 1.2 x straight line + 30 m); ENGINEERING1_POLICY keeps x1.3 for comparisons.
     walk_detour_factor: float = 1.2
@@ -99,15 +101,26 @@ class TransferPolicy:
     # Sensitivity: added to every assumed or estimated station interchange (same station, same
     # hub, assumed table); published feed rules are never shifted.
     interchange_delta_sec: int = 0
+    # Engineering 4.6 (interchange reliability): every walking-based change time that is not a
+    # published rule (same-stop and same-station defaults, assumed and TfL-planner station times,
+    # station access) is multiplied by this, as for a slower walker. Published rules, stay-aboard
+    # links and journeys' own walks to and from the street are not scaled here (street walks follow
+    # `walk_speed_mps`). 1.0 is the calibrated policy.
+    interchange_scale: float = 1.0
+
+    def scaled(self, sec: int) -> int:
+        return int(math.ceil(sec * self.interchange_scale))
 
     def walk_seconds(self, distance_m: float, rail_ends: int) -> int:
         street = (distance_m * self.walk_detour_factor + self.walk_fixed_m) / self.walk_speed_mps
-        return int(math.ceil(street)) + rail_ends * self.station_access_sec
+        return int(math.ceil(street)) + self.scaled(rail_ends * self.station_access_sec)
 
     def tag(self) -> str:
         """Short, complete identity of every policy input, including the assumed interchange
-        table, so two graphs built under different assumptions never share a version."""
-        payload = json.dumps({"policy": self.__dict__, "wiring": WIRING_VERSION,
+        table, so two graphs built under different assumptions never share a version. A scale of
+        1.0 is left out, so the calibrated policy keeps its Engineering 3-4.5 version."""
+        fields = {k: v for k, v in self.__dict__.items() if not (k == "interchange_scale" and v == 1.0)}
+        payload = json.dumps({"policy": fields, "wiring": WIRING_VERSION,
                               "assumed": sorted((list(k), v) for k, v in ASSUMED_INTERCHANGE_SECONDS.items())},
                              sort_keys=True, default=str)
         digest = hashlib.sha256(payload.encode()).hexdigest()[:8]
@@ -120,6 +133,16 @@ class TransferPolicy:
 # (46% -> 13-17%). Interchange evidence (TfL planner survey), school terms, hubs and zones are
 # graph inputs and apply under every policy.
 CALIBRATED_POLICY = TransferPolicy()
+
+# Engineering 4.6: the slower-walker policy (docs/research/16-interchange-reliability.md). Street
+# walks at 0.97 m/s, the 15th-percentile walking speed of pedestrians aged 65 and over (Knoblauch et
+# al. 1996, via FHWA-RD-98-107), instead of 1.25 m/s; every other walking-based change time scaled by
+# the ratio of TfL's planner default speed (about 1.11 m/s, TfL tech forum) to 0.97 m/s. Published
+# minimum connection times and stay-aboard links are unchanged. An assumption about whom a change
+# should suit, not a measured London distribution.
+SLOW_WALKER_MPS = 0.97
+TFL_PLANNER_MPS = 1.11  # CALIBRATED_WALK_MPS (1.25) is defined with TransferPolicy
+RELIABLE_POLICY = TransferPolicy(walk_speed_mps=SLOW_WALKER_MPS, interchange_scale=TFL_PLANNER_MPS / SLOW_WALKER_MPS)
 # Engineering 1-2 walking (straight line x 1.3), named so historical comparisons stay explicit.
 # The CLI and the product use the default policy (review: CLI and experiments had diverged).
 ENGINEERING1_POLICY = TransferPolicy(walk_detour_factor=1.3, walk_fixed_m=0.0)
@@ -226,7 +249,8 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
 
     counts = {"same_stop": 0, "same_station": 0, "same_hub": 0, "street_walk": 0}
 
-    def add(u: str, v: str, sec: int, prov, cert, note: str, dist: float | None = None) -> None:
+    def add(u: str, v: str, sec: int, prov, cert, note: str, dist: float | None = None,
+            typical: int | None = None) -> None:
         graph.add_transfer(
             TransferEdge(
                 from_stop_id=u,
@@ -237,26 +261,31 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                 certainty=cert,
                 distance_m=None if dist is None else round(dist, 1),
                 notes=note,
+                typical_seconds=typical if typical is not None and typical != sec else None,
             )
         )
+
+    calm = replace(policy, walk_speed_mps=CALIBRATED_WALK_MPS, interchange_scale=1.0)  # the typical walker
 
     # 1. Same stop. At National Rail stations the published station minimum connection
     #    time (loaded from gb.zip transfers.txt) outranks this default via precedence.
     for st in boardable:
-        add(st.stop_id, st.stop_id, policy.same_stop_sec, "same_platform", "estimated",
-            "Default same-stop change buffer")
+        add(st.stop_id, st.stop_id, policy.scaled(policy.same_stop_sec), "same_platform", "estimated",
+            "Default same-stop change buffer", typical=policy.same_stop_sec)
         counts["same_stop"] += 1
 
     # 2. Platforms of the same station
     for parent, members in by_parent.items():
         assumed = ASSUMED_INTERCHANGE_SECONDS.get((parent, parent))
-        sec = max(0, (assumed[0] if assumed else policy.default_same_station_sec) + policy.interchange_delta_sec)
+        base = assumed[0] if assumed else policy.default_same_station_sec
+        sec = max(0, policy.scaled(base) + policy.interchange_delta_sec)
+        typ = max(0, base + policy.interchange_delta_sec)
         cert = "assumed" if assumed else "estimated"
         note = assumed[1] if assumed else f"Default same-station change ({parent})"
         for u in members:
             for v in members:
                 if u != v:
-                    add(u, v, sec, "hub_interchange_policy", cert, note)
+                    add(u, v, sec, "hub_interchange_policy", cert, note, typical=typ)
                     counts["same_station"] += 1
 
     # 3. Different stations within one interchange complex (e.g. Underground <-> rail)
@@ -271,10 +300,11 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                     ASSUMED_INTERCHANGE_SECONDS.get((pu, pv))
                     or ASSUMED_INTERCHANGE_SECONDS.get((hub_id, hub_id))
                 )
-                sec = max(0, (assumed[0] if assumed else 300) + policy.interchange_delta_sec)
+                base = assumed[0] if assumed else 300
+                sec = max(0, policy.scaled(base) + policy.interchange_delta_sec)
                 cert = "assumed" if assumed else "estimated"
                 note = assumed[1] if assumed else f"Default interchange within {hub_id}"
-                add(u, v, sec, "hub_interchange_policy", cert, note)
+                add(u, v, sec, "hub_interchange_policy", cert, note, typical=max(0, base + policy.interchange_delta_sec))
                 counts["same_hub"] += 1
 
     # 3b. TfL planner evidence for observed changes, between the platforms serving the observed
@@ -300,8 +330,8 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                         planner_pairs.append((kind, u, v, f"{fa}->{fb} {la}->{lb}", sec))
     for kind, u, v, label, sec in planner_pairs:
         if kind == "walk":
-            add(u, v, max(0, sec + policy.interchange_delta_sec), "tfl_planner_model", "estimated",
-                f"TfL planner walk {label}")
+            add(u, v, max(0, policy.scaled(sec) + policy.interchange_delta_sec), "tfl_planner_model", "estimated",
+                f"TfL planner walk {label}", typical=max(0, sec + policy.interchange_delta_sec))
             counts["planner_walk"] = counts.get("planner_walk", 0) + 1
 
     # 4. Straight-line street walks between stops of different stations
@@ -326,6 +356,7 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                 "uncertain",
                 f"{int(dist)} m straight line {walk_policy_note(policy)} + {rail_ends} station access",
                 dist,
+                typical=calm.walk_seconds(dist, rail_ends),
             )
             counts["street_walk"] += 1
 
@@ -353,14 +384,15 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
     for kind, u, v, label, sec in planner_pairs:
         if kind != "bound":
             continue
-        bound = max(0, sec + policy.interchange_delta_sec)
+        bound = max(0, policy.scaled(sec) + policy.interchange_delta_sec)
         cur = next((e for e in graph.transfers_from.get(u, ()) if e.to_stop_id == v), None)
         if cur is None:
             counts["planner_bound_unmatched"] = counts.get("planner_bound_unmatched", 0) + 1
             continue
         if (PROVENANCE_PRECEDENCE[cur.provenance] > PROVENANCE_PRECEDENCE["tfl_planner_model"]
                 and cur.board_after_sec > bound):
-            add(u, v, bound, "tfl_planner_model", "estimated", f"TfL made {label} within {sec} s (upper bound)")
+            add(u, v, bound, "tfl_planner_model", "estimated", f"TfL made {label} within {sec} s (upper bound)",
+                typical=max(0, sec + policy.interchange_delta_sec))
             counts["planner_bound"] = counts.get("planner_bound", 0) + 1
 
     return counts

@@ -1,0 +1,3932 @@
+{
+"label": "smoke",
+"graph": {
+"calibrated": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:bf63e420-full-w1020-1440-v11-acc180-stn180-pol:3b7a22a9",
+"reliable": "london-2026-12-18-synd:3626dc20-gb:d6b3e1ed-in:bf63e420-full-w1020-1440-v11-acc180-stn180-pol:47b2cc38"
+},
+"rows": [
+{
+"group": "G02",
+"pattern": "common-origin",
+"split": "dev",
+"policies": {
+"calibrated": {
+"status": "ok",
+"wall_s": 0.362,
+"categories": {
+"Balanced": {
+"accompanied": 960,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9100LNDNBDE8->490000139R",
+"u": "9100LNDNBDE8",
+"v": "490000139R",
+"arr": 72180,
+"dep": 72600,
+"spare": 103,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 317
+}
+],
+"arrival": 73219,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+}
+},
+"B": {
+"changes": [
+{
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"u": "9100LNDNBDE8",
+"v": "9400ZZLULNB3",
+"arr": 72180,
+"dep": 72600,
+"spare": 0,
+"allowance": 61,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 420
+}
+],
+"arrival": 72780,
+"changes_n": 1,
+"slow": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+60": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+}
+}
+}
+},
+"Fastest": {
+"accompanied": 960,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9100LNDNBDE8->490000139R",
+"u": "9100LNDNBDE8",
+"v": "490000139R",
+"arr": 72180,
+"dep": 72600,
+"spare": 103,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 317
+}
+],
+"arrival": 73219,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+}
+},
+"B": {
+"changes": [
+{
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"u": "9100LNDNBDE8",
+"v": "9400ZZLULNB3",
+"arr": 72180,
+"dep": 72600,
+"spare": 0,
+"allowance": 61,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 420
+}
+],
+"arrival": 72780,
+"changes_n": 1,
+"slow": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+60": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+}
+}
+}
+},
+"Maximum Time Together": {
+"accompanied": 2312,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490006688Q->9100NWCROSSA",
+"u": "490006688Q",
+"v": "9100NWCROSSA",
+"arr": 72376,
+"dep": 72840,
+"spare": 133,
+"allowance": 70,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 331
+},
+{
+"at": "9100LNDNBDE3->490000139R",
+"u": "9100LNDNBDE3",
+"v": "490000139R",
+"arr": 73140,
+"dep": 73500,
+"spare": 43,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 317
+}
+],
+"arrival": 74119,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "9100LNDNBDE3->490000139R",
+"delay": 296
+},
+"+60": {
+"keeps": false,
+"at": "9100LNDNBDE3->490000139R",
+"delay": 296
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE3->490000139R",
+"delay": 600
+},
+"+180": {
+"keeps": false,
+"at": "490006688Q->9100NWCROSSA",
+"delay": 563
+}
+},
+"B": {
+"changes": [
+{
+"at": "490006688Q->9100NWCROSSA",
+"u": "490006688Q",
+"v": "9100NWCROSSA",
+"arr": 72376,
+"dep": 72840,
+"spare": 133,
+"allowance": 70,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 331
+},
+{
+"at": "9100LNDNBDE3->9400ZZLULNB3",
+"u": "9100LNDNBDE3",
+"v": "9400ZZLULNB3",
+"arr": 73140,
+"dep": 73560,
+"spare": 0,
+"allowance": 61,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 420
+}
+],
+"arrival": 73740,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "9100LNDNBDE3->9400ZZLULNB3",
+"delay": 180
+},
+"+60": {
+"keeps": false,
+"at": "9100LNDNBDE3->9400ZZLULNB3",
+"delay": 180
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE3->9400ZZLULNB3",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "490006688Q->9100NWCROSSA",
+"delay": 240
+}
+}
+}
+},
+"Cheapest": {
+"accompanied": 2194,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490006266WN->490006266NA",
+"u": "490006266WN",
+"v": "490006266NA",
+"arr": 72720,
+"dep": 72900,
+"spare": 32,
+"allowance": 42,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 148
+}
+],
+"arrival": 73864,
+"changes_n": 1,
+"slow": {
+"keeps": false,
+"at": "490006266WN->490006266NA",
+"delay": 551
+},
+"+60": {
+"keeps": false,
+"at": "490006266WN->490006266NA",
+"delay": 551
+},
+"+120": {
+"keeps": false,
+"at": "490006266WN->490006266NA",
+"delay": 551
+},
+"+180": {
+"keeps": false,
+"at": "490006266WN->490006266NA",
+"delay": 551
+}
+},
+"B": {
+"changes": [
+{
+"at": "490000254F->490000254F",
+"u": "490000254F",
+"v": "490000254F",
+"arr": 73320,
+"dep": 73380,
+"spare": 0,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 73553,
+"changes_n": 1,
+"slow": {
+"keeps": false,
+"at": "490000254F->490000254F",
+"delay": 92
+},
+"+60": {
+"keeps": false,
+"at": "490000254F->490000254F",
+"delay": 139
+},
+"+120": {
+"keeps": false,
+"at": "490000254F->490000254F",
+"delay": 139
+},
+"+180": {
+"keeps": false,
+"at": "490000254F->490000254F",
+"delay": 263
+}
+}
+}
+}
+},
+"separate": {
+"people": {
+"A": {
+"changes": [
+{
+"at": "9100LNDNBDE8->490000139R",
+"u": "9100LNDNBDE8",
+"v": "490000139R",
+"arr": 72180,
+"dep": 72600,
+"spare": 103,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 317
+}
+],
+"arrival": 73219,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+}
+},
+"B": {
+"changes": [
+{
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"u": "9100LNDNBDE8",
+"v": "9400ZZLULNB3",
+"arr": 72180,
+"dep": 72600,
+"spare": 0,
+"allowance": 61,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 420
+}
+],
+"arrival": 72780,
+"changes_n": 1,
+"slow": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+60": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->9400ZZLULNB3",
+"delay": 300
+}
+}
+}
+}
+},
+"reliable": {
+"status": "ok",
+"wall_s": 0.362,
+"categories": {
+"Balanced": {
+"accompanied": 960,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9100LNDNBDE8->490000139R",
+"u": "9100LNDNBDE8",
+"v": "490000139R",
+"arr": 72180,
+"dep": 72600,
+"spare": 103,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 317
+}
+],
+"arrival": 73219,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+}
+},
+"B": {
+"changes": [],
+"arrival": 72884,
+"changes_n": 0,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": true
+}
+}
+}
+},
+"Fastest": {
+"accompanied": 960,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9100LNDNBDE8->490000139R",
+"u": "9100LNDNBDE8",
+"v": "490000139R",
+"arr": 72180,
+"dep": 72600,
+"spare": 103,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 317
+}
+],
+"arrival": 73219,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+}
+},
+"B": {
+"changes": [],
+"arrival": 72884,
+"changes_n": 0,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": true
+}
+}
+}
+},
+"Maximum Time Together": {
+"accompanied": 2312,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490006688Q->9100NWCROSSA",
+"u": "490006688Q",
+"v": "9100NWCROSSA",
+"arr": 72376,
+"dep": 72840,
+"spare": 133,
+"allowance": 70,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 331
+},
+{
+"at": "9100LNDNBDE3->490007964H",
+"u": "9100LNDNBDE3",
+"v": "490007964H",
+"arr": 73140,
+"dep": 73611,
+"spare": 134,
+"allowance": 71,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 337
+}
+],
+"arrival": 74119,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "490006688Q->9100NWCROSSA",
+"delay": 563
+}
+},
+"B": {
+"changes": [
+{
+"at": "490006688Q->9100NWCROSSA",
+"u": "490006688Q",
+"v": "9100NWCROSSA",
+"arr": 72376,
+"dep": 72840,
+"spare": 133,
+"allowance": 70,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 331
+},
+{
+"at": "9100LNDNBDE3->9400ZZLULNB3",
+"u": "9100LNDNBDE3",
+"v": "9400ZZLULNB3",
+"arr": 73140,
+"dep": 73740,
+"spare": 180,
+"allowance": 61,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 420
+}
+],
+"arrival": 73920,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "490006688Q->9100NWCROSSA",
+"delay": 60
+}
+}
+}
+},
+"Cheapest": {
+"accompanied": 2194,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490006266WN->490006266WN",
+"u": "490006266WN",
+"v": "490006266WN",
+"arr": 72720,
+"dep": 72900,
+"spare": 120,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490006379BN->490006379BN",
+"u": "490006379BN",
+"v": "490006379BN",
+"arr": 72938,
+"dep": 73025,
+"spare": 27,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 73930,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490006379BN->490006379BN",
+"delay": 485
+},
+"+120": {
+"keeps": false,
+"at": "490006379BN->490006379BN",
+"delay": 485
+},
+"+180": {
+"keeps": false,
+"at": "490006266WN->490006266WN",
+"delay": 485
+}
+},
+"B": {
+"changes": [],
+"arrival": 73576,
+"changes_n": 0,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": true
+}
+}
+}
+}
+},
+"separate": {
+"people": {
+"A": {
+"changes": [
+{
+"at": "9100LNDNBDE8->490000139R",
+"u": "9100LNDNBDE8",
+"v": "490000139R",
+"arr": 72180,
+"dep": 72600,
+"spare": 103,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 317
+}
+],
+"arrival": 73219,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "9100LNDNBDE8->490000139R",
+"delay": 420
+}
+},
+"B": {
+"changes": [],
+"arrival": 72884,
+"changes_n": 0,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": true
+}
+}
+}
+}
+}
+},
+"reference_arrival": {
+"A": 73219,
+"B": 72780
+}
+},
+{
+"group": "G21",
+"pattern": "large-group",
+"split": "heldout",
+"policies": {
+"calibrated": {
+"status": "ok",
+"wall_s": 4.499,
+"categories": {
+"Balanced": {
+"accompanied": 3660,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70740,
+"dep": 71400,
+"spare": 480,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 71880,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"u": "9100FRNDXRB",
+"v": "9400ZZLUFCN2",
+"arr": 70740,
+"dep": 70980,
+"spare": 0,
+"allowance": 35,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 240
+},
+{
+"at": "9400ZZLUKSX8->9400ZZLUKSX6",
+"u": "9400ZZLUKSX8",
+"v": "9400ZZLUKSX6",
+"arr": 71160,
+"dep": 71400,
+"spare": 30,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72000,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+}
+},
+"C": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSA",
+"u": "490015080C",
+"v": "9100CUSTMHSA",
+"arr": 69660,
+"dep": 70200,
+"spare": 285,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WOLWXRA->490014934W",
+"u": "9100WOLWXRA",
+"v": "490014934W",
+"arr": 70440,
+"dep": 70736,
+"spare": 7,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 289
+},
+{
+"at": "490007601S->490007601S",
+"u": "490007601S",
+"v": "490007601S",
+"arr": 71030,
+"dep": 71122,
+"spare": 32,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72120,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+60": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+120": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+}
+},
+"D": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"u": "9100WCHAPXRB",
+"v": "9100WCHAPEL5",
+"arr": 70380,
+"dep": 70800,
+"spare": 120,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 300
+}
+],
+"arrival": 71460,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+}
+},
+"E": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100FRNDXRB->9100FRNDNLT3",
+"u": "9100FRNDXRB",
+"v": "9100FRNDNLT3",
+"arr": 70740,
+"dep": 71220,
+"spare": 300,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 180
+}
+],
+"arrival": 72840,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+}
+},
+"F": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 70980,
+"dep": 71340,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72388,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+}
+}
+}
+},
+"Fastest": {
+"accompanied": 3660,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70740,
+"dep": 71400,
+"spare": 480,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 71880,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"u": "9100FRNDXRB",
+"v": "9400ZZLUFCN2",
+"arr": 70740,
+"dep": 70980,
+"spare": 0,
+"allowance": 35,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 240
+},
+{
+"at": "9400ZZLUKSX8->9400ZZLUKSX6",
+"u": "9400ZZLUKSX8",
+"v": "9400ZZLUKSX6",
+"arr": 71160,
+"dep": 71400,
+"spare": 30,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72000,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+}
+},
+"C": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSA",
+"u": "490015080C",
+"v": "9100CUSTMHSA",
+"arr": 69660,
+"dep": 70200,
+"spare": 285,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WOLWXRA->490014934W",
+"u": "9100WOLWXRA",
+"v": "490014934W",
+"arr": 70440,
+"dep": 70736,
+"spare": 7,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 289
+},
+{
+"at": "490007601S->490007601S",
+"u": "490007601S",
+"v": "490007601S",
+"arr": 71030,
+"dep": 71122,
+"spare": 32,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72120,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+60": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+120": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+}
+},
+"D": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"u": "9100WCHAPXRB",
+"v": "9100WCHAPEL5",
+"arr": 70380,
+"dep": 70800,
+"spare": 120,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 300
+}
+],
+"arrival": 71460,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+}
+},
+"E": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100FRNDXRB->9100FRNDNLT3",
+"u": "9100FRNDXRB",
+"v": "9100FRNDNLT3",
+"arr": 70740,
+"dep": 71220,
+"spare": 300,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 180
+}
+],
+"arrival": 72840,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+}
+},
+"F": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 70980,
+"dep": 71340,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72388,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+}
+}
+}
+},
+"Maximum Time Together": {
+"accompanied": 10088,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490007877E->490007877E",
+"u": "490007877E",
+"v": "490007877E",
+"arr": 69639,
+"dep": 69927,
+"spare": 228,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490010374B->9400ZZLUNGW2",
+"u": "490010374B",
+"v": "9400ZZLUNGW2",
+"arr": 71220,
+"dep": 71700,
+"spare": 174,
+"allowance": 63,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 306
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 71940,
+"dep": 72300,
+"spare": 180,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 72780,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "490010374B->9400ZZLUNGW2",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "490000039E->9400ZZLUCGT2",
+"u": "490000039E",
+"v": "9400ZZLUCGT2",
+"arr": 70200,
+"dep": 70500,
+"spare": 13,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 287
+},
+{
+"at": "9400ZZLUSTD3->9100STFD2",
+"u": "9400ZZLUSTD3",
+"v": "9100STFD2",
+"arr": 70860,
+"dep": 71160,
+"spare": 0,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+},
+{
+"at": "9100HIGHBYA7->9400ZZLUHAI1",
+"u": "9100HIGHBYA7",
+"v": "9400ZZLUHAI1",
+"arr": 72240,
+"dep": 72540,
+"spare": 0,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+},
+{
+"at": "9400ZZLUFPK3->9400ZZLUFPK1",
+"u": "9400ZZLUFPK3",
+"v": "9400ZZLUFPK1",
+"arr": 72660,
+"dep": 72960,
+"spare": 120,
+"allowance": 26,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 73080,
+"changes_n": 4,
+"slow": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 0
+},
+"+60": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 0
+},
+"+120": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 180
+}
+},
+"C": {
+"changes": [
+{
+"at": "490007877E->490007877E",
+"u": "490007877E",
+"v": "490007877E",
+"arr": 69639,
+"dep": 69927,
+"spare": 228,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490009887X->490009887X",
+"u": "490009887X",
+"v": "490009887X",
+"arr": 71449,
+"dep": 71848,
+"spare": 339,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72960,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": true
+}
+},
+"D": {
+"changes": [
+{
+"at": "490008589W->490008589W",
+"u": "490008589W",
+"v": "490008589W",
+"arr": 70039,
+"dep": 70107,
+"spare": 8,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490000039E->9400ZZLUCGT2",
+"u": "490000039E",
+"v": "9400ZZLUCGT2",
+"arr": 70200,
+"dep": 70500,
+"spare": 13,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 287
+},
+{
+"at": "9400ZZLUSTD3->9100STFD2",
+"u": "9400ZZLUSTD3",
+"v": "9100STFD2",
+"arr": 70860,
+"dep": 71160,
+"spare": 0,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+}
+],
+"arrival": 72000,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 720
+},
+"+60": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 720
+},
+"+120": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 720
+},
+"+180": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 780
+}
+},
+"E": {
+"changes": [
+{
+"at": "490008589W->490008589W",
+"u": "490008589W",
+"v": "490008589W",
+"arr": 70039,
+"dep": 70107,
+"spare": 8,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490000039E->9400ZZLUCGT1",
+"u": "490000039E",
+"v": "9400ZZLUCGT1",
+"arr": 70200,
+"dep": 70500,
+"spare": 32,
+"allowance": 51,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 268
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 71160,
+"dep": 71520,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+},
+{
+"at": "9400ZZLUBLM2->490000012B",
+"u": "9400ZZLUBLM2",
+"v": "490000012B",
+"arr": 72480,
+"dep": 72840,
+"spare": 33,
+"allowance": 69,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 327
+}
+],
+"arrival": 73817,
+"changes_n": 4,
+"slow": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": -317
+},
+"+60": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": -317
+},
+"+120": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 322
+},
+"+180": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 322
+}
+},
+"F": {
+"changes": [
+{
+"at": "490000039E->9400ZZLUCGT1",
+"u": "490000039E",
+"v": "9400ZZLUCGT1",
+"arr": 70200,
+"dep": 70500,
+"spare": 32,
+"allowance": 51,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 268
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 71160,
+"dep": 71520,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72926,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 2
+},
+"+60": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 2
+},
+"+120": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 2
+},
+"+180": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 2
+}
+}
+}
+},
+"Cheapest": {
+"accompanied": 7176,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490008589W->490008589W",
+"u": "490008589W",
+"v": "490008589W",
+"arr": 70039,
+"dep": 70107,
+"spare": 8,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490000039E->9400ZZLUCGT1",
+"u": "490000039E",
+"v": "9400ZZLUCGT1",
+"arr": 70200,
+"dep": 70500,
+"spare": 32,
+"allowance": 51,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 268
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70920,
+"dep": 71400,
+"spare": 300,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 71880,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 600
+},
+"+60": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 600
+},
+"+120": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 900
+},
+"+180": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 900
+}
+},
+"B": {
+"changes": [
+{
+"at": "490000039E->9400ZZLUCGT2",
+"u": "490000039E",
+"v": "9400ZZLUCGT2",
+"arr": 70200,
+"dep": 70500,
+"spare": 13,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 287
+},
+{
+"at": "9400ZZLUSTD3->9100STFD2",
+"u": "9400ZZLUSTD3",
+"v": "9100STFD2",
+"arr": 70860,
+"dep": 71160,
+"spare": 0,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+},
+{
+"at": "9100HIGHBYA7->9400ZZLUHAI1",
+"u": "9100HIGHBYA7",
+"v": "9400ZZLUHAI1",
+"arr": 72240,
+"dep": 72540,
+"spare": 0,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+},
+{
+"at": "9400ZZLUFPK3->9400ZZLUFPK1",
+"u": "9400ZZLUFPK3",
+"v": "9400ZZLUFPK1",
+"arr": 72660,
+"dep": 72960,
+"spare": 120,
+"allowance": 26,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 73080,
+"changes_n": 4,
+"slow": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 0
+},
+"+60": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 0
+},
+"+120": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT2",
+"delay": 180
+}
+},
+"C": {
+"changes": [
+{
+"at": "490007877E->490007877W",
+"u": "490007877E",
+"v": "490007877W",
+"arr": 69639,
+"dep": 69759,
+"spare": 75,
+"allowance": 13,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 45
+},
+{
+"at": "490010374B->490010374D",
+"u": "490010374B",
+"v": "490010374D",
+"arr": 70740,
+"dep": 70920,
+"spare": 39,
+"allowance": 40,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 141
+}
+],
+"arrival": 72300,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490010374B->490010374D",
+"delay": 660
+},
+"+60": {
+"keeps": false,
+"at": "490010374B->490010374D",
+"delay": 660
+},
+"+120": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 420
+}
+},
+"D": {
+"changes": [
+{
+"at": "490008589W->490008589W",
+"u": "490008589W",
+"v": "490008589W",
+"arr": 70039,
+"dep": 70107,
+"spare": 8,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490000039E->9400ZZLUCGT2",
+"u": "490000039E",
+"v": "9400ZZLUCGT2",
+"arr": 70200,
+"dep": 70500,
+"spare": 13,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 287
+},
+{
+"at": "9400ZZLUSTD3->9100STFD2",
+"u": "9400ZZLUSTD3",
+"v": "9100STFD2",
+"arr": 70860,
+"dep": 71160,
+"spare": 0,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+}
+],
+"arrival": 72000,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 720
+},
+"+60": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 720
+},
+"+120": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 720
+},
+"+180": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 780
+}
+},
+"E": {
+"changes": [
+{
+"at": "490008589W->490008589W",
+"u": "490008589W",
+"v": "490008589W",
+"arr": 70039,
+"dep": 70107,
+"spare": 8,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490000039E->9400ZZLUCGT1",
+"u": "490000039E",
+"v": "9400ZZLUCGT1",
+"arr": 70200,
+"dep": 70500,
+"spare": 32,
+"allowance": 51,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 268
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 71160,
+"dep": 71520,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+},
+{
+"at": "9400ZZLUBLM2->490000012B",
+"u": "9400ZZLUBLM2",
+"v": "490000012B",
+"arr": 72480,
+"dep": 72840,
+"spare": 33,
+"allowance": 69,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 327
+}
+],
+"arrival": 73817,
+"changes_n": 4,
+"slow": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": -317
+},
+"+60": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": -317
+},
+"+120": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 322
+},
+"+180": {
+"keeps": false,
+"at": "490008589W->490008589W",
+"delay": 322
+}
+},
+"F": {
+"changes": [
+{
+"at": "490000039E->9400ZZLUCGT1",
+"u": "490000039E",
+"v": "9400ZZLUCGT1",
+"arr": 70200,
+"dep": 70500,
+"spare": 32,
+"allowance": 51,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 268
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70920,
+"dep": 71400,
+"spare": 300,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 72660,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 268
+},
+"+60": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 268
+},
+"+120": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 268
+},
+"+180": {
+"keeps": false,
+"at": "490000039E->9400ZZLUCGT1",
+"delay": 268
+}
+}
+}
+}
+},
+"separate": {
+"people": {
+"A": {
+"changes": [
+{
+"at": "9400ZZDLSHA2->9100SHADWEL2",
+"u": "9400ZZDLSHA2",
+"v": "9100SHADWEL2",
+"arr": 70560,
+"dep": 71100,
+"spare": 71,
+"allowance": 83,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 469
+}
+],
+"arrival": 71880,
+"changes_n": 1,
+"slow": {
+"keeps": false,
+"at": "9400ZZDLSHA2->9100SHADWEL2",
+"delay": 900
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLSHA2->9100SHADWEL2",
+"delay": 900
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLSHA2->9100SHADWEL2",
+"delay": 900
+}
+},
+"B": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"u": "9100FRNDXRB",
+"v": "9400ZZLUFCN2",
+"arr": 70740,
+"dep": 70980,
+"spare": 0,
+"allowance": 35,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 240
+},
+{
+"at": "9400ZZLUKSX8->9400ZZLUKSX6",
+"u": "9400ZZLUKSX8",
+"v": "9400ZZLUKSX6",
+"arr": 71160,
+"dep": 71400,
+"spare": 30,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72000,
+"changes_n": 3,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 480
+}
+},
+"C": {
+"changes": [
+{
+"at": "9100WOLWXRA->490014934W",
+"u": "9100WOLWXRA",
+"v": "490014934W",
+"arr": 70440,
+"dep": 70736,
+"spare": 7,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 289
+},
+{
+"at": "490005370S->490005370S",
+"u": "490005370S",
+"v": "490005370S",
+"arr": 70949,
+"dep": 71072,
+"spare": 63,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72120,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+60": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+120": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9100WOLWXRA->490014934W",
+"delay": 0
+}
+},
+"D": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"u": "9100WCHAPXRB",
+"v": "9100WCHAPEL5",
+"arr": 70380,
+"dep": 70800,
+"spare": 120,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 300
+}
+],
+"arrival": 71460,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 360
+}
+},
+"E": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 69960,
+"spare": 45,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100FRNDXRB->9100FRNDNLT3",
+"u": "9100FRNDXRB",
+"v": "9100FRNDNLT3",
+"arr": 70740,
+"dep": 71220,
+"spare": 300,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 180
+}
+],
+"arrival": 72840,
+"changes_n": 2,
+"slow": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+60": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+120": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+},
+"+180": {
+"keeps": false,
+"at": "490015080C->9100CUSTMHSB",
+"delay": 660
+}
+},
+"F": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 70980,
+"dep": 71340,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72388,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+}
+}
+}
+}
+},
+"reliable": {
+"status": "ok",
+"wall_s": 4.48,
+"categories": {
+"Balanced": {
+"accompanied": 4980,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70740,
+"dep": 71400,
+"spare": 480,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 71880,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 70320,
+"spare": 405,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"u": "9100FRNDXRB",
+"v": "9400ZZLUFCN2",
+"arr": 71100,
+"dep": 71460,
+"spare": 120,
+"allowance": 35,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 240
+},
+{
+"at": "9400ZZLUKSX8->9400ZZLUKSX6",
+"u": "9400ZZLUKSX8",
+"v": "9400ZZLUKSX6",
+"arr": 71640,
+"dep": 72000,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72600,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"delay": 180
+}
+},
+"C": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSA",
+"u": "490015080C",
+"v": "9100CUSTMHSA",
+"arr": 69660,
+"dep": 70200,
+"spare": 285,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WOLWXRA->490014934W",
+"u": "9100WOLWXRA",
+"v": "490014934W",
+"arr": 70440,
+"dep": 70915,
+"spare": 186,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 289
+},
+{
+"at": "490012108S->490012108S",
+"u": "490012108S",
+"v": "490012108S",
+"arr": 71520,
+"dep": 71609,
+"spare": 29,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72120,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+},
+"+120": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+},
+"+180": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+}
+},
+"D": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSB",
+"u": "490015080C",
+"v": "9100CUSTMHSB",
+"arr": 69660,
+"dep": 70320,
+"spare": 405,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"u": "9100WCHAPXRB",
+"v": "9100WCHAPEL5",
+"arr": 70740,
+"dep": 71160,
+"spare": 120,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 300
+}
+],
+"arrival": 71820,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"delay": 480
+}
+},
+"E": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 70980,
+"dep": 71340,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+},
+{
+"at": "9400ZZLUTBC2->490000233G",
+"u": "9400ZZLUTBC2",
+"v": "490000233G",
+"arr": 72420,
+"dep": 72780,
+"spare": 137,
+"allowance": 38,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 223
+}
+],
+"arrival": 73599,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": -99
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": -99
+}
+},
+"F": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 70980,
+"dep": 71340,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72388,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+}
+}
+}
+},
+"Fastest": {
+"accompanied": 4397,
+"people": {
+"A": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70740,
+"dep": 71400,
+"spare": 480,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 71880,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "490004322W->490004322E",
+"u": "490004322W",
+"v": "490004322E",
+"arr": 69792,
+"dep": 69954,
+"spare": 95,
+"allowance": 19,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 67
+},
+{
+"at": "490015080D->9100CUSTMHSB",
+"u": "490015080D",
+"v": "9100CUSTMHSB",
+"arr": 70002,
+"dep": 70320,
+"spare": 53,
+"allowance": 50,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 265
+},
+{
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"u": "9100FRNDXRB",
+"v": "9400ZZLUFCN2",
+"arr": 71100,
+"dep": 71460,
+"spare": 120,
+"allowance": 35,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 240
+},
+{
+"at": "9400ZZLUKSX8->9400ZZLUKSX6",
+"u": "9400ZZLUKSX8",
+"v": "9400ZZLUKSX6",
+"arr": 71640,
+"dep": 72000,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72600,
+"changes_n": 4,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490015080D->9100CUSTMHSB",
+"delay": 180
+},
+"+120": {
+"keeps": false,
+"at": "490004322W->490004322E",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "490004322W->490004322E",
+"delay": 180
+}
+},
+"C": {
+"changes": [
+{
+"at": "490015080C->9100CUSTMHSA",
+"u": "490015080C",
+"v": "9100CUSTMHSA",
+"arr": 69737,
+"dep": 70200,
+"spare": 208,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 255
+},
+{
+"at": "9100WOLWXRA->490014934W",
+"u": "9100WOLWXRA",
+"v": "490014934W",
+"arr": 70440,
+"dep": 70915,
+"spare": 186,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 289
+},
+{
+"at": "490012108S->490012108S",
+"u": "490012108S",
+"v": "490012108S",
+"arr": 71520,
+"dep": 71609,
+"spare": 29,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72120,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+},
+"+120": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+},
+"+180": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+}
+},
+"D": {
+"changes": [
+{
+"at": "490004322W->490004322E",
+"u": "490004322W",
+"v": "490004322E",
+"arr": 69792,
+"dep": 69954,
+"spare": 95,
+"allowance": 19,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 67
+},
+{
+"at": "490015080D->9100CUSTMHSB",
+"u": "490015080D",
+"v": "9100CUSTMHSB",
+"arr": 70002,
+"dep": 70320,
+"spare": 53,
+"allowance": 50,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 265
+},
+{
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"u": "9100WCHAPXRB",
+"v": "9100WCHAPEL5",
+"arr": 70740,
+"dep": 71160,
+"spare": 120,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 300
+}
+],
+"arrival": 71820,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490015080D->9100CUSTMHSB",
+"delay": 480
+},
+"+120": {
+"keeps": false,
+"at": "490004322W->490004322E",
+"delay": 480
+},
+"+180": {
+"keeps": false,
+"at": "490004322W->490004322E",
+"delay": 480
+}
+},
+"E": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70740,
+"dep": 71400,
+"spare": 480,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+},
+{
+"at": "9100PCKHMQD2->9100PCKHMQD2",
+"u": "9100PCKHMQD2",
+"v": "9100PCKHMQD2",
+"arr": 71880,
+"dep": 72480,
+"spare": 360,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 240
+}
+],
+"arrival": 73500,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+}
+},
+"F": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 70980,
+"dep": 71340,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72388,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+}
+}
+}
+},
+"Maximum Time Together": {
+"accompanied": 12384,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490007877E->490007877E",
+"u": "490007877E",
+"v": "490007877E",
+"arr": 69639,
+"dep": 69927,
+"spare": 228,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490010374B->9400ZZLUNGW2",
+"u": "490010374B",
+"v": "9400ZZLUNGW2",
+"arr": 71220,
+"dep": 71700,
+"spare": 174,
+"allowance": 63,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 306
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 71940,
+"dep": 72300,
+"spare": 180,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 72780,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "490010374B->9400ZZLUNGW2",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "490012904C->9100STFD1",
+"u": "490012904C",
+"v": "9100STFD1",
+"arr": 71100,
+"dep": 71520,
+"spare": 76,
+"allowance": 74,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 344
+},
+{
+"at": "9100HIGHBYA7->9400ZZLUHAI1",
+"u": "9100HIGHBYA7",
+"v": "9400ZZLUHAI1",
+"arr": 72540,
+"dep": 72900,
+"spare": 60,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+},
+{
+"at": "9400ZZLUFPK3->9400ZZLUFPK1",
+"u": "9400ZZLUFPK3",
+"v": "9400ZZLUFPK1",
+"arr": 73080,
+"dep": 73440,
+"spare": 180,
+"allowance": 26,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 73560,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 480
+},
+"+180": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 480
+}
+},
+"C": {
+"changes": [
+{
+"at": "490007877E->490007877E",
+"u": "490007877E",
+"v": "490007877E",
+"arr": 69639,
+"dep": 69927,
+"spare": 228,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490010374B->490010374D",
+"u": "490010374B",
+"v": "490010374D",
+"arr": 71220,
+"dep": 71640,
+"spare": 279,
+"allowance": 40,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 141
+}
+],
+"arrival": 72960,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": true
+}
+},
+"D": {
+"changes": [
+{
+"at": "490012904C->9100STFD1",
+"u": "490012904C",
+"v": "9100STFD1",
+"arr": 71100,
+"dep": 71520,
+"spare": 76,
+"allowance": 74,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 344
+}
+],
+"arrival": 72360,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 720
+},
+"+180": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 720
+}
+},
+"E": {
+"changes": [
+{
+"at": "490007877E->490007877W",
+"u": "490007877E",
+"v": "490007877W",
+"arr": 69639,
+"dep": 69759,
+"spare": 75,
+"allowance": 13,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 45
+},
+{
+"at": "490010374B->9400ZZLUNGW2",
+"u": "490010374B",
+"v": "9400ZZLUNGW2",
+"arr": 70740,
+"dep": 71160,
+"spare": 114,
+"allowance": 63,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 306
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 71700,
+"dep": 72000,
+"spare": 90,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+},
+{
+"at": "9400ZZLUTBC2->490000233A",
+"u": "9400ZZLUTBC2",
+"v": "490000233A",
+"arr": 73140,
+"dep": 73457,
+"spare": 61,
+"allowance": 48,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 256
+}
+],
+"arrival": 74357,
+"changes_n": 4,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 283
+},
+"+180": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 283
+}
+},
+"F": {
+"changes": [
+{
+"at": "490007877E->490007877W",
+"u": "490007877E",
+"v": "490007877W",
+"arr": 69639,
+"dep": 69759,
+"spare": 75,
+"allowance": 13,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 45
+},
+{
+"at": "490010374B->9400ZZLUNGW2",
+"u": "490010374B",
+"v": "9400ZZLUNGW2",
+"arr": 70740,
+"dep": 71160,
+"spare": 114,
+"allowance": 63,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 306
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 71700,
+"dep": 72000,
+"spare": 90,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 73108,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 180
+}
+}
+}
+},
+"Cheapest": {
+"accompanied": 10718,
+"people": {
+"A": {
+"changes": [
+{
+"at": "490007877E->490007877W",
+"u": "490007877E",
+"v": "490007877W",
+"arr": 69639,
+"dep": 69759,
+"spare": 75,
+"allowance": 13,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 45
+},
+{
+"at": "490004146K->490004146K",
+"u": "490004146K",
+"v": "490004146K",
+"arr": 70623,
+"dep": 71103,
+"spare": 420,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490010374B->9400ZZLUNGW2",
+"u": "490010374B",
+"v": "9400ZZLUNGW2",
+"arr": 71220,
+"dep": 71700,
+"spare": 174,
+"allowance": 63,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 306
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 71940,
+"dep": 72300,
+"spare": 180,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 72780,
+"changes_n": 4,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "490012904C->9100STFD1",
+"u": "490012904C",
+"v": "9100STFD1",
+"arr": 71100,
+"dep": 71520,
+"spare": 76,
+"allowance": 74,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 344
+},
+{
+"at": "9100HIGHBYA7->9400ZZLUHAI1",
+"u": "9100HIGHBYA7",
+"v": "9400ZZLUHAI1",
+"arr": 72540,
+"dep": 72900,
+"spare": 60,
+"allowance": 44,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 300
+},
+{
+"at": "9400ZZLUFPK3->9400ZZLUFPK1",
+"u": "9400ZZLUFPK3",
+"v": "9400ZZLUFPK1",
+"arr": 73080,
+"dep": 73440,
+"spare": 180,
+"allowance": 26,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 73560,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 480
+},
+"+180": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 480
+}
+},
+"C": {
+"changes": [
+{
+"at": "490007877E->490007877W",
+"u": "490007877E",
+"v": "490007877W",
+"arr": 69639,
+"dep": 69759,
+"spare": 75,
+"allowance": 13,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 45
+},
+{
+"at": "490010374B->490010374A",
+"u": "490010374B",
+"v": "490010374A",
+"arr": 70740,
+"dep": 70800,
+"spare": 18,
+"allowance": 12,
+"evidence": "uncertain/street_walk_estimate",
+"board_after": 42
+},
+{
+"at": "490009887X->490009887X",
+"u": "490009887X",
+"v": "490009887X",
+"arr": 71030,
+"dep": 71128,
+"spare": 38,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72300,
+"changes_n": 3,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490010374B->490010374A",
+"delay": 660
+},
+"+120": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 420
+},
+"+180": {
+"keeps": false,
+"at": "490007877E->490007877W",
+"delay": 420
+}
+},
+"D": {
+"changes": [
+{
+"at": "490012904C->9100STFD1",
+"u": "490012904C",
+"v": "9100STFD1",
+"arr": 71100,
+"dep": 71520,
+"spare": 76,
+"allowance": 74,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 344
+}
+],
+"arrival": 72360,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 720
+},
+"+180": {
+"keeps": false,
+"at": "490012904C->9100STFD1",
+"delay": 720
+}
+},
+"E": {
+"changes": [
+{
+"at": "490001079A->490001079A",
+"u": "490001079A",
+"v": "490001079A",
+"arr": 69697,
+"dep": 69801,
+"spare": 44,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490000039E->9400ZZLUCGT1",
+"u": "490000039E",
+"v": "9400ZZLUCGT1",
+"arr": 70200,
+"dep": 70800,
+"spare": 332,
+"allowance": 51,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 268
+},
+{
+"at": "9400ZZLUGPK2->9400ZZLUGPK5",
+"u": "9400ZZLUGPK2",
+"v": "9400ZZLUGPK5",
+"arr": 71880,
+"dep": 72120,
+"spare": 60,
+"allowance": 26,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 180
+},
+{
+"at": "9400ZZLUBXN1->490000031P",
+"u": "9400ZZLUBXN1",
+"v": "490000031P",
+"arr": 72660,
+"dep": 73200,
+"spare": 238,
+"allowance": 61,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 302
+}
+],
+"arrival": 74474,
+"changes_n": 4,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490001079A->490001079A",
+"delay": -974
+},
+"+120": {
+"keeps": false,
+"at": "490001079A->490001079A",
+"delay": -734
+},
+"+180": {
+"keeps": false,
+"at": "490001079A->490001079A",
+"delay": -734
+}
+},
+"F": {
+"changes": [
+{
+"at": "490001079A->490001079A",
+"u": "490001079A",
+"v": "490001079A",
+"arr": 69697,
+"dep": 69801,
+"spare": 44,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+},
+{
+"at": "490000039E->9400ZZLUCGT1",
+"u": "490000039E",
+"v": "9400ZZLUCGT1",
+"arr": 70200,
+"dep": 70800,
+"spare": 332,
+"allowance": 51,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 268
+},
+{
+"at": "9400ZZLUGPK2->9400ZZLUGPK5",
+"u": "9400ZZLUGPK2",
+"v": "9400ZZLUGPK5",
+"arr": 71880,
+"dep": 72120,
+"spare": 60,
+"allowance": 26,
+"evidence": "estimated/hub_interchange_policy",
+"board_after": 180
+},
+{
+"at": "9400ZZLUSKW4->9400ZZLUSKW2",
+"u": "9400ZZLUSKW4",
+"v": "9400ZZLUSKW2",
+"arr": 72540,
+"dep": 72780,
+"spare": 150,
+"allowance": 13,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 90
+}
+],
+"arrival": 73288,
+"changes_n": 4,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490001079A->490001079A",
+"delay": -360
+},
+"+120": {
+"keeps": false,
+"at": "490001079A->490001079A",
+"delay": -180
+},
+"+180": {
+"keeps": false,
+"at": "490001079A->490001079A",
+"delay": -180
+}
+}
+}
+}
+},
+"separate": {
+"people": {
+"A": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLUCWR3->9100CNDAW3",
+"u": "9400ZZLUCWR3",
+"v": "9100CNDAW3",
+"arr": 70740,
+"dep": 71400,
+"spare": 480,
+"allowance": 26,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 180
+}
+],
+"arrival": 71880,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+}
+},
+"B": {
+"changes": [
+{
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"u": "9100FRNDXRB",
+"v": "9400ZZLUFCN2",
+"arr": 71100,
+"dep": 71460,
+"spare": 120,
+"allowance": 35,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 240
+},
+{
+"at": "9400ZZLUKSX8->9400ZZLUKSX6",
+"u": "9400ZZLUKSX8",
+"v": "9400ZZLUKSX6",
+"arr": 71640,
+"dep": 72000,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72600,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "9100FRNDXRB->9400ZZLUFCN2",
+"delay": 180
+}
+},
+"C": {
+"changes": [
+{
+"at": "9100WOLWXRA->490014934W",
+"u": "9100WOLWXRA",
+"v": "490014934W",
+"arr": 70440,
+"dep": 70915,
+"spare": 186,
+"allowance": 57,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 289
+},
+{
+"at": "490012108S->490012108S",
+"u": "490012108S",
+"v": "490012108S",
+"arr": 71520,
+"dep": 71609,
+"spare": 29,
+"allowance": 9,
+"evidence": "estimated/same_platform",
+"board_after": 60
+}
+],
+"arrival": 72120,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+},
+"+120": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+},
+"+180": {
+"keeps": false,
+"at": "490012108S->490012108S",
+"delay": 600
+}
+},
+"D": {
+"changes": [
+{
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"u": "9100WCHAPXRB",
+"v": "9100WCHAPEL5",
+"arr": 70740,
+"dep": 71160,
+"spare": 120,
+"allowance": 0,
+"evidence": "published/feed_transfer_rule",
+"board_after": 300
+}
+],
+"arrival": 71820,
+"changes_n": 1,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": true
+},
+"+180": {
+"keeps": false,
+"at": "9100WCHAPXRB->9100WCHAPEL5",
+"delay": 480
+}
+},
+"E": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9100LNDNBDC14",
+"u": "9400ZZLULNB3",
+"v": "9100LNDNBDC14",
+"arr": 70980,
+"dep": 72000,
+"spare": 600,
+"allowance": 61,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 420
+}
+],
+"arrival": 73500,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 0
+}
+},
+"F": {
+"changes": [
+{
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"u": "9400ZZDLCGT4",
+"v": "9400ZZLUCGT1",
+"arr": 69840,
+"dep": 70320,
+"spare": 74,
+"allowance": 65,
+"evidence": "uncertain/rail_to_street_estimate",
+"board_after": 406
+},
+{
+"at": "9400ZZLULNB3->9400ZZLULNB4",
+"u": "9400ZZLULNB3",
+"v": "9400ZZLULNB4",
+"arr": 70980,
+"dep": 71340,
+"spare": 150,
+"allowance": 31,
+"evidence": "assumed/hub_interchange_policy",
+"board_after": 210
+}
+],
+"arrival": 72388,
+"changes_n": 2,
+"slow": {
+"keeps": true
+},
+"+60": {
+"keeps": true
+},
+"+120": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+},
+"+180": {
+"keeps": false,
+"at": "9400ZZDLCGT4->9400ZZLUCGT1",
+"delay": 180
+}
+}
+}
+}
+}
+},
+"reference_arrival": {
+"A": 71880,
+"B": 72000,
+"C": 72120,
+"D": 71460,
+"E": 72840,
+"F": 72388
+}
+}
+]
+}

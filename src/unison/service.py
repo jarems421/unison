@@ -37,8 +37,9 @@ import threading
 import time
 from typing import Callable
 
-from unison.models import AccessStop, CompanionConstraint, OnboardState, TimetableGraph, TravellerRequest
+from unison.models import AccessStop, CompanionConstraint, OnboardState, TimetableGraph, TravellerRequest, format_clock_hhmm
 from unison.projection import SCHEMA, organiser_view, traveller_view
+from unison.reliability import if_missed
 from unison.routing import native_dp
 from unison.routing.budget import Budget, process_private_mb
 from unison.routing.collective import plan_collective_journey
@@ -163,6 +164,15 @@ def parse_request(raw: dict, gen: Generation, today: dt.date, allow_past_dates: 
     return tuple(travellers), tuple(constraints)
 
 
+def load_trial_graph(service_date: str, window: tuple[int, int] = (17 * 3600, 24 * 3600)) -> TimetableGraph:
+    """The trial's timetable: the snapshot for `service_date`, wired for slower walkers
+    (`RELIABLE_POLICY`, Experiment 19). Change times shown to people also carry the typical-walker time."""
+    from unison.ingestion.london import RELIABLE_POLICY  # noqa: PLC0415
+    from unison.ingestion.snapshot import load_london_graph  # noqa: PLC0415
+
+    return load_london_graph(RELIABLE_POLICY, service_date=service_date, time_window_sec=window, verbose=False)
+
+
 class TrialService:
     """The bounded service. `plan` is injectable for tests; it receives (index, travellers,
     constraints, budget) and returns a CollectiveResult."""
@@ -171,7 +181,8 @@ class TrialService:
                  default_deadline_sec: float = 60.0, max_deadline_sec: float = 120.0,
                  memory_limit_mb: float | None = None, reserve_mb: float = 400.0,
                  allow_past_dates: bool = False, freeze_gc: bool = True, check_native: bool = True,
-                 plan: Callable | None = None, today: Callable[[], dt.date] | None = None) -> None:
+                 plan: Callable | None = None, today: Callable[[], dt.date] | None = None,
+                 consequence_scans: int = 24) -> None:
         self.generation = Generation.load(graph)
         self.startup: dict = {"generation": self.generation.version, "service_date": str(self.generation.service_date)}
         if check_native:
@@ -186,6 +197,7 @@ class TrialService:
         self.max_queue, self.default_deadline, self.max_deadline = max_queue, default_deadline_sec, max_deadline_sec
         self.memory_limit_mb, self.reserve_mb = memory_limit_mb, reserve_mb
         self.allow_past_dates = allow_past_dates
+        self.consequence_scans = consequence_scans
         self._plan = plan or (lambda index, t, c, budget: plan_collective_journey(index, t, c, budget=budget))
         self._today = today or dt.date.today
         self._queue: deque[Ticket] = deque()
@@ -293,7 +305,23 @@ class TrialService:
         return {"schema": SCHEMA, "request_id": rid, "state": "refused", "generation": gen.version,
                 "error": {"code": code, "message": message}}
 
-    def _finish(self, ticket: Ticket, state: str, result, messages: tuple = ()) -> None:
+    def _consequences(self, ticket: Ticket, result) -> dict:
+        """For the displayed (Balanced) plan, what missing each change would cost: exact scans of the
+        timetable, at most `consequence_scans` and only while the request's deadline allows."""
+        plan = result.recommended_by_category.get("Balanced")
+        if plan is None or self.consequence_scans <= 0 or time.monotonic() >= ticket.deadline:
+            return {}
+        reqs = {r.traveller_id: r for r in ticket.travellers}
+        out = {}
+        for t, items in if_missed(ticket.generation.index, plan, reqs, max_scans=self.consequence_scans).items():
+            out[t] = [{"at": m.stop_id, "departs": format_clock_hhmm(m.departure_sec), "spare_sec": m.spare_sec,
+                       "evidence": m.evidence,
+                       "next_arrival": None if m.next_arrival_sec is None else format_clock_hhmm(m.next_arrival_sec),
+                       "delay_sec": m.delay_sec, "company_lost": list(m.lost_company),
+                       "basis": "exact timetable scan (not a probability)"} for m in items]
+        return out
+
+    def _finish(self, ticket: Ticket, state: str, result, messages: tuple = (), consequences: dict | None = None) -> None:
         resp = {"schema": SCHEMA, "request_id": ticket.request_id, "state": state,
                 "generation": ticket.generation.version,
                 "queued_sec": round((ticket.started or time.monotonic()) - ticket.submitted, 3)}
@@ -301,6 +329,9 @@ class TrialService:
             resp["status"] = result.status
             resp["organiser"] = organiser_view(result)
             resp["travellers"] = {r.traveller_id: traveller_view(result, r.traveller_id) for r in ticket.travellers}
+            for t, items in (consequences or {}).items():
+                if "plan" in resp["travellers"].get(t, {}):
+                    resp["travellers"][t]["plan"]["if_missed"] = items
         if messages:
             resp["messages"] = list(messages)
         ticket.state, ticket.response = state, resp
@@ -327,6 +358,12 @@ class TrialService:
                 with self._lock:
                     self._finish(ticket, "error", None, (f"internal error: {type(exc).__name__}",))
                 continue
+            consequences = {}
+            if result.status == "ok" and not ticket.budget.cancelled:
+                try:
+                    consequences = self._consequences(ticket, result)
+                except Exception:  # noqa: BLE001 - an optional explanation never fails the request
+                    consequences = {}
             with self._lock:
                 late = time.monotonic() > ticket.deadline
                 if ticket.budget.cancelled:
@@ -335,4 +372,4 @@ class TrialService:
                     self._finish(ticket, "expired", None, ("the deadline passed before the search finished; "
                                                            "nothing is claimed",))
                 else:
-                    self._finish(ticket, "done", result)
+                    self._finish(ticket, "done", result, consequences=consequences)

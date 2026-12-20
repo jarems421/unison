@@ -112,6 +112,9 @@ class TransferEdge:
     certainty: TransferCertainty = "estimated"
     distance_m: float | None = None
     notes: str = ""
+    # Engineering 4.6: the change time for a typical walker (the calibrated policy) when the graph
+    # was wired for slower walkers (`RELIABLE_POLICY`); None means the same as `min_seconds`.
+    typical_seconds: int | None = None
 
     @property
     def board_after_sec(self) -> int:
@@ -421,6 +424,7 @@ class TransferLeg:
     min_required_seconds: int = 0
     provenance: str = "street_walk_estimate"
     certainty: TransferCertainty = "estimated"
+    typical_seconds: int | None = None  # the edge's typical-walker time (TransferEdge.typical_seconds)
 
     @property
     def slack_seconds(self) -> int:

@@ -551,12 +551,13 @@ def _reconstruct(
     return finalise_journey(traveller_id, ready_time_sec, arrival, tuple(steps))
 
 
-def _edge_meta(index: CompiledTimetableIndex, u: str, v: str) -> tuple[int, str, str]:
-    """(minimum, provenance, certainty) of the graph's u -> v change, as a leg must claim them."""
+def _edge_meta(index: CompiledTimetableIndex, u: str, v: str) -> tuple[int, str, str, int | None]:
+    """(minimum, provenance, certainty, typical-walker time) of the graph's u -> v change, as a leg
+    must claim them."""
     for e in index.outgoing_transfers_with_self(u):
         if e.to_stop_id == v:
-            return e.min_seconds, e.provenance, e.certainty
-    return 0, "street_walk_estimate", "uncertain"
+            return e.min_seconds, e.provenance, e.certainty, e.typical_seconds
+    return 0, "street_walk_estimate", "uncertain", None
 
 
 def finalise_journey(

@@ -113,3 +113,50 @@ def stress(index: CompiledTimetableIndex, plan: CollectivePlan, requests: dict[s
             notes.append("no onward journey found within the horizon")
         out[t] = StressOutcome(t, False, fail, recovery, delay, lost, notes)
     return out
+
+
+@dataclass(frozen=True)
+class MissConsequence:
+    traveller_id: str
+    stop_id: str
+    departure_sec: int  # the planned departure being missed
+    spare_sec: int | None  # spare at this change under the graph's minimum
+    evidence: str
+    next_arrival_sec: int | None  # earliest arrival if this departure is missed (None: none in the horizon)
+    delay_sec: int | None  # next_arrival_sec minus the planned arrival
+    lost_company: tuple[str, ...]  # companions on the missed vehicle
+
+
+def if_missed(index: CompiledTimetableIndex, plan: CollectivePlan, requests: dict[str, TravellerRequest],
+              horizon_sec: int = 7200, max_scans: int = 60) -> dict[str, list[MissConsequence]]:
+    """For every change in a plan, what missing that departure would cost, exactly: the earliest
+    arrival from the boarding stop once the vehicle has gone (the next service, or another route),
+    and whose company is lost (Engineering 4.6). A fact about the timetable, not a probability. At
+    most `max_scans` scans; beyond that a change is reported without a consequence (None)."""
+    m = margins(index, plan, requests)
+    riders: dict[tuple[str, int], set[str]] = {}
+    for t, j in plan.journeys.items():
+        for a in j.ride_atoms:
+            riders.setdefault((a.trip_id, a.from_seq), set()).add(t)
+    out: dict[str, list[MissConsequence]] = {}
+    scans = 0
+    for t, rows in m.items():
+        req, j = requests[t], plan.journeys[t]
+        dest = {d.stop_id: d.walk_seconds for d in req.destinations}
+        items = []
+        for x in rows:
+            if x.kind != "change":
+                continue
+            arrival = None
+            if scans < max_scans:
+                scans += 1
+                ready = x.departure_sec + 1
+                res = forward_earliest(index, t, [ReadyAt(x.stop_id, ready, 0, "missed")], dest, ready,
+                                       ready_time_sec=req.ready_time_sec, scan_until_sec=ready + horizon_sec,
+                                       reconstruct=False)
+                arrival = None if res.arrival_sec >= INF else res.arrival_sec
+            lost = tuple(sorted(riders.get((x.trip_id, x.seq), set()) - {t}))
+            items.append(MissConsequence(t, x.stop_id, x.departure_sec, x.spare_sec, x.evidence, arrival,
+                                         None if arrival is None else arrival - j.arrival_sec, lost))
+        out[t] = items
+    return out

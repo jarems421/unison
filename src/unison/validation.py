@@ -278,6 +278,8 @@ def replay_journey(
                    f"{e.min_seconds}/{e.walk_seconds}s")
         if (s.provenance, s.certainty) != (e.provenance, e.certainty):
             r.fail(f"step {i}: leg claims {s.certainty} ({s.provenance}), graph has {e.certainty} ({e.provenance})")
+        if s.typical_seconds is not None and s.typical_seconds != e.typical_seconds:
+            r.fail(f"step {i}: leg claims a typical {s.typical_seconds}s, graph has {e.typical_seconds}")
         # Ready to board once the edge's rule allows it AND the recorded leg has ended: a
         # traveller still walking cannot board, whatever the minimum says (Engineering 3, Astra).
         state = ("stop", s.to_stop_id, max(s.end_sec, s.start_sec + e.board_after_sec), s.end_sec, e.certainty)
