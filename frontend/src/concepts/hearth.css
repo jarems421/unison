@@ -1,0 +1,577 @@
+.hearth-app {
+  --h-bg: #FAF8F5;
+  --h-surface: #FFFFFF;
+  --h-sand: #F2EEE8;
+  --h-ink: #1C1917;
+  --h-muted: #6E655E;
+  --h-line: rgba(28, 25, 23, 0.1);
+  --h-accent: #C8553D;
+  --h-accent-soft: #FDF1EE;
+  --h-sage: #2D6A4F;
+  --h-sage-soft: #E9F5EE;
+
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--h-bg);
+  color: var(--h-ink);
+  font-family: var(--font-human);
+}
+
+.hearth-map {
+  position: relative;
+  flex: 0 0 43%;
+  min-height: 200px;
+  transition: flex-basis 0.24s ease;
+}
+
+.hearth-map.is-compact {
+  flex: 0 0 24%;
+  min-height: 130px;
+}
+
+.hearth-top-overlay {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.8rem;
+  right: 0.8rem;
+  z-index: 4;
+}
+
+.hearth-trip-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgba(250, 248, 245, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--h-line);
+  border-radius: 14px;
+  padding: 0.52rem 0.8rem;
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.08);
+}
+
+.hearth-wordmark {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--h-accent);
+  letter-spacing: -0.02em;
+}
+
+.hearth-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--h-line);
+}
+
+.hearth-route-title {
+  font-size: 0.77rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sheet */
+.hearth-sheet {
+  flex: 1 1 57%;
+  min-height: 0;
+  background: var(--h-bg);
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -8px 28px rgba(28, 25, 23, 0.11);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: -16px;
+  position: relative;
+  z-index: 5;
+}
+
+.hearth-sheet.is-tall {
+  flex: 1 1 76%;
+}
+
+.hearth-grab-zone {
+  border: 0;
+  background: transparent;
+  padding: 0.45rem 0 0.2rem;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hearth-grab {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.16);
+}
+
+.hearth-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.15rem 0.95rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hearth-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--h-sand);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.hearth-tab {
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 0.38rem 0.2rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--h-muted);
+  cursor: pointer;
+}
+
+.hearth-tab[aria-selected="true"] {
+  background: var(--h-surface);
+  color: var(--h-ink);
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+}
+
+/* Editorial Hero */
+.hearth-hero {
+  display: grid;
+  gap: 0.48rem;
+}
+
+.hearth-hero-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hearth-serif-title {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.hearth-save-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--h-sage);
+  background: var(--h-sage-soft);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+
+.hearth-subgroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hearth-sub-pill {
+  font-size: 0.71rem;
+  font-weight: 600;
+  background: var(--h-accent-soft);
+  color: var(--h-accent);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.hearth-sub-pill.is-solo {
+  background: var(--h-sand);
+  color: var(--h-muted);
+}
+
+.hearth-ribbon {
+  display: flex;
+  width: 100%;
+  height: 24px;
+  gap: 3px;
+}
+
+.hearth-ribbon-fill {
+  background: var(--h-accent);
+  color: #FFFFFF;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0 0.5rem;
+}
+
+.hearth-ribbon-tail {
+  background: var(--h-sand);
+  color: var(--h-muted);
+  border-radius: 8px;
+  font-size: 0.67rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Shared chapter card */
+.hearth-chapter-card {
+  background: var(--h-surface);
+  border: 1px solid var(--h-line);
+  border-radius: 16px;
+  padding: 0.78rem 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hearth-chapter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.hearth-av-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.hearth-av {
+  width: 21px;
+  height: 21px;
+  font-size: 0.58rem;
+  border: 1.5px solid var(--h-surface);
+  margin-left: -6px;
+}
+
+.hearth-av:first-child {
+  margin-left: 0;
+}
+
+.hearth-chapter-who {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hearth-clock {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--h-accent);
+  white-space: nowrap;
+}
+
+.hearth-lines-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.hearth-chev {
+  color: var(--h-muted);
+}
+
+.hearth-event-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--h-accent);
+  background: var(--h-accent-soft);
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+}
+
+/* Individual Cards (Prominent Individual Fares) */
+.hearth-people-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.hearth-person-card {
+  text-align: left;
+  background: var(--h-surface);
+  border: 1.5px solid var(--h-line);
+  border-radius: 15px;
+  padding: 0.65rem 0.72rem;
+  cursor: pointer;
+  display: grid;
+  gap: 0.22rem;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.hearth-person-card.is-focused {
+  border-color: var(--h-accent);
+  background: var(--h-accent-soft);
+}
+
+.hearth-p-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.hearth-xs {
+  width: 19px;
+  height: 19px;
+  font-size: 0.58rem;
+}
+
+.hearth-p-fare {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--h-ink);
+}
+
+.hearth-p-dest {
+  font-size: 0.71rem;
+  color: var(--h-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hearth-p-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  margin-top: 0.15rem;
+}
+
+.hearth-p-arr {
+  font-weight: 700;
+}
+
+.hearth-p-delta {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--h-sage);
+}
+
+.hearth-p-delta.is-plus {
+  color: #B45309;
+}
+
+.hearth-p-save {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--h-sage);
+}
+
+.hearth-p-warn {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #B45309;
+}
+
+/* Details */
+.hearth-details {
+  background: var(--h-sand);
+  border-radius: 13px;
+  padding: 0.58rem 0.78rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.hearth-details-body {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--h-line);
+  font-weight: 400;
+  color: var(--h-muted);
+  display: grid;
+  gap: 0.3rem;
+  line-height: 1.42;
+}
+
+.hearth-details-body p {
+  margin: 0;
+}
+
+.hearth-alt {
+  color: var(--h-accent);
+  font-weight: 600;
+}
+
+/* Live Coordination & Presence */
+.hearth-presence-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.hearth-presence-item {
+  background: var(--h-surface);
+  border: 1px solid var(--h-line);
+  border-radius: 12px;
+  padding: 0.45rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.hearth-presence-item.is-alert {
+  border-color: #E09F3E;
+  background: #FEF8EC;
+}
+
+.hearth-presence-item strong {
+  display: block;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hearth-presence-item span {
+  display: block;
+  font-size: 0.64rem;
+  color: var(--h-muted);
+}
+
+.hearth-decision-card {
+  background: var(--h-surface);
+  border: 1px solid var(--h-line);
+  border-radius: 18px;
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.hearth-decision-eyebrow {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--h-accent);
+}
+
+.hearth-approval-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hearth-approver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  background: var(--h-sand);
+}
+
+.hearth-approver.is-ok {
+  background: var(--h-sage-soft);
+  color: var(--h-sage);
+}
+
+.hearth-approver.is-waiting {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.hearth-unaffected {
+  font-size: 0.69rem;
+  color: var(--h-muted);
+  margin-left: auto;
+}
+
+.hearth-consequences {
+  background: var(--h-bg);
+  border-radius: 12px;
+  padding: 0.6rem 0.7rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.hearth-conseq-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.hearth-decision-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem;
+}
+
+.hearth-btn-primary {
+  border: 0;
+  background: var(--h-accent);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 0.62rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.hearth-btn-primary.is-done {
+  background: var(--h-sage);
+}
+
+.hearth-btn-secondary {
+  border: 1px solid var(--h-line);
+  background: var(--h-surface);
+  color: var(--h-ink);
+  border-radius: 12px;
+  padding: 0.62rem 0.75rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  cursor: pointer;
+}
+
+.hearth-btn-secondary.is-done {
+  border-color: var(--h-ink);
+  background: var(--h-sand);
+}
+
+.hearth-decline-note {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--h-muted);
+}

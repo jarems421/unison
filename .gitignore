@@ -33,6 +33,7 @@ data/cache/
 # Node / Web (reserved for future phases)
 node_modules/
 .next/
+*.tsbuildinfo
 
 # OS & Editor
 .DS_Store

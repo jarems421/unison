@@ -1,0 +1,10 @@
+{
+  "name": "Unison",
+  "short_name": "Unison",
+  "description": "Collective public transport journey planning for London.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#111820",
+  "icons": []
+}
