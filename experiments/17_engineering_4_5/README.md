@@ -70,6 +70,9 @@ The full account is in the [Engineering 4.5 report](../../docs/engineering/12-en
   | Engineering 4.5 Python reference | 30/30 | 1.70 s | 21.2 s | 92.3 s |
 
   Kernel and Python outcomes are identical, and repeats never changed an outcome.
+
+  The final configuration (`7d298e7`): 30/30, p50 1.71 s, p90 8.1 s, max 22.8 s. With `gc.freeze`, the nine tail groups sum to 52 s, against 194 s for Engineering 4 (`e45-final*` labels).
+* **Witness checks.** No current recommendation is dominated by an earlier one (Engineering 3 witnesses, all of Engineering 4's benchmark and blind recommendations). Eight earlier trade-offs are no longer offered; see the report, §4.
 * **London blind pool.** Engineering 4.5 completes 16/16 (p90 8.1 s), against 16/16 for Engineering 4 (p90 28.1 s).
   * Ten groups return shared plans, against eight, and Engineering 4's one `search_error` is gone.
   * Two onboard requests are refused correctly by both versions: the generator set their request moment after the vehicle reached the named call.

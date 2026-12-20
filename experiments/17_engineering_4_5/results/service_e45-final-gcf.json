@@ -1,0 +1,365 @@
+{
+ "label": "e45-final-gcf",
+ "src": "C:\\Users\\runni\\Unison\\src",
+ "gc_freeze": true,
+ "gc": {
+  "serial": {
+   "full_collections": 5,
+   "longest_ms": 54.2
+  },
+  "concurrency": {
+   "full_collections": 22,
+   "longest_ms": 101.3
+  },
+  "queue": {
+   "full_collections": 10,
+   "longest_ms": 68.7
+  },
+  "cancel_and_overrun": {
+   "full_collections": 12,
+   "longest_ms": 108.8
+  }
+ },
+ "cold": {
+  "graph_s": 7.23,
+  "graph_mem": {
+   "working_set_mb": 658.6,
+   "peak_working_set_mb": 720.5,
+   "private_mb": 649.3
+  },
+  "index_s": 11.83,
+  "index_mem": {
+   "working_set_mb": 1203.6,
+   "peak_working_set_mb": 1334.0,
+   "private_mb": 1197.0
+  },
+  "prewarm_s": 5.64,
+  "prewarm_mem": {
+   "working_set_mb": 1292.5,
+   "peak_working_set_mb": 1334.0,
+   "private_mb": 1287.1
+  }
+ },
+ "serial": [
+  {
+   "group": "G02",
+   "status": "ok",
+   "wall_s": 0.375,
+   "thread_cpu_s": 0.375,
+   "poll_gap_ms": 36.0
+  },
+  {
+   "group": "G17",
+   "status": "no_worthwhile_shared_route",
+   "wall_s": 1.291,
+   "thread_cpu_s": 1.297,
+   "poll_gap_ms": 144.7
+  },
+  {
+   "group": "G20",
+   "status": "ok",
+   "wall_s": 0.878,
+   "thread_cpu_s": 0.875,
+   "poll_gap_ms": 134.8
+  },
+  {
+   "group": "G21",
+   "status": "ok",
+   "wall_s": 4.653,
+   "thread_cpu_s": 4.656,
+   "poll_gap_ms": 298.1
+  },
+  {
+   "group": "G23",
+   "status": "ok",
+   "wall_s": 8.005,
+   "thread_cpu_s": 7.984,
+   "poll_gap_ms": 814.2
+  }
+ ],
+ "serial_mem": {
+  "working_set_mb": 1295.0,
+  "peak_working_set_mb": 1390.4,
+  "private_mb": 1290.4
+ },
+ "concurrency": [
+  {
+   "jobs": [
+    "G20"
+   ],
+   "wall_s": 0.901,
+   "process_cpu_s": 0.906,
+   "cpu_over_wall": 1.01,
+   "requests": [
+    {
+     "group": "G20",
+     "status": "ok",
+     "wall_s": 0.9,
+     "thread_cpu_s": 0.906,
+     "poll_gap_ms": 135.8
+    }
+   ],
+   "mem": {
+    "working_set_mb": 1293.6,
+    "peak_working_set_mb": 1390.4,
+    "private_mb": 1289.0
+   }
+  },
+  {
+   "jobs": [
+    "G20",
+    "G20"
+   ],
+   "wall_s": 1.897,
+   "process_cpu_s": 1.906,
+   "cpu_over_wall": 1.01,
+   "requests": [
+    {
+     "group": "G20",
+     "status": "ok",
+     "wall_s": 1.85,
+     "thread_cpu_s": 1.875,
+     "poll_gap_ms": 259.6
+    },
+    {
+     "group": "G20",
+     "status": "ok",
+     "wall_s": 1.896,
+     "thread_cpu_s": 1.906,
+     "poll_gap_ms": 273.4
+    }
+   ],
+   "mem": {
+    "working_set_mb": 1294.3,
+    "peak_working_set_mb": 1390.4,
+    "private_mb": 1290.6
+   }
+  },
+  {
+   "jobs": [
+    "G20",
+    "G20",
+    "G20",
+    "G20"
+   ],
+   "wall_s": 3.928,
+   "process_cpu_s": 3.922,
+   "cpu_over_wall": 1.0,
+   "requests": [
+    {
+     "group": "G20",
+     "status": "ok",
+     "wall_s": 3.696,
+     "thread_cpu_s": 3.688,
+     "poll_gap_ms": 536.2
+    },
+    {
+     "group": "G20",
+     "status": "ok",
+     "wall_s": 3.814,
+     "thread_cpu_s": 3.797,
+     "poll_gap_ms": 592.3
+    },
+    {
+     "group": "G20",
+     "status": "ok",
+     "wall_s": 3.745,
+     "thread_cpu_s": 3.734,
+     "poll_gap_ms": 679.1
+    },
+    {
+     "group": "G20",
+     "status": "ok",
+     "wall_s": 3.449,
+     "thread_cpu_s": 3.438,
+     "poll_gap_ms": 554.5
+    }
+   ],
+   "mem": {
+    "working_set_mb": 1293.1,
+    "peak_working_set_mb": 1390.4,
+    "private_mb": 1288.2
+   }
+  },
+  {
+   "jobs": [
+    "G21",
+    "G02"
+   ],
+   "wall_s": 5.35,
+   "process_cpu_s": 5.328,
+   "cpu_over_wall": 1.0,
+   "requests": [
+    {
+     "group": "G21",
+     "status": "ok",
+     "wall_s": 5.335,
+     "thread_cpu_s": 5.312,
+     "poll_gap_ms": 322.3
+    },
+    {
+     "group": "G02",
+     "status": "ok",
+     "wall_s": 0.8,
+     "thread_cpu_s": 0.797,
+     "poll_gap_ms": 69.3
+    }
+   ],
+   "mem": {
+    "working_set_mb": 1293.2,
+    "peak_working_set_mb": 1390.4,
+    "private_mb": 1288.4
+   }
+  },
+  {
+   "jobs": [
+    "G21",
+    "G23",
+    "G02",
+    "G17"
+   ],
+   "wall_s": 13.791,
+   "process_cpu_s": 15.859,
+   "cpu_over_wall": 1.15,
+   "requests": [
+    {
+     "group": "G21",
+     "status": "ok",
+     "wall_s": 10.764,
+     "thread_cpu_s": 12.828,
+     "poll_gap_ms": 522.8
+    },
+    {
+     "group": "G23",
+     "status": "ok",
+     "wall_s": 13.782,
+     "thread_cpu_s": 15.844,
+     "poll_gap_ms": 859.2
+    },
+    {
+     "group": "G02",
+     "status": "ok",
+     "wall_s": 1.926,
+     "thread_cpu_s": 1.938,
+     "poll_gap_ms": 189.8
+    },
+    {
+     "group": "G17",
+     "status": "no_worthwhile_shared_route",
+     "wall_s": 4.401,
+     "thread_cpu_s": 4.422,
+     "poll_gap_ms": 425.3
+    }
+   ],
+   "mem": {
+    "working_set_mb": 1294.5,
+    "peak_working_set_mb": 1399.6,
+    "private_mb": 1290.0
+   }
+  }
+ ],
+ "queue": [
+  {
+   "group": "G02",
+   "status": "ok",
+   "wall_s": 0.735,
+   "thread_cpu_s": 0.734,
+   "poll_gap_ms": 64.9,
+   "queue_s": 0.0
+  },
+  {
+   "group": "G17",
+   "status": "no_worthwhile_shared_route",
+   "wall_s": 2.616,
+   "thread_cpu_s": 2.609,
+   "poll_gap_ms": 293.5,
+   "queue_s": 0.016
+  },
+  {
+   "group": "G20",
+   "status": "ok",
+   "wall_s": 1.847,
+   "thread_cpu_s": 1.844,
+   "poll_gap_ms": 271.7,
+   "queue_s": 0.66
+  },
+  {
+   "group": "G21",
+   "status": "ok",
+   "wall_s": 7.617,
+   "thread_cpu_s": 7.766,
+   "poll_gap_ms": 314.5,
+   "queue_s": 2.507
+  },
+  {
+   "group": "G02",
+   "status": "ok",
+   "wall_s": 0.781,
+   "thread_cpu_s": 0.781,
+   "poll_gap_ms": 74.4,
+   "queue_s": 2.571
+  },
+  {
+   "group": "G17",
+   "status": "no_worthwhile_shared_route",
+   "wall_s": 2.741,
+   "thread_cpu_s": 2.75,
+   "poll_gap_ms": 296.1,
+   "queue_s": 3.352
+  },
+  {
+   "group": "G20",
+   "status": "ok",
+   "wall_s": 1.925,
+   "thread_cpu_s": 1.938,
+   "poll_gap_ms": 336.3,
+   "queue_s": 6.093
+  },
+  {
+   "group": "G02",
+   "status": "ok",
+   "wall_s": 0.691,
+   "thread_cpu_s": 0.812,
+   "poll_gap_ms": 85.2,
+   "queue_s": 8.019
+  }
+ ],
+ "cancel": {
+  "status": "search_incomplete",
+  "stop_s_after_cancel": 0.037
+ },
+ "overrun": [
+  {
+   "group": "G20",
+   "status": "search_incomplete",
+   "wall_s": 0.003,
+   "thread_cpu_s": 0.0,
+   "poll_gap_ms": 2.9,
+   "budget_s": 0.001,
+   "overrun_s": 0.002
+  },
+  {
+   "group": "G21",
+   "status": "ok",
+   "wall_s": 4.561,
+   "thread_cpu_s": 4.562,
+   "poll_gap_ms": 273.4,
+   "budget_s": 5.0,
+   "overrun_s": null
+  },
+  {
+   "group": "G24",
+   "status": "ok",
+   "wall_s": 18.421,
+   "thread_cpu_s": 18.406,
+   "poll_gap_ms": 2169.1,
+   "budget_s": 120.0,
+   "overrun_s": null
+  }
+ ],
+ "final_mem": {
+  "working_set_mb": 1298.4,
+  "peak_working_set_mb": 1475.7,
+  "private_mb": 1294.5
+ }
+}

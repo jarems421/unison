@@ -1,8 +1,8 @@
 # Unison development roadmap
 
-18 December 2026 · Current engineering sequence after Engineering 1. [Independent review and reproductions](docs/engineering/02-independent-review.md) · [Founder requirements](docs/product-discovery/06-requirements-register.md) · [Decision register](docs/product-discovery/09-decision-and-traceability-register.md) · [Evaluation gates](docs/product-discovery/08-evaluation-and-roadmap-gates.md)
+20 December 2026 · Current engineering sequence after Engineering 1. [Independent review and reproductions](docs/engineering/02-independent-review.md) · [Founder requirements](docs/product-discovery/06-requirements-register.md) · [Decision register](docs/product-discovery/09-decision-and-traceability-register.md) · [Evaluation gates](docs/product-discovery/08-evaluation-and-roadmap-gates.md)
 
-**Next assignment — Engineering 5, validate value with groups** (below), with the Engineering 4 adjustments. Engineering 4 is complete: see [its report](docs/engineering/07-collective-scale.md). Engineering 3: [its report](docs/engineering/05-credible-inputs.md). Earlier stages: [Engineering 2](docs/engineering/03-journey-integrity.md) and [2.1](docs/engineering/04-integrity-closure.md). A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
+**Next:** independent review of Engineering 4.5 ([report](docs/engineering/12-engineering-4-5-report.md)), then **Engineering 5, validate value with groups** (below). Engineering 4 is complete: see [its report](docs/engineering/07-collective-scale.md). Engineering 3: [its report](docs/engineering/05-credible-inputs.md). Earlier stages: [Engineering 2](docs/engineering/03-journey-integrity.md) and [2.1](docs/engineering/04-integrity-closure.md). A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
 
 ## Authority and status
 
@@ -148,7 +148,7 @@ Retain the common-origin split tree as the reference for its stated objectives. 
   * F9: budget stops were late or misattributed;
   * F10: onboard timing, global split bans and plan identity were wrong.
   
-  ⟨tbd: oracle totals⟩. Mutation check: 92 rules.
+  The oracle agrees on all 880 registered synthetic scenarios (398 scored). The mutation check covers 96 rules.
 * **Useful alternatives.** Each person's journeys now include:
   * admissible tied exits;
   * later boardings;
@@ -157,11 +157,11 @@ Retain the common-origin split tree as the reference for its stated objectives. 
   * a priced network;
   * protected assignments.
   
-  G21's earlier shared witness is recovered under unchanged assumptions. ⟨tbd: witness verdicts⟩
+  G21's earlier shared witness is recovered under unchanged assumptions (3,660 s together, nobody delayed). No current recommendation is dominated by an earlier one. Eight earlier trade-offs, mostly Maximum Time Together, are no longer offered.
 * **Convergence and requirements.** Different origins converge on dated vehicles. The four companion contracts are explicit: shared segment, final ride, station handoff and escort to the door. Locks are assembled fail-first with an admissible bound.
 * **Reliability and changes.** Every boarding has a margin with evidence. Fixed-plan stress tests name lost company. Consented changes to an active plan need every affected person's approval.
-* **Performance.** ⟨tbd⟩
-* **Consumer readiness.** ⟨tbd⟩
+* **Performance.** With the optional native kernel: 30/30 within 120 s, median 1.7 s, p90 8.1 s, slowest 23 s (Engineering 4: 1.5 / 23.4 / 65 s on the same machine). Small requests are about 20% slower. Without the kernel the large-group tail is slower than Engineering 4. A long-lived service must use `gc.freeze`, because full collections pause about 3 s.
+* **Consumer readiness.** Consumer views use schema `unison-result/1`. The recommendation is a limited, controlled integration trial after independent review, with the integration requirements in the report's §10: a service-date check, `gc.freeze`, the kernel or a Python budget, and uncertainty labels. Not public navigation.
 
 ## Engineering 5 · Validate value with groups
 

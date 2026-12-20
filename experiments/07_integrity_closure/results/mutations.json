@@ -1,6 +1,6 @@
 {
-  "killed": 51,
-  "total": 51,
+  "killed": 95,
+  "total": 96,
   "mutations": [
     {
       "id": "M01",
@@ -28,14 +28,14 @@
       "rule": "unreported coordination event rejected",
       "file": "validation.py",
       "killed": true,
-      "failing_tests": "test_missing_shared_interval_and_fabricated_event_are_rejected"
+      "failing_tests": "test_corrupted_events_are_rejected, test_missing_shared_interval_and_fabricated_event_are_rejected"
     },
     {
       "id": "M05",
       "rule": "invented coordination event rejected",
       "file": "validation.py",
       "killed": true,
-      "failing_tests": "test_missing_shared_interval_and_fabricated_event_are_rejected"
+      "failing_tests": "test_corrupted_events_are_rejected, test_missing_shared_interval_and_fabricated_event_are_rejected"
     },
     {
       "id": "M06",
@@ -70,7 +70,7 @@
       "rule": "comparison connections match the replay",
       "file": "validation.py",
       "killed": true,
-      "failing_tests": "test_fragile_assumed_change_is_not_hidden_by_a_tighter_published_one"
+      "failing_tests": "test_each_corrupted_comparison_field_is_rejected, test_fragile_assumed_change_is_not_hidden_by_a_tighter_published_one"
     },
     {
       "id": "M11",
@@ -91,21 +91,21 @@
       "rule": "default same-stop change respects prohibitions",
       "file": "models.py",
       "killed": true,
-      "failing_tests": "test_prohibited_same_stop_change_is_never_defaulted"
+      "failing_tests": "test_prohibited_same_stop_change_is_never_defaulted, test_planner_has_no_mismatch_and_recall_only_improves"
     },
     {
       "id": "M14",
       "rule": "movement history before the request is not counted",
       "file": "models.py",
       "killed": true,
-      "failing_tests": "test_movements_before_the_request_are_dropped_and_the_current_one_clipped"
+      "failing_tests": "test_movements_before_the_request_are_dropped_and_the_current_one_clipped, test_ride_atoms_keep_a_zero_second_movement_leaving_at_the_ready_moment"
     },
     {
       "id": "M15",
       "rule": "the movement in progress is clipped at the request time",
       "file": "models.py",
       "killed": true,
-      "failing_tests": "test_future_riding_together_does_satisfy_a_companion_requirement, test_history_does_not_count_as_future_shared_time, test_movements_before_the_request_are_dropped_and_the_current_one_clipped, test_the_remaining_ride_is_enough_when_the_requirement_fits"
+      "failing_tests": "test_access_penalty_and_a_one_second_miss, test_walking_to_join_a_companion_aboard_is_found, test_future_riding_together_does_satisfy_a_companion_requirement, test_history_does_not_count_as_future_shared_time"
     },
     {
       "id": "M16",
@@ -147,7 +147,7 @@
       "rule": "menu journeys of onboard travellers are not priced",
       "file": "routing/collective.py",
       "killed": true,
-      "failing_tests": "test_group_plans_never_price_an_onboard_traveller"
+      "failing_tests": "test_access_penalty_and_a_one_second_miss, test_walking_to_join_a_companion_aboard_is_found, test_future_riding_together_does_satisfy_a_companion_requirement, test_history_does_not_count_as_future_shared_time"
     },
     {
       "id": "M22",
@@ -238,7 +238,7 @@
       "rule": "fragile-change warnings are re-derived by replay",
       "file": "validation.py",
       "killed": true,
-      "failing_tests": "test_a_fragile_warning_cannot_be_removed_or_invented"
+      "failing_tests": "test_each_corrupted_comparison_field_is_rejected, test_each_corrupted_comparison_field_is_rejected, test_a_fragile_warning_cannot_be_removed_or_invented"
     },
     {
       "id": "M35",
@@ -266,35 +266,35 @@
       "rule": "only decision-grade fares decide rankings and savings",
       "file": "models.py",
       "killed": true,
-      "failing_tests": "test_an_approximate_rail_price_never_decides_a_saving_or_cheapest"
+      "failing_tests": "test_approximate_prices_never_change_the_dp_choice, test_an_approximate_rail_price_never_decides_a_saving_or_cheapest, test_approximate_prices_do_not_change_which_journeys_a_capped_menu_keeps"
     },
     {
       "id": "M39",
-      "rule": "a more fragile plan never dominates a sturdier one",
+      "rule": "a plan with less spare on weak changes never dominates a sturdier one",
       "file": "recommendations.py",
       "killed": true,
-      "failing_tests": "test_a_more_fragile_plan_never_removes_a_sturdier_one, test_frontier_filter_equals_pairwise_filter, test_balanced_takes_the_roomier_change"
+      "failing_tests": "test_less_spare_on_weak_changes_never_dominates_whatever_else_it_gains"
     },
     {
       "id": "M40",
-      "rule": "exact ties are broken by content, not input order",
+      "rule": "the frontier is ordered by content, never by the order plans were found",
       "file": "recommendations.py",
       "killed": true,
-      "failing_tests": "test_exact_ties_are_broken_by_content_whatever_the_input_order"
+      "failing_tests": "test_filter_output_does_not_depend_on_input_order"
     },
     {
       "id": "M41",
       "rule": "the frontier filter drops plans the newcomer dominates",
       "file": "recommendations.py",
       "killed": true,
-      "failing_tests": "test_frontier_filter_equals_pairwise_filter"
+      "failing_tests": "test_frontier_filter_equals_pairwise_filter, test_incremental_filter_equals_all_pairs_under_any_order"
     },
     {
       "id": "M42",
       "rule": "member profiles cover every reachable connection",
       "file": "routing/exact.py",
       "killed": true,
-      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_restricted_scans_return_the_full_scans_journeys, test_the_witness_survives_viability_and_the_oracle_finds_it, test_walking_to_join_a_companion_aboard_is_found"
+      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_restricted_scans_return_the_full_scans_journeys, test_two_members_both_deviate_to_share, test_continuous_measure_rejects_gaps_that_total_enough"
     },
     {
       "id": "M43",
@@ -308,49 +308,49 @@
       "rule": "split-tree stop pruning removes only states that cannot meet a deadline",
       "file": "routing/split_tree.py",
       "killed": true,
-      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_pair_frontier_equals_exhaustive_tree_frontier, test_recovers_individually_dominated_shared_journey_and_rejects_tight_bus"
+      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_pair_frontier_equals_exhaustive_tree_frontier, test_recovers_individually_dominated_shared_journey_and_rejects_tight_bus, test_tied_exit_before_a_doubling_back_one_is_offered"
     },
     {
       "id": "M45",
       "rule": "the planner budget stops the search",
       "file": "routing/budget.py",
       "killed": true,
-      "failing_tests": "test_a_spent_budget_returns_an_explicit_incomplete_search"
+      "failing_tests": "test_a_stop_names_the_stage_that_used_the_time, test_a_stopped_search_never_proves_anything, test_expiry_in_each_stage_stops_there_and_claims_nothing, test_expiry_in_each_stage_stops_there_and_claims_nothing"
     },
     {
       "id": "M46",
       "rule": "deadline-bound scans visit every viable connection",
       "file": "routing/exact.py",
       "killed": true,
-      "failing_tests": "test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_restricted_scans_return_the_full_scans_journeys, test_no_doubling_back_rule_reports_only_achievable_plans, test_pair_frontier_equals_exhaustive_tree_frontier"
+      "failing_tests": "test_staying_rider_keeps_one_leg_and_one_fare, test_tied_journey_found_only_by_the_group_search_enters_the_comparison, test_restricted_scans_return_the_full_scans_journeys, test_no_doubling_back_rule_reports_only_achievable_plans"
     },
     {
       "id": "M47",
       "rule": "the bounds scan runs on to the deadline",
       "file": "routing/exact.py",
       "killed": true,
-      "failing_tests": "test_restricted_scans_return_the_full_scans_journeys, test_reachable_restricted_profile_agrees_on_every_reachable_state, test_pair_frontier_equals_exhaustive_tree_frontier"
+      "failing_tests": "test_restricted_scans_return_the_full_scans_journeys, test_reachable_restricted_profile_agrees_on_every_reachable_state, test_pair_frontier_equals_exhaustive_tree_frontier, test_planner_has_no_mismatch_and_recall_only_improves"
     },
     {
       "id": "M48",
       "rule": "a label's future includes stations it could walk to",
       "file": "routing/split_tree.py",
       "killed": true,
-      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome"
+      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome, test_future_masks_satisfy_the_recurrence"
     },
     {
       "id": "M49",
       "rule": "a label's future includes staying aboard",
       "file": "routing/split_tree.py",
       "killed": true,
-      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome"
+      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome, test_future_masks_satisfy_the_recurrence"
     },
     {
       "id": "M50",
       "rule": "a label's future includes the station the next ride reaches",
       "file": "routing/split_tree.py",
       "killed": true,
-      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome"
+      "failing_tests": "test_projecting_visited_sets_keeps_every_outcome, test_future_masks_satisfy_the_recurrence"
     },
     {
       "id": "M51",
@@ -358,6 +358,321 @@
       "file": "routing/exact.py",
       "killed": true,
       "failing_tests": "test_balanced_takes_the_roomier_change"
+    },
+    {
+      "id": "M52",
+      "rule": "zero-second connections at one clock follow those they depend on",
+      "file": "routing/individual.py",
+      "killed": true,
+      "failing_tests": "test_dependent_zero_second_rides_are_ordered_by_dependency, test_random_names_and_blocks_match_the_oracle, test_reachability_does_not_depend_on_trip_names, test_reachability_does_not_depend_on_trip_names"
+    },
+    {
+      "id": "M53",
+      "rule": "a zero-time dependency cycle withholds negative verdicts",
+      "file": "routing/individual.py",
+      "killed": true,
+      "failing_tests": "test_zero_time_cycle_never_supports_a_negative_verdict"
+    },
+    {
+      "id": "M54",
+      "rule": "an onboard rider's vehicle must have reached the previous call",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_movement_interval_endpoints, test_vehicle_that_has_not_reached_the_previous_call_is_rejected"
+    },
+    {
+      "id": "M55",
+      "rule": "a request outside the timetable window is refused",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_request_before_the_window_is_rejected"
+    },
+    {
+      "id": "M56",
+      "rule": "no unqualified negative verdict past the timetable window",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_no_unqualified_negative_verdict_past_the_window_end"
+    },
+    {
+      "id": "M57",
+      "rule": "a stay-aboard link joins calls at one station",
+      "file": "routing/individual.py",
+      "killed": true,
+      "failing_tests": "test_links_across_stations_or_back_in_time_are_not_applied"
+    },
+    {
+      "id": "M58",
+      "rule": "a stay-aboard link never departs before the arrival",
+      "file": "routing/individual.py",
+      "killed": true,
+      "failing_tests": "test_links_across_stations_or_back_in_time_are_not_applied"
+    },
+    {
+      "id": "M59",
+      "rule": "a split ban applies only to histories that would double back",
+      "file": "routing/split_tree.py",
+      "killed": true,
+      "failing_tests": "test_the_split_tree_itself_keeps_the_history_that_does_not_double_back"
+    },
+    {
+      "id": "M60",
+      "rule": "doubling back is exempt only when every known earliest journey does it",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_no_menu_slot_goes_to_a_journey_that_doubles_back, test_a_looping_comparator_does_not_licence_looping_when_a_tie_does_not_loop"
+    },
+    {
+      "id": "M61",
+      "rule": "a zero-second movement leaving at the ready moment is ridden",
+      "file": "models.py",
+      "killed": true,
+      "failing_tests": "test_ride_atoms_keep_a_zero_second_movement_leaving_at_the_ready_moment"
+    },
+    {
+      "id": "M62",
+      "rule": "the start stop counts towards doubling back",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_planner_has_no_mismatch_and_recall_only_improves, test_leaving_the_start_on_foot_and_riding_back_through_it_doubles_back"
+    },
+    {
+      "id": "M63",
+      "rule": "a split-tree plan its reconstruction disagrees with is never published",
+      "file": "routing/split_tree.py",
+      "killed": true,
+      "failing_tests": "test_plan_that_disagrees_with_its_search_is_not_published"
+    },
+    {
+      "id": "M64",
+      "rule": "an unknown companion mode is refused",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_malformed_requests_are_refused"
+    },
+    {
+      "id": "M65",
+      "rule": "a through rider is not told to alight (journey side)",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_corrupted_events_are_rejected, test_linked_rider_is_told_to_stay_seated_and_escort_sees_the_delivery, test_stay_aboard_and_riding_at_the_request_have_no_margin, test_extraction_matches_independent_derivation"
+    },
+    {
+      "id": "M66",
+      "rule": "a through rider is not told to alight (replay side)",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_corrupted_events_are_rejected, test_linked_rider_is_told_to_stay_seated_and_escort_sees_the_delivery, test_stay_aboard_and_riding_at_the_request_have_no_margin, test_extraction_matches_independent_derivation"
+    },
+    {
+      "id": "M67",
+      "rule": "events are compared with their vehicle",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_corrupted_events_are_rejected"
+    },
+    {
+      "id": "M68",
+      "rule": "replay rejects an event reported twice",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_corrupted_events_are_rejected"
+    },
+    {
+      "id": "M69",
+      "rule": "a station handoff needs the escort to get off with the recipient (replay)",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_staying_aboard_fails_handover_on_both_sides"
+    },
+    {
+      "id": "M70",
+      "rule": "delivery needs the walk to the door or the same finish (replay)",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_getting_off_without_the_walk_is_a_handover_not_delivery, test_the_walk_to_the_door_and_back_is_delivery"
+    },
+    {
+      "id": "M71",
+      "rule": "a handover needs the escort to get off with the recipient (planner)",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_staying_aboard_fails_handover_on_both_sides"
+    },
+    {
+      "id": "M72",
+      "rule": "the continuous measure needs one uninterrupted stretch",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_continuous_measure_rejects_gaps_that_total_enough"
+    },
+    {
+      "id": "M73",
+      "rule": "continuity is measured per pair across joins and links",
+      "file": "models.py",
+      "killed": true,
+      "failing_tests": "test_link_keeps_and_a_change_breaks_continuity, test_pair_stays_continuous_while_a_third_joins"
+    },
+    {
+      "id": "M74",
+      "rule": "the final gate needs a comparison for every member",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_missing_comparison_substituted_traveller_and_baseline_changes"
+    },
+    {
+      "id": "M75",
+      "rule": "the final gate re-derives every comparison field",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_each_corrupted_comparison_field_is_rejected, test_each_corrupted_comparison_field_is_rejected, test_each_corrupted_comparison_field_is_rejected, test_each_corrupted_comparison_field_is_rejected"
+    },
+    {
+      "id": "M76",
+      "rule": "the final gate reprices every journey independently",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_attached_fare_must_match_an_independent_repricing"
+    },
+    {
+      "id": "M77",
+      "rule": "the final gate holds the plan to the fixed comparator evidence",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_a_different_valid_comparator_than_the_fixed_one_is_rejected"
+    },
+    {
+      "id": "M78",
+      "rule": "an escort leaving the station is priced as two journeys",
+      "file": "fares.py",
+      "killed": true,
+      "failing_tests": "test_delivery_with_a_return_leg_and_onward_travel"
+    },
+    {
+      "id": "M79",
+      "rule": "an onboard journey is marked and checked as starting aboard",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_onboard_journey_must_start_on_the_current_vehicle"
+    },
+    {
+      "id": "M80",
+      "rule": "fewer changes is a dominance component",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_changes_and_full_party_time_are_components"
+    },
+    {
+      "id": "M81",
+      "rule": "a known price is incomparable with an unknown one",
+      "file": "recommendations.py",
+      "killed": true,
+      "failing_tests": "test_dominance_is_a_strict_partial_order, test_frontier_filter_equals_pairwise_filter, test_unknown_fare_never_dominates_a_known_one, test_incremental_filter_equals_all_pairs_under_any_order"
+    },
+    {
+      "id": "M82",
+      "rule": "the DP decides on decision-grade prices only",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_approximate_prices_never_change_the_dp_choice"
+    },
+    {
+      "id": "M83",
+      "rule": "an unknown price never looks cheaper in the DP",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_sparse_dp_matches_the_reference_dp, test_unknown_price_never_looks_cheaper_than_a_known_one"
+    },
+    {
+      "id": "M84",
+      "rule": "comparator ties are distinct by every action",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_ties_with_the_same_rides_but_different_walks_are_kept_apart, test_widening_the_tie_pool_never_manufactures_a_saving"
+    },
+    {
+      "id": "M85",
+      "rule": "plans are merged only when everyone does exactly the same",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_plans_differing_only_in_a_walk_are_not_merged"
+    },
+    {
+      "id": "M86",
+      "rule": "a price decides the menu only when decision-grade (filter and order together)",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_approximate_prices_do_not_change_which_journeys_a_capped_menu_keeps"
+    },
+    {
+      "id": "M87",
+      "rule": "tied exits before the latest are offered when the latest is inadmissible",
+      "file": "routing/exact.py",
+      "killed": true,
+      "failing_tests": "test_approximate_prices_do_not_change_which_journeys_a_capped_menu_keeps"
+    },
+    {
+      "id": "M88",
+      "rule": "a journey that doubles back never takes a menu slot",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_no_menu_slot_goes_to_a_journey_that_doubles_back"
+    },
+    {
+      "id": "M89",
+      "rule": "nothing is published after expiry",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_a_stopped_search_never_proves_anything"
+    },
+    {
+      "id": "M90",
+      "rule": "a stop names the stage that used the time",
+      "file": "routing/budget.py",
+      "killed": true,
+      "failing_tests": "test_a_stop_names_the_stage_that_used_the_time, test_expiry_in_each_stage_stops_there_and_claims_nothing, test_expiry_in_each_stage_stops_there_and_claims_nothing, test_expiry_in_each_stage_stops_there_and_claims_nothing"
+    },
+    {
+      "id": "M91",
+      "rule": "a cancelled search stops",
+      "file": "routing/budget.py",
+      "killed": false,
+      "failing_tests": ""
+    },
+    {
+      "id": "M92",
+      "rule": "a search past its memory ceiling stops",
+      "file": "routing/budget.py",
+      "killed": true,
+      "failing_tests": "test_memory_ceiling_stops_the_search"
+    },
+    {
+      "id": "M93",
+      "rule": "the order travellers are listed in does not change the result",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_traveller_order_and_trip_names_do_not_change_outcomes"
+    },
+    {
+      "id": "M94",
+      "rule": "the Pareto filter polls the budget",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_candidate_loops_after_the_scans_poll"
+    },
+    {
+      "id": "M95",
+      "rule": "a kept journey's change-point siblings join the menu",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_siblings_of_a_kept_journey_join_and_nothing_else"
+    },
+    {
+      "id": "M96",
+      "rule": "people changing together can change together elsewhere",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_both_change_where_the_longer_uninterrupted_ride_is"
     }
   ]
 }

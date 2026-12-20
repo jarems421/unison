@@ -11,7 +11,7 @@ dominated (by which plan, with every person's arrival, accompanied time, fare, c
 walking side by side), not dominated (a loss to explain) or not rebuildable / not admissible
 (and why). The reference is evidence only; it never seeds the planner.
 
-Usage (repository root):  python experiments/17_engineering_4_5/witness_check.py G21 [auto|baseline]
+Usage (repository root):  python experiments/17_engineering_4_5/witness_check.py G21[,G22,...] [auto|baseline|ledger:LABEL]
 """
 
 from __future__ import annotations
@@ -65,14 +65,16 @@ def journey_from_rides(index, req, rides: list[str]):
             steps.append(TransferLeg("access", "ORIGIN", first.from_stop_id, req.ready_time_sec,
                                      req.ready_time_sec + w, w, w))
     else:
-        o = next((o for o in origins for e in index.outgoing_transfers_with_self(o) if e.to_stop_id == first.from_stop_id),
-                 None)
-        if o is None:
+        # the origin stop whose access walk and change reach the first boarding soonest (the first
+        # origin with any edge there can be too far to make the departure)
+        reach = [(req.ready_time_sec + origins[o] + e.board_after_sec, o, e) for o in origins
+                 for e in index.outgoing_transfers_with_self(o) if e.to_stop_id == first.from_stop_id]
+        if not reach:
             raise ValueError(f"no access from an origin to {first.from_stop_id}")
+        _, o, e = min(reach, key=lambda x: (x[0], x[1]))
         t0 = req.ready_time_sec + origins[o]
         if origins[o]:
             steps.append(TransferLeg("access", "ORIGIN", o, req.ready_time_sec, t0, origins[o], origins[o]))
-        e = next(e for e in index.outgoing_transfers_with_self(o) if e.to_stop_id == first.from_stop_id)
         steps.append(TransferLeg("transfer", o, first.from_stop_id, t0, t0 + e.board_after_sec, e.walk_seconds,
                                  *_edge_meta(index, o, first.from_stop_id)))
     for k, leg in enumerate(legs):
@@ -107,8 +109,16 @@ def journey_from_rides(index, req, rides: list[str]):
 
 
 def main() -> None:
-    gid = sys.argv[1] if len(sys.argv) > 1 else "G21"
+    gids = (sys.argv[1] if len(sys.argv) > 1 else "G21").split(",")
     mode = sys.argv[2] if len(sys.argv) > 2 else "auto"
+    graph = load_london_graph(CALIBRATED_POLICY, verbose=False)
+    index = CompiledTimetableIndex.build(graph)
+    grid = boardable_grid(graph)
+    for gid in gids:
+        check(gid, mode, graph, index, grid)
+
+
+def check(gid: str, mode: str, graph, index, grid) -> None:
     if mode.startswith("ledger:"):
         # category winners another run recorded (e.g. ledger:e4-control): an available valid plan
         # that a new recommendation must not be dominated by (validation protocol, quality gates)
@@ -119,9 +129,6 @@ def main() -> None:
                             v["signature"]] for c, v in rec["categories"].items()}}
     else:
         ref = json.loads((ROOT / f"data/cache/review16/{gid}_{mode}.json").read_text(encoding="utf-8"))
-    graph = load_london_graph(CALIBRATED_POLICY, verbose=False)
-    index = CompiledTimetableIndex.build(graph)
-    grid = boardable_grid(graph)
     # registry v1 groups are G01-G30; the London blind pool's groups are B01-B16
     reg = json.loads((HERE / "london_blind.json" if gid.startswith("B") else
                       ROOT / "experiments/08_benchmark/registry.json").read_text(encoding="utf-8"))

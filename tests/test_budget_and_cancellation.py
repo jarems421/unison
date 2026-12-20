@@ -81,7 +81,13 @@ class DeadlineTests(unittest.TestCase):
                 if name == "menus":
                     self.cancel()
 
-        res = self.plan(CancelIn())
+        # the Python polls must see it: with the kernel forbidden, nothing else can stop the search
+        from unison.routing import native_dp
+        native_dp.FORCE = False
+        try:
+            res = self.plan(CancelIn())
+        finally:
+            native_dp.FORCE = None
         self.assertEqual((res.status, res.search_diagnostics["stopped_because"]), ("search_incomplete", "cancelled"))
 
     def test_memory_ceiling_stops_the_search(self) -> None:
