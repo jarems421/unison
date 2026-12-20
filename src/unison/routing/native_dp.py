@@ -81,6 +81,14 @@ def _load():
     return lib
 
 
+def library_digest() -> str | None:
+    """SHA-256 of the library file in use (review M1: results name the exact binary)."""
+    import hashlib  # noqa: PLC0415
+
+    path = library_path()
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+
 def enabled() -> bool:
     if FORCE is not None:
         return FORCE and _load() is not None

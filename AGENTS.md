@@ -82,3 +82,12 @@ When operating in this repository, adhere strictly to the following rules:
 - **Admit before spending slots.** Prohibitions that hold whatever the others do (doubling back without exemption) are applied before menu caps, beams and lock steps. The exemption needs every known earliest tie to double back.
 - **Polls everywhere.** A new loop over connections, labels, states, options or candidates calls `budget.tick` or `budget.check`. A stopped search is never proof-eligible and publishes nothing.
 - **The native kernel is optional and checked.** `native/unison_dp.rs` must reproduce `_combine_layers_dp`'s transition loop exactly (`tests/test_native_dp.py`). The Python loop stays the reference; never commit a built library.
+
+## 10. Trial Rules (from engineering assignment 4.6)
+
+- Read [`docs/engineering/14-engineering-4-6-report.md`](docs/engineering/14-engineering-4-6-report.md) and the [integration contract](docs/engineering/16-frontend-integration-contract.md) before changing the request boundary, views, replanning, the service or change times.
+- **The boundary refuses, never reinterprets.** `_validate_request` refuses duplicates, unknown stops and out-of-range values. The trial service owns every search setting and refuses unknown fields. Delivery to the door stays refused (`allow_delivery` is experimental) until escort actions are bound to a door and timed paths.
+- **Views are bound to the request.** Views read requirements from `CollectiveResult.constraints`. Every coordination event about a person must appear in their actions (`projection.unrendered_events`); otherwise the plan is withheld. A separate journey under a requirement is never activatable.
+- **Consent is exact.** Anyone whose dated actions, dated company or joins and splits change is affected. An approval names the proposal id, and silence is never consent. Active-plan changes stay off in the trial.
+- **Change times carry their basis.** The trial plans with `RELIABLE_POLICY`, which never scales published rules or stay-aboard links. `typical_seconds` is checked by replay. State the cost of a missed change from the timetable, never as a probability, until observations exist.
+- **The native boundary is checked.** The cancel token belongs to the library and is set under the budget's lock. Inputs are bounded before crossing the interface. A service runs `native_dp.self_test()` at startup and switches the kernel off on any difference.

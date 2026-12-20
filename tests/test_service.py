@@ -183,6 +183,8 @@ class BoundedWorkTests(unittest.TestCase):
         try:
             self.assertGreater(svc.startup["gc_frozen_objects"], 0)
             self.assertIn("native_kernel", svc.startup)
+            if svc.startup["native_kernel"] == "in use":
+                self.assertEqual(len(svc.startup["native_kernel_sha256"]), 64)
         finally:
             svc.close()
             gc.unfreeze()

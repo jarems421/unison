@@ -2,7 +2,7 @@
 
 20 December 2026 · Current engineering sequence after Engineering 1. [Independent review and reproductions](docs/engineering/02-independent-review.md) · [Founder requirements](docs/product-discovery/06-requirements-register.md) · [Decision register](docs/product-discovery/09-decision-and-traceability-register.md) · [Evaluation gates](docs/product-discovery/08-evaluation-and-roadmap-gates.md)
 
-**Next:** independent review of Engineering 4.5 ([report](docs/engineering/12-engineering-4-5-report.md)), then **Engineering 5, validate value with groups** (below). Engineering 4 is complete: see [its report](docs/engineering/07-collective-scale.md). Engineering 3: [its report](docs/engineering/05-credible-inputs.md). Earlier stages: [Engineering 2](docs/engineering/03-journey-integrity.md) and [2.1](docs/engineering/04-integrity-closure.md). A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
+**Next:** targeted review of Engineering 4.6 ([report](docs/engineering/14-engineering-4-6-report.md)), then **Engineering 5, validate value with groups**: a supervised London trial ([field-trial plan](docs/engineering/17-engineering-5-field-trial-plan.md)). Engineering 4 is complete: see [its report](docs/engineering/07-collective-scale.md). Engineering 3: [its report](docs/engineering/05-credible-inputs.md). Earlier stages: [Engineering 2](docs/engineering/03-journey-integrity.md) and [2.1](docs/engineering/04-integrity-closure.md). A group result succeeds when each person can see a worthwhile, feasible trade-off and choose it knowingly.
 
 ## Authority and status
 
@@ -132,7 +132,25 @@ Retain the common-origin split tree as the reference for its stated objectives. 
 3. **Extend in order** (GRP-01–14). Preserve shared-origin and same-destination regressions. Add different origins converging on a specified dated run with staggered boarding, then mixed destinations, crossings, splits and rejoins. Explicitly represent escort completion, agreed detours and companion intervals. For 5–12 use bounded search with visible limits, test permutations and constraint combinations, and retain useful partial subgroups. Implement exact subproblems where measured losses justify them.
 4. **Gate.** Verify feasibility and two-way frontier agreement for each declared exact domain against tiny brute force. For bounded methods report useful-plan recall, individual regret, missed locks, worst delay and fare increase, continuity, diversity, timeout and unknown rates by stratum. Report both per-case and pooled results. Compare on a common audited candidate universe where possible. Require no invalid recommendations, false proofs or silent relaxation. Publish omissions and conditional results before promoting a new default.
 
-## Engineering 4.5 · Collective refinement — completed, awaiting independent review
+## Engineering 4.6 · Final correctness, interchange reliability and integration readiness — completed, awaiting targeted review
+
+**Status (21 December 2026).** Delivered on `engineering/integration-readiness`; not merged into `main` until reviewed. Report: [docs/engineering/14-engineering-4-6-report.md](docs/engineering/14-engineering-4-6-report.md). Review: [13](docs/engineering/13-independent-review-engineering-4-5.md), closed in the [checklist](docs/engineering/15-review-closure-checklist.md). Research: [16 · interchange reliability](docs/research/16-interchange-reliability.md). Contract: [16](docs/engineering/16-frontend-integration-contract.md). Next: [field-trial plan](docs/engineering/17-engineering-5-field-trial-plan.md).
+
+* **Critical findings.**
+  * C1: delivery to the door is refused in the trial, and the oracle binds deliveries to doors.
+  * C2: a strict request boundary.
+  * C3: consent covers dated company, and approvals name the exact proposal; changes are off in the trial.
+  * C4: views show every join and split and carry the request.
+  * C5: a bounded trial service and race-free native cancellation.
+* **Interchange reliability.** Change times are planned for slower walkers; published rules are unchanged.
+  * Balanced travellers keeping every change at +60 s: 47 → 67 of 88; groups 3 → 14 of 22.
+  * Cost: a mean +87 s per person (median 0).
+  * Every change shows its typical time, its evidence and what missing it costs. No London observations exist yet.
+* **Validation.** A registered pool of 120 parties of 5–12 is fully scored with no mismatch; 34 have a feasible joint plan.
+* **Performance.** No regression against Engineering 4.5: 29/30 identical, the 30th refused by C1.
+* **Readiness.** A controlled, supervised trial of scheduled group choices, once a fresh dated snapshot, a target-host kernel check and the contract's consumer obligations are in place.
+
+## Engineering 4.5 · Collective refinement — completed, independently reviewed
 
 **Status (20 December 2026).** Delivered on `engineering/collective-refinement`; not merged into `main` until independently reviewed. Report: [docs/engineering/12-engineering-4-5-report.md](docs/engineering/12-engineering-4-5-report.md). Input: [independent review](docs/engineering/08-independent-review-engineering-4.md), [plan](docs/engineering/09-engineering-4-5-plan.md), [validation protocol](docs/engineering/10-engineering-4-5-validation.md), [handoff](docs/engineering/11-engineering-4-5-handoff.md). Evidence: [Experiment 17](experiments/17_engineering_4_5/README.md).
 

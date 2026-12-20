@@ -16,6 +16,7 @@ Usage (repository root):  python experiments/17_engineering_4_5/witness_check.py
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -108,14 +109,21 @@ def journey_from_rides(index, req, rides: list[str]):
                     started_aboard=req.onboard is not None)
 
 
+VERDICTS: list[dict] = []  # one per reference plan (review I1): saved with --json PATH
+
+
 def main() -> None:
-    gids = (sys.argv[1] if len(sys.argv) > 1 else "G21").split(",")
-    mode = sys.argv[2] if len(sys.argv) > 2 else "auto"
+    args = [a for a in sys.argv[1:] if not a.startswith("--json")]
+    out = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--json=")), None)
+    gids = (args[0] if args else "G21").split(",")
+    mode = args[1] if len(args) > 1 else "auto"
     graph = load_london_graph(CALIBRATED_POLICY, verbose=False)
     index = CompiledTimetableIndex.build(graph)
     grid = boardable_grid(graph)
     for gid in gids:
         check(gid, mode, graph, index, grid)
+    if out:
+        Path(out).write_text(json.dumps({"source": mode, "verdicts": VERDICTS}, indent=1), encoding="utf-8")
 
 
 def check(gid: str, mode: str, graph, index, grid) -> None:
@@ -151,11 +159,13 @@ def check(gid: str, mode: str, graph, index, grid) -> None:
             jmap = {t: _priced(graph, journey_from_rides(index, reqs[t], sig[t]), reqs[t]) for t in tids}
         except (StopIteration, ValueError, KeyError) as exc:
             print(f"{cat}: not rebuildable ({exc})")
+            VERDICTS.append({"group": gid, "category": cat, "verdict": "unevaluable", "why": f"not rebuildable: {exc}"})
             continue
         plan = _plan(graph, jmap, res.baselines, "witness")
         rep = replay_plan(graph, reqs, plan, locks, deadlines, index.default_same_stop_transfer_sec)
         if not rep.ok:
             print(f"{cat}: does not replay: {rep.reasons[:2]}")
+            VERDICTS.append({"group": gid, "category": cat, "verdict": "unevaluable", "why": f"does not replay: {rep.reasons[:1]}"})
             continue
         from dataclasses import replace  # noqa: PLC0415
         plan = replace(plan, comparison=compare_plan(
@@ -171,6 +181,14 @@ def check(gid: str, mode: str, graph, index, grid) -> None:
         # valid witness (one that replays and passes the final gate)
         beats = [c for c, p in sorted(res.recommended_by_category.items())
                  if not gate and _plan_dominates(m, _plan_metrics(p, tids))]
+        # identical actions (retained) are kept apart from an equal outcome by other actions (review I1)
+        equal = [p for p, pm in frontier if pm == m and p not in same]
+        VERDICTS.append({"group": gid, "category": cat,
+                         "verdict": ("gate_rejected" if gate else "retained" if same else "equal_outcome" if equal
+                                     else "dominated" if dom else "missing"),
+                         "action_key": hashlib.sha256(repr([_action_key(jmap[t]) for t in tids]).encode()).hexdigest()[:16],
+                         "accompanied": plan.accompanied_person_moving_sec, "doubles_back": revisit,
+                         "dominates_current": beats if not gate else []})
         print(f"{cat}: {verdict}; accompanied {plan.accompanied_person_moving_sec} (reference said {acc}); "
               f"gate {'passes' if not gate else gate[:1]}; doubles back {revisit or 'nobody'}; "
               f"dominates current {beats or 'nothing'}")

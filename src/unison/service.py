@@ -190,6 +190,7 @@ class TrialService:
             if not ok:
                 native_dp.FORCE = False  # Python reference only
             self.startup["native_kernel"] = "in use" if ok else f"off ({native_dp.load_error or 'parity check failed'})"
+            self.startup["native_kernel_sha256"] = native_dp.library_digest() if ok else None
         if freeze_gc:
             gc.collect()
             gc.freeze()
