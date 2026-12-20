@@ -756,3 +756,7 @@ class CollectiveResult:
     frontier: tuple[CollectivePlan, ...] = ()  # every non-dominated candidate, sharing or not
     # How complete the search was and what its categories mean; see routing.collective
     coverage: dict[str, object] = field(default_factory=dict)
+    # The request this result answers (Engineering 4.6, review C4): views read the requirements from
+    # here, so a consumer cannot render a plan without the promises it was planned under.
+    requests: tuple = ()
+    constraints: tuple = ()

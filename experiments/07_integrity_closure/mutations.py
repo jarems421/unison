@@ -274,6 +274,14 @@ MUTATIONS = [
      "        if c.mode == \"escort_to_destination\" and not allow_delivery:", "        if False:"),
     ("M99", "one escort serves one door (C1)", "routing/collective.py",
      "    if clash:\n        return", "    if False:\n        return"),
+    ("M100", "a split at a through boundary is shown to the rider staying aboard (C4)", "projection.py",
+     "                if leaving:\n                    out.append({\"action\": \"stay_aboard\", \"at\": s.to_stop_id,",
+     "                if False:\n                    out.append({\"action\": \"stay_aboard\", \"at\": s.to_stop_id,"),
+    ("M101", "views take the requirements from the result (C4)", "projection.py",
+     "                  \"requirements\": _requirements(result.constraints, who),",
+     "                  \"requirements\": [],"),
+    ("M102", "a separate journey under a requirement is never activatable (C4)", "projection.py",
+     "    if binding:\n", "    if False:\n"),
 ]
 
 

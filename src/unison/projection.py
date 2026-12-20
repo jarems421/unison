@@ -52,53 +52,80 @@ def _price(j: IndividualJourney, comparison) -> dict:
     return out
 
 
-def _actions(plan: CollectivePlan, who: str) -> list[dict]:
-    """The person's dated actions, with companions named only on shared vehicles."""
+JOINING = ("join", "couple")
+LEAVING = ("split", "divide", "handover")
+
+
+def _rendered_actions(plan: CollectivePlan, who: str) -> tuple[list[dict], list]:
+    """The person's dated actions and any coordination event about them that no action shows.
+
+    Events are matched to the person's rides by vehicle, stop and clock, at a ride's first and last
+    call as well as between them (review C4: a stay-aboard boundary lost both the split and the
+    join). Companions are named only on shared vehicles."""
     j = plan.journeys[who]
     events = [e for e in plan.events if who in e.staying_aboard or who in e.joining_or_alighting]
+    shown: set[int] = set()
     out: list[dict] = []
     steps = j.steps
+
+    def at(s: RideLeg, kinds: tuple, stop: str, clock: int) -> list[tuple[int, object]]:
+        return [(k, e) for k, e in enumerate(events) if k not in shown and e.kind in kinds
+                and e.physical_run_id == s.trip_id and e.stop_id == stop and e.time_sec == clock]
+
     for i, s in enumerate(steps):
         nxt = steps[i + 1] if i + 1 < len(steps) else None
         if isinstance(s, RideLeg):
-            ev_join = [e for e in events if e.kind == "join" and e.physical_run_id == s.trip_id
-                       and e.stop_id == s.from_stop_id and e.time_sec == s.departure_sec]
-            if s.in_seat_from_previous:
-                out.append({"action": "stay_seated", "vehicle": s.trip_id, "line": s.line_name,
-                            "at": s.from_stop_id, "time": _clock(s.departure_sec)})
-            elif j.started_aboard and not out:
-                out.append({"action": "already_aboard", "vehicle": s.trip_id, "line": s.line_name})
+            starts = at(s, JOINING, s.from_stop_id, s.departure_sec)
+            if s.in_seat_from_previous or (j.started_aboard and not out):
+                act = ({"action": "stay_seated", "vehicle": s.trip_id, "line": s.line_name, "at": s.from_stop_id,
+                        "time": _clock(s.departure_sec)} if s.in_seat_from_previous else
+                       {"action": "already_aboard", "vehicle": s.trip_id, "line": s.line_name})
+                joined = sorted({u for _, e in starts if who in e.staying_aboard for u in e.joining_or_alighting})
+                if joined:
+                    act["companions_join_here"] = joined
             else:
                 act = {"action": "board", "vehicle": s.trip_id, "line": s.line_name, "mode": s.mode,
                        "at": s.from_stop_id, "time": _clock(s.departure_sec)}
-                for e in ev_join:
-                    if who in e.joining_or_alighting:
-                        act["joining"] = sorted(e.staying_aboard)
-                    else:
-                        act["others_board_here"] = sorted(e.joining_or_alighting)
-                out.append(act)
-            for e in events:
-                if e.kind == "join" and e.physical_run_id == s.trip_id and who in e.staying_aboard and \
-                        s.departure_sec < e.time_sec < s.arrival_sec:
+                aboard = sorted({u for _, e in starts if who in e.joining_or_alighting for u in e.staying_aboard})
+                also = sorted({u for _, e in starts for u in e.joining_or_alighting} - {who})
+                if aboard:
+                    act["joining"] = aboard
+                if also:
+                    act["boarding_with"] = also
+            shown.update(k for k, _ in starts)
+            out.append(act)
+            # between the first and last call: companions joining or leaving while this person stays
+            for k, e in enumerate(events):
+                if k in shown or e.physical_run_id != s.trip_id or not s.departure_sec <= e.time_sec <= s.arrival_sec:
+                    continue
+                boundary = (e.stop_id, e.time_sec) in ((s.from_stop_id, s.departure_sec), (s.to_stop_id, s.arrival_sec))
+                if boundary or who not in e.staying_aboard:
+                    continue
+                if e.kind in JOINING:
                     out.append({"action": "companions_join", "who": sorted(e.joining_or_alighting), "at": e.stop_id,
                                 "time": _clock(e.time_sec)})
-                if e.kind in ("split", "divide", "handover") and e.physical_run_id == s.trip_id and \
-                        s.departure_sec < e.time_sec < s.arrival_sec and who in e.staying_aboard:
+                else:
                     out.append({"action": "stay_aboard", "at": e.stop_id, "time": _clock(e.time_sec),
                                 "leaving": sorted(e.joining_or_alighting)})
+                shown.add(k)
+            ends = at(s, LEAVING, s.to_stop_id, s.arrival_sec)
             through = isinstance(nxt, RideLeg) and nxt.in_seat_from_previous
-            if not through:
-                leaving_with = sorted({u for e in events if e.kind in ("split", "handover") and e.stop_id == s.to_stop_id
-                                       and e.time_sec == s.arrival_sec and who in e.joining_or_alighting
-                                       for u in e.joining_or_alighting} - {who})
-                staying = sorted({u for e in events if e.kind == "split" and e.stop_id == s.to_stop_id
-                                  and e.time_sec == s.arrival_sec and who in e.joining_or_alighting
-                                  for u in e.staying_aboard})
+            if through:
+                leaving = sorted({u for _, e in ends if who in e.staying_aboard for u in e.joining_or_alighting})
+                if leaving:
+                    out.append({"action": "stay_aboard", "at": s.to_stop_id, "time": _clock(s.arrival_sec),
+                                "leaving": leaving})
+                shown.update(k for k, e in ends if who in e.staying_aboard)
+            else:
+                mine = [(k, e) for k, e in ends if who in e.joining_or_alighting]
                 act = {"action": "get_off", "vehicle": s.trip_id, "at": s.to_stop_id, "time": _clock(s.arrival_sec)}
+                leaving_with = sorted({u for _, e in mine for u in e.joining_or_alighting} - {who})
+                staying = sorted({u for _, e in mine if e.kind == "split" for u in e.staying_aboard})
                 if leaving_with:
                     act["with"] = leaving_with
                 if staying:
                     act["staying_aboard"] = staying
+                shown.update(k for k, _ in mine)
                 out.append(act)
         elif isinstance(s, TransferLeg):
             if s.kind == "access":
@@ -114,63 +141,128 @@ def _actions(plan: CollectivePlan, who: str) -> list[dict]:
                             "to": s.to_stop_id, "walk_sec": s.walk_seconds, "minimum_sec": s.min_required_seconds,
                             "evidence": s.certainty})
     out.append({"action": "arrive", "time": _clock(j.arrival_sec)})
+    return out, [e for k, e in enumerate(events) if k not in shown]
+
+
+def _actions(plan: CollectivePlan, who: str) -> list[dict]:
+    return _rendered_actions(plan, who)[0]
+
+
+def unrendered_events(plan: CollectivePlan) -> dict[str, list]:
+    """For each person, the coordination events about them that their actions do not show. A view
+    with any is suppressed (review C4): an instruction that cannot be shown is not offered."""
+    out = {}
+    for t in plan.journeys:
+        missing = _rendered_actions(plan, t)[1]
+        if missing:
+            out[t] = missing
     return out
 
 
-def _requirements(constraints: tuple[CompanionConstraint, ...], who: str) -> list[dict]:
-    return [{"with": sorted(set(c.traveller_ids) - {who}), "mode": c.mode, "measure": c.measure,
-             "min_shared_sec": c.min_shared_sec, "recipient": c.escorted_traveller_id}
-            for c in constraints if who in c.traveller_ids]
+def _requirements(constraints: tuple[CompanionConstraint, ...], who: str | None = None) -> list[dict]:
+    return [{"travellers": sorted(c.traveller_ids), "with": sorted(set(c.traveller_ids) - {who}) if who else None,
+             "mode": c.mode, "measure": c.measure, "min_shared_sec": c.min_shared_sec,
+             "recipient": c.escorted_traveller_id, "extra_allowance_sec": c.extra_allowance_sec}
+            for c in constraints if who is None or who in c.traveller_ids]
 
 
-def traveller_view(result: CollectiveResult, who: str, category: str = "Balanced",
-                   constraints: tuple[CompanionConstraint, ...] = ()) -> dict:
+def _search(result: CollectiveResult) -> dict:
+    """What was searched and what the result may be taken to prove."""
+    cov = result.coverage
+    return {"search": cov.get("search"), "complete": bool(cov.get("complete")),
+            "proof_eligible": bool(cov.get("proof_eligible")), "limits": list(cov.get("limits", []))}
+
+
+# What each status means for a consumer (review C4: distinct responses, nothing inferred).
+STATUS_MEANING = {
+    "ok": "plans found; see the search scope for how complete the search was",
+    "no_worthwhile_shared_route": "sharing was found but none is worth it under the stated policy; separate journeys",
+    "constraint_conflict_proven": "a companion requirement is impossible on this timetable (proven)",
+    "no_plan_found": "no plan meeting the requirements was found; one may exist (not proven)",
+    "unreachable_traveller": "someone cannot reach their destination within the horizon",
+    "unsupported_request": "the request cannot be planned as stated; nothing was searched",
+    "search_error": "an internal result failed independent checking; nothing is offered",
+    "search_incomplete": "the search stopped before finishing; nothing is claimed",
+}
+
+
+def _separate(result: CollectiveResult, who: str, j: IndividualJourney) -> dict:
+    binding = [c for c in result.constraints if who in c.traveller_ids]
+    alone = CollectivePlan({who: j}, {who: j}, (), ())
+    view = {"actions": _actions(alone, who), "arrive": _clock(j.arrival_sec)}
+    if binding:
+        # Never an itinerary to follow under a requirement: only a proposal the group must agree to.
+        view.update({"label": "travel separately: only if everyone named agrees to drop the requirement",
+                     "activatable": False,
+                     "requires_agreement_from": sorted({u for c in binding for u in c.traveller_ids})})
+    else:
+        view.update({"label": "travel separately (not the group plan)", "activatable": True})
+    return view
+
+
+def traveller_view(result: CollectiveResult, who: str, category: str = "Balanced") -> dict:
+    """One person's view, bound to the request the result answers (requirements come from it)."""
     plan = result.recommended_by_category.get(category)
     fallback = result.fallback_separate.get(who)
-    view: dict = {"schema": SCHEMA, "traveller": who, "status": result.status, "category": category if plan else None,
+    view: dict = {"schema": SCHEMA, "traveller": who, "status": result.status,
+                  "status_meaning": STATUS_MEANING.get(result.status, ""), "category": None,
                   "graph_version": result.graph_version, "service_date": result.service_date,
-                  "coverage_limits": list(result.coverage.get("limits", [])),
-                  "requirements": _requirements(constraints, who),
-                  "changes_need_approval_from": sorted({u for c in constraints if who in c.traveller_ids
+                  "search": _search(result), "coverage_limits": list(result.coverage.get("limits", [])),
+                  "requirements": _requirements(result.constraints, who),
+                  "changes_need_approval_from": sorted({u for c in result.constraints if who in c.traveller_ids
                                                         for u in c.traveller_ids})}
+    if result.status == "ok" and plan is None:
+        view["category_unavailable"] = (f"no {category} plan was found for this group; "
+                                        f"available: {sorted(result.recommended_by_category)}")
     if plan is not None and who in plan.journeys:
-        j, comp = plan.journeys[who], plan.comparison.get(who)
-        view["plan"] = {
-            "leave_by": _clock(j.leave_origin_sec), "arrive": _clock(j.arrival_sec),
-            "extra_minutes": round(comp.extra_time_sec / 60, 1) if comp else None,
-            "actions": _actions(plan, who), "price": _price(j, comp),
-            "companions": list(comp.companions) if comp else [],
-            "shared_minutes": round(comp.shared_moving_sec / 60, 1) if comp else None,
-            "changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]} for c in (comp.connections if comp else ())],
-            "fragile_changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]}
-                                for c in (comp.fragile_connections if comp else ())],
-        }
+        actions, missing = _rendered_actions(plan, who)
+        if missing:
+            view["plan_unavailable"] = "this plan has a coordination instruction this view cannot show"
+        else:
+            j, comp = plan.journeys[who], plan.comparison.get(who)
+            view["category"] = category
+            view["category_note"] = result.coverage.get("category_notes", {}).get(category)
+            view["plan"] = {
+                "leave_by": _clock(j.leave_origin_sec), "arrive": _clock(j.arrival_sec),
+                "extra_minutes": round(comp.extra_time_sec / 60, 1) if comp else None,
+                "actions": actions, "price": _price(j, comp),
+                "companions": list(comp.companions) if comp else [],
+                "shared_minutes": round(comp.shared_moving_sec / 60, 1) if comp else None,
+                "changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]} for c in (comp.connections if comp else ())],
+                "fragile_changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]}
+                                    for c in (comp.fragile_connections if comp else ())],
+            }
     if fallback is not None:
-        alone = CollectivePlan({who: fallback}, {who: fallback}, (), ())
-        view["separate_journey"] = {"label": "travel separately (not the group plan)",
-                                    "actions": _actions(alone, who), "arrive": _clock(fallback.arrival_sec)}
+        view["separate_journey"] = _separate(result, who, fallback)
     if result.status != "ok":
         view["message"] = list(result.conflicts)
     return view
 
 
-def organiser_view(result: CollectiveResult, constraints: tuple[CompanionConstraint, ...] = ()) -> dict:
+def organiser_view(result: CollectiveResult) -> dict:
+    """The organiser's view (guest planning), bound to the request the result answers."""
     cats = {}
     for cat, p in result.recommended_by_category.items():
-        cats[cat] = {"explanation": p.explanation, "accompanied_minutes": round(p.accompanied_person_moving_sec / 60, 1),
+        if unrendered_events(p):
+            cats[cat] = {"plan_unavailable": "this plan has a coordination instruction the views cannot show"}
+            continue
+        cats[cat] = {"explanation": p.explanation, "note": result.coverage.get("category_notes", {}).get(cat),
+                     "accompanied_minutes": round(p.accompanied_person_moving_sec / 60, 1),
                      "travellers": {t: {"actions": _actions(p, t), "price": _price(j, p.comparison.get(t)),
                                         "extra_minutes": round(p.delay_vs_earliest_sec(t) / 60, 1)}
                                     for t, j in sorted(p.journeys.items())}}
-    return {"schema": SCHEMA, "status": result.status, "graph_version": result.graph_version,
+    return {"schema": SCHEMA, "status": result.status, "status_meaning": STATUS_MEANING.get(result.status, ""),
+            "graph_version": result.graph_version, "service_date": result.service_date,
             "categories": cats, "alternatives": len(result.alternatives), "conflicts": list(result.conflicts),
-            "coverage": {k: v for k, v in result.coverage.items() if k not in ("category_notes",)},
-            "requirements": [{"travellers": list(c.traveller_ids), "mode": c.mode, "min_shared_sec": c.min_shared_sec,
-                              "recipient": c.escorted_traveller_id} for c in constraints],
+            "search": _search(result), "requirements": _requirements(result.constraints),
             "fallback": fallback_view(result)}
 
 
 def fallback_view(result: CollectiveResult) -> dict:
-    return {"label": "separate journeys (not a group plan)",
+    bound = bool(result.constraints)
+    return {"label": ("separate journeys: a proposal to drop the requirements, not a plan to follow" if bound
+                      else "separate journeys (not a group plan)"),
+            "activatable": not bound,
             "travellers": {t: {"arrive": _clock(j.arrival_sec),
                                "actions": _actions(CollectivePlan({t: j}, {t: j}, (), ()), t)}
                            for t, j in sorted(result.fallback_separate.items())}}

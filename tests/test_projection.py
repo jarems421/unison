@@ -32,7 +32,7 @@ class ProjectionTests(unittest.TestCase):
         raw["people"][0]["access"] = 60
         raw["people"][1]["access"] = 90
         res, cons = plan(raw)
-        org = round_trip(organiser_view(res, cons))
+        org = round_trip(organiser_view(res))
         self.assertEqual(org["status"], "ok")
         self.assertIn("Balanced", org["categories"])
         joiner = round_trip(traveller_view(res, "1"))
@@ -56,7 +56,7 @@ class ProjectionTests(unittest.TestCase):
         escort = fx({"t": ("OXD", 100, 300, 500), "u": ("XD", 700, 900)}, ["OD", ("O", "X", 0, None, 120)],
                     locks=(((0, 1), 120, 1),))
         res, cons = plan(escort, allow_delivery=True)  # experimental: refused in the trial (C1)
-        v = round_trip(traveller_view(res, "0", constraints=cons))
+        v = round_trip(traveller_view(res, "0"))
         self.assertTrue(any(a["action"] == "accompany_to_door_and_return" for a in v["plan"]["actions"]))
         self.assertEqual(v["requirements"][0]["mode"], "escort_to_destination")
         self.assertEqual(v["changes_need_approval_from"], ["0", "1"])
@@ -76,11 +76,11 @@ class ProjectionTests(unittest.TestCase):
         raw = fx({"t": ("OX", 100, 500), "u": ("YD", 600, 900)}, ["OX", "YD"], locks=(((0, 1), 120, None),))
         res, cons = plan(raw)
         self.assertEqual(res.status, "constraint_conflict_proven")
-        v = round_trip(traveller_view(res, "0", constraints=cons))
+        v = round_trip(traveller_view(res, "0"))
         self.assertNotIn("plan", v)
         self.assertIn("separate_journey", v)
         self.assertTrue(v["message"])
-        self.assertEqual(round_trip(fallback_view(res))["label"], "separate journeys (not a group plan)")
+        self.assertFalse(round_trip(fallback_view(res))["activatable"])  # under a requirement: a proposal only (C4)
         ok, _ = plan(fx({"t": ("OXD", 100, 400, 800)}, ["OD", "OD"]))
         price = round_trip(traveller_view(ok, "0"))["plan"]["price"]
         self.assertIn(price["status"], ("decision-grade", "estimate", "unknown"))

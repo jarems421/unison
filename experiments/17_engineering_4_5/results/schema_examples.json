@@ -1,6 +1,7 @@
 {
  "already_aboard_when_a_companion_joins": {
   "category": "Balanced",
+  "category_note": "Provisional trade-off of time together, extra time and fare (weights not calibrated).",
   "changes_need_approval_from": [],
   "coverage_limits": [
    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
@@ -65,6 +66,16 @@
   },
   "requirements": [],
   "schema": "unison-result/1",
+  "search": {
+   "complete": false,
+   "limits": [
+    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
+    "Menus hold up to 1 journey per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
+    "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
+   ],
+   "proof_eligible": true,
+   "search": "bounded_menus"
+  },
   "separate_journey": {
    "actions": [
     {
@@ -92,133 +103,18 @@
      "time": "00:11"
     }
    ],
+   "activatable": true,
    "arrive": "00:11",
    "label": "travel separately (not the group plan)"
   },
   "service_date": "2026-12-18",
   "status": "ok",
-  "traveller": "0"
- },
- "escort_to_the_door": {
-  "category": "Balanced",
-  "changes_need_approval_from": [
-   "0",
-   "1"
-  ],
-  "coverage_limits": [
-   "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
-   "Menus hold up to 2 journeys per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
-   "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
-  ],
-  "graph_version": "oracle-fixture",
-  "plan": {
-   "actions": [
-    {
-     "action": "board",
-     "at": "O",
-     "line": "t",
-     "mode": "underground",
-     "time": "00:01",
-     "vehicle": "t"
-    },
-    {
-     "action": "get_off",
-     "at": "X",
-     "time": "00:05",
-     "vehicle": "t",
-     "with": [
-      "1"
-     ]
-    },
-    {
-     "action": "accompany_to_door_and_return",
-     "back_by": "00:09",
-     "from": "X",
-     "walk_sec": 240
-    },
-    {
-     "action": "board",
-     "at": "X",
-     "line": "u",
-     "mode": "underground",
-     "time": "00:11",
-     "vehicle": "u"
-    },
-    {
-     "action": "get_off",
-     "at": "D",
-     "time": "00:15",
-     "vehicle": "u"
-    },
-    {
-     "action": "arrive",
-     "time": "00:15"
-    }
-   ],
-   "arrive": "00:15",
-   "changes": [],
-   "companions": [
-    "1"
-   ],
-   "extra_minutes": 6.7,
-   "fragile_changes": [],
-   "leave_by": "00:01",
-   "price": {
-    "basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
-    "notes": [
-     "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z2 (Off-Peak): \u00a32.20",
-     "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z2 (Off-Peak): \u00a32.20",
-     "Touch out at X to accompany a companion, then touch in again: two journeys."
-    ],
-    "pence": 440,
-    "saving_pence": -220,
-    "shown_pence": 440,
-    "status": "decision-grade"
-   },
-   "shared_minutes": 3.3
-  },
-  "requirements": [
-   {
-    "measure": "total",
-    "min_shared_sec": 120,
-    "mode": "escort_to_destination",
-    "recipient": "1",
-    "with": [
-     "1"
-    ]
-   }
-  ],
-  "schema": "unison-result/1",
-  "separate_journey": {
-   "actions": [
-    {
-     "action": "board",
-     "at": "O",
-     "line": "t",
-     "mode": "underground",
-     "time": "00:01",
-     "vehicle": "t"
-    },
-    {
-     "action": "get_off",
-     "at": "D",
-     "time": "00:08",
-     "vehicle": "t"
-    },
-    {
-     "action": "arrive",
-     "time": "00:08"
-    }
-   ],
-   "arrive": "00:08",
-   "label": "travel separately (not the group plan)"
-  },
-  "service_date": "2026-12-18",
-  "status": "ok",
+  "status_meaning": "plans found; see the search scope for how complete the search was",
   "traveller": "0"
  },
  "fallback": {
-  "label": "separate journeys (not a group plan)",
+  "activatable": false,
+  "label": "separate journeys: a proposal to drop the requirements, not a plan to follow",
   "travellers": {
    "0": {
     "actions": [
@@ -270,6 +166,7 @@
  },
  "joiner": {
   "category": "Balanced",
+  "category_note": "Provisional trade-off of time together, extra time and fare (weights not calibrated).",
   "changes_need_approval_from": [],
   "coverage_limits": [
    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
@@ -329,6 +226,16 @@
   },
   "requirements": [],
   "schema": "unison-result/1",
+  "search": {
+   "complete": false,
+   "limits": [
+    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
+    "Menus hold up to 1 journey per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
+    "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
+   ],
+   "proof_eligible": true,
+   "search": "bounded_menus"
+  },
   "separate_journey": {
    "actions": [
     {
@@ -356,11 +263,13 @@
      "time": "00:11"
     }
    ],
+   "activatable": true,
    "arrive": "00:11",
    "label": "travel separately (not the group plan)"
   },
   "service_date": "2026-12-18",
   "status": "ok",
+  "status_meaning": "plans found; see the search scope for how complete the search was",
   "traveller": "1"
  },
  "organiser": {
@@ -369,6 +278,7 @@
    "Balanced": {
     "accompanied_minutes": 13.3,
     "explanation": "Shared: 0,1 on t (6m) | Delays vs earliest: 0 +0m, 1 +0m | Fare: total \u00a34.40 (estimate)",
+    "note": "Provisional trade-off of time together, extra time and fare (weights not calibrated).",
     "travellers": {
      "0": {
       "actions": [
@@ -464,6 +374,7 @@
    "Cheapest": {
     "accompanied_minutes": 13.3,
     "explanation": "Shared: 0,1 on t (6m) | Delays vs earliest: 0 +0m, 1 +0m | Fare: total \u00a34.40 (estimate)",
+    "note": "Cheapest plan found in which every price is decision-grade. The search keeps priced options available but does not minimise price exhaustively, so a cheaper plan may exist outside the searched candidates.",
     "travellers": {
      "0": {
       "actions": [
@@ -559,6 +470,7 @@
    "Fastest": {
     "accompanied_minutes": 13.3,
     "explanation": "Shared: 0,1 on t (6m) | Delays vs earliest: 0 +0m, 1 +0m | Fare: total \u00a34.40 (estimate)",
+    "note": "Least total extra time over everyone's own earliest arrival, among the plans found.",
     "travellers": {
      "0": {
       "actions": [
@@ -654,6 +566,7 @@
    "Maximum Time Together": {
     "accompanied_minutes": 13.3,
     "explanation": "Shared: 0,1 on t (6m) | Delays vs earliest: 0 +0m, 1 +0m | Fare: total \u00a34.40 (estimate)",
+    "note": "Most time riding together within each person's allowance, among the plans found.",
     "travellers": {
      "0": {
       "actions": [
@@ -748,26 +661,8 @@
    }
   },
   "conflicts": [],
-  "coverage": {
-   "complete": false,
-   "exact_claims": [
-    {
-     "claim": "each person's earliest arrival and viable connections",
-     "graph": "oracle-fixture",
-     "holds": true,
-     "horizon_sec": 7200,
-     "qualification": ""
-    }
-   ],
-   "limits": [
-    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
-    "Menus hold up to 1 journey per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
-    "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
-   ],
-   "proof_eligible": true,
-   "search": "bounded_menus"
-  },
   "fallback": {
+   "activatable": true,
    "label": "separate journeys (not a group plan)",
    "travellers": {
     "0": {
@@ -833,7 +728,19 @@
   "graph_version": "oracle-fixture",
   "requirements": [],
   "schema": "unison-result/1",
-  "status": "ok"
+  "search": {
+   "complete": false,
+   "limits": [
+    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
+    "Menus hold up to 1 journey per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
+    "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
+   ],
+   "proof_eligible": true,
+   "search": "bounded_menus"
+  },
+  "service_date": "2026-12-18",
+  "status": "ok",
+  "status_meaning": "plans found; see the search scope for how complete the search was"
  },
  "requirement_cannot_be_met": {
   "category": null,
@@ -852,16 +759,31 @@
   ],
   "requirements": [
    {
+    "extra_allowance_sec": 0,
     "measure": "total",
     "min_shared_sec": 120,
     "mode": "shared_segment",
     "recipient": null,
+    "travellers": [
+     "0",
+     "1"
+    ],
     "with": [
      "1"
     ]
    }
   ],
   "schema": "unison-result/1",
+  "search": {
+   "complete": false,
+   "limits": [
+    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
+    "Menus hold up to 1 journey per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
+    "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
+   ],
+   "proof_eligible": true,
+   "search": "bounded_menus"
+  },
   "separate_journey": {
    "actions": [
     {
@@ -883,16 +805,169 @@
      "time": "00:08"
     }
    ],
+   "activatable": false,
    "arrive": "00:08",
-   "label": "travel separately (not the group plan)"
+   "label": "travel separately: only if everyone named agrees to drop the requirement",
+   "requires_agreement_from": [
+    "0",
+    "1"
+   ]
   },
   "service_date": "2026-12-18",
   "status": "constraint_conflict_proven",
+  "status_meaning": "a companion requirement is impossible on this timetable (proven)",
   "traveller": "0"
  },
  "schema": "unison-result/1",
+ "station_handoff_escort": {
+  "category": "Balanced",
+  "category_note": "Provisional trade-off of time together, extra time and fare (weights not calibrated).",
+  "changes_need_approval_from": [
+   "0",
+   "1"
+  ],
+  "coverage_limits": [
+   "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
+   "Menus hold up to 3 journeys per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
+   "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
+  ],
+  "graph_version": "oracle-fixture",
+  "plan": {
+   "actions": [
+    {
+     "action": "board",
+     "at": "O",
+     "line": "t",
+     "mode": "underground",
+     "time": "00:01",
+     "vehicle": "t"
+    },
+    {
+     "action": "get_off",
+     "at": "X",
+     "time": "00:05",
+     "vehicle": "t",
+     "with": [
+      "1"
+     ]
+    },
+    {
+     "action": "change",
+     "evidence": "published",
+     "from": "X",
+     "minimum_sec": 0,
+     "to": "X",
+     "walk_sec": 0
+    },
+    {
+     "action": "board",
+     "at": "X",
+     "line": "u",
+     "mode": "underground",
+     "time": "00:11",
+     "vehicle": "u"
+    },
+    {
+     "action": "get_off",
+     "at": "D",
+     "time": "00:15",
+     "vehicle": "u"
+    },
+    {
+     "action": "arrive",
+     "time": "00:15"
+    }
+   ],
+   "arrive": "00:15",
+   "changes": [
+    {
+     "at": "X",
+     "evidence": "published",
+     "spare_sec": 400
+    }
+   ],
+   "companions": [
+    "1"
+   ],
+   "extra_minutes": 6.7,
+   "fragile_changes": [],
+   "leave_by": "00:01",
+   "price": {
+    "basis": "London Nov-2026 PAYG Tariff Rules (whole-path)",
+    "notes": [
+     "TfL Tube/Overground/DLR/Elizabeth PAYG scale Z2-Z2 (Off-Peak): \u00a32.20"
+    ],
+    "pence": 220,
+    "saving_pence": 0,
+    "shown_pence": 220,
+    "status": "decision-grade"
+   },
+   "shared_minutes": 3.3
+  },
+  "requirements": [
+   {
+    "extra_allowance_sec": 0,
+    "measure": "total",
+    "min_shared_sec": 120,
+    "mode": "station_handoff",
+    "recipient": "1",
+    "travellers": [
+     "0",
+     "1"
+    ],
+    "with": [
+     "1"
+    ]
+   }
+  ],
+  "schema": "unison-result/1",
+  "search": {
+   "complete": false,
+   "limits": [
+    "The max_changes setting applies only to label-search menus; these menus are bounded by each person's detour allowance, not by a number of changes.",
+    "Menus hold up to 3 journeys per traveller: tied earliest and fare-class journeys; for up to 18 shared runs, exact journeys through each (earliest, latest admissible and longest exits, later boardings); chains of two runs from the top 4; up to 6 runs other members ride; and up to 6 journeys in the priced network. A better or feasible plan can exist outside them.",
+    "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
+   ],
+   "proof_eligible": true,
+   "search": "bounded_menus"
+  },
+  "separate_journey": {
+   "actions": [
+    {
+     "action": "board",
+     "at": "O",
+     "line": "t",
+     "mode": "underground",
+     "time": "00:01",
+     "vehicle": "t"
+    },
+    {
+     "action": "get_off",
+     "at": "D",
+     "time": "00:08",
+     "vehicle": "t"
+    },
+    {
+     "action": "arrive",
+     "time": "00:08"
+    }
+   ],
+   "activatable": false,
+   "arrive": "00:08",
+   "label": "travel separately: only if everyone named agrees to drop the requirement",
+   "requires_agreement_from": [
+    "0",
+    "1"
+   ]
+  },
+  "service_date": "2026-12-18",
+  "status": "ok",
+  "status_meaning": "plans found; see the search scope for how complete the search was",
+  "traveller": "0"
+ },
  "stays_seated_through_a_linked_service": {
   "category": "Balanced",
+  "category_note": "Provisional trade-off of time together, extra time and fare (weights not calibrated).",
   "changes_need_approval_from": [],
   "coverage_limits": [
    "Split-tree search is exact for one-origin plans on each person's arrival and minutes together; fares, changes and walking are not search objectives.",
@@ -908,6 +983,14 @@
      "mode": "underground",
      "time": "00:01",
      "vehicle": "t"
+    },
+    {
+     "action": "stay_aboard",
+     "at": "X",
+     "leaving": [
+      "1"
+     ],
+     "time": "00:08"
     },
     {
      "action": "stay_seated",
@@ -949,6 +1032,15 @@
   },
   "requirements": [],
   "schema": "unison-result/1",
+  "search": {
+   "complete": false,
+   "limits": [
+    "Split-tree search is exact for one-origin plans on each person's arrival and minutes together; fares, changes and walking are not search objectives.",
+    "Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a missing price is never treated as known."
+   ],
+   "proof_eligible": true,
+   "search": "exact_split_tree"
+  },
   "separate_journey": {
    "actions": [
     {
@@ -977,11 +1069,13 @@
      "time": "00:15"
     }
    ],
+   "activatable": true,
    "arrive": "00:15",
    "label": "travel separately (not the group plan)"
   },
   "service_date": "2026-12-18",
   "status": "ok",
+  "status_meaning": "plans found; see the search scope for how complete the search was",
   "traveller": "0"
  }
 }

@@ -977,10 +977,10 @@ def plan_collective_journey(
             search_diagnostics={"stopped_in_stage": stop.stage, "stopped_because": stop.cause})
         res.search_diagnostics.update({f"stage_ms_{k}": v for k, v in stages.items()})
         res.search_diagnostics["max_poll_gap_ms"] = round(budget.max_poll_gap_ms, 1)
-        return res
+        return replace(res, requests=travellers, constraints=companion_constraints)
     res.search_diagnostics.update({f"stage_ms_{k}": v for k, v in budget.finish().items()})
     res.search_diagnostics["max_poll_gap_ms"] = round(budget.max_poll_gap_ms, 1)
-    return res
+    return replace(res, requests=travellers, constraints=companion_constraints)
 
 
 def _plan_collective_journey(

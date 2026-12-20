@@ -2,7 +2,7 @@
 
 Writes results/schema_examples.json with `unison.projection` views (schema "unison-result/1") for
 an organiser, a traveller who joins a vehicle already carrying a companion, a rider told to stay
-seated through a linked service, an escort who walks a companion to the door, and a separate
+seated through a linked service, an escort who sees a companion off at their station (delivery to the door is refused in the trial), and a separate
 fallback when the group requirement cannot be met. Stops are synthetic letters; no real place or
 person appears.
 
@@ -37,17 +37,17 @@ def main() -> None:
     res_join, cons_join = plan(join)
     res_link, _ = plan(fx({"t": ("OX", 100, 500), "u": ("XD", 510, 900)}, ["OD", "OX"], links={("t", 1): [("u", 0)]}))
     res_escort, cons_escort = plan(fx({"t": ("OXD", 100, 300, 500), "u": ("XD", 700, 900)},
-                                      ["OD", ("O", "X", 0, None, 120)], locks=(((0, 1), 120, 1),)))
+                                      ["OD", ("O", "X", 0, None, 120)], "X", locks=(((0, 1), 120, 1, "station_handoff"),)))
     res_conflict, cons_conflict = plan(fx({"t": ("OX", 100, 500), "u": ("YD", 600, 900)}, ["OX", "YD"],
                                           locks=(((0, 1), 120, None),)))
     out = {
         "schema": SCHEMA,
-        "organiser": organiser_view(res_join, cons_join),
+        "organiser": organiser_view(res_join),
         "joiner": traveller_view(res_join, "1"),
         "already_aboard_when_a_companion_joins": traveller_view(res_join, "0"),
         "stays_seated_through_a_linked_service": traveller_view(res_link, "0"),
-        "escort_to_the_door": traveller_view(res_escort, "0", constraints=cons_escort),
-        "requirement_cannot_be_met": traveller_view(res_conflict, "0", constraints=cons_conflict),
+        "station_handoff_escort": traveller_view(res_escort, "0"),
+        "requirement_cannot_be_met": traveller_view(res_conflict, "0"),
         "fallback": fallback_view(res_conflict),
     }
     text = json.dumps(out, indent=1, sort_keys=True)
