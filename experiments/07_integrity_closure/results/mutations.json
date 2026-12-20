@@ -1,6 +1,6 @@
 {
-  "killed": 95,
-  "total": 96,
+  "killed": 110,
+  "total": 110,
   "mutations": [
     {
       "id": "M01",
@@ -385,7 +385,7 @@
       "rule": "a request outside the timetable window is refused",
       "file": "routing/collective.py",
       "killed": true,
-      "failing_tests": "test_request_before_the_window_is_rejected"
+      "failing_tests": "test_request_before_the_window_is_rejected, test_window_endpoints"
     },
     {
       "id": "M56",
@@ -455,14 +455,14 @@
       "rule": "a through rider is not told to alight (journey side)",
       "file": "recommendations.py",
       "killed": true,
-      "failing_tests": "test_corrupted_events_are_rejected, test_linked_rider_is_told_to_stay_seated_and_escort_sees_the_delivery, test_stay_aboard_and_riding_at_the_request_have_no_margin, test_extraction_matches_independent_derivation"
+      "failing_tests": "test_corrupted_events_are_rejected, test_linked_rider_is_told_to_stay_seated_and_escort_sees_the_delivery, test_stay_aboard_and_riding_at_the_request_have_no_margin, test_through_boundary_shows_the_split_and_the_join"
     },
     {
       "id": "M66",
       "rule": "a through rider is not told to alight (replay side)",
       "file": "validation.py",
       "killed": true,
-      "failing_tests": "test_corrupted_events_are_rejected, test_linked_rider_is_told_to_stay_seated_and_escort_sees_the_delivery, test_stay_aboard_and_riding_at_the_request_have_no_margin, test_extraction_matches_independent_derivation"
+      "failing_tests": "test_corrupted_events_are_rejected, test_linked_rider_is_told_to_stay_seated_and_escort_sees_the_delivery, test_stay_aboard_and_riding_at_the_request_have_no_margin, test_through_boundary_shows_the_split_and_the_join"
     },
     {
       "id": "M67",
@@ -636,8 +636,8 @@
       "id": "M91",
       "rule": "a cancelled search stops",
       "file": "routing/budget.py",
-      "killed": false,
-      "failing_tests": ""
+      "killed": true,
+      "failing_tests": "test_cancellation_stops_the_search, test_distinct_responses"
     },
     {
       "id": "M92",
@@ -673,6 +673,104 @@
       "file": "routing/collective.py",
       "killed": true,
       "failing_tests": "test_both_change_where_the_longer_uninterrupted_ride_is"
+    },
+    {
+      "id": "M97",
+      "rule": "a stop listed twice on one side is refused (C2)",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_planner_refusals_come_back_as_results, test_a_stop_listed_twice_is_refused_in_either_order"
+    },
+    {
+      "id": "M98",
+      "rule": "delivery to the door is refused in the trial (C1)",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_delivery_is_refused_in_the_trial"
+    },
+    {
+      "id": "M99",
+      "rule": "one escort serves one door (C1)",
+      "file": "routing/collective.py",
+      "killed": true,
+      "failing_tests": "test_one_escort_cannot_serve_two_doors_even_with_equal_walks"
+    },
+    {
+      "id": "M100",
+      "rule": "a split at a through boundary is shown to the rider staying aboard (C4)",
+      "file": "projection.py",
+      "killed": true,
+      "failing_tests": "test_through_boundary_shows_the_split_and_the_join"
+    },
+    {
+      "id": "M101",
+      "rule": "views take the requirements from the result (C4)",
+      "file": "projection.py",
+      "killed": true,
+      "failing_tests": "test_linked_rider_is_told_to_stay_seated_and_escort_sees_the_delivery, test_requirements_come_from_the_result_not_the_caller"
+    },
+    {
+      "id": "M102",
+      "rule": "a separate journey under a requirement is never activatable (C4)",
+      "file": "projection.py",
+      "killed": true,
+      "failing_tests": "test_a_separate_journey_under_a_requirement_is_never_activatable"
+    },
+    {
+      "id": "M103",
+      "rule": "a change of dated company affects the companion (C3)",
+      "file": "replanning.py",
+      "killed": true,
+      "failing_tests": "test_an_earlier_split_needs_the_person_who_stays_too, test_a_joining_member_and_their_new_companions_must_accept"
+    },
+    {
+      "id": "M104",
+      "rule": "an approval names the exact proposal (C3)",
+      "file": "replanning.py",
+      "killed": true,
+      "failing_tests": "test_an_approval_counts_only_for_the_exact_proposal"
+    },
+    {
+      "id": "M105",
+      "rule": "cancelling a budget reaches running native kernels (C5)",
+      "file": "routing/budget.py",
+      "killed": true,
+      "failing_tests": "test_cancel_from_another_thread_stops_a_running_call"
+    },
+    {
+      "id": "M106",
+      "rule": "out-of-range rows never cross into the kernel (C5)",
+      "file": "routing/native_dp.py",
+      "killed": true,
+      "failing_tests": "test_out_of_range_rows_are_refused_and_python_decides"
+    },
+    {
+      "id": "M107",
+      "rule": "a request past its deadline in the queue never starts (C5)",
+      "file": "service.py",
+      "killed": true,
+      "failing_tests": "test_queue_time_counts_and_an_expired_request_never_starts"
+    },
+    {
+      "id": "M108",
+      "rule": "a past service day is refused (C5)",
+      "file": "service.py",
+      "killed": true,
+      "failing_tests": "test_a_past_service_day_is_stale"
+    },
+    {
+      "id": "M109",
+      "rule": "the slower-walker policy scales walking-based change times (interchange reliability)",
+      "file": "ingestion/london.py",
+      "killed": true,
+      "failing_tests": "test_walking_based_changes_are_scaled_and_keep_their_typical_time"
+    },
+    {
+      "id": "M110",
+      "rule": "replay checks a change's typical-walker time (interchange reliability)",
+      "file": "validation.py",
+      "killed": true,
+      "failing_tests": "test_the_typical_time_travels_with_the_change_and_replay_checks_it"
     }
   ]
 }

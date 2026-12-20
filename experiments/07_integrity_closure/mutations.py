@@ -253,7 +253,7 @@ MUTATIONS = [
      "        # Check first, under the stage that was running: a stop then names the stage that used the",
      "        self.current = name  # relabelled before the check"),
     ("M91", "a cancelled search stops", "routing/budget.py",
-     "        if self.cancelled:", "        if False:"),
+     "            raise BudgetExceeded(self.current, \"cancelled\")", "            pass"),
     ("M92", "a search past its memory ceiling stops", "routing/budget.py",
      "                if used is not None and used > self.memory_mb:", "                if False:"),
     ("M93", "the order travellers are listed in does not change the result", "routing/collective.py",
@@ -314,6 +314,12 @@ def run_suite(src: Path, tests: Path) -> tuple[bool, str]:
 
 
 def main() -> None:
+    # Optional mutation ids rerun a subset and merge it into the saved results
+    chosen = [m for m in MUTATIONS if len(sys.argv) < 2 or m[0] in sys.argv[1:]]
+    # Every target is checked before the long run starts
+    for mid, _, rel, old, _ in chosen:
+        if (ROOT / "src" / "unison" / rel).read_text(encoding="utf-8").count(old) != 1:
+            raise SystemExit(f"{mid}: target text not found exactly once in {rel}")
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -325,7 +331,7 @@ def main() -> None:
         ok, _ = run_suite(ROOT / "src", tests)
         if not ok:
             raise SystemExit("the unmutated suite fails; fix it before mutating")
-        for mid, rule, rel, old, new in MUTATIONS:
+        for mid, rule, rel, old, new in chosen:
             src = work / f"src_{mid}"
             shutil.copytree(ROOT / "src", src, ignore=shutil.ignore_patterns("__pycache__"))
             target = src / "unison" / rel
@@ -340,6 +346,11 @@ def main() -> None:
             shutil.rmtree(src)
     out = HERE / "results/mutations.json"
     out.parent.mkdir(parents=True, exist_ok=True)
+    if len(chosen) < len(MUTATIONS) and out.exists():
+        rerun = {r["id"] for r in results}
+        kept = {r["id"]: r for r in json.loads(out.read_text(encoding="utf-8"))["mutations"] if r["id"] not in rerun}
+        kept.update({r["id"]: r for r in results})
+        results = [kept[m[0]] for m in MUTATIONS if m[0] in kept]
     out.write_text(json.dumps({"killed": sum(r["killed"] for r in results), "total": len(results),
                                "mutations": results}, indent=2), encoding="utf-8")
     print(f"{sum(r['killed'] for r in results)}/{len(results)} killed. Saved {out}")
