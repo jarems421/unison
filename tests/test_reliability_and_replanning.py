@@ -98,19 +98,19 @@ class ProposalTests(unittest.TestCase):
         self.assertIn("1", prop.affected)
         self.assertIn("different connection", prop.affected["1"])
         self.assertTrue({"1"} <= prop.pending)
-        same, why = apply_proposal(self.active, prop, {t: True for t in prop.pending if t != "1"})
+        same, why = apply_proposal(self.active, prop, {t: prop.proposal_id for t in prop.pending if t != "1"})
         self.assertIs(same, self.active)
         self.assertIn("awaiting 1", why)
-        new, why = apply_proposal(self.active, prop, {t: True for t in prop.pending})
+        new, why = apply_proposal(self.active, prop, {t: prop.proposal_id for t in prop.pending})
         self.assertEqual((why, new.version), ("applied", 2))
 
     def test_a_decline_or_a_stale_acceptance_changes_nothing(self) -> None:
         prop = propose_change(self.index, self.active, StateDelta(150, positions={"1": AccessStop("O")}))
-        declined, why = apply_proposal(self.active, prop, {t: (t != "1") for t in prop.pending})
+        declined, why = apply_proposal(self.active, prop, {t: (prop.proposal_id if t != "1" else False) for t in prop.pending})
         self.assertIs(declined, self.active)
         self.assertIn("declined by 1", why)
         moved = replace(self.active, version=2)
-        stale, why = apply_proposal(moved, prop, {t: True for t in prop.pending})
+        stale, why = apply_proposal(moved, prop, {t: prop.proposal_id for t in prop.pending})
         self.assertIs(stale, moved)
         self.assertIn("stale", why)
 
@@ -141,11 +141,11 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(prop.status, "proposed")
         self.assertIn("joins the group", prop.affected["3"])
         self.assertEqual(prop.plan.journeys["3"].arrival_sec, 700)
-        self.assertTrue(any("different company" in prop.affected.get(t, ()) for t in ("0", "2")))
+        self.assertTrue(any(w.startswith("different company") for t in ("0", "2") for w in prop.affected.get(t, ())))
         self.assertTrue({"3"} <= prop.pending)
-        same, why = apply_proposal(self.active, prop, {t: True for t in prop.pending if t != "3"})
+        same, why = apply_proposal(self.active, prop, {t: prop.proposal_id for t in prop.pending if t != "3"})
         self.assertIs(same, self.active)
-        new, why = apply_proposal(self.active, prop, {t: True for t in prop.pending})
+        new, why = apply_proposal(self.active, prop, {t: prop.proposal_id for t in prop.pending})
         self.assertEqual((why, len(new.requests)), ("applied", 4))
 
     def test_changed_destination_is_planned_jointly(self) -> None:

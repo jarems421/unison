@@ -282,6 +282,12 @@ MUTATIONS = [
      "                  \"requirements\": [],"),
     ("M102", "a separate journey under a requirement is never activatable (C4)", "projection.py",
      "    if binding:\n", "    if False:\n"),
+    ("M103", "a change of dated company affects the companion (C3)", "replanning.py",
+     "            if changed:\n                why.append(\"different company with \"",
+     "            if False:\n                why.append(\"different company with \""),
+    ("M104", "an approval names the exact proposal (C3)", "replanning.py",
+     "    waiting = sorted(t for t in proposal.pending if approvals.get(t) != proposal.proposal_id)",
+     "    waiting = sorted(t for t in proposal.pending if not approvals.get(t))"),
 ]
 
 
