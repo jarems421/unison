@@ -26,7 +26,7 @@ Engineering 4.6 closes the independent review's critical findings C1–C4 and bu
 * **Validation.**
   * A new registered pool of 120 parties of 5–12 is fully scored, with no mismatch; 34 have a feasible joint plan.
   * Existing pools are unchanged.
-  * ⟨tests⟩ tests pass; the mutation check covers ⟨mutations⟩.
+  * All 314 tests pass. Each of the 110 rules in the mutation check, including M97–M110 for this phase's fixes, makes at least one test fail when disabled.
 * **No performance regression.** The benchmark sweep matches Engineering 4.5 in 29 of 30 groups (the 30th, G27, is a delivery request now refused). p90 8.1 s and slowest 22.1 s.
 * **Recommendation.** Ready for a **controlled, supervised London trial** of scheduled group choices once three operational steps are done (§9): a fresh snapshot for the trial date, the kernel built and parity-checked on the target host (or Python only), and the consumer app implementing the contract. Not ready for public use or live navigation.
 
@@ -137,10 +137,14 @@ Same machine, runner, registry and snapshot as Engineering 4.5. The planner runs
 
 | Run | Completed | p50 (nearest-rank / conventional) | p90 | max | total CPU | statuses |
 |---|---|---|---|---|---|---|
-| Engineering 4.5 final (`7d298e7`) | 30/30 | 1.71 / ⟨⟩ s | 8.11 s | 22.79 s | 113.1 s | ok 22, separate 6, no plan 2 |
-| Engineering 4.6 (`d20df2f`) | 30/30 | 1.74 / ⟨⟩ s | 8.14 s | 22.11 s | 109.3 s | ok 22, separate 6, no plan 1, unsupported 1 |
+| Engineering 4.5 final (`7d298e7`) | 30/30 | 1.71 / 1.72 s | 8.11 s | 22.79 s | 113.1 s | ok 22, separate 6, no plan 2 |
+| Engineering 4.6 (`d20df2f`) | 30/30 | 1.74 / 1.75 s | 8.14 s | 22.11 s | 109.3 s | ok 22, separate 6, no plan 1, unsupported 1 |
 
-Recommendations are identical in 29 of 30 groups. G27 (delivery) is now `unsupported_request` by design (C1). ⟨gcf tail⟩ ⟨blind⟩
+Recommendations are identical in 29 of 30 groups. G27 (delivery) is now `unsupported_request` by design (C1).
+
+With `gc.freeze` (three repeats of the nine tail groups), the sum of medians falls from 52.0 s to 49.6 s. G27 is now refused at once. Otherwise every group stays within 0.2 s: G21 4.5 → 4.7, G22 5.7 → 5.9, G23 7.9 → 8.1 and G24 18.7 → 18.6 s.
+
+On the London blind pool, all 16 groups complete with p90 7.6 s, and the ten shared plans are identical. B06, B07 and B11 (delivery requests) are now refused instead of ending in `no_plan_found`.
 
 The slower-walker policy did not slow the planner: total 75 s against 90 s on the same groups in Experiment 19. Ledger attempts and unique outcomes are counted separately: each group's outcome is compared once per pair of runs, whatever the repeats.
 
@@ -148,11 +152,11 @@ The slower-walker policy did not slow the planner: total 75 s against 90 s on th
 
 | Check | Result |
 |---|---|
-| Unit and integration tests | ⟨tests⟩ |
-| Mutation check (frozen copy of the final commit) | ⟨mutations⟩ |
+| Unit and integration tests | 314, all passing (one declared expected failure: the founder's Example A, a known preference disagreement) |
+| Mutation check (source of commit `7658986`) | 110/110 killed. Two runs on identical `src/` and `tests/`: M01–M90 in the first run, which stopped at M91 because the new `register_native` made that target ambiguous. M91 was retargeted to the `raise` in `check`, and M91–M110 were rerun. The runner now checks every target before starting and can rerun a subset |
 | Oracle sweeps (training, regression, blind, large) | 0 mismatches; recall above |
 | Review audit (`experiments/18_independent_review/audit.py`) | C1 refused, C2 refused, C3 needs A and B, C4 shows both events, 2^63 refused |
-| Witness verdicts against Engineering 3 and 4 (saved per plan) | ⟨witness⟩ |
+| Witness verdicts against Engineering 3 and 4 (saved per plan) | No earlier plan dominates a current recommendation. Engineering 3: 14 plans, 7 retained and 7 no longer offered, two of which (G22 Balanced and Fastest) double back for three people and are not admitted. Engineering 4 benchmark: 73 plans, 62 retained, 5 dominated, 6 no longer offered (G20 and G22 Maximum, G22 Balanced and Fastest, G24 Cheapest and Maximum). Engineering 4 blind: 28 plans, 17 retained, 6 dominated, 2 no longer offered (B03 and B15 Maximum), 3 unevaluable (B09, checker). Files: `results/witness_e46_vs_*.json` |
 | London benchmark | 30/30; no timing regression |
 
 ## 8. Limitations

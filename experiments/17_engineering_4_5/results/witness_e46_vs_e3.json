@@ -1,0 +1,139 @@
+{
+ "source": "auto",
+ "verdicts": [
+  {
+   "group": "G19",
+   "category": "Balanced",
+   "verdict": "retained",
+   "action_key": "f5cbf5a7539695e5",
+   "accompanied": 840,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G19",
+   "category": "Fastest",
+   "verdict": "retained",
+   "action_key": "f5cbf5a7539695e5",
+   "accompanied": 840,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G19",
+   "category": "Maximum Time Together",
+   "verdict": "missing",
+   "action_key": "c09727c8196af598",
+   "accompanied": 4860,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G19",
+   "category": "Cheapest",
+   "verdict": "retained",
+   "action_key": "95bd347fee9f9796",
+   "accompanied": 840,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G21",
+   "category": "Balanced",
+   "verdict": "retained",
+   "action_key": "829fac39bc442578",
+   "accompanied": 3540,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G21",
+   "category": "Fastest",
+   "verdict": "retained",
+   "action_key": "829fac39bc442578",
+   "accompanied": 3540,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G21",
+   "category": "Maximum Time Together",
+   "verdict": "missing",
+   "action_key": "b671f4ad995fd6c5",
+   "accompanied": 8040,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G21",
+   "category": "Cheapest",
+   "verdict": "missing",
+   "action_key": "fde0f1def175185a",
+   "accompanied": 5676,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G22",
+   "category": "Balanced",
+   "verdict": "missing",
+   "action_key": "db9d472dd625f8a4",
+   "accompanied": 14700,
+   "doubles_back": [
+    "A",
+    "B",
+    "D"
+   ],
+   "dominates_current": []
+  },
+  {
+   "group": "G22",
+   "category": "Fastest",
+   "verdict": "missing",
+   "action_key": "db9d472dd625f8a4",
+   "accompanied": 14700,
+   "doubles_back": [
+    "A",
+    "B",
+    "D"
+   ],
+   "dominates_current": []
+  },
+  {
+   "group": "G22",
+   "category": "Maximum Time Together",
+   "verdict": "missing",
+   "action_key": "3d284e940e894044",
+   "accompanied": 22627,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G30",
+   "category": "Balanced",
+   "verdict": "retained",
+   "action_key": "25e031e6206a4871",
+   "accompanied": 3600,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G30",
+   "category": "Fastest",
+   "verdict": "retained",
+   "action_key": "25e031e6206a4871",
+   "accompanied": 3600,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "G30",
+   "category": "Maximum Time Together",
+   "verdict": "missing",
+   "action_key": "e9ab77ac3c07f29c",
+   "accompanied": 4320,
+   "doubles_back": [],
+   "dominates_current": []
+  }
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "source": "ledger:e4-control-blind",
+ "verdicts": [
+  {
+   "group": "B01",
+   "category": "Balanced",
+   "verdict": "retained",
+   "action_key": "ace452b1c2b213ac",
+   "accompanied": 1680,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B01",
+   "category": "Fastest",
+   "verdict": "retained",
+   "action_key": "ace452b1c2b213ac",
+   "accompanied": 1680,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B01",
+   "category": "Maximum Time Together",
+   "verdict": "retained",
+   "action_key": "b1eb475826cdf736",
+   "accompanied": 2756,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B03",
+   "category": "Balanced",
+   "verdict": "retained",
+   "action_key": "3f8fefa0b3024f20",
+   "accompanied": 2340,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B03",
+   "category": "Cheapest",
+   "verdict": "retained",
+   "action_key": "6e790b7b5c90259e",
+   "accompanied": 1800,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B03",
+   "category": "Fastest",
+   "verdict": "retained",
+   "action_key": "3f8fefa0b3024f20",
+   "accompanied": 2340,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B03",
+   "category": "Maximum Time Together",
+   "verdict": "missing",
+   "action_key": "f4f7b0db6be9edc4",
+   "accompanied": 7920,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B04",
+   "category": "Balanced",
+   "verdict": "retained",
+   "action_key": "d1d7e1c4092bbd26",
+   "accompanied": 5040,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B04",
+   "category": "Cheapest",
+   "verdict": "retained",
+   "action_key": "16040ab0f0456541",
+   "accompanied": 2400,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B04",
+   "category": "Fastest",
+   "verdict": "retained",
+   "action_key": "47de3be9b99d0b19",
+   "accompanied": 2400,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B04",
+   "category": "Maximum Time Together",
+   "verdict": "retained",
+   "action_key": "48fe92d60e6fb685",
+   "accompanied": 6240,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B08",
+   "category": "Balanced",
+   "verdict": "dominated",
+   "action_key": "c25994002d197841",
+   "accompanied": 1440,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B08",
+   "category": "Cheapest",
+   "verdict": "retained",
+   "action_key": "8a08dd52f3442eb6",
+   "accompanied": 5160,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B08",
+   "category": "Fastest",
+   "verdict": "dominated",
+   "action_key": "c25994002d197841",
+   "accompanied": 1440,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B08",
+   "category": "Maximum Time Together",
+   "verdict": "retained",
+   "action_key": "8a08dd52f3442eb6",
+   "accompanied": 5160,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B09",
+   "category": "Balanced",
+   "verdict": "unevaluable",
+   "why": "does not replay: ['A: step 1: departs 77220 before ready at 77449']"
+  },
+  {
+   "group": "B09",
+   "category": "Fastest",
+   "verdict": "unevaluable",
+   "why": "does not replay: ['A: step 1: departs 77220 before ready at 77449']"
+  },
+  {
+   "group": "B09",
+   "category": "Maximum Time Together",
+   "verdict": "unevaluable",
+   "why": "does not replay: ['A: step 1: departs 77220 before ready at 77449']"
+  },
+  {
+   "group": "B13",
+   "category": "Balanced",
+   "verdict": "dominated",
+   "action_key": "fdaf0ce00c539019",
+   "accompanied": 2640,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B13",
+   "category": "Fastest",
+   "verdict": "dominated",
+   "action_key": "fdaf0ce00c539019",
+   "accompanied": 2640,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B13",
+   "category": "Maximum Time Together",
+   "verdict": "retained",
+   "action_key": "96958064913f7b55",
+   "accompanied": 5060,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B14",
+   "category": "Balanced",
+   "verdict": "retained",
+   "action_key": "a1bc3234012e2291",
+   "accompanied": 5280,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B14",
+   "category": "Cheapest",
+   "verdict": "retained",
+   "action_key": "a1bc3234012e2291",
+   "accompanied": 5280,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B14",
+   "category": "Fastest",
+   "verdict": "retained",
+   "action_key": "a1bc3234012e2291",
+   "accompanied": 5280,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B14",
+   "category": "Maximum Time Together",
+   "verdict": "retained",
+   "action_key": "a1bc3234012e2291",
+   "accompanied": 5280,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B15",
+   "category": "Balanced",
+   "verdict": "dominated",
+   "action_key": "b50c819d7192483e",
+   "accompanied": 1800,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B15",
+   "category": "Fastest",
+   "verdict": "dominated",
+   "action_key": "b50c819d7192483e",
+   "accompanied": 1800,
+   "doubles_back": [],
+   "dominates_current": []
+  },
+  {
+   "group": "B15",
+   "category": "Maximum Time Together",
+   "verdict": "missing",
+   "action_key": "4947fe4bc711eead",
+   "accompanied": 4920,
+   "doubles_back": [],
+   "dominates_current": []
+  }
+ ]
+}
