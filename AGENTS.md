@@ -68,3 +68,17 @@ When operating in this repository, adhere strictly to the following rules:
 - **Visited sets are projected.** Split-tree labels keep only the station groups their state can still reach (`split_tree._Future`). A new kind of continuation (another way to ride, walk or split) must add the groups it can test to `_Future`, or dominance stops being exact.
 - **Every long loop ticks the budget.** A planner budget must stop the search within a fraction of a second of expiry; a new loop over labels, states or candidates calls `budget.tick` or `budget.check`.
 - **Measure with Experiment 14.** Compare runs back to back on one machine with the same runner, snapshot, registry and budget (`--src` runs another checkout). Report completion within budget and censored percentiles, separate runtime settings (`--gc-freeze`) from algorithmic gains, and repeat a configuration to show run-to-run noise.
+
+## 9. Refinement Rules (from engineering assignment 4.5)
+
+- Read [`docs/engineering/12-engineering-4-5-report.md`](docs/engineering/12-engineering-4-5-report.md) before changing scans, the split tree, menus, combination, contracts, replay or fares.
+- **The oracle is independent.** `tests/oracle_events.py` must never import `unison`. Planner behaviour is checked against it through `tests/scenario_adapter.py` (actions, admissibility, instructions, recall). A new rule needs an oracle fixture before it is used for recommendations.
+- **Equal clocks are ordered by dependency.** `CompiledTimetableIndex.build` orders zero-second connections at one clock by dependency. A cycle makes the index proof-ineligible. A negative verdict (unreachable, conflict proven) needs `proof_eligible` and a horizon inside `graph.time_window_sec`.
+- **Contracts are explicit.** `CompanionConstraint.mode` is one of `COMPANION_MODES` and is validated. The planner (`_satisfies_constraint`) and replay (`contract_problems`) check each contract independently; change both together. Never relabel a weaker relation as delivery.
+- **Events come from actions.** After each movement a rider stays aboard, goes through a link or alights (`ride_roles` / `ReplayResult.roles`). Events are compared as a multiset with their vehicle (`validation.event_key`). Continuity is per pair across joins and links.
+- **Nothing is shown without the final gate.** `validation.finalise_plan` needs a complete comparison held to `ComparatorEvidence`, an independent repricing and a replayable fallback. Do not render prose from unchecked fields.
+- **Dominance is a written product order** (`recommendations` table). A known and an unknown price are incomparable. Content never decides dominance.
+- **Approximate prices decide nothing.** Use `decision_fare` in every cap, lane, DP and comparison. An unknown price is imputed pessimistically per person, never as a constant that an approximation could beat.
+- **Admit before spending slots.** Prohibitions that hold whatever the others do (doubling back without exemption) are applied before menu caps, beams and lock steps. The exemption needs every known earliest tie to double back.
+- **Polls everywhere.** A new loop over connections, labels, states, options or candidates calls `budget.tick` or `budget.check`. A stopped search is never proof-eligible and publishes nothing.
+- **The native kernel is optional and checked.** `native/unison_dp.rs` must reproduce `_combine_layers_dp`'s transition loop exactly (`tests/test_native_dp.py`). The Python loop stays the reference; never commit a built library.

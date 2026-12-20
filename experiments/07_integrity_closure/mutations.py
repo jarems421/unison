@@ -233,9 +233,11 @@ MUTATIONS = [
     ("M85", "plans are merged only when everyone does exactly the same", "routing/collective.py",
      "        key = tuple((t, _action_key(p.journeys[t])) for t in sorted(p.journeys))",
      "        key = tuple((t, _ride_signature(p.journeys[t])) for t in sorted(p.journeys))"),
-    ("M86", "a price decides the menu only when decision-grade", "routing/collective.py",
-     "                    [j for j in menu_list if decision_fare(j.fare) is not None],",
-     "                    [j for j in menu_list if j.fare and j.fare.amount_pence is not None],"),
+    ("M86", "a price decides the menu only when decision-grade (filter and order together)", "routing/collective.py",
+     "                    [j for j in menu_list if decision_fare(j.fare) is not None],\n"
+     "                    key=lambda j: (decision_fare(j.fare), j.arrival_sec, _action_key(j)),",
+     "                    [j for j in menu_list if j.fare and j.fare.amount_pence is not None],\n"
+     "                    key=lambda j: (j.fare.amount_pence, j.arrival_sec, _action_key(j)),"),
     # Engineering 4.5 P5: admission before slots are spent, exit diversity
     ("M87", "tied exits before the latest are offered when the latest is inadmissible", "routing/exact.py",
      "    tied = [j for a, j in exits if a == best_arr]  # in call order",
