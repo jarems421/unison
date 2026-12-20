@@ -96,6 +96,7 @@ CHAIN_LIMIT = 6  # chains kept per person (most time on runs others could share)
 PEER_RUNS = 6  # runs other members' candidate journeys ride, anchored per person in a second pass
 LOCK_ANCHORS = 6  # runs every member of a locked group could ride, anchored for each of them
 PRICED_LIMIT = 6  # priced-family journeys per person outside the cap (cheapest, then most shareable)
+CHANGE_SIBLINGS = 2  # per kept journey: the same vehicles and clocks, changing between them elsewhere
 
 
 def _start_states(index: CompiledTimetableIndex, req: TravellerRequest) -> tuple[list, str | None]:
@@ -736,6 +737,96 @@ def _substitution_neighbourhood(
     return out[:limit]
 
 
+def _change_point_siblings(kept: list[IndividualJourney], pool: list[IndividualJourney],
+                           limit: int = CHANGE_SIBLINGS) -> list[IndividualJourney]:
+    """Journeys from `pool` on the same vehicles as a kept journey, leaving and arriving at the same
+    moments, that change between those vehicles at other calls (up to `limit` per kept journey).
+
+    They are equal for the person, so a menu cap keeps whichever ranks first; but a companion changes
+    at one particular call, and only the variant that changes there too keeps the two together across
+    it (P10: G20's Engineering 4 Balanced plan was lost this way, a later change point that matched C's
+    having lost its slot to new candidates)."""
+    def vehicles(j: IndividualJourney) -> tuple:
+        return tuple(s.trip_id for s in j.steps if isinstance(s, RideLeg)), j.leave_origin_sec, j.arrival_sec
+
+    by_vehicles: dict[tuple, list[IndividualJourney]] = {}
+    for j in pool:
+        by_vehicles.setdefault(vehicles(j), []).append(j)
+    have = {_action_key(j) for j in kept}
+    out: list[IndividualJourney] = []
+    for j in kept:
+        added = 0
+        for x in by_vehicles.get(vehicles(j), ()):
+            if added == limit:
+                break
+            if _action_key(x) not in have:
+                have.add(_action_key(x))
+                out.append(x)
+                added += 1
+    return out
+
+
+def _align_change_points(plans: list[dict[str, IndividualJourney]], menus: dict[str, list[IndividualJourney]],
+                         limit: int = CHANGE_SIBLINGS, budget: Budget | None = None) -> list[dict[str, IndividualJourney]]:
+    """Plans in which everyone changing between the same two vehicles at the same calls changes at
+    another call instead, together, using change-point siblings from their own menus (the same
+    vehicles and clocks, every other ride the same).
+
+    Time together is then unchanged, but the longest uninterrupted ride (a dominance component) can
+    grow; the DP's proxies do not price it and the neighbourhood moves one person at a time, so
+    neither reaches such a plan (P10: G20's Engineering 4 Balanced plan has B and C change at the
+    next call pair, 86 s more of one continuous ride). The full dominance order decides afterwards."""
+    def legs(j: IndividualJourney) -> list[RideLeg]:
+        return [x for x in j.steps if isinstance(x, RideLeg)]
+
+    def vehicles(j: IndividualJourney) -> tuple:
+        return tuple(x.trip_id for x in legs(j)), j.leave_origin_sec, j.arrival_sec
+
+    by_vehicles: dict[tuple, list[IndividualJourney]] = {}
+    for t, m in menus.items():
+        for j in m:
+            by_vehicles.setdefault((t, vehicles(j)), []).append(j)
+    out: list[dict[str, IndividualJourney]] = []
+    seen: set[tuple] = set()
+    for jm in plans:
+        groups: dict[tuple, list[tuple[str, int]]] = {}
+        for t, j in jm.items():
+            ls = legs(j)
+            for k in range(len(ls) - 1):
+                groups.setdefault((ls[k].trip_id, ls[k + 1].trip_id, ls[k].to_seq, ls[k + 1].from_seq), []).append((t, k))
+        for (_, _, at_a, at_b), members in sorted(groups.items()):
+            if len(members) < 2:
+                continue
+            common: set[tuple[int, int]] | None = None
+            alternatives: dict[str, dict[tuple[int, int], IndividualJourney]] = {}
+            for t, k in members:
+                j = jm[t]
+                ls = legs(j)
+                mine: dict[tuple[int, int], IndividualJourney] = {}
+                for x in by_vehicles.get((t, vehicles(j)), ()):
+                    if budget is not None:
+                        budget.tick(64)
+                    lx = legs(x)
+                    if len(lx) != len(ls) or (lx[k].from_seq, lx[k + 1].to_seq) != (ls[k].from_seq, ls[k + 1].to_seq):
+                        continue
+                    if any((lx[i].from_seq, lx[i].to_seq) != (ls[i].from_seq, ls[i].to_seq)
+                           for i in range(len(ls)) if i not in (k, k + 1)):
+                        continue
+                    point = (lx[k].to_seq, lx[k + 1].from_seq)
+                    if point != (at_a, at_b):
+                        mine.setdefault(point, x)
+                alternatives[t] = mine
+                common = set(mine) if common is None else common & set(mine)
+            for point in sorted(common or ())[:limit]:
+                new = dict(jm)
+                new.update({t: alternatives[t][point] for t, _ in members})
+                key = tuple(_action_key(new[t]) for t in sorted(new))
+                if key not in seen:
+                    seen.add(key)
+                    out.append(new)
+    return out
+
+
 def _merge_identical_plans(plans: list[CollectivePlan], budget: Budget | None = None) -> list[CollectivePlan]:
     """Collapse plans whose travellers do exactly the same things (rides, every leg on foot and its
     clock, arrival), recording every source. Equal rides with different walks stay apart (F10)."""
@@ -1245,6 +1336,7 @@ def _plan_collective_journey(
                 trace.setdefault("raw", {})[tid] = list(menu_list)
 
             # Keep bounded diverse menu per traveller (preserving all earliest ties + shared-atom options + lowest-fare)
+            uncapped = list(menu_list)
             if len(menu_list) > MENU_LIMIT:
                 earliest_ties = [j for j in menu_list if j.arrival_sec == baselines[tid].arrival_sec]
                 # decision-grade prices only: an approximation must not decide which journeys stay (F6)
@@ -1289,6 +1381,11 @@ def _plan_collective_journey(
                 for pj in _unique(fam)[:PRICED_LIMIT]:
                     menu_list.append(pj)
                     diagnostics["menu_priced_family"] = int(diagnostics.get("menu_priced_family", 0)) + 1
+                # Change-point siblings of every journey kept so far join outside the cap as well (P10),
+                # so where two people ride the same two vehicles they can also change at the same call.
+                siblings = _change_point_siblings(menu_list, uncapped)
+                menu_list.extend(siblings)
+                diagnostics["menu_change_siblings"] = int(diagnostics.get("menu_change_siblings", 0)) + len(siblings)
             menus[tid] = menu_list
 
         # Obligations before options: an escort's menu holds, for every journey of the person they
@@ -1389,6 +1486,9 @@ def _plan_collective_journey(
                         candidate_plans.append(_plan(graph, sol, baselines, "menu"))
                 neighbours = _substitution_neighbourhood(layers, winners, NEIGHBOURHOOD_LIMIT, budget)
                 diagnostics["neighbourhood_plans"] = len(neighbours)
+                aligned = _align_change_points(winners + neighbours, menus, budget=budget)
+                diagnostics["aligned_change_plans"] = len(aligned)
+                neighbours = neighbours + aligned
                 for jm in neighbours:
                     budget.tick(4)
                     candidate_plans.append(_plan(graph, jm, baselines, "menu"))

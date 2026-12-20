@@ -262,6 +262,12 @@ MUTATIONS = [
     ("M94", "the Pareto filter polls the budget", "routing/collective.py",
      "    frontier = filter_pareto_plans(valid, poll=lambda: budget.tick(16))",
      "    frontier = filter_pareto_plans(valid)"),
+    ("M95", "a kept journey's change-point siblings join the menu", "routing/collective.py",
+     "            if _action_key(x) not in have:\n                have.add(_action_key(x))\n                out.append(x)",
+     "            if False:\n                out.append(x)"),
+    ("M96", "people changing together can change together elsewhere", "routing/collective.py",
+     "                aligned = _align_change_points(winners + neighbours, menus, budget=budget)",
+     "                aligned = []"),
 ]
 
 

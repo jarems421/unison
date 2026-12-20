@@ -1,0 +1,2790 @@
+{
+"counts": {
+"oracle_unsupported": 29,
+"recall_miss_scenarios": 2,
+"scenarios": 100,
+"scored": 71,
+"status:constraint_conflict_proven": 20,
+"status:no_plan_found": 3,
+"status:no_worthwhile_shared_route": 29,
+"status:ok": 19,
+"status:unreachable_traveller": 29
+},
+"family": "reach",
+"label": "e45-final",
+"pool": "regression",
+"recall": [
+111,
+115
+],
+"rows": [
+{
+"admissible": 40,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1150,
+1150,
+1150,
+670,
+-1140
+],
+[
+1150,
+1150,
+1150,
+1240,
+-1440
+],
+[
+1150,
+1170,
+1150,
+1260,
+-1200
+]
+],
+"id": "reach-7200",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 400,
+"seconds": 0.029,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 1344,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+520,
+270,
+190,
+430,
+0
+],
+[
+520,
+270,
+430,
+430,
+-360
+],
+[
+520,
+270,
+700,
+700,
+-720
+],
+[
+520,
+270,
+700,
+760,
+-480
+],
+[
+520,
+270,
+760,
+700,
+-480
+],
+[
+520,
+270,
+760,
+760,
+-840
+],
+[
+520,
+550,
+190,
+430,
+-120
+],
+[
+520,
+550,
+430,
+430,
+-480
+],
+[
+520,
+550,
+700,
+700,
+-840
+],
+[
+520,
+550,
+760,
+760,
+-960
+]
+],
+"id": "reach-7201",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 4032,
+"seconds": 0.142,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 1,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+890,
+330,
+1070,
+210,
+-360
+]
+],
+"id": "reach-7202",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 12,
+"seconds": 0.004,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7203",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 39,
+"seconds": 0.004,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 5,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+390,
+710,
+-600
+]
+],
+"id": "reach-7204",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 42,
+"seconds": 0.004,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7205",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 3,
+"seconds": 0.003,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 72,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+930,
+520,
+430,
+470,
+0
+],
+[
+930,
+580,
+430,
+470,
+0
+],
+[
+930,
+980,
+430,
+980,
+-120
+]
+],
+"id": "reach-7206",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 9240,
+"seconds": 0.036,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 672,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1160,
+420,
+470,
+770,
+0
+],
+[
+1160,
+420,
+470,
+1160,
+-360
+],
+[
+1160,
+420,
+960,
+770,
+-360
+],
+[
+1160,
+420,
+960,
+1160,
+-720
+],
+[
+1610,
+420,
+470,
+1610,
+-480
+],
+[
+1610,
+420,
+960,
+1610,
+-840
+]
+],
+"id": "reach-7207",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 1500,
+"seconds": 0.037,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7208",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 72,
+"seconds": 0.003,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7209",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7210",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 80,
+"seconds": 0.005,
+"status": "no_plan_found",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7211",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 72,
+"seconds": 0.005,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 108,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+670,
+1080,
+1030,
+0
+],
+[
+670,
+1080,
+1060,
+0
+],
+[
+880,
+1080,
+1030,
+-120
+],
+[
+880,
+1080,
+1030,
+0
+],
+[
+880,
+1080,
+1060,
+-120
+],
+[
+940,
+1080,
+1030,
+-360
+]
+],
+"id": "reach-7212",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 108,
+"seconds": 0.009,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7213",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7214",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 64,
+"seconds": 0.005,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 6,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+790,
+1190,
+800,
+430,
+-240
+]
+],
+"id": "reach-7215",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 6,
+"seconds": 0.004,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 4,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1210,
+640,
+0
+],
+[
+1210,
+970,
+-120
+]
+],
+"id": "reach-7216",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 4,
+"seconds": 0.003,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7217",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 418,
+"seconds": 0.004,
+"status": "no_plan_found",
+"wrong_instructions": []
+},
+{
+"admissible": 9,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+930,
+780,
+0
+],
+[
+1080,
+780,
+-360
+]
+],
+"id": "reach-7218",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 9,
+"seconds": 0.003,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 580,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+600,
+1010,
+880,
+0
+],
+[
+600,
+1010,
+1100,
+-120
+],
+[
+600,
+1130,
+1220,
+-360
+],
+[
+1010,
+1010,
+880,
+-120
+],
+[
+1010,
+1010,
+1100,
+-540
+],
+[
+1010,
+1130,
+1220,
+-720
+],
+[
+1130,
+1010,
+1220,
+-720
+],
+[
+1130,
+1130,
+880,
+-360
+],
+[
+1130,
+1130,
+1220,
+-900
+]
+],
+"id": "reach-7219",
+"inadmissible": [],
+"invalid": [],
+"missing": [
+[
+1130,
+1130,
+1100,
+-720
+]
+],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 780,
+"seconds": 0.028,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 7,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1290,
+1380,
+-1080
+]
+],
+"id": "reach-7220",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 9,
+"seconds": 0.003,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 261,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1140,
+1290,
+0
+],
+[
+1140,
+1320,
+0
+],
+[
+1200,
+1290,
+-720
+],
+[
+1230,
+1320,
+-600
+]
+],
+"id": "reach-7221",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 261,
+"seconds": 0.014,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7222",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 12,
+"seconds": 0.002,
+"status": "no_plan_found",
+"wrong_instructions": []
+},
+{
+"admissible": 28,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+740,
+680,
+560,
+740,
+-480
+],
+[
+740,
+680,
+800,
+740,
+-720
+]
+],
+"id": "reach-7223",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 56,
+"seconds": 0.006,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7224",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 6,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+680,
+710,
+950,
+0
+],
+[
+950,
+710,
+950,
+-480
+]
+],
+"id": "reach-7225",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 6,
+"seconds": 0.003,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7226",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 75,
+"seconds": 0.003,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 8,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+510,
+420,
+440,
+420,
+-600
+]
+],
+"id": "reach-7227",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 8,
+"seconds": 0.004,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7228",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 17,
+"seconds": 0.001,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 3,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+460,
+820,
+730,
+0
+],
+[
+500,
+820,
+730,
+-360
+]
+],
+"id": "reach-7229",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 3,
+"seconds": 0.005,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7230",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 1,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+440,
+710,
+490,
+-480
+]
+],
+"id": "reach-7231",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 7,
+"seconds": 0.004,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7232",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 2,
+"seconds": 0.001,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 1,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+940,
+0
+]
+],
+"id": "reach-7233",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 1,
+"seconds": 0.001,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 30,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+160,
+620,
+990,
+810,
+-120
+],
+[
+160,
+620,
+990,
+810,
+0
+],
+[
+160,
+620,
+990,
+930,
+-480
+],
+[
+160,
+620,
+1020,
+810,
+-120
+]
+],
+"id": "reach-7234",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 30,
+"seconds": 0.008,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7235",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 12,
+"seconds": 0.002,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7236",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 12,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1180,
+580,
+820,
+820,
+-120
+],
+[
+1180,
+580,
+820,
+1180,
+-360
+],
+[
+1180,
+580,
+1180,
+820,
+-360
+],
+[
+1180,
+580,
+1180,
+1180,
+-540
+]
+],
+"id": "reach-7237",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 12,
+"seconds": 0.006,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7238",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 7,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+790,
+630,
+0
+]
+],
+"id": "reach-7239",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 8,
+"seconds": 0.002,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7240",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 1,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1020,
+750,
+0
+]
+],
+"id": "reach-7241",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 2,
+"seconds": 0.001,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7242",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7243",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 6,
+"seconds": 0.002,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7244",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p2: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 1,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1250,
+90,
+0
+]
+],
+"id": "reach-7245",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 1,
+"seconds": 0.002,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7246",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 1,
+"seconds": 0.003,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 8,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+770,
+1040,
+60,
+-600
+],
+[
+770,
+1040,
+60,
+0
+],
+[
+770,
+1130,
+60,
+-120
+]
+],
+"id": "reach-7247",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 8,
+"seconds": 0.004,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7248",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p3: unreachable",
+"physical": 0,
+"seconds": 0.002,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7249",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 3,
+"seconds": 0.002,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 36,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+640,
+980,
+710,
+0
+]
+],
+"id": "reach-7250",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 36,
+"seconds": 0.004,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7251",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7252",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 6,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1110,
+1040,
+0
+],
+[
+1160,
+1040,
+0
+]
+],
+"id": "reach-7253",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 6,
+"seconds": 0.003,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7254",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 1,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+970,
+1140,
+1230,
+-600
+]
+],
+"id": "reach-7255",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 1,
+"seconds": 0.002,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7256",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7257",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7258",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7259",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7260",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 8,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+400,
+0
+]
+],
+"id": "reach-7261",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 8,
+"seconds": 0.001,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7262",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7263",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7264",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 4,
+"seconds": 0.002,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 168,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1120,
+730,
+450,
+0
+],
+[
+1120,
+730,
+880,
+-480
+],
+[
+1120,
+730,
+1120,
+-600
+],
+[
+1120,
+970,
+450,
+-120
+],
+[
+1120,
+970,
+450,
+0
+],
+[
+1120,
+970,
+1120,
+-300
+],
+[
+1120,
+970,
+1120,
+-120
+],
+[
+1210,
+730,
+1210,
+-240
+],
+[
+1210,
+970,
+1210,
+-240
+]
+],
+"id": "reach-7265",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 168,
+"seconds": 0.021,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 2,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+530,
+1280,
+680,
+0
+]
+],
+"id": "reach-7266",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 2,
+"seconds": 0.002,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7267",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 1,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+810,
+660,
+0
+]
+],
+"id": "reach-7268",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 1,
+"seconds": 0.002,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 3,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+990,
+900,
+-600
+],
+[
+990,
+900,
+-360
+]
+],
+"id": "reach-7269",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 6,
+"seconds": 0.005,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7270",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 24,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+970,
+660,
+0
+]
+],
+"id": "reach-7271",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 24,
+"seconds": 0.003,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 9,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+940,
+760,
+720,
+1060,
+0
+],
+[
+940,
+940,
+720,
+1060,
+-600
+]
+],
+"id": "reach-7272",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 9,
+"seconds": 0.004,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7273",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 36,
+"seconds": 0.002,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7274",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7275",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p1: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 324,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+680,
+290,
+640,
+350,
+-120
+],
+[
+680,
+290,
+640,
+980,
+-600
+],
+[
+680,
+680,
+640,
+350,
+-600
+],
+[
+680,
+680,
+640,
+980,
+-900
+]
+],
+"id": "reach-7276",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 486,
+"seconds": 0.021,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 11,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+1320,
+410,
+0
+]
+],
+"id": "reach-7277",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 20,
+"seconds": 0.002,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7278",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 8,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+750,
+1100,
+-360
+]
+],
+"id": "reach-7279",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 8,
+"seconds": 0.003,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 2048,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+550,
+530,
+530,
+1050,
+-480
+],
+[
+550,
+590,
+590,
+1050,
+-600
+],
+[
+550,
+850,
+850,
+1050,
+-720
+],
+[
+550,
+1060,
+1060,
+1050,
+-960
+],
+[
+700,
+530,
+530,
+1050,
+-480
+],
+[
+700,
+590,
+590,
+1050,
+-600
+],
+[
+700,
+850,
+850,
+1050,
+-720
+],
+[
+700,
+1060,
+1060,
+1050,
+-960
+],
+[
+960,
+530,
+530,
+1050,
+-600
+],
+[
+960,
+590,
+590,
+1050,
+-720
+],
+[
+960,
+850,
+850,
+1050,
+-840
+],
+[
+960,
+1060,
+1060,
+1050,
+-1080
+]
+],
+"id": "reach-7280",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 3564,
+"seconds": 0.19,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 24,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+870,
+0
+]
+],
+"id": "reach-7281",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 24,
+"seconds": 0.001,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7282",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 4,
+"seconds": 0.003,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7283",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 4,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+200,
+0
+]
+],
+"id": "reach-7284",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 7,
+"seconds": 0.003,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7285",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 16,
+"seconds": 0.001,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 1960,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+360,
+590,
+1150,
+490,
+0
+],
+[
+360,
+650,
+1150,
+490,
+0
+],
+[
+360,
+880,
+1150,
+790,
+-240
+],
+[
+360,
+1240,
+1150,
+490,
+-600
+],
+[
+360,
+1240,
+1150,
+790,
+-720
+],
+[
+360,
+1300,
+1210,
+490,
+-600
+],
+[
+690,
+780,
+1150,
+490,
+-240
+],
+[
+740,
+830,
+1150,
+490,
+-480
+],
+[
+790,
+590,
+1150,
+790,
+-240
+],
+[
+790,
+650,
+1150,
+790,
+-240
+],
+[
+790,
+880,
+1150,
+790,
+-360
+],
+[
+790,
+1240,
+1150,
+490,
+-720
+],
+[
+790,
+1240,
+1150,
+790,
+-900
+],
+[
+790,
+1240,
+1150,
+790,
+-840
+],
+[
+790,
+1300,
+1210,
+790,
+-840
+]
+],
+"id": "reach-7286",
+"inadmissible": [],
+"invalid": [],
+"missing": [
+[
+790,
+590,
+1150,
+790,
+-720
+],
+[
+790,
+880,
+1150,
+790,
+-840
+],
+[
+790,
+1240,
+1150,
+790,
+-1380
+]
+],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 6720,
+"seconds": 0.202,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7287",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 18,
+"seconds": 0.002,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 4,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+620,
+620,
+-120
+]
+],
+"id": "reach-7288",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 4,
+"seconds": 0.002,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 8,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+290,
+410,
+0
+]
+],
+"id": "reach-7289",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 8,
+"seconds": 0.002,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7290",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 102,
+"seconds": 0.005,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7291",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p0: unreachable",
+"physical": 0,
+"seconds": 0.0,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7292",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 5,
+"seconds": 0.002,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7293",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 1,
+"seconds": 0.001,
+"status": "constraint_conflict_proven",
+"wrong_instructions": []
+},
+{
+"admissible": 2542,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+580,
+730,
+400,
+-240
+],
+[
+580,
+730,
+670,
+-360
+],
+[
+580,
+730,
+820,
+-360
+],
+[
+580,
+730,
+820,
+-240
+],
+[
+580,
+1030,
+400,
+-240
+],
+[
+580,
+1030,
+670,
+-360
+],
+[
+580,
+1030,
+820,
+-840
+],
+[
+580,
+1030,
+820,
+-240
+],
+[
+640,
+730,
+400,
+-360
+],
+[
+640,
+730,
+670,
+-540
+],
+[
+640,
+730,
+820,
+-360
+],
+[
+790,
+1030,
+820,
+-360
+],
+[
+790,
+1120,
+400,
+-240
+],
+[
+790,
+1120,
+820,
+-360
+],
+[
+1000,
+1030,
+400,
+-480
+],
+[
+1000,
+1030,
+820,
+-720
+],
+[
+1000,
+1030,
+820,
+-600
+],
+[
+1000,
+1030,
+820,
+-540
+],
+[
+1000,
+1030,
+820,
+-480
+],
+[
+1000,
+1030,
+970,
+-420
+],
+[
+1150,
+1030,
+970,
+-720
+]
+],
+"id": "reach-7294",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 33540,
+"seconds": 0.332,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7295",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p3: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 6,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+830,
+740,
+1110,
+-600
+],
+[
+830,
+770,
+1110,
+-720
+],
+[
+1070,
+770,
+1110,
+-720
+]
+],
+"id": "reach-7296",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 22,
+"seconds": 0.007,
+"status": "ok",
+"wrong_instructions": []
+},
+{
+"admissible": 0,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [],
+"id": "reach-7297",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "p2: unreachable",
+"physical": 0,
+"seconds": 0.001,
+"status": "unreachable_traveller",
+"wrong_instructions": []
+},
+{
+"admissible": 16,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+800,
+1100,
+1430,
+0
+],
+[
+1100,
+1100,
+1430,
+-240
+],
+[
+1610,
+1100,
+1430,
+-600
+],
+[
+1610,
+1610,
+1430,
+-1200
+]
+],
+"id": "reach-7298",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 16,
+"seconds": 0.007,
+"status": "no_worthwhile_shared_route",
+"wrong_instructions": []
+},
+{
+"admissible": 14,
+"dismissed_useful": false,
+"false_proof": false,
+"false_unreachable": false,
+"found": [
+[
+720,
+0
+]
+],
+"id": "reach-7299",
+"inadmissible": [],
+"invalid": [],
+"missing": [],
+"oracle_complete": true,
+"oracle_unsupported": "",
+"physical": 14,
+"seconds": 0.001,
+"status": "ok",
+"wrong_instructions": []
+}
+],
+"seconds": 1.3,
+"shrunk": {}
+}
