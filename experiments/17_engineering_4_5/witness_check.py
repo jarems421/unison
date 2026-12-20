@@ -53,7 +53,13 @@ def journey_from_rides(index, req, rides: list[str]):
     steps: list = []
     origins = {o.stop_id: o.walk_seconds for o in req.origins}
     first = legs[0]
-    if first.from_stop_id in origins:
+    if req.onboard is not None:
+        # aboard at the request: the first ride continues the vehicle from the previous call
+        trip = g.trips[req.onboard.trip_id]
+        k = next(i for i, c in enumerate(trip.calls) if c.seq == req.onboard.next_call_seq)
+        end = next(i for i, c in enumerate(trip.calls) if c.seq == first.to_seq)
+        legs[0] = first = build_ride_leg(g, trip, k - 1, end)
+    elif first.from_stop_id in origins:
         w = origins[first.from_stop_id]
         if w:
             steps.append(TransferLeg("access", "ORIGIN", first.from_stop_id, req.ready_time_sec,
@@ -95,17 +101,30 @@ def journey_from_rides(index, req, rides: list[str]):
         stop, t = e.to_stop_id, t + e.walk_seconds
     if dests[stop]:
         steps.append(TransferLeg("egress", stop, "DESTINATION", t, t + dests[stop], dests[stop], dests[stop]))
-    return finalise_journey(req.traveller_id, req.ready_time_sec, t + dests[stop], tuple(steps))
+    from dataclasses import replace as _replace  # noqa: PLC0415
+    return _replace(finalise_journey(req.traveller_id, req.ready_time_sec, t + dests[stop], tuple(steps)),
+                    started_aboard=req.onboard is not None)
 
 
 def main() -> None:
     gid = sys.argv[1] if len(sys.argv) > 1 else "G21"
     mode = sys.argv[2] if len(sys.argv) > 2 else "auto"
-    ref = json.loads((ROOT / f"data/cache/review16/{gid}_{mode}.json").read_text(encoding="utf-8"))
+    if mode.startswith("ledger:"):
+        # category winners another run recorded (e.g. ledger:e4-control): an available valid plan
+        # that a new recommendation must not be dominated by (validation protocol, quality gates)
+        sys.path.insert(0, str(HERE))
+        from summarise import runs  # noqa: PLC0415
+        rec = runs(HERE / "results" / "ledger.jsonl")[mode.split(":", 1)[1]][gid]
+        ref = {"cats": {c: [v["outcome"]["accompanied"], [p["delay"] for _, p in sorted(v["outcome"]["people"].items())],
+                            v["signature"]] for c, v in rec["categories"].items()}}
+    else:
+        ref = json.loads((ROOT / f"data/cache/review16/{gid}_{mode}.json").read_text(encoding="utf-8"))
     graph = load_london_graph(CALIBRATED_POLICY, verbose=False)
     index = CompiledTimetableIndex.build(graph)
     grid = boardable_grid(graph)
-    reg = json.loads((ROOT / "experiments/08_benchmark/registry.json").read_text(encoding="utf-8"))
+    # registry v1 groups are G01-G30; the London blind pool's groups are B01-B16
+    reg = json.loads((HERE / "london_blind.json" if gid.startswith("B") else
+                      ROOT / "experiments/08_benchmark/registry.json").read_text(encoding="utf-8"))
     sc = next(g for g in reg["groups"] if g["id"] == gid)
     trav, locks = e17.travellers(graph, CALIBRATED_POLICY, grid, sc)
     reqs = {t.traveller_id: t for t in trav}
@@ -141,8 +160,13 @@ def main() -> None:
         same = [p for p, _ in frontier if all(_action_key(p.journeys[t]) == _action_key(jmap[t]) for t in tids)]
         dom = [p for p, pm in frontier if _plan_dominates(pm, m)]
         verdict = "retained" if same else ("dominated" if dom else "NOT DOMINATED")
+        # the protocol's quality gate: no current recommendation may be dominated by an available
+        # valid witness (one that replays and passes the final gate)
+        beats = [c for c, p in sorted(res.recommended_by_category.items())
+                 if not gate and _plan_dominates(m, _plan_metrics(p, tids))]
         print(f"{cat}: {verdict}; accompanied {plan.accompanied_person_moving_sec} (reference said {acc}); "
-              f"gate {'passes' if not gate else gate[:1]}; doubles back {revisit or 'nobody'}")
+              f"gate {'passes' if not gate else gate[:1]}; doubles back {revisit or 'nobody'}; "
+              f"dominates current {beats or 'nothing'}")
         if not dom and not same:
             names = ("arrivals", "durations", "changes", "accompanied", "full party", "continuous", "fares",
                      "unmeasured walk", "fragile", "spare")

@@ -43,10 +43,11 @@ Python 3.11+, standard library only.
 python -m unison.ingestion.acquire        # download raw inputs listed in data/sources.txt (~200 MB)
 python -m unison.cli build                # parse into data/processed/ (~70 s, cached)
 python -m unison.cli plan --origin 940GZZLUWCY --destinations 910GPCKHMRY 910GDEPTFD --time 19:30
-python -m unittest discover -s tests      # offline, deterministic, about 15 s
+python -m unittest discover -s tests      # offline, deterministic, about 30 s
+python native/build.py                    # optional: the native combination kernel (needs rustc)
 ```
 
-On Windows PowerShell set `$env:PYTHONPATH = "src"` first (or `pip install -e .`).
+On Windows PowerShell set `$env:PYTHONPATH = "src;tests"` first (or `pip install -e .`). The planner is standard-library Python. The optional kernel speeds up large-group combination. It is checked against the Python reference by `tests/test_native_dp.py`, and `UNISON_NATIVE_DP=0` turns it off.
 
 ## Repository map
 
@@ -55,12 +56,16 @@ src/unison/
   ingestion/   acquire, TransXChange, GTFS, NaPTAN, London fusion, snapshot cache, manifests
   routing/     exact.py (exact scans), split_tree.py (group splits),
                collective.py (planner), individual.py (menu search), oracle.py (brute force)
-  validation.py (independent replay), comparison.py (per-person outcome), fares.py,
-  recommendations.py, cli.py, models.py
-tests/         seeded synthetic timetables; exactness checks against brute force
+               witness.py (escort witnesses), native_dp.py (optional kernel adapter), budget.py
+  validation.py (independent replay, final gate), comparison.py (per-person outcome), fares.py,
+  recommendations.py, reliability.py (margins, stress tests), replanning.py (consented changes),
+  projection.py (consumer views), cli.py, models.py
+native/        unison_dp.rs (optional combination kernel) and build.py
+tests/         seeded synthetic timetables; exactness checks against brute force; oracle_events.py
+               (independent raw-event oracle) and scenario_adapter.py (planner against the oracle)
 experiments/   01 TfL API probe · 02 research checks · 03 engine reuse · 04 London validation · 05 review probes · 06 integrity traces
                · 07 mutation check · 08 benchmark · 09 TfL comparator · 10 fares · 11 walking · 12 groups
-               · 13 review checks · 14 performance · 15 robustness
+               · 13 review checks · 14 performance · 15 robustness · 16 Engineering 4 review · 17 Engineering 4.5 evidence
 docs/
   engineering/      what was built, validated and decided (start here)
   research/         research bank and roadmap that this phase implements

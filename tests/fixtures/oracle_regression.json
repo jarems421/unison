@@ -1,0 +1,4283 @@
+{
+"families": {
+"dense": {
+"dense-4000": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p00: unreachable"
+},
+"dense-4001": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 760,
+"p01": 910,
+"p02": 1612,
+"p03": 1847,
+"p04": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p04: unreachable"
+},
+"dense-4002": {
+"admissible": 0,
+"complete": false,
+"earliest": {
+"p00": 1660,
+"p01": 1471,
+"p02": 1992,
+"p03": 1415,
+"p04": 1720,
+"p05": 1415,
+"p06": 1180,
+"p07": 1893
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 65026508400,
+"reason": "joint product 65026508400 exceeds 400000",
+"unsupported": ""
+},
+"dense-4003": {
+"admissible": 2,
+"complete": true,
+"earliest": {
+"p00": 1871,
+"p01": 1180
+},
+"eliminated": {
+"lock0:total": 30
+},
+"front": [
+[
+1871,
+1180,
+-540
+]
+],
+"invalid_links": 0,
+"physical": 32,
+"reason": "",
+"unsupported": ""
+},
+"dense-4004": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 1340,
+"p01": 1534,
+"p02": 540
+},
+"eliminated": {
+"lock0:total": 331776
+},
+"front": [],
+"invalid_links": 0,
+"physical": 331776,
+"reason": "",
+"unsupported": ""
+},
+"dense-4005": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 2028,
+"p01": 700,
+"p02": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p02: unreachable"
+},
+"dense-4006": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 1265,
+"p01": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p01: unreachable"
+},
+"dense-4007": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p00: unreachable"
+},
+"dense-4008": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p00: unreachable"
+},
+"dense-4009": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 1750,
+"p01": 1750,
+"p02": 1490,
+"p03": 1383,
+"p04": 1750,
+"p05": 1150,
+"p06": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p06: unreachable"
+},
+"dense-4010": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 962,
+"p01": 970,
+"p02": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p02: unreachable"
+},
+"dense-4011": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p00: unreachable"
+},
+"dense-4012": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p00: unreachable"
+},
+"dense-4013": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 910,
+"p01": 1270,
+"p02": 1173,
+"p03": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p03: unreachable"
+},
+"dense-4014": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p00: unreachable"
+},
+"dense-4015": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 2071,
+"p01": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p01: unreachable"
+},
+"dense-4016": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p00: unreachable"
+},
+"dense-4017": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 1450,
+"p01": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p01: unreachable"
+},
+"dense-4018": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 1697,
+"p01": 1327,
+"p02": 1780,
+"p03": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p03: unreachable"
+},
+"dense-4019": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p00": 1196,
+"p01": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p01: unreachable"
+}
+},
+"reach": {
+"reach-7200": {
+"admissible": 40,
+"complete": true,
+"earliest": {
+"p0": 850,
+"p1": 1150,
+"p2": 1150,
+"p3": 670
+},
+"eliminated": {
+"lock0:total": 360
+},
+"front": [
+[
+1150,
+1150,
+1150,
+670,
+-1140
+],
+[
+1150,
+1150,
+1150,
+1240,
+-1440
+]
+],
+"invalid_links": 0,
+"physical": 400,
+"reason": "",
+"unsupported": ""
+},
+"reach-7201": {
+"admissible": 1344,
+"complete": true,
+"earliest": {
+"p0": 520,
+"p1": 270,
+"p2": 190,
+"p3": 430
+},
+"eliminated": {
+"history": 2688
+},
+"front": [
+[
+520,
+270,
+190,
+430,
+0
+],
+[
+520,
+270,
+430,
+430,
+-360
+],
+[
+520,
+270,
+700,
+700,
+-720
+],
+[
+520,
+270,
+760,
+760,
+-840
+],
+[
+520,
+550,
+190,
+430,
+-120
+],
+[
+520,
+550,
+430,
+430,
+-480
+],
+[
+520,
+550,
+700,
+700,
+-840
+],
+[
+520,
+550,
+760,
+760,
+-960
+]
+],
+"invalid_links": 0,
+"physical": 4032,
+"reason": "",
+"unsupported": ""
+},
+"reach-7202": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 480,
+"p1": 330,
+"p2": 910,
+"p3": 210
+},
+"eliminated": {
+"history": 6,
+"lock0:total": 5
+},
+"front": [
+[
+890,
+330,
+1070,
+210,
+-360
+]
+],
+"invalid_links": 0,
+"physical": 12,
+"reason": "",
+"unsupported": ""
+},
+"reach-7203": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 890,
+"p1": 610,
+"p2": 1060
+},
+"eliminated": {
+"lock0:total": 39
+},
+"front": [],
+"invalid_links": 0,
+"physical": 39,
+"reason": "",
+"unsupported": ""
+},
+"reach-7204": {
+"admissible": 5,
+"complete": true,
+"earliest": {
+"p0": 390,
+"p1": 710
+},
+"eliminated": {
+"lock0:total": 37
+},
+"front": [
+[
+390,
+710,
+-600
+]
+],
+"invalid_links": 0,
+"physical": 42,
+"reason": "",
+"unsupported": ""
+},
+"reach-7205": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1130,
+"p1": 970,
+"p2": 710,
+"p3": 710
+},
+"eliminated": {
+"lock0:total": 3
+},
+"front": [],
+"invalid_links": 0,
+"physical": 3,
+"reason": "",
+"unsupported": ""
+},
+"reach-7206": {
+"admissible": 72,
+"complete": true,
+"earliest": {
+"p0": 930,
+"p1": 520,
+"p2": 430,
+"p3": 470
+},
+"eliminated": {
+"history": 9168
+},
+"front": [
+[
+930,
+520,
+430,
+470,
+0
+],
+[
+930,
+980,
+430,
+980,
+-120
+]
+],
+"invalid_links": 0,
+"physical": 9240,
+"reason": "",
+"unsupported": ""
+},
+"reach-7207": {
+"admissible": 672,
+"complete": true,
+"earliest": {
+"p0": 1160,
+"p1": 420,
+"p2": 470,
+"p3": 770
+},
+"eliminated": {
+"history": 828
+},
+"front": [
+[
+1160,
+420,
+470,
+770,
+0
+],
+[
+1160,
+420,
+470,
+1160,
+-360
+],
+[
+1160,
+420,
+960,
+770,
+-360
+],
+[
+1160,
+420,
+960,
+1160,
+-720
+],
+[
+1610,
+420,
+470,
+1610,
+-480
+],
+[
+1610,
+420,
+960,
+1610,
+-840
+]
+],
+"invalid_links": 0,
+"physical": 1500,
+"reason": "",
+"unsupported": ""
+},
+"reach-7208": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 520,
+"p1": 400,
+"p2": 310,
+"p3": 780
+},
+"eliminated": {
+"lock0:total": 72
+},
+"front": [],
+"invalid_links": 0,
+"physical": 72,
+"reason": "",
+"unsupported": ""
+},
+"reach-7209": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 530,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7210": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 180,
+"p1": 1200
+},
+"eliminated": {
+"history": 20,
+"lock0:final_ride": 10,
+"lock0:total": 50
+},
+"front": [],
+"invalid_links": 0,
+"physical": 80,
+"reason": "",
+"unsupported": ""
+},
+"reach-7211": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 600,
+"p1": 650,
+"p2": 890,
+"p3": 670
+},
+"eliminated": {
+"lock0:total": 72
+},
+"front": [],
+"invalid_links": 0,
+"physical": 72,
+"reason": "",
+"unsupported": ""
+},
+"reach-7212": {
+"admissible": 108,
+"complete": true,
+"earliest": {
+"p0": 670,
+"p1": 1080,
+"p2": 1030
+},
+"eliminated": {},
+"front": [
+[
+670,
+1080,
+1030,
+0
+],
+[
+880,
+1080,
+1030,
+-120
+],
+[
+940,
+1080,
+1030,
+-360
+]
+],
+"invalid_links": 0,
+"physical": 108,
+"reason": "",
+"unsupported": ""
+},
+"reach-7213": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7214": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 510,
+"p1": 750,
+"p2": 420
+},
+"eliminated": {
+"history": 40,
+"lock0:total": 24
+},
+"front": [],
+"invalid_links": 0,
+"physical": 64,
+"reason": "",
+"unsupported": ""
+},
+"reach-7215": {
+"admissible": 6,
+"complete": true,
+"earliest": {
+"p0": 790,
+"p1": 1190,
+"p2": 800,
+"p3": 430
+},
+"eliminated": {},
+"front": [
+[
+790,
+1190,
+800,
+430,
+-240
+]
+],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"reach-7216": {
+"admissible": 4,
+"complete": true,
+"earliest": {
+"p0": 1210,
+"p1": 640
+},
+"eliminated": {},
+"front": [
+[
+1210,
+640,
+0
+],
+[
+1210,
+970,
+-120
+]
+],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"reach-7217": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 910,
+"p1": 390,
+"p2": 490
+},
+"eliminated": {
+"history": 180,
+"lock0:total": 238
+},
+"front": [],
+"invalid_links": 0,
+"physical": 418,
+"reason": "",
+"unsupported": ""
+},
+"reach-7218": {
+"admissible": 9,
+"complete": true,
+"earliest": {
+"p0": 930,
+"p1": 780
+},
+"eliminated": {},
+"front": [
+[
+930,
+780,
+0
+],
+[
+1080,
+780,
+-360
+]
+],
+"invalid_links": 0,
+"physical": 9,
+"reason": "",
+"unsupported": ""
+},
+"reach-7219": {
+"admissible": 580,
+"complete": true,
+"earliest": {
+"p0": 600,
+"p1": 1010,
+"p2": 880
+},
+"eliminated": {
+"history": 200
+},
+"front": [
+[
+600,
+1010,
+880,
+0
+],
+[
+600,
+1010,
+1100,
+-120
+],
+[
+600,
+1130,
+1220,
+-360
+],
+[
+1010,
+1010,
+880,
+-120
+],
+[
+1010,
+1010,
+1100,
+-540
+],
+[
+1010,
+1130,
+1220,
+-720
+],
+[
+1130,
+1010,
+1220,
+-720
+],
+[
+1130,
+1130,
+880,
+-360
+],
+[
+1130,
+1130,
+1100,
+-720
+],
+[
+1130,
+1130,
+1220,
+-900
+]
+],
+"invalid_links": 0,
+"physical": 780,
+"reason": "",
+"unsupported": ""
+},
+"reach-7220": {
+"admissible": 7,
+"complete": true,
+"earliest": {
+"p0": 1290,
+"p1": 1080
+},
+"eliminated": {
+"lock0:total": 2
+},
+"front": [
+[
+1290,
+1380,
+-1080
+]
+],
+"invalid_links": 0,
+"physical": 9,
+"reason": "",
+"unsupported": ""
+},
+"reach-7221": {
+"admissible": 261,
+"complete": true,
+"earliest": {
+"p0": 1140,
+"p1": 1290
+},
+"eliminated": {},
+"front": [
+[
+1140,
+1290,
+0
+],
+[
+1200,
+1290,
+-720
+]
+],
+"invalid_links": 0,
+"physical": 261,
+"reason": "",
+"unsupported": ""
+},
+"reach-7222": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 710,
+"p1": 730
+},
+"eliminated": {
+"history": 4,
+"lock0:total": 8
+},
+"front": [],
+"invalid_links": 0,
+"physical": 12,
+"reason": "",
+"unsupported": ""
+},
+"reach-7223": {
+"admissible": 28,
+"complete": true,
+"earliest": {
+"p0": 740,
+"p1": 680,
+"p2": 560,
+"p3": 740
+},
+"eliminated": {
+"history": 28
+},
+"front": [
+[
+740,
+680,
+560,
+740,
+-480
+],
+[
+740,
+680,
+800,
+740,
+-720
+]
+],
+"invalid_links": 0,
+"physical": 56,
+"reason": "",
+"unsupported": ""
+},
+"reach-7224": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7225": {
+"admissible": 6,
+"complete": true,
+"earliest": {
+"p0": 680,
+"p1": 710,
+"p2": 950
+},
+"eliminated": {},
+"front": [
+[
+680,
+710,
+950,
+0
+],
+[
+950,
+710,
+950,
+-480
+]
+],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"reach-7226": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 270,
+"p1": 850,
+"p2": 910
+},
+"eliminated": {
+"history": 66,
+"lock0:total": 9
+},
+"front": [],
+"invalid_links": 0,
+"physical": 75,
+"reason": "",
+"unsupported": ""
+},
+"reach-7227": {
+"admissible": 8,
+"complete": true,
+"earliest": {
+"p0": 510,
+"p1": 420,
+"p2": 440,
+"p3": 420
+},
+"eliminated": {},
+"front": [
+[
+510,
+420,
+440,
+420,
+-600
+]
+],
+"invalid_links": 0,
+"physical": 8,
+"reason": "",
+"unsupported": ""
+},
+"reach-7228": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 420,
+"p1": 860
+},
+"eliminated": {
+"history": 4,
+"lock0:total": 13
+},
+"front": [],
+"invalid_links": 0,
+"physical": 17,
+"reason": "",
+"unsupported": ""
+},
+"reach-7229": {
+"admissible": 3,
+"complete": true,
+"earliest": {
+"p0": 460,
+"p1": 820,
+"p2": 730
+},
+"eliminated": {},
+"front": [
+[
+460,
+820,
+730,
+0
+],
+[
+500,
+820,
+730,
+-360
+]
+],
+"invalid_links": 0,
+"physical": 3,
+"reason": "",
+"unsupported": ""
+},
+"reach-7230": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1030,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7231": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 440,
+"p1": 710,
+"p2": 490
+},
+"eliminated": {
+"history": 1,
+"lock0:total": 5
+},
+"front": [
+[
+440,
+710,
+490,
+-480
+]
+],
+"invalid_links": 0,
+"physical": 7,
+"reason": "",
+"unsupported": ""
+},
+"reach-7232": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 740,
+"p1": 970
+},
+"eliminated": {
+"lock0:total": 2
+},
+"front": [],
+"invalid_links": 0,
+"physical": 2,
+"reason": "",
+"unsupported": ""
+},
+"reach-7233": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 940
+},
+"eliminated": {},
+"front": [
+[
+940,
+0
+]
+],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"reach-7234": {
+"admissible": 30,
+"complete": true,
+"earliest": {
+"p0": 160,
+"p1": 620,
+"p2": 990,
+"p3": 810
+},
+"eliminated": {},
+"front": [
+[
+160,
+620,
+990,
+810,
+-120
+],
+[
+160,
+620,
+990,
+930,
+-480
+]
+],
+"invalid_links": 0,
+"physical": 30,
+"reason": "",
+"unsupported": ""
+},
+"reach-7235": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 570,
+"p1": 600
+},
+"eliminated": {
+"lock0:total": 12
+},
+"front": [],
+"invalid_links": 0,
+"physical": 12,
+"reason": "",
+"unsupported": ""
+},
+"reach-7236": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7237": {
+"admissible": 12,
+"complete": true,
+"earliest": {
+"p0": 1180,
+"p1": 580,
+"p2": 820,
+"p3": 820
+},
+"eliminated": {},
+"front": [
+[
+1180,
+580,
+820,
+820,
+-120
+],
+[
+1180,
+580,
+820,
+1180,
+-360
+],
+[
+1180,
+580,
+1180,
+820,
+-360
+],
+[
+1180,
+580,
+1180,
+1180,
+-540
+]
+],
+"invalid_links": 0,
+"physical": 12,
+"reason": "",
+"unsupported": ""
+},
+"reach-7238": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7239": {
+"admissible": 7,
+"complete": true,
+"earliest": {
+"p0": 790,
+"p1": 630
+},
+"eliminated": {
+"history": 1
+},
+"front": [
+[
+790,
+630,
+0
+]
+],
+"invalid_links": 0,
+"physical": 8,
+"reason": "",
+"unsupported": ""
+},
+"reach-7240": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1000,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7241": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 1020,
+"p1": 750
+},
+"eliminated": {
+"history": 1
+},
+"front": [
+[
+1020,
+750,
+0
+]
+],
+"invalid_links": 0,
+"physical": 2,
+"reason": "",
+"unsupported": ""
+},
+"reach-7242": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7243": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 920,
+"p1": 1080,
+"p2": 800
+},
+"eliminated": {
+"lock0:total": 6
+},
+"front": [],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"reach-7244": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 830,
+"p1": 500,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"reach-7245": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 1250,
+"p1": 90
+},
+"eliminated": {},
+"front": [
+[
+1250,
+90,
+0
+]
+],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"reach-7246": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 910,
+"p1": 910,
+"p2": 950,
+"p3": 1200
+},
+"eliminated": {
+"lock0:total": 1
+},
+"front": [],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"reach-7247": {
+"admissible": 8,
+"complete": true,
+"earliest": {
+"p0": 770,
+"p1": 1040,
+"p2": 60
+},
+"eliminated": {},
+"front": [
+[
+770,
+1040,
+60,
+-600
+]
+],
+"invalid_links": 0,
+"physical": 8,
+"reason": "",
+"unsupported": ""
+},
+"reach-7248": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 620,
+"p1": 1130,
+"p2": 540,
+"p3": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p3: unreachable"
+},
+"reach-7249": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 610,
+"p1": 520
+},
+"eliminated": {
+"lock0:total": 3
+},
+"front": [],
+"invalid_links": 0,
+"physical": 3,
+"reason": "",
+"unsupported": ""
+},
+"reach-7250": {
+"admissible": 36,
+"complete": true,
+"earliest": {
+"p0": 640,
+"p1": 980,
+"p2": 710
+},
+"eliminated": {},
+"front": [
+[
+640,
+980,
+710,
+0
+]
+],
+"invalid_links": 0,
+"physical": 36,
+"reason": "",
+"unsupported": ""
+},
+"reach-7251": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 580,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7252": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7253": {
+"admissible": 6,
+"complete": true,
+"earliest": {
+"p0": 1110,
+"p1": 1040
+},
+"eliminated": {},
+"front": [
+[
+1110,
+1040,
+0
+]
+],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"reach-7254": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 690,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7255": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 970,
+"p1": 1140,
+"p2": 1230
+},
+"eliminated": {},
+"front": [
+[
+970,
+1140,
+1230,
+-600
+]
+],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"reach-7256": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7257": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1150,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7258": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1670,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7259": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7260": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1230,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7261": {
+"admissible": 8,
+"complete": true,
+"earliest": {
+"p0": 400
+},
+"eliminated": {},
+"front": [
+[
+400,
+0
+]
+],
+"invalid_links": 0,
+"physical": 8,
+"reason": "",
+"unsupported": ""
+},
+"reach-7262": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7263": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 480,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7264": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 940,
+"p1": 570
+},
+"eliminated": {
+"lock0:total": 4
+},
+"front": [],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"reach-7265": {
+"admissible": 168,
+"complete": true,
+"earliest": {
+"p0": 1120,
+"p1": 730,
+"p2": 450
+},
+"eliminated": {},
+"front": [
+[
+1120,
+730,
+450,
+0
+],
+[
+1120,
+730,
+880,
+-480
+],
+[
+1120,
+730,
+1120,
+-600
+],
+[
+1120,
+970,
+450,
+-120
+]
+],
+"invalid_links": 0,
+"physical": 168,
+"reason": "",
+"unsupported": ""
+},
+"reach-7266": {
+"admissible": 2,
+"complete": true,
+"earliest": {
+"p0": 530,
+"p1": 1280,
+"p2": 680
+},
+"eliminated": {},
+"front": [
+[
+530,
+1280,
+680,
+0
+]
+],
+"invalid_links": 0,
+"physical": 2,
+"reason": "",
+"unsupported": ""
+},
+"reach-7267": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 820,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7268": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 810,
+"p1": 660
+},
+"eliminated": {},
+"front": [
+[
+810,
+660,
+0
+]
+],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"reach-7269": {
+"admissible": 3,
+"complete": true,
+"earliest": {
+"p0": 990,
+"p1": 360
+},
+"eliminated": {
+"lock0:total": 3
+},
+"front": [
+[
+990,
+900,
+-600
+]
+],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"reach-7270": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7271": {
+"admissible": 24,
+"complete": true,
+"earliest": {
+"p0": 970,
+"p1": 660
+},
+"eliminated": {},
+"front": [
+[
+970,
+660,
+0
+]
+],
+"invalid_links": 0,
+"physical": 24,
+"reason": "",
+"unsupported": ""
+},
+"reach-7272": {
+"admissible": 9,
+"complete": true,
+"earliest": {
+"p0": 940,
+"p1": 760,
+"p2": 720,
+"p3": 1060
+},
+"eliminated": {},
+"front": [
+[
+940,
+760,
+720,
+1060,
+0
+],
+[
+940,
+940,
+720,
+1060,
+-600
+]
+],
+"invalid_links": 0,
+"physical": 9,
+"reason": "",
+"unsupported": ""
+},
+"reach-7273": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 80,
+"p1": 1050,
+"p2": 200
+},
+"eliminated": {
+"lock0:total": 36
+},
+"front": [],
+"invalid_links": 0,
+"physical": 36,
+"reason": "",
+"unsupported": ""
+},
+"reach-7274": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 950,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7275": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 470,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"reach-7276": {
+"admissible": 324,
+"complete": true,
+"earliest": {
+"p0": 680,
+"p1": 290,
+"p2": 640,
+"p3": 350
+},
+"eliminated": {
+"history": 162
+},
+"front": [
+[
+680,
+290,
+640,
+350,
+-120
+],
+[
+680,
+290,
+640,
+980,
+-600
+],
+[
+680,
+680,
+640,
+350,
+-600
+],
+[
+680,
+680,
+640,
+980,
+-900
+]
+],
+"invalid_links": 0,
+"physical": 486,
+"reason": "",
+"unsupported": ""
+},
+"reach-7277": {
+"admissible": 11,
+"complete": true,
+"earliest": {
+"p0": 1320,
+"p1": 410
+},
+"eliminated": {
+"history": 9
+},
+"front": [
+[
+1320,
+410,
+0
+]
+],
+"invalid_links": 0,
+"physical": 20,
+"reason": "",
+"unsupported": ""
+},
+"reach-7278": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7279": {
+"admissible": 8,
+"complete": true,
+"earliest": {
+"p0": 750,
+"p1": 1100
+},
+"eliminated": {},
+"front": [
+[
+750,
+1100,
+-360
+]
+],
+"invalid_links": 0,
+"physical": 8,
+"reason": "",
+"unsupported": ""
+},
+"reach-7280": {
+"admissible": 2048,
+"complete": true,
+"earliest": {
+"p0": 550,
+"p1": 530,
+"p2": 530,
+"p3": 1050
+},
+"eliminated": {
+"history": 1516
+},
+"front": [
+[
+550,
+530,
+530,
+1050,
+-480
+],
+[
+550,
+590,
+590,
+1050,
+-600
+],
+[
+550,
+850,
+850,
+1050,
+-720
+],
+[
+550,
+1060,
+1060,
+1050,
+-960
+],
+[
+960,
+530,
+530,
+1050,
+-600
+],
+[
+960,
+590,
+590,
+1050,
+-720
+],
+[
+960,
+850,
+850,
+1050,
+-840
+],
+[
+960,
+1060,
+1060,
+1050,
+-1080
+]
+],
+"invalid_links": 0,
+"physical": 3564,
+"reason": "",
+"unsupported": ""
+},
+"reach-7281": {
+"admissible": 24,
+"complete": true,
+"earliest": {
+"p0": 870
+},
+"eliminated": {},
+"front": [
+[
+870,
+0
+]
+],
+"invalid_links": 0,
+"physical": 24,
+"reason": "",
+"unsupported": ""
+},
+"reach-7282": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 330,
+"p1": 240
+},
+"eliminated": {
+"lock0:total": 4
+},
+"front": [],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"reach-7283": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7284": {
+"admissible": 4,
+"complete": true,
+"earliest": {
+"p0": 200
+},
+"eliminated": {
+"history": 3
+},
+"front": [
+[
+200,
+0
+]
+],
+"invalid_links": 0,
+"physical": 7,
+"reason": "",
+"unsupported": ""
+},
+"reach-7285": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 660,
+"p1": 750
+},
+"eliminated": {
+"lock0:total": 16
+},
+"front": [],
+"invalid_links": 0,
+"physical": 16,
+"reason": "",
+"unsupported": ""
+},
+"reach-7286": {
+"admissible": 1960,
+"complete": true,
+"earliest": {
+"p0": 360,
+"p1": 590,
+"p2": 1150,
+"p3": 490
+},
+"eliminated": {
+"history": 4760
+},
+"front": [
+[
+360,
+590,
+1150,
+490,
+0
+],
+[
+360,
+880,
+1150,
+790,
+-240
+],
+[
+360,
+1240,
+1150,
+490,
+-600
+],
+[
+360,
+1240,
+1150,
+790,
+-720
+],
+[
+690,
+780,
+1150,
+490,
+-240
+],
+[
+740,
+830,
+1150,
+490,
+-480
+],
+[
+790,
+590,
+1150,
+790,
+-720
+],
+[
+790,
+880,
+1150,
+790,
+-840
+],
+[
+790,
+1240,
+1150,
+490,
+-720
+],
+[
+790,
+1240,
+1150,
+790,
+-1380
+]
+],
+"invalid_links": 0,
+"physical": 6720,
+"reason": "",
+"unsupported": ""
+},
+"reach-7287": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1070,
+"p1": 740
+},
+"eliminated": {
+"history": 12,
+"lock0:total": 6
+},
+"front": [],
+"invalid_links": 0,
+"physical": 18,
+"reason": "",
+"unsupported": ""
+},
+"reach-7288": {
+"admissible": 4,
+"complete": true,
+"earliest": {
+"p0": 620,
+"p1": 620
+},
+"eliminated": {},
+"front": [
+[
+620,
+620,
+-120
+]
+],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"reach-7289": {
+"admissible": 8,
+"complete": true,
+"earliest": {
+"p0": 290,
+"p1": 410
+},
+"eliminated": {},
+"front": [
+[
+290,
+410,
+0
+]
+],
+"invalid_links": 0,
+"physical": 8,
+"reason": "",
+"unsupported": ""
+},
+"reach-7290": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 650,
+"p1": 360,
+"p2": 450
+},
+"eliminated": {
+"history": 6,
+"lock0:total": 96
+},
+"front": [],
+"invalid_links": 0,
+"physical": 102,
+"reason": "",
+"unsupported": ""
+},
+"reach-7291": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"reach-7292": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1120,
+"p1": 720
+},
+"eliminated": {
+"lock0:total": 5
+},
+"front": [],
+"invalid_links": 0,
+"physical": 5,
+"reason": "",
+"unsupported": ""
+},
+"reach-7293": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 810,
+"p1": 1020
+},
+"eliminated": {
+"lock0:total": 1
+},
+"front": [],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"reach-7294": {
+"admissible": 2542,
+"complete": true,
+"earliest": {
+"p0": 580,
+"p1": 730,
+"p2": 400
+},
+"eliminated": {
+"history": 19032,
+"lock0:total": 11966
+},
+"front": [
+[
+580,
+730,
+400,
+-240
+],
+[
+580,
+730,
+670,
+-360
+],
+[
+580,
+1030,
+820,
+-840
+],
+[
+640,
+730,
+400,
+-360
+],
+[
+640,
+730,
+670,
+-540
+],
+[
+1000,
+1030,
+400,
+-480
+]
+],
+"invalid_links": 0,
+"physical": 33540,
+"reason": "",
+"unsupported": ""
+},
+"reach-7295": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 990,
+"p1": 990,
+"p2": 1020,
+"p3": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p3: unreachable"
+},
+"reach-7296": {
+"admissible": 6,
+"complete": true,
+"earliest": {
+"p0": 630,
+"p1": 740,
+"p2": 1110
+},
+"eliminated": {
+"lock0:total": 16
+},
+"front": [
+[
+830,
+740,
+1110,
+-600
+],
+[
+830,
+770,
+1110,
+-720
+]
+],
+"invalid_links": 0,
+"physical": 22,
+"reason": "",
+"unsupported": ""
+},
+"reach-7297": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 230,
+"p1": 1260,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"reach-7298": {
+"admissible": 16,
+"complete": true,
+"earliest": {
+"p0": 800,
+"p1": 1100,
+"p2": 1430
+},
+"eliminated": {},
+"front": [
+[
+800,
+1100,
+1430,
+0
+],
+[
+1100,
+1100,
+1430,
+-240
+],
+[
+1610,
+1100,
+1430,
+-600
+],
+[
+1610,
+1610,
+1430,
+-1200
+]
+],
+"invalid_links": 0,
+"physical": 16,
+"reason": "",
+"unsupported": ""
+},
+"reach-7299": {
+"admissible": 14,
+"complete": true,
+"earliest": {
+"p0": 720
+},
+"eliminated": {},
+"front": [
+[
+720,
+0
+]
+],
+"invalid_links": 0,
+"physical": 14,
+"reason": "",
+"unsupported": ""
+}
+},
+"tiny": {
+"tiny-3000": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3001": {
+"admissible": 2,
+"complete": true,
+"earliest": {
+"p0": 720,
+"p1": 630,
+"p2": 120
+},
+"eliminated": {
+"history": 6,
+"lock0:total": 4
+},
+"front": [
+[
+720,
+630,
+120,
+-240
+]
+],
+"invalid_links": 0,
+"physical": 12,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3002": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3003": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1350,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3004": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 770,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3005": {
+"admissible": 4,
+"complete": true,
+"earliest": {
+"p0": 490,
+"p1": 490,
+"p2": 320
+},
+"eliminated": {
+"history": 2
+},
+"front": [
+[
+490,
+490,
+320,
+-240
+],
+[
+490,
+490,
+370,
+-360
+]
+],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3006": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 950,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3007": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 830,
+"p1": 810
+},
+"eliminated": {
+"lock0:total": 30
+},
+"front": [],
+"invalid_links": 0,
+"physical": 30,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3008": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1170,
+"p1": 970,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"tiny-3009": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3010": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3011": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 620,
+"p1": 520
+},
+"eliminated": {
+"lock0:total": 30
+},
+"front": [],
+"invalid_links": 0,
+"physical": 30,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3012": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1340,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3013": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3014": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 940,
+"p1": 850
+},
+"eliminated": {},
+"front": [
+[
+940,
+850,
+-240
+]
+],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3015": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3016": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 650,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3017": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3018": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3019": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 550,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3020": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3021": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 700,
+"p1": 1100
+},
+"eliminated": {},
+"front": [
+[
+700,
+1100,
+0
+]
+],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3022": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3023": {
+"admissible": 24,
+"complete": true,
+"earliest": {
+"p0": 380,
+"p1": 570,
+"p2": 1020
+},
+"eliminated": {},
+"front": [
+[
+380,
+570,
+1020,
+-400
+]
+],
+"invalid_links": 0,
+"physical": 24,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3024": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3025": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 850,
+"p1": 1060,
+"p2": 940
+},
+"eliminated": {
+"lock0:total": 18
+},
+"front": [],
+"invalid_links": 0,
+"physical": 18,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3026": {
+"admissible": 20,
+"complete": true,
+"earliest": {
+"p0": 680,
+"p1": 870,
+"p2": 890,
+"p3": 460
+},
+"eliminated": {},
+"front": [
+[
+680,
+870,
+890,
+460,
+0
+],
+[
+980,
+870,
+890,
+460,
+-920
+]
+],
+"invalid_links": 0,
+"physical": 20,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3027": {
+"admissible": 4,
+"complete": true,
+"earliest": {
+"p0": 690,
+"p1": 970,
+"p2": 780
+},
+"eliminated": {},
+"front": [
+[
+690,
+970,
+780,
+-400
+],
+[
+810,
+970,
+900,
+-600
+]
+],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3028": {
+"admissible": 100,
+"complete": true,
+"earliest": {
+"p0": 500,
+"p1": 830,
+"p2": 490,
+"p3": 720
+},
+"eliminated": {
+"history": 404
+},
+"front": [
+[
+500,
+830,
+490,
+720,
+0
+],
+[
+500,
+830,
+740,
+720,
+-400
+]
+],
+"invalid_links": 0,
+"physical": 504,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3029": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 710,
+"p1": 1260
+},
+"eliminated": {
+"lock0:total": 6
+},
+"front": [],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3030": {
+"admissible": 49,
+"complete": true,
+"earliest": {
+"p0": 460,
+"p1": 370
+},
+"eliminated": {
+"history": 32
+},
+"front": [
+[
+460,
+370,
+-240
+],
+[
+920,
+830,
+-400
+],
+[
+1100,
+1010,
+-600
+],
+[
+1220,
+1130,
+-1120
+]
+],
+"invalid_links": 0,
+"physical": 81,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3031": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 770,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3032": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3033": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3034": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3035": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3036": {
+"admissible": 6,
+"complete": true,
+"earliest": {
+"p0": 730,
+"p1": 710
+},
+"eliminated": {},
+"front": [
+[
+730,
+710,
+0
+],
+[
+1280,
+710,
+-120
+]
+],
+"invalid_links": 0,
+"physical": 6,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3037": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3038": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3039": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 710,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3040": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3041": {
+"admissible": 5,
+"complete": true,
+"earliest": {
+"p0": 610,
+"p1": 460
+},
+"eliminated": {},
+"front": [
+[
+610,
+460,
+0
+]
+],
+"invalid_links": 0,
+"physical": 5,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3042": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3043": {
+"admissible": 18,
+"complete": true,
+"earliest": {
+"p0": 1660,
+"p1": 1750
+},
+"eliminated": {},
+"front": [
+[
+1660,
+1750,
+-1600
+]
+],
+"invalid_links": 0,
+"physical": 18,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3044": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3045": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3046": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3047": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3048": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 320,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3049": {
+"admissible": 2,
+"complete": true,
+"earliest": {
+"p0": 600,
+"p1": 1120
+},
+"eliminated": {},
+"front": [
+[
+600,
+1120,
+0
+]
+],
+"invalid_links": 0,
+"physical": 2,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3050": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3051": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 230,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3052": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1120,
+"p1": 790,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"tiny-3053": {
+"admissible": 2,
+"complete": true,
+"earliest": {
+"p0": 400,
+"p1": 600
+},
+"eliminated": {},
+"front": [
+[
+400,
+600,
+0
+]
+],
+"invalid_links": 0,
+"physical": 2,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3054": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1050,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3055": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3056": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3057": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3058": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3059": {
+"admissible": 4,
+"complete": true,
+"earliest": {
+"p0": 390,
+"p1": 630,
+"p2": 390
+},
+"eliminated": {},
+"front": [
+[
+390,
+630,
+390,
+-240
+],
+[
+770,
+630,
+770,
+-400
+]
+],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3060": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 620,
+"p1": 380,
+"p2": 730,
+"p3": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p3: unreachable"
+},
+"tiny-3061": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 450,
+"p1": 610,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"tiny-3062": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3063": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 460,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3064": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3065": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3066": {
+"admissible": 576,
+"complete": true,
+"earliest": {
+"p0": 420,
+"p1": 420,
+"p2": 1200
+},
+"eliminated": {
+"history": 100
+},
+"front": [
+[
+420,
+420,
+1200,
+-240
+],
+[
+420,
+680,
+1200,
+-360
+],
+[
+680,
+420,
+1200,
+-360
+],
+[
+680,
+680,
+1200,
+-880
+],
+[
+980,
+980,
+1200,
+-1440
+]
+],
+"invalid_links": 0,
+"physical": 676,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3067": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1000,
+"p1": 530,
+"p2": 440,
+"p3": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p3: unreachable"
+},
+"tiny-3068": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1250,
+"p1": 1110,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"tiny-3069": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1110,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3070": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 570,
+"p1": 860,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"tiny-3071": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1010,
+"p1": 610,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"tiny-3072": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3073": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3074": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3075": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3076": {
+"admissible": 12,
+"complete": true,
+"earliest": {
+"p0": 340,
+"p1": 280,
+"p2": 340
+},
+"eliminated": {},
+"front": [
+[
+340,
+280,
+340,
+-120
+],
+[
+680,
+280,
+680,
+-400
+]
+],
+"invalid_links": 0,
+"physical": 12,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3077": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3078": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 540,
+"p1": 540,
+"p2": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p2: unreachable"
+},
+"tiny-3079": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3080": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3081": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 1370,
+"p1": 950,
+"p2": 1430
+},
+"eliminated": {
+"history": 1
+},
+"front": [
+[
+1370,
+950,
+1430,
+-400
+]
+],
+"invalid_links": 0,
+"physical": 2,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3082": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 1100,
+"p1": 1100
+},
+"eliminated": {},
+"front": [
+[
+1100,
+1100,
+-800
+]
+],
+"invalid_links": 0,
+"physical": 1,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3083": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3084": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3085": {
+"admissible": 1,
+"complete": true,
+"earliest": {
+"p0": 340,
+"p1": 710,
+"p2": 430
+},
+"eliminated": {
+"history": 3
+},
+"front": [
+[
+340,
+710,
+430,
+0
+]
+],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3086": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3087": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3088": {
+"admissible": 9,
+"complete": true,
+"earliest": {
+"p0": 380,
+"p1": 930
+},
+"eliminated": {},
+"front": [
+[
+380,
+930,
+0
+],
+[
+1050,
+1170,
+-120
+]
+],
+"invalid_links": 0,
+"physical": 9,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3089": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3090": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1230,
+"p1": 790
+},
+"eliminated": {
+"history": 4,
+"lock0:total": 4
+},
+"front": [],
+"invalid_links": 0,
+"physical": 8,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3091": {
+"admissible": 3,
+"complete": true,
+"earliest": {
+"p0": 1040,
+"p1": 700
+},
+"eliminated": {},
+"front": [
+[
+1040,
+700,
+0
+],
+[
+1040,
+1130,
+-400
+]
+],
+"invalid_links": 0,
+"physical": 3,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3092": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 200,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3093": {
+"admissible": 4,
+"complete": true,
+"earliest": {
+"p0": 640,
+"p1": 640
+},
+"eliminated": {},
+"front": [
+[
+640,
+640,
+0
+]
+],
+"invalid_links": 0,
+"physical": 4,
+"reason": "",
+"unsupported": ""
+},
+"tiny-3094": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3095": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3096": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 910,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3097": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": 1180,
+"p1": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p1: unreachable"
+},
+"tiny-3098": {
+"admissible": 0,
+"complete": true,
+"earliest": {
+"p0": null
+},
+"eliminated": {},
+"front": [],
+"invalid_links": 0,
+"physical": 0,
+"reason": "",
+"unsupported": "p0: unreachable"
+},
+"tiny-3099": {
+"admissible": 10,
+"complete": true,
+"earliest": {
+"p0": 590,
+"p1": 960
+},
+"eliminated": {},
+"front": [
+[
+590,
+960,
+0
+],
+[
+960,
+960,
+-120
+],
+[
+1060,
+1060,
+-800
+]
+],
+"invalid_links": 0,
+"physical": 10,
+"reason": "",
+"unsupported": ""
+}
+}
+},
+"pool": "regression"
+}

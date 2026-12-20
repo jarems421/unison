@@ -132,6 +132,37 @@ Retain the common-origin split tree as the reference for its stated objectives. 
 3. **Extend in order** (GRP-01–14). Preserve shared-origin and same-destination regressions. Add different origins converging on a specified dated run with staggered boarding, then mixed destinations, crossings, splits and rejoins. Explicitly represent escort completion, agreed detours and companion intervals. For 5–12 use bounded search with visible limits, test permutations and constraint combinations, and retain useful partial subgroups. Implement exact subproblems where measured losses justify them.
 4. **Gate.** Verify feasibility and two-way frontier agreement for each declared exact domain against tiny brute force. For bounded methods report useful-plan recall, individual regret, missed locks, worst delay and fare increase, continuity, diversity, timeout and unknown rates by stratum. Report both per-case and pooled results. Compare on a common audited candidate universe where possible. Require no invalid recommendations, false proofs or silent relaxation. Publish omissions and conditional results before promoting a new default.
 
+## Engineering 4.5 · Collective refinement — completed, awaiting independent review
+
+**Status (20 December 2026).** Delivered on `engineering/collective-refinement`; not merged into `main` until independently reviewed. Report: [docs/engineering/12-engineering-4-5-report.md](docs/engineering/12-engineering-4-5-report.md). Input: [independent review](docs/engineering/08-independent-review-engineering-4.md), [plan](docs/engineering/09-engineering-4-5-plan.md), [validation protocol](docs/engineering/10-engineering-4-5-validation.md), [handoff](docs/engineering/11-engineering-4-5-handoff.md). Evidence: [Experiment 17](experiments/17_engineering_4_5/README.md).
+
+* **Correctness first.** The review's findings are fixed with regression tests and checked by a new independent raw-event oracle (`tests/oracle_events.py`):
+  * F1: names could change reachability and produce false proofs;
+  * F2: through riders were given alighting instructions;
+  * F3: escort and requirement modes were vague;
+  * F4: continuity broke across joins;
+  * F5: the Pareto filter was not a partial order;
+  * F6: approximate prices made decisions;
+  * F7: comparison fields were trusted;
+  * F8: useful candidates were lost;
+  * F9: budget stops were late or misattributed;
+  * F10: onboard timing, global split bans and plan identity were wrong.
+  
+  ⟨tbd: oracle totals⟩. Mutation check: 92 rules.
+* **Useful alternatives.** Each person's journeys now include:
+  * admissible tied exits;
+  * later boardings;
+  * runs other members ride;
+  * chains of two runs;
+  * a priced network;
+  * protected assignments.
+  
+  G21's earlier shared witness is recovered under unchanged assumptions. ⟨tbd: witness verdicts⟩
+* **Convergence and requirements.** Different origins converge on dated vehicles. The four companion contracts are explicit: shared segment, final ride, station handoff and escort to the door. Locks are assembled fail-first with an admissible bound.
+* **Reliability and changes.** Every boarding has a margin with evidence. Fixed-plan stress tests name lost company. Consented changes to an active plan need every affected person's approval.
+* **Performance.** ⟨tbd⟩
+* **Consumer readiness.** ⟨tbd⟩
+
 ## Engineering 5 · Validate value with groups
 
 **Adjustments from Engineering 4** (see its report §11):

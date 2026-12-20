@@ -256,6 +256,9 @@ MUTATIONS = [
      "        if self.cancelled:", "        if False:"),
     ("M92", "a search past its memory ceiling stops", "routing/budget.py",
      "                if used is not None and used > self.memory_mb:", "                if False:"),
+    ("M93", "the order travellers are listed in does not change the result", "routing/collective.py",
+     "    travellers = tuple(sorted(travellers, key=lambda t: t.traveller_id))",
+     "    travellers = tuple(travellers)"),
 ]
 
 

@@ -10,10 +10,13 @@ bounded queueing, cancellation, budget overrun and memory.
 * Cancellation: a heavy request cancelled after 1 s; seconds from cancel() to its return.
 * Overrun: budgets of 1 ms, 5 s and 120 s; wall minus budget, and the longest gap between polls.
 
-Memory: working set, peak and private MB after each phase (Windows). Results go to
-results/service_<label>.json. Run with the machine otherwise idle.
+Memory: working set, peak and private MB after each phase (Windows). Full (generation 2) garbage
+collections: count and longest pause per phase; such a pause holds every thread, so it bounds how
+soon a budget or cancellation can be noticed. `--gc-freeze` moves the loaded graph out of the
+collector's reach (`gc.freeze()` after prewarm), the runtime setting a long-lived service would use.
+Results go to results/service_<label>.json. Run with the machine otherwise idle.
 
-Usage (repository root):  python experiments/17_engineering_4_5/service_bench.py --label e45 [--src DIR]
+Usage (repository root):  python experiments/17_engineering_4_5/service_bench.py --label e45 [--src DIR] [--gc-freeze]
 """
 
 from __future__ import annotations
@@ -44,12 +47,36 @@ from unison.routing.individual import CompiledTimetableIndex  # noqa: E402
 LIGHT, HEAVY = ("G02", "G17", "G20"), ("G21", "G23")
 
 
+class GCPauses:
+    """Full collections since the last `take()`: how many, and the longest pause."""
+
+    def __init__(self) -> None:
+        self.t: float | None = None
+        self.count, self.longest_ms = 0, 0.0
+
+    def __call__(self, phase: str, info: dict) -> None:
+        if info["generation"] != 2:
+            return
+        if phase == "start":
+            self.t = time.perf_counter()
+        elif self.t is not None:
+            self.count += 1
+            self.longest_ms = max(self.longest_ms, (time.perf_counter() - self.t) * 1000.0)
+            self.t = None
+
+    def take(self) -> dict:
+        out = {"full_collections": self.count, "longest_ms": round(self.longest_ms, 1)}
+        self.count, self.longest_ms = 0, 0.0
+        return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", required=True)
     ap.add_argument("--src", default=str(ROOT / "src"))
+    ap.add_argument("--gc-freeze", action="store_true")
     args = ap.parse_args()
-    out: dict = {"label": args.label, "src": str(SRC)}
+    out: dict = {"label": args.label, "src": str(SRC), "gc_freeze": args.gc_freeze, "gc": {}}
     mem = e17.memory_mb
     t0 = time.perf_counter()
     graph = load_london_graph(CALIBRATED_POLICY, verbose=False)
@@ -62,7 +89,11 @@ def main() -> None:
         index.prewarm()
     grid = boardable_grid(graph)
     gc.collect()
+    if args.gc_freeze:
+        gc.freeze()
     out["cold"].update({"prewarm_s": round(time.perf_counter() - t0, 2), "prewarm_mem": mem()})
+    pauses = GCPauses()
+    gc.callbacks.append(pauses)
     reg = json.loads((ROOT / "experiments/08_benchmark/registry.json").read_text(encoding="utf-8"))
     groups = {g["id"]: g for g in reg["groups"]}
     reqs = {gid: e17.travellers(graph, CALIBRATED_POLICY, grid, groups[gid]) for gid in (*LIGHT, *HEAVY, "G24")}
@@ -78,6 +109,7 @@ def main() -> None:
     one("G02")  # warm the request path
     out["serial"] = [one(g) for g in (*LIGHT, *HEAVY)]
     out["serial_mem"] = mem()
+    out["gc"]["serial"] = pauses.take()
 
     def concurrent(names: list[str]) -> dict:
         results: list = [None] * len(names)
@@ -99,6 +131,7 @@ def main() -> None:
 
     out["concurrency"] = [concurrent(["G20"]), concurrent(["G20", "G20"]), concurrent(["G20", "G20", "G20", "G20"]),
                           concurrent(["G21", "G02"]), concurrent(["G21", "G23", "G02", "G17"])]
+    out["gc"]["concurrency"] = pauses.take()
     # bounded queue: 2 workers, 8 requests
     submitted: dict = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -114,6 +147,7 @@ def main() -> None:
 
             futs.append(pool.submit(job))
         out["queue"] = [f.result() for f in futs]
+    out["gc"]["queue"] = pauses.take()
     # cancellation of a heavy request after 1 s
     from unison.routing.budget import Budget  # noqa: PLC0415
 
@@ -137,6 +171,7 @@ def main() -> None:
         r["budget_s"] = sec
         r["overrun_s"] = round(max(0.0, r["wall_s"] - sec), 3) if r["status"] == "search_incomplete" else None
         out["overrun"].append(r)
+    out["gc"]["cancel_and_overrun"] = pauses.take()
     out["final_mem"] = mem()
     path = HERE / "results" / f"service_{args.label}.json"
     path.write_text(json.dumps(out, indent=1), encoding="utf-8")

@@ -58,11 +58,15 @@ def main() -> None:
     if args.limit:
         raws = raws[:args.limit]
     if args.archive:
+        # one file for every family of the pool (tests/test_oracle_archive.py reads it)
         out = {r["id"]: summary_of(oracle.solve(r)) for r in raws}
+        held = json.loads(ARCHIVE.read_text(encoding="utf-8")) if ARCHIVE.exists() else {}
+        if held.get("pool") != args.pool:
+            held = {"pool": args.pool, "families": {}}
+        held["families"][args.family] = out
         ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
-        ARCHIVE.write_text(json.dumps({"pool": args.pool, "family": args.family, "scenarios": out}, indent=0,
-                                      sort_keys=True), encoding="utf-8")
-        print(f"archived {len(out)} expected oracle results to {ARCHIVE}")
+        ARCHIVE.write_text(json.dumps(held, indent=0, sort_keys=True), encoding="utf-8")
+        print(f"archived {len(out)} expected oracle results ({args.family}) to {ARCHIVE}")
         return
     kw = json.loads(args.planner_kw)
     counts: Counter = Counter()

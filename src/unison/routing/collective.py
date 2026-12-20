@@ -444,7 +444,6 @@ def _assemble_lock_component(
     union = {t: set().union(*(set(m) for m in moves[t])) if moves[t] else set() for t in members}
     in_lock = {t for c in cs for t in c.traveller_ids}
     order = sorted(members, key=lambda t: (t not in in_lock, len(menus[t]), t))
-    pos = {t: i for i, t in enumerate(order)}
     out: list[tuple[IndividualJourney, ...]] = []
     nodes = 0
     hit = False
@@ -488,7 +487,6 @@ def _assemble_lock_component(
             del assigned[t]
 
     extend(0, {})
-    del pos
     return out, hit, nodes
 
 
@@ -804,6 +802,9 @@ def plan_collective_journey(
     published: the budget is checked once more just before a result is returned.
     """
     budget = budget or Budget(budget_sec, memory_mb=memory_mb)
+    # One canonical order (Engineering 4.5 validation): menus, combination layers and beam ties follow
+    # traveller order, so the order a caller lists people in must not change the result.
+    travellers = tuple(sorted(travellers, key=lambda t: t.traveller_id))
     try:
         res = _plan_collective_journey(index, travellers, companion_constraints, horizon_padding_sec, max_changes,
                                        cartesian_exact_limit, use_split_tree, menu_search, budget, trace)
@@ -1315,9 +1316,11 @@ def _plan_collective_journey(
         if menu_search == "runs":
             limits.append("The max_changes setting applies only to label-search menus; these menus are bounded by "
                           "each person's detour allowance, not by a number of changes.")
-            limits.append(f"Menus hold up to {largest} journeys per traveller: tied earliest and fare-class journeys, "
-                          f"and for up to {ANCHORED_RUNS} shared runs the exact earliest and longest journeys through "
-                          "each. A better or feasible plan can exist outside them.")
+            limits.append(f"Menus hold up to {largest} journey{'' if largest == 1 else 's'} per traveller: tied earliest "
+                          f"and fare-class journeys; for up to {ANCHORED_RUNS} shared runs, exact journeys through each "
+                          "(earliest, latest admissible and longest exits, later boardings); chains of two runs from "
+                          f"the top {CHAIN_ANCHORS}; up to {PEER_RUNS} runs other members ride; and up to {PRICED_LIMIT} "
+                          "journeys in the priced network. A better or feasible plan can exist outside them.")
         else:
             limits.append(f"Menus are bounded (up to {largest} journeys per traveller: {MENU_LIMIT} diverse plus "
                           f"every tied earliest journey; {ANCHORED_RUNS} shared runs forced, 3 journeys each): a "
@@ -1492,8 +1495,9 @@ def _plan_collective_journey(
         diagnostics[f"replay_reason: {reason}"] = n
     diagnostics["search"] = "+".join(search_parts) or "fare_classes_only"
     diagnostics["elapsed_ms"] = round((time.perf_counter() - t_start) * 1000.0, 1)
-    limits.append("Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding and TfL-only "
-                  "journeys for each traveller; fares are estimates.")
+    limits.append("Cheapest compares the plans found plus bus/tram-only, Zone-1-avoiding, TfL-only and "
+                  "priced-network journeys for each traveller. Only decision-grade prices decide; an estimate or a "
+                  "missing price is never treated as known.")
     gap_all = proof_gap(max(deadlines.values()))
     if gap_all:
         limits.append(f"Exactness claims are withheld: {gap_all}.")

@@ -134,6 +134,20 @@ class ProposalTests(unittest.TestCase):
         self.assertTrue(any("no longer applies" in w for w in prop.affected["0"]))
         self.assertNotIn("2", prop.pending)  # someone who left is not asked
 
+    def test_a_joining_member_and_their_new_companions_must_accept(self) -> None:
+        # 3 joins at 50 from O for D: they ride t with 0 and 2, whose company changes
+        joiner = replace(self.active.requests[0], traveller_id="3")
+        prop = propose_change(self.index, self.active, StateDelta(50, added=(joiner,)))
+        self.assertEqual(prop.status, "proposed")
+        self.assertIn("joins the group", prop.affected["3"])
+        self.assertEqual(prop.plan.journeys["3"].arrival_sec, 700)
+        self.assertTrue(any("different company" in prop.affected.get(t, ()) for t in ("0", "2")))
+        self.assertTrue({"3"} <= prop.pending)
+        same, why = apply_proposal(self.active, prop, {t: True for t in prop.pending if t != "3"})
+        self.assertIs(same, self.active)
+        new, why = apply_proposal(self.active, prop, {t: True for t in prop.pending})
+        self.assertEqual((why, len(new.requests)), ("applied", 4))
+
     def test_changed_destination_is_planned_jointly(self) -> None:
         prop = propose_change(self.index, self.active, StateDelta(50, destinations={"1": (AccessStop("D"),)}))
         self.assertEqual(prop.status, "proposed")

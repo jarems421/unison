@@ -375,8 +375,9 @@ def is_useful_shared_plan(plan: CollectivePlan) -> bool:
 CATEGORY_NOTES = {
     "Balanced": "Provisional trade-off of time together, extra time and fare (weights not calibrated).",
     "Fastest": "Least total extra time over everyone's own earliest arrival, among the plans found.",
-    "Cheapest": "Cheapest priced plan found. Fares are estimates and price is not a search objective, "
-                "so a cheaper plan may exist outside the searched candidates.",
+    "Cheapest": "Cheapest plan found in which every price is decision-grade. The search keeps priced options "
+                "available but does not minimise price exhaustively, so a cheaper plan may exist outside the "
+                "searched candidates.",
     "Maximum Time Together": "Most time riding together within each person's allowance, among the plans found.",
 }
 
