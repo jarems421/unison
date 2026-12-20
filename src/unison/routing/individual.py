@@ -165,6 +165,17 @@ class CompiledTimetableIndex:
             equal_clock_cycles=tuple(cycles),
         )
 
+    def prewarm(self) -> "CompiledTimetableIndex":
+        """Build every lazily built structure now (compact arrays and fare-class masks), so a
+        served index is complete and read-only before the first request; requests then never
+        mutate shared state (Engineering 4.5, P8)."""
+        from unison.routing.exact import FARE_CLASSES, PRICED_FAMILY, compact, fare_class_mask  # noqa: PLC0415
+
+        compact(self)
+        for name in (*FARE_CLASSES, PRICED_FAMILY):
+            fare_class_mask(self, name)
+        return self
+
     def outgoing_transfers_with_self(self, stop_id: str) -> list[TransferEdge]:
         return self.graph.transfer_options(stop_id, self.default_same_stop_transfer_sec)
 

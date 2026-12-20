@@ -39,3 +39,6 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+# Built native kernel (python native/build.py); never committed
+src/unison/routing/_native/

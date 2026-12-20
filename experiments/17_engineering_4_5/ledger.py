@@ -34,7 +34,7 @@ ROOT = HERE.parents[1]
 # Fields two attempts must share to be compared. A comparison that varies one of these on
 # purpose (the code under test, say) names it in `pair(..., vary=...)`.
 CONTROLLED = ("graph_version", "policy_tag", "registry_sha256", "budget_sec", "runner_sha256", "python",
-              "os", "cpu", "logical_cores", "memory_gb", "gc_freeze", "menu_search", "source_sha256")
+              "os", "cpu", "logical_cores", "memory_gb", "gc_freeze", "menu_search", "source_sha256", "native_dp")
 IDENTITY = CONTROLLED + ("code_revision", "code_dirty", "dirty_sha256", "group", "variant", "repeat", "seed", "trace",
                          "warmup", "planner_kw")
 

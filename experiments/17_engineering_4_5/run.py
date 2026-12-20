@@ -94,6 +94,14 @@ def memory_mb() -> dict:
             "private_mb": mb(pmc.PrivateUsage)}
 
 
+def _native_enabled() -> bool:
+    try:
+        from unison.routing import native_dp  # noqa: PLC0415  (absent before Engineering 4.5)
+    except ImportError:
+        return False
+    return native_dp.enabled()
+
+
 def travellers(graph, policy, grid, sc: dict):
     """Registry v1 groups through Experiment 12's builder; blind-pool groups add each person's
     readiness offset (staggered starts), the only field v1 does not have."""
@@ -171,6 +179,7 @@ def main() -> None:
             "registry_sha256": hashlib.sha256(reg_bytes).hexdigest()[:16], "budget_sec": args.budget,
             "variant": args.variant, "repeat": args.repeat, "menu_search": args.menu_search,
             "gc_freeze": args.gc_freeze, "trace": args.trace, "seed": args.seed, "planner_kw": extra_kw,
+            "native_dp": _native_enabled(),
             "process_load_ms": round(load_ms), "process_index_ms": round(index_ms),
             "process_memory": {"start": m0, "graph": m_graph, "index": m_index}}
     ledger = Ledger(LEDGER)

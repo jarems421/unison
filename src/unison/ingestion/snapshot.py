@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import pickle
+import tempfile
 from pathlib import Path
 import time
 
@@ -74,10 +76,16 @@ def load_or_build_base_graph(
         raw_dir, service_date, time_window_sec, lul_lines, bus_lines, workers
     )
     processed_dir.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    with tmp.open("wb") as fh:
-        pickle.dump(graph, fh, protocol=pickle.HIGHEST_PROTOCOL)
-    tmp.replace(path)
+    # A unique temporary file per builder, then an atomic replace: two builders racing on one key
+    # can no longer write into each other's half-finished file (Engineering 4.5, research 15).
+    fd, tmp_name = tempfile.mkstemp(prefix=path.stem + ".", suffix=".tmp", dir=processed_dir)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            pickle.dump(graph, fh, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp_name, path)
+    finally:
+        if os.path.exists(tmp_name):
+            os.remove(tmp_name)
     dump_manifest(manifest, path.with_suffix(".manifest.json"))
     if verbose:
         print(f"[snapshot] built {path.name} in {time.perf_counter() - t0:.1f}s")

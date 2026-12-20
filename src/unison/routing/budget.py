@@ -1,41 +1,102 @@
-"""Planner time budget and stage clock (Engineering 4).
+"""Planner time budget, cancellation, memory guard and stage clock (Engineering 4, 4.5).
 
 A budget is cooperative: stage boundaries call `stage()`, long loops call `tick()`, and both
-raise `BudgetExceeded` once the deadline has passed. The planner turns that into an explicit
-`search_incomplete` result, never a claim that nothing worthwhile or feasible exists. The
-same object records wall time per stage, so every result says where its time went.
+raise `BudgetExceeded` once the deadline has passed, the request was cancelled or the process
+grew past its memory ceiling. The planner turns that into an explicit `search_incomplete` result,
+never a claim that nothing worthwhile or feasible exists. The same object records wall time per
+stage (each stop names the stage that was actually running), and the longest gap between two
+polls, so a too-coarse loop shows up in the diagnostics.
 """
 
 from __future__ import annotations
 
+import ctypes
+import os
 import time
 
 
 class BudgetExceeded(Exception):
-    def __init__(self, stage: str) -> None:
+    def __init__(self, stage: str, cause: str = "time") -> None:
         super().__init__(stage)
         self.stage = stage
+        self.cause = cause  # time | cancelled | memory
+
+
+def process_private_mb() -> float | None:
+    """This process's private committed memory (Windows) or peak resident size (elsewhere)."""
+    if os.name == "nt":
+        class PMC(ctypes.Structure):
+            _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t),
+                        ("PrivateUsage", ctypes.c_size_t)]
+        pmc = PMC()
+        pmc.cb = ctypes.sizeof(PMC)
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = ctypes.c_void_p
+        k32.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(PMC), ctypes.c_ulong]
+        if k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
+            return pmc.PrivateUsage / 2**20
+        return None
+    try:
+        import resource  # noqa: PLC0415
+
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    except (ImportError, OSError):
+        return None
 
 
 class Budget:
-    def __init__(self, seconds: float | None = None) -> None:
-        self.start = time.perf_counter()
+    def __init__(self, seconds: float | None = None, clock=time.perf_counter, memory_mb: float | None = None) -> None:
+        """`seconds`: wall budget from now. `clock`: a monotonic clock (injectable for tests).
+        `memory_mb`: stop when this process's memory passes it (checked every few hundred polls)."""
+        self.clock = clock
+        self.start = clock()
         self.seconds = seconds
         self.deadline = None if seconds is None else self.start + seconds
+        self.memory_mb = memory_mb
         self.ms: dict[str, float] = {}
         self.current = "start"
         self._t = self.start
         self._ticks = 0
+        self._checks = 0
+        self._last_poll = self.start
+        self.max_poll_gap_ms = 0.0
+        self.cancelled = False
+        self.native_flags: list = []  # flags a running native kernel polls (routing.native_dp)
+
+    def cancel(self) -> None:
+        """Ask the search to stop at its next poll (from another thread, a caller or a service)."""
+        self.cancelled = True
+        for flag in list(self.native_flags):
+            flag.value = 1
 
     def stage(self, name: str) -> None:
-        now = time.perf_counter()
+        # Check first, under the stage that was running: a stop then names the stage that used the
+        # time, not the next one (review F9).
+        self.check()
+        now = self.clock()
         self.ms[self.current] = self.ms.get(self.current, 0.0) + (now - self._t) * 1000.0
         self.current, self._t = name, now
-        self.check()
 
     def check(self) -> None:
-        if self.deadline is not None and time.perf_counter() > self.deadline:
-            raise BudgetExceeded(self.current)
+        now = self.clock()
+        gap = (now - self._last_poll) * 1000.0
+        if gap > self.max_poll_gap_ms:
+            self.max_poll_gap_ms = gap
+        self._last_poll = now
+        if self.cancelled:
+            raise BudgetExceeded(self.current, "cancelled")
+        if self.deadline is not None and now > self.deadline:
+            raise BudgetExceeded(self.current, "time")
+        if self.memory_mb is not None:
+            self._checks += 1
+            if self._checks % 256 == 1:
+                used = process_private_mb()
+                if used is not None and used > self.memory_mb:
+                    raise BudgetExceeded(self.current, "memory")
 
     def tick(self, every: int = 1024) -> None:
         self._ticks += 1
@@ -44,7 +105,7 @@ class Budget:
 
     def finish(self) -> dict[str, float]:
         """Close the current stage and return wall milliseconds per stage."""
-        now = time.perf_counter()
+        now = self.clock()
         self.ms[self.current] = self.ms.get(self.current, 0.0) + (now - self._t) * 1000.0
         self._t = now
         return {k: round(v, 1) for k, v in self.ms.items() if k != "start" or v >= 0.1}

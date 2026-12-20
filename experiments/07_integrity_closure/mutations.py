@@ -131,7 +131,7 @@ MUTATIONS = [
     ("M44", "split-tree stop pruning removes only states that cannot meet a deadline", "routing/split_tree.py",
      "        return t <= lim", "        return t + 60 <= lim"),
     ("M45", "the planner budget stops the search", "routing/budget.py",
-     "        if self.deadline is not None and time.perf_counter() > self.deadline:", "        if False:"),
+     "        if self.deadline is not None and now > self.deadline:", "        if False:"),
     ("M46", "deadline-bound scans visit every viable connection", "routing/exact.py",
      "        scan = positions[bisect_left(positions, start_time_sec, key=dep.__getitem__):]",
      "        scan = positions[bisect_left(positions, start_time_sec, key=dep.__getitem__) + 1:]"),
@@ -243,6 +243,17 @@ MUTATIONS = [
     ("M88", "a journey that doubles back never takes a menu slot", "routing/collective.py",
      "            admitted = [j for j in merged.values() if tid in revisit_exempt or not revisits_station(graph, j)]",
      "            admitted = list(merged.values())"),
+    # Engineering 4.5 P8: deadlines, cancellation, memory
+    ("M89", "nothing is published after expiry", "routing/collective.py",
+     "        budget.check()  # nothing is published after expiry or cancellation (review F9)",
+     "        pass"),
+    ("M90", "a stop names the stage that used the time", "routing/budget.py",
+     "        # Check first, under the stage that was running: a stop then names the stage that used the",
+     "        self.current = name  # relabelled before the check"),
+    ("M91", "a cancelled search stops", "routing/budget.py",
+     "        if self.cancelled:", "        if False:"),
+    ("M92", "a search past its memory ceiling stops", "routing/budget.py",
+     "                if used is not None and used > self.memory_mb:", "                if False:"),
 ]
 
 

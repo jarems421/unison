@@ -275,6 +275,7 @@ def forward_earliest(
     cutoff_sec: int | None = None,
     positions: list[int] | None = None,
     scan_past_arrival_sec: int | None = None,
+    budget=None,
 ) -> ForwardResult:
     """Earliest-arrival Connection Scan from mixed start states.
 
@@ -395,6 +396,8 @@ def forward_earliest(
         scan = positions[bisect_left(positions, start_time_sec, key=dep.__getitem__):]
     past = scan_past_arrival_sec
     for pos in scan:
+        if budget is not None:
+            budget.tick(8192)
         d = dep[pos]
         if d > upper:
             break
@@ -698,6 +701,7 @@ def build_arrival_profile(
     t_lo: int,
     deadline: int,
     positions: list[int] | None = None,
+    budget=None,
 ) -> ArrivalProfile:
     """Backward profile Connection Scan over connections departing in [t_lo, deadline].
 
@@ -717,6 +721,8 @@ def build_arrival_profile(
     after_alighting = prof.after_alighting
     aboard_after = prof.aboard_after
     for pos in order:
+        if budget is not None:
+            budget.tick(8192)
         if arr_[pos] > deadline:
             continue
         tc = aboard_after(pos)
@@ -768,6 +774,7 @@ def traveller_bounds(
     mask: bytearray | None = None,
     deadline_sec: int | None = None,
     positions: list[int] | None = None,
+    budget=None,
 ) -> TravellerBounds:
     """Earliest arrival, detour deadline, exact profile and viable connection set.
 
@@ -782,7 +789,8 @@ def traveller_bounds(
     until = ready_sec + horizon_sec + max_detour_sec if deadline_sec is None else deadline_sec
     reach = forward_earliest(index, traveller_id, starts, dest_egress, ready_sec, ready_time_sec=ready_sec,
                              scan_until_sec=until, scan_past_arrival_sec=max_detour_sec if deadline_sec is None else None,
-                             reconstruct=True, mask=None if positions is not None else mask, positions=positions)
+                             reconstruct=True, mask=None if positions is not None else mask, positions=positions,
+                             budget=budget)
     fwd = reach
     limit = ready_sec + horizon_sec if deadline_sec is None else deadline_sec
     if fwd.arrival_sec >= INF or fwd.arrival_sec > limit:
@@ -798,7 +806,7 @@ def traveller_bounds(
     window = ct.window(ready_sec, deadline) if positions is None else positions
     reachable = [pos for pos in window if bc.get(trip_of[pos], INF) <= call_of[pos]
                  and (mask is None or mask[pos])]
-    prof = build_arrival_profile(index, dest_egress, ready_sec, deadline, positions=reachable)
+    prof = build_arrival_profile(index, dest_egress, ready_sec, deadline, positions=reachable, budget=budget)
     viable: set[int] = set()
     for pos, t in prof.aboard_arr.items():
         if t <= deadline and reach.boarded_call.get(ct.trip[pos], INF) <= ct.call[pos]:

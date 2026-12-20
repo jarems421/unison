@@ -71,6 +71,7 @@ from unison.routing.exact import (
     origin_states,
     traveller_bounds,
 )
+from unison.routing import native_dp
 from unison.routing.individual import CompiledTimetableIndex, find_individual_journeys
 from unison.routing.split_tree import SplitTreeSolver
 from unison.routing.witness import escort_journeys
@@ -581,6 +582,27 @@ def _combine_layers_dp(
             if best is None or own_part(local_inc, delay, fare) > own_part(*best[2:]):
                 groups[sig] = (oi, sig, local_inc, delay, fare)
         all_rows.append(list(groups.values()))
+    # Engineering 4.5 (P9): the same transitions in the optional native kernel, when built and
+    # enabled; this Python loop stays the reference (tests compare the two on every objective).
+    if native_dp.enabled():
+        try:
+            choices, _, st, truncated = native_dp.combine(all_rows, dur_u, last_layer, objective, DP_BEAM, budget)
+        except native_dp.NativeRejected:
+            choices = "python"  # never trust a kernel that refused its input: use the reference
+        if choices != "python":
+            if stats is not None:
+                stats["dp_transitions"] = stats.get("dp_transitions", 0) + st["dp_transitions"]
+                stats["dp_states_max"] = max(stats.get("dp_states_max", 0), st["dp_states_max"])
+                stats["dp_states_cut"] = stats.get("dp_states_cut", 0) + st["dp_states_cut"]
+                stats["dp_native"] = stats.get("dp_native", 0) + 1
+                for k in ("dp_native_prep_ms", "dp_native_kernel_ms"):
+                    stats[k] = round(stats.get(k, 0) + st[k], 1)
+            if choices is None:
+                return None, truncated
+            out: dict[str, IndividualJourney] = {}
+            for (members, options), oi in zip(layers, choices):
+                out.update(zip(members, options[oi]))
+            return out, truncated
     # A state is its occupancy (0, 1 or 2) of every class a later layer uses, packed two bits
     # per class into one integer: cheap to update, hash and compare.
     states: dict[int, tuple[float, tuple[int, ...]]] = {0: (0.0, ())}
@@ -748,6 +770,8 @@ def plan_collective_journey(
     menu_search: str = "runs",
     budget_sec: float | None = None,
     trace: dict | None = None,
+    budget: Budget | None = None,
+    memory_mb: float | None = None,
 ) -> CollectiveResult:
     """Plan coordinated journeys for 1..12 travellers (see the module docstring).
 
@@ -773,21 +797,32 @@ def plan_collective_journey(
     at each stage (menus, combined candidates, replayed, frontier), so an experiment can report
     which witnesses each stage removed or added. It retains every candidate; never use it in
     a performance run.
+
+    `budget` (instead of `budget_sec`) lets a caller cancel the search from elsewhere or inject a
+    clock; `memory_mb` stops a search whose process grows past that ceiling. However it stops, the
+    result is `search_incomplete`, naming the stage and the cause, and nothing found so far is
+    published: the budget is checked once more just before a result is returned.
     """
-    budget = Budget(budget_sec)
+    budget = budget or Budget(budget_sec, memory_mb=memory_mb)
     try:
         res = _plan_collective_journey(index, travellers, companion_constraints, horizon_padding_sec, max_changes,
                                        cartesian_exact_limit, use_split_tree, menu_search, budget, trace)
+        budget.check()  # nothing is published after expiry or cancellation (review F9)
     except BudgetExceeded as stop:
         stages = budget.finish()
+        cause = {"time": f"reached its {budget.seconds or 0:g} s budget", "cancelled": "was cancelled",
+                 "memory": f"passed its {budget.memory_mb or 0:g} MB memory ceiling"}[stop.cause]
         res = _result("search_incomplete", index.graph, conflicts=(
-            f"The search reached its {budget_sec:g} s budget during {stop.stage} and stopped. Nothing is "
-            "claimed about which plans exist; run without a budget or with a larger one.",),
-            coverage={"search": "stopped at budget", "complete": False, "limits": [f"Budget {budget_sec:g} s"]},
-            search_diagnostics={"stopped_in_stage": stop.stage})
+            f"The search {cause} during {stop.stage} and stopped. Nothing is claimed about which plans exist; "
+            "run again without the limit or with a larger one.",),
+            coverage={"search": f"stopped ({stop.cause})", "complete": False, "proof_eligible": False,
+                      "limits": [f"Stopped: {cause}"]},
+            search_diagnostics={"stopped_in_stage": stop.stage, "stopped_because": stop.cause})
         res.search_diagnostics.update({f"stage_ms_{k}": v for k, v in stages.items()})
+        res.search_diagnostics["max_poll_gap_ms"] = round(budget.max_poll_gap_ms, 1)
         return res
     res.search_diagnostics.update({f"stage_ms_{k}": v for k, v in budget.finish().items()})
+    res.search_diagnostics["max_poll_gap_ms"] = round(budget.max_poll_gap_ms, 1)
     return res
 
 
@@ -846,7 +881,7 @@ def _plan_collective_journey(
             return _result("unsupported_request", graph, conflicts=(f"{req.traveller_id}: {why}",))
         dest = {d.stop_id: d.walk_seconds for d in req.destinations}
         b = traveller_bounds(index, req.traveller_id, starts, dest,
-                             req.ready_time_sec, allowance[req.traveller_id], horizon_padding_sec)
+                             req.ready_time_sec, allowance[req.traveller_id], horizon_padding_sec, budget=budget)
         if b.baseline is None:
             gap = proof_gap(req.ready_time_sec + horizon_padding_sec)
             if gap:
@@ -1441,6 +1476,7 @@ def _plan_collective_journey(
     # is shown has been checked against the timetable and the plan's own data.
     valid: list[CollectivePlan] = []
     for p, rep in replayed:
+        budget.tick(16)
         p = replace(p, comparison=compare_plan(p, rep.members, tie_fares, ties_unpriced, cheaper_solo))
         # The journeys, sharing and locks were replayed above for this very plan; only the new
         # comparison needs checking, against the same replayed members.
