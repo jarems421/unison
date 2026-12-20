@@ -88,6 +88,30 @@ class DeadlineTests(unittest.TestCase):
         res = plan_collective_journey(self.index, self.travellers, self.cons, memory_mb=1.0)
         self.assertEqual((res.status, res.search_diagnostics["stopped_because"]), ("search_incomplete", "memory"))
 
+    def test_candidate_loops_after_the_scans_poll(self) -> None:
+        # merging and admission (fare_class_plans), the DP and its neighbourhood (combination) and
+        # the Pareto filter (ranking) each loop over candidates: each must tick the budget (P10
+        # found up to 1.7 s without a poll in ranking and 1.2 s after the neighbourhood on London)
+        class Counting(Budget):
+            def __init__(self) -> None:
+                super().__init__(None)
+                self.calls: dict[str, int] = {}
+
+            def tick(self, every: int = 1024) -> None:
+                self.calls[self.current] = self.calls.get(self.current, 0) + 1
+                super().tick(every)
+
+        b = Counting()
+        self.assertEqual(self.plan(b).status, "ok")
+        for stage in ("combination", "fare_class_plans", "replay_gate", "ranking"):
+            self.assertGreater(b.calls.get(stage, 0), 0, stage)
+        from unison.recommendations import filter_pareto_plans
+        res = plan_collective_journey(self.index, self.travellers, self.cons)
+        plans = list(res.frontier) * 3
+        polls = []
+        filter_pareto_plans(plans, poll=lambda: polls.append(1))
+        self.assertGreaterEqual(len(polls), len(plans))
+
     def test_poll_gap_is_reported(self) -> None:
         res = plan_collective_journey(self.index, self.travellers, self.cons)
         self.assertEqual(res.status, "ok")

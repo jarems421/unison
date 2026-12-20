@@ -267,13 +267,15 @@ def _plan_dominates(o: tuple, c: tuple) -> bool:
     return strict
 
 
-def _non_dominated(m: list[tuple]) -> set[int]:
+def _non_dominated(m: list[tuple], poll=None) -> set[int]:
     """Indices of metrics no other metrics dominate. `_plan_dominates` is a strict partial order,
     so filtering each item against the current frontier (any order; a good one is faster) gives
     exactly that set without comparing every pair (checked against pairwise in the tests)."""
     order = sorted(range(len(m)), key=lambda i: (sum(m[i][0]), sum(m[i][1]), m[i][2], -m[i][3], m[i][10]))
     frontier: list[int] = []
     for i in order:
+        if poll is not None:
+            poll()
         if any(_plan_dominates(m[k], m[i]) for k in frontier):
             continue
         frontier = [k for k in frontier if not _plan_dominates(m[i], m[k])]
@@ -281,15 +283,20 @@ def _non_dominated(m: list[tuple]) -> set[int]:
     return set(frontier)
 
 
-def filter_pareto_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
+def filter_pareto_plans(plans: list[CollectivePlan], poll=None) -> list[CollectivePlan]:
     """Retain non-dominated collective plans (see the component table above), then collapse
     presentation-equivalent ties: equal metrics and identical content for everyone. Output order
-    follows content, never the order plans were found in."""
+    follows content, never the order plans were found in. `poll` (the planner's budget tick) is
+    called once per plan, so a search stopped here stops promptly."""
     if not plans:
         return []
     tids = sorted(plans[0].journeys)
-    metrics = [_plan_metrics(p, tids) for p in plans]
-    keep = _non_dominated(metrics)
+    metrics = []
+    for p in plans:
+        if poll is not None:
+            poll()
+        metrics.append(_plan_metrics(p, tids))
+    keep = _non_dominated(metrics, poll)
     seen: dict[tuple, int] = {}
     for i in sorted(keep, key=lambda i: (metrics[i][10], _trip_key(plans[i]))):
         seen.setdefault(metrics[i], i)  # the vector includes the content signature

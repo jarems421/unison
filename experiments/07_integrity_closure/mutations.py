@@ -259,6 +259,9 @@ MUTATIONS = [
     ("M93", "the order travellers are listed in does not change the result", "routing/collective.py",
      "    travellers = tuple(sorted(travellers, key=lambda t: t.traveller_id))",
      "    travellers = tuple(travellers)"),
+    ("M94", "the Pareto filter polls the budget", "routing/collective.py",
+     "    frontier = filter_pareto_plans(valid, poll=lambda: budget.tick(16))",
+     "    frontier = filter_pareto_plans(valid)"),
 ]
 
 

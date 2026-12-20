@@ -644,6 +644,8 @@ def _combine_layers_dp(
         if len(nxt) > DP_BEAM:
             truncated = True
             nxt = dict(sorted(nxt.items(), key=lambda kv: kv[1][0], reverse=True)[:DP_BEAM])
+            if budget is not None:
+                budget.check()  # the cut is one sort, the longest step that cannot poll (Python reference)
         states = nxt
     if not states:
         return None, truncated
@@ -717,7 +719,12 @@ def _substitution_neighbourhood(
                 q = _quick_outcome(jm, ids)
                 if not _quick_dominates(base, q):
                     found.append((q, jm))
-    kept = [(q, jm) for q, jm in found if not any(_quick_dominates(o, q) for o, _ in pool + found)]
+    kept = []
+    for q, jm in found:
+        if budget is not None:
+            budget.tick(16)
+        if not any(_quick_dominates(o, q) for o, _ in pool + found):
+            kept.append((q, jm))
     # One plan per outcome, practical trades first: the proxies already pursue companionship, so
     # what they miss is giving a little of it back for fewer changes or less time travelling.
     kept.sort(key=lambda x: (x[0][2], sum(x[0][1]), -x[0][3], sum(x[0][0]), tuple(_action_key(x[1][t]) for t in ids)))
@@ -729,11 +736,13 @@ def _substitution_neighbourhood(
     return out[:limit]
 
 
-def _merge_identical_plans(plans: list[CollectivePlan]) -> list[CollectivePlan]:
+def _merge_identical_plans(plans: list[CollectivePlan], budget: Budget | None = None) -> list[CollectivePlan]:
     """Collapse plans whose travellers do exactly the same things (rides, every leg on foot and its
     clock, arrival), recording every source. Equal rides with different walks stay apart (F10)."""
     merged: dict[tuple, CollectivePlan] = {}
     for p in plans:
+        if budget is not None:
+            budget.tick(256)
         key = tuple((t, _action_key(p.journeys[t])) for t in sorted(p.journeys))
         prev = merged.get(key)
         if prev is None:
@@ -1380,7 +1389,9 @@ def _plan_collective_journey(
                         candidate_plans.append(_plan(graph, sol, baselines, "menu"))
                 neighbours = _substitution_neighbourhood(layers, winners, NEIGHBOURHOOD_LIMIT, budget)
                 diagnostics["neighbourhood_plans"] = len(neighbours)
-                candidate_plans.extend(_plan(graph, jm, baselines, "menu") for jm in neighbours)
+                for jm in neighbours:
+                    budget.tick(4)
+                    candidate_plans.append(_plan(graph, jm, baselines, "menu"))
             diagnostics.update(dp_stats)
             limits.append("Large groups are combined by dynamic programming, one plan per proxy objective.")
             if truncated_any:
@@ -1426,15 +1437,17 @@ def _plan_collective_journey(
         if all(_satisfies_constraint(jmap, graph, c) for c in companion_constraints):
             candidate_plans.append(_plan(graph, jmap, baselines, "fare_class"))
 
-    candidate_plans = _merge_identical_plans(candidate_plans)
+    candidate_plans = _merge_identical_plans(candidate_plans, budget)
     if trace is not None:
         trace["combined"] = list(candidate_plans)
     backtracking_base = revisit_exempt
     before = len(candidate_plans)
-    candidate_plans = [
-        p for p in candidate_plans
-        if not any(revisits_station(graph, j) and t not in backtracking_base for t, j in p.journeys.items())
-    ]
+    admissible_plans = []
+    for p in candidate_plans:
+        budget.tick(64)
+        if not any(revisits_station(graph, j) and t not in backtracking_base for t, j in p.journeys.items()):
+            admissible_plans.append(p)
+    candidate_plans = admissible_plans
     diagnostics["dropped_backtracking_plans"] = before - len(candidate_plans)
     if trace is not None:
         trace["admissible"] = list(candidate_plans)
@@ -1532,7 +1545,7 @@ def _plan_collective_journey(
             "every combination, so a feasible plan may exist. Separate journeys are shown only as a proposal "
             "to relax the requirements.",), **common)
 
-    frontier = filter_pareto_plans(valid)
+    frontier = filter_pareto_plans(valid, poll=lambda: budget.tick(16))
     diagnostics["pareto_input"] = len(valid)
     diagnostics["pareto_output"] = len(frontier)
     # Final gate, separate from candidate replay: nothing reaches a category, an alternative or an

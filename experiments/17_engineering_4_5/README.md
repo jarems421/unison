@@ -44,4 +44,45 @@ Beyond Experiment 14's fields, each record keeps the following:
 
 `tests/scenario_adapter.py` builds planner inputs from the same raw facts. It decodes planner journeys into action words, so membership is checked by actions, and it checks every coordination instruction against each named person's own actions. `oracle_sweep.py` runs the comparison over a pool and shrinks the first failures of each class.
 
-Results are recorded below as each package closes.
+## Tools added at P5–P10
+
+* `witness_check.py G21 auto|baseline|ledger:LABEL`: rebuilds each category plan of a reference into real journeys from the timetable. It replays each plan, holds it to the current comparator evidence, passes it through the final gate and compares it with the current frontier under the planner's own dominance order. It reports whether the plan is retained, dominated (and by which plan) or not dominated, and whether it dominates a current recommendation (the protocol's quality gate). `ledger:LABEL` takes the reference from another run in the ledger, for example `ledger:e4-control`. B groups read the London blind pool.
+* `robustness.py`: margins from replay by kind and evidence, and fixed-plan +60/+120 s shocks at changes and first boardings, for every category and for separate journeys (`results/robustness.json`).
+* `service_bench.py [--gc-freeze]`: one long-lived process. It measures cold start; warm serial requests; 1, 2 and 4 concurrent requests; a bounded queue; cancellation; overrun at 1 ms, 5 s and 120 s; memory per phase; and full-collection pauses (`results/service_<label>.json`).
+* `schema_examples.py`: consumer views (`unison-result/1`) for an organiser, joiner, linked rider, escort and fallback on synthetic fixtures (`results/schema_examples.json`).
+* `audit_index.py`: equal-clock ordering on the London index.
+* `probe_group.py`: one registered group with planner keyword overrides.
+
+## Results (P10)
+
+The full account is in the [Engineering 4.5 report](../../docs/engineering/12-engineering-4-5-report.md), §§7–9. In brief:
+
+* **Oracle.**
+  * 0 mismatches of any class on 880 synthetic scenarios (398 scored) across the training, regression and blind pools.
+  * Recall of nondominated vectors on `reach`: 208/215 (training), 111/115 (regression) and 129/137 (blind).
+  * `dense` is weakly scored, because most of its scenarios have an unreachable person.
+* **London benchmark.** One full sweep per configuration, and three repeats of nine dev and tail groups.
+
+  | Configuration | Completed | p50 | p90 | max |
+  |---|---|---|---|---|
+  | Engineering 4 control (`a54a64e`) | 30/30 | 1.50 s | 23.4 s | 65.1 s |
+  | Engineering 4.5 with the kernel | 30/30 | 1.79 s | 8.6 s | 21.1 s |
+  | Engineering 4.5 Python reference | 30/30 | 1.70 s | 21.2 s | 92.3 s |
+
+  Kernel and Python outcomes are identical, and repeats never changed an outcome.
+* **London blind pool.** Engineering 4.5 completes 16/16 (p90 8.1 s), against 16/16 for Engineering 4 (p90 28.1 s).
+  * Ten groups return shared plans, against eight, and Engineering 4's one `search_error` is gone.
+  * Two onboard requests are refused correctly by both versions: the generator set their request moment after the vehicle reached the named call.
+* **Service.**
+  * About 25 s to the first request.
+  * A request costs tens of MiB on a shared 1.28 GB index.
+  * Threads add no throughput (GIL).
+  * Cancellation takes 17 ms.
+  * Without `gc.freeze`, a full collection pauses every thread for about 2.8 s.
+
+Labels in `results/ledger.jsonl`:
+
+* `e4-control`, `p9-native` and `p9-python`, with `#2` and `#3` for repeats;
+* the `-gcf` variants, run with `gc.freeze`;
+* `e4-control-blind` and `e45-blind`;
+* the earlier package runs `p0-instrumented`, `p2`, `p3` and `p5`.

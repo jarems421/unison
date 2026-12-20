@@ -117,6 +117,21 @@ class NativeKernelTests(unittest.TestCase):
         finally:
             native_dp.FORCE = None
 
+    def test_the_kernel_stops_at_the_deadline_it_is_given(self) -> None:
+        # The Python side sees a frozen clock and never expires; the kernel gets 1 ms of wall time,
+        # so only its own deadline check can stop the call (it polls between Budget checks).
+        rng = random.Random(7)
+        nc, nl = 24, 10
+        rows = [[(oi, tuple((c, 1) for c in sorted(rng.sample(range(nc), 4))), rng.randrange(600), 0, 0)
+                 for oi in range(60)] for _ in range(nl)]
+        args = (rows, [300] * nc, [nl - 1] * nc, "balanced", 25_000)
+        choices, _, st, _ = native_dp.combine(*args)  # unlimited: finishes, and takes real work
+        self.assertIsNotNone(choices)
+        self.assertGreater(st["dp_native_kernel_ms"], 20)
+        with self.assertRaises(BudgetExceeded) as stop:
+            native_dp.combine(*args, Budget(0.001, clock=lambda: 0.0))
+        self.assertEqual(stop.exception.cause, "time")
+
     def test_two_concurrent_calls_give_the_same_answers(self) -> None:
         layers, baselines = layers_for(5)
         want = run(layers, baselines, "balanced", 25_000, False)[:3]
