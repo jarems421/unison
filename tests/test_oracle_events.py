@@ -91,7 +91,7 @@ class OracleDefinitionTests(unittest.TestCase):
         o = oracle.solve(raw)
         self.assertEqual(len(o.admissible), 1)
         word = o.admissible[0].paths[0].word
-        self.assertIn(("deliver", "X", 240), word)
+        self.assertIn(("deliver", "X", 240, "X"), word)  # the action names the door it serves
         self.assertEqual(o.admissible[0].arrivals, (900, 420))
         # a station handoff leaves 0 on the platform: boarding u there needs a listed change at X
         handoff = {**raw, "locks": [{**raw["locks"][0], "kind": "station_handoff"}]}

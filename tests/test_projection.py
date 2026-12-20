@@ -15,10 +15,10 @@ from unison.routing.collective import plan_collective_journey
 from unison.routing.individual import CompiledTimetableIndex
 
 
-def plan(raw, cons=()):
+def plan(raw, cons=(), **kw):
     g, travellers, c0 = to_production(raw)
     cons = cons or c0
-    return plan_collective_journey(CompiledTimetableIndex.build(g), travellers, cons), cons
+    return plan_collective_journey(CompiledTimetableIndex.build(g), travellers, cons, **kw), cons
 
 
 def round_trip(view: dict) -> dict:
@@ -55,7 +55,7 @@ class ProjectionTests(unittest.TestCase):
         self.assertNotIn("get_off", kinds[:kinds.index("stay_seated")])
         escort = fx({"t": ("OXD", 100, 300, 500), "u": ("XD", 700, 900)}, ["OD", ("O", "X", 0, None, 120)],
                     locks=(((0, 1), 120, 1),))
-        res, cons = plan(escort)
+        res, cons = plan(escort, allow_delivery=True)  # experimental: refused in the trial (C1)
         v = round_trip(traveller_view(res, "0", constraints=cons))
         self.assertTrue(any(a["action"] == "accompany_to_door_and_return" for a in v["plan"]["actions"]))
         self.assertEqual(v["requirements"][0]["mode"], "escort_to_destination")

@@ -105,6 +105,8 @@ class Scenario:
         prohibited = {tuple(x) for x in raw.get("prohibited", ())}
         best: dict[tuple[str, str], tuple[int, int]] = {}
         for u, w, m, wk in raw.get("changes", ()):
+            self.group.setdefault(u, u)  # a stop named only by a change is still a stop
+            self.group.setdefault(w, w)
             if (u, w) in prohibited:
                 continue
             best[(u, w)] = max(best.get((u, w), (m, wk)), (m, wk))
@@ -153,9 +155,10 @@ class Scenario:
               deliver: dict | None = None) -> list[Path]:
         """Every complete path of `pid` arriving by `limit` (default: ready + HORIZON).
 
-        `deliver` maps (trip, alight call) -> the recipient's possible alight-to-arrival seconds:
-        after alighting there the person may also deliver (walk there and back, twice that time)
-        and travel on from that stop."""
+        `deliver` maps (trip, alight call) -> (alight-to-arrival seconds, door) pairs of a recipient:
+        after alighting there the person may also deliver (walk to that door and back, twice that
+        time) and travel on from that stop. The action names its door, so one walk cannot serve
+        two recipients with different destinations (Engineering 4.6, review C1)."""
         p = self.by_id[pid]
         dest, egress, ready = p["dest"], p["egress"], p["ready"]
         limit = ready + HORIZON if limit is None else limit
@@ -207,10 +210,10 @@ class Scenario:
                 if w != v and w == dest:
                     finish(word + (("walk", v, w), ("egress", w)), moves, a + wk + egress, groups + (group[w],))
                 at_ready(w, a + max(m, wk), word + (("change", v, w),), moves, groups + (group[w],), False)
-            for half in sorted(deliver.get(call, ())):
+            for half, door in sorted(deliver.get(call, ())):
                 d = 2 * half
                 # the return leg starts a new history (marker None splits it)
-                at_ready(v, a + d, word + (("deliver", v, d),), moves, groups + (None, group[v]), True)
+                at_ready(v, a + d, word + (("deliver", v, d, door),), moves, groups + (None, group[v]), True)
 
         problem = self.onboard_problem(p)
         if problem:
@@ -328,7 +331,7 @@ def solve(raw: dict, history: str = "elementary", path_cap: int = 50_000, produc
             for x in res.all_paths[r]:
                 tail = final_alight(x, scn)
                 if tail is not None and tail[1] > 0:
-                    calls.setdefault(tail[0], set()).add(tail[1])
+                    calls.setdefault(tail[0], set()).add((tail[1], scn.by_id[r]["dest"]))
             for e in lk["members"]:
                 if e != r:
                     for call, halves in calls.items():
@@ -412,7 +415,9 @@ def admissible(scn: Scenario, combo: tuple[Path, ...], locks, history: str, exem
             tail = ew[ei + 1:]
             same_finish = tail == r_tail and scn.by_id[e]["dest"] == scn.by_id[r]["dest"]
             half = rp.arrival - scn.trips[r_alight[1]][r_alight[2]][1]
-            if not (same_finish or (tail and tail[0][0] == "deliver" and tail[0][2] == 2 * half)):
+            door = scn.by_id[r]["dest"]
+            if not (same_finish or (tail and tail[0][0] == "deliver" and tail[0][2] == 2 * half
+                                    and tail[0][3] == door)):
                 return f"lock{k}:delivery"
     return ""
 

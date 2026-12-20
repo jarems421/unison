@@ -86,6 +86,12 @@ from unison.validation import (
 )
 
 MAX_PARTY = 12
+# Request bounds (Engineering 4.6, review C2): service limits on what a request may state, not product
+# thresholds. A value outside them is refused, never clipped.
+MAX_READY_SEC = 48 * 3600  # a ready time on the snapshot's service day (after-midnight times run past 24 h)
+MAX_WALK_SEC = 3600  # an access or egress walk
+MAX_DETOUR_SEC = 4 * 3600  # a detour allowance, and an escort's extra allowance
+MAX_SHARED_SEC = 24 * 3600  # a companion requirement's minimum shared time
 MENU_LIMIT = 24
 ANCHORED_RUNS = 18
 LOCK_COMBINATION_BUDGET = 200_000
@@ -134,13 +140,20 @@ def _is_count(x) -> bool:
 
 
 def _validate_request(
-    travellers: tuple[TravellerRequest, ...], constraints: tuple[CompanionConstraint, ...]
+    travellers: tuple[TravellerRequest, ...], constraints: tuple[CompanionConstraint, ...],
+    graph: TimetableGraph | None = None, allow_delivery: bool = False,
 ) -> str | None:
     """A reason the request cannot be planned as stated, or None. Annotations are not validation:
-    every field a search or a promise depends on is checked here (review F3)."""
-    ids = [t.traveller_id for t in travellers]
+    every field a search or a promise depends on is checked here (review F3, Engineering 4.6 C1-C2)."""
     if not travellers:
         return "no travellers"
+    if not all(isinstance(t, TravellerRequest) for t in travellers):
+        return "every traveller must be a TravellerRequest"
+    if not all(isinstance(c, CompanionConstraint) for c in constraints):
+        return "every companion requirement must be a CompanionConstraint"
+    ids = [t.traveller_id for t in travellers]
+    if not all(isinstance(i, str) and i.strip() for i in ids):
+        return "traveller ids must be non-empty strings"
     if len(ids) != len(set(ids)):
         return "traveller ids are not unique"
     if len(travellers) > MAX_PARTY:
@@ -150,10 +163,25 @@ def _validate_request(
             return f"{t.traveller_id} has no destination stops"
         if not _is_count(t.ready_time_sec) or not _is_count(t.max_detour_sec):
             return f"{t.traveller_id}: ready time and detour allowance must be whole non-negative seconds"
-        if any(not _is_count(a.walk_seconds) for a in (*t.origins, *t.destinations)):
-            return f"{t.traveller_id}: walking times must be whole non-negative seconds"
+        if t.ready_time_sec > MAX_READY_SEC or t.max_detour_sec > MAX_DETOUR_SEC:
+            return f"{t.traveller_id}: ready time or detour allowance is out of range"
+        if any(not _is_count(a.walk_seconds) or a.walk_seconds > MAX_WALK_SEC for a in (*t.origins, *t.destinations)):
+            return f"{t.traveller_id}: walking times must be whole seconds from 0 to {MAX_WALK_SEC}"
+        # One entry per stop on each side (review C2): with two walking times for one stop, the
+        # search kept the last one, so the order of a list could turn reachable into a proof of
+        # the opposite. A stop is an access point; its walk is a fact, not an alternative.
+        for side, stops in (("origin", t.origins), ("destination", t.destinations)):
+            names = [a.stop_id for a in stops]
+            if not all(isinstance(n, str) and n for n in names):
+                return f"{t.traveller_id}: {side} stop ids must be non-empty strings"
+            if len(names) != len(set(names)):
+                return f"{t.traveller_id}: a {side} stop is listed twice"
+            if graph is not None and any(n not in graph.stops for n in names):
+                return f"{t.traveller_id}: {side} stop {next(n for n in names if n not in graph.stops)} is not in the timetable"
         if t.onboard is not None and t.origins:
             return f"{t.traveller_id} is described both as aboard a vehicle and as starting from origin stops"
+        if t.onboard is not None and (not isinstance(t.onboard.trip_id, str) or not _is_count(t.onboard.next_call_seq)):
+            return f"{t.traveller_id}: an onboard state needs a trip id and a whole call number"
     # Shared time is counted from each person's readiness, so a request with someone already
     # aboard needs one request moment that nobody is ready before; otherwise the same movement
     # would be clipped differently for different riders.
@@ -177,6 +205,14 @@ def _validate_request(
             return f"companion requirement {c.traveller_ids} names unknown or too few travellers"
         if not _is_count(c.min_shared_sec) or not _is_count(c.extra_allowance_sec):
             return f"companion requirement {c.traveller_ids}: times must be whole non-negative seconds"
+        if c.min_shared_sec > MAX_SHARED_SEC or c.extra_allowance_sec > MAX_DETOUR_SEC:
+            return f"companion requirement {c.traveller_ids}: a time is out of range"
+        if c.mode == "escort_to_destination" and not allow_delivery:
+            # Review C1: a delivery promise was checked by walk duration alone, so one escort could be
+            # promised to two doors at once. Until escort actions are bound to a recipient, a door
+            # and timed outward and return paths, delivery is refused, never downgraded.
+            return (f"companion requirement {c.traveller_ids}: walking someone to their door is not offered in "
+                    "this release; ask for a station handoff or a final ride together instead")
         if c.mode == "shared_segment":
             if c.escorted_traveller_id is not None or c.extra_allowance_sec:
                 return (f"companion requirement {c.traveller_ids} names someone to escort or an escort allowance, "
@@ -187,6 +223,20 @@ def _validate_request(
         if key in seen:
             return f"companion requirement {c.traveller_ids} ({c.mode}) is declared twice"
         seen.add(key)
+    # One escort, one door (review C1): an escort's single out-and-back walk can serve several
+    # recipients only if they all end at the same stops with the same walks; equal durations to
+    # different doors are different promises.
+    doors: dict[str, set] = {}
+    by_id = {t.traveller_id: t for t in travellers}
+    for c in constraints:
+        if c.mode != "escort_to_destination":
+            continue
+        door = frozenset((a.stop_id, a.walk_seconds) for a in by_id[c.escorted_traveller_id].destinations)
+        for e in c.escorts:
+            doors.setdefault(e, set()).add(door)
+    clash = sorted(e for e, ds in doors.items() if len(ds) > 1)
+    if clash:
+        return f"{', '.join(clash)} cannot walk people to two different doors at once"
     return None
 
 
@@ -870,6 +920,7 @@ def plan_collective_journey(
     trace: dict | None = None,
     budget: Budget | None = None,
     memory_mb: float | None = None,
+    allow_delivery: bool = False,
 ) -> CollectiveResult:
     """Plan coordinated journeys for 1..12 travellers (see the module docstring).
 
@@ -896,6 +947,9 @@ def plan_collective_journey(
     which witnesses each stage removed or added. It retains every candidate; never use it in
     a performance run.
 
+    `allow_delivery` (experimental, never set by the trial service): accept escort_to_destination
+    requirements. Refused by default (review C1) until escort actions are bound to a door.
+
     `budget` (instead of `budget_sec`) lets a caller cancel the search from elsewhere or inject a
     clock; `memory_mb` stops a search whose process grows past that ceiling. However it stops, the
     result is `search_incomplete`, naming the stage and the cause, and nothing found so far is
@@ -904,10 +958,12 @@ def plan_collective_journey(
     budget = budget or Budget(budget_sec, memory_mb=memory_mb)
     # One canonical order (Engineering 4.5 validation): menus, combination layers and beam ties follow
     # traveller order, so the order a caller lists people in must not change the result.
-    travellers = tuple(sorted(travellers, key=lambda t: t.traveller_id))
+    travellers = tuple(sorted(travellers, key=lambda t: str(getattr(t, "traveller_id", ""))))
+    companion_constraints = tuple(companion_constraints)
     try:
         res = _plan_collective_journey(index, travellers, companion_constraints, horizon_padding_sec, max_changes,
-                                       cartesian_exact_limit, use_split_tree, menu_search, budget, trace)
+                                       cartesian_exact_limit, use_split_tree, menu_search, budget, trace,
+                                       allow_delivery)
         budget.check()  # nothing is published after expiry or cancellation (review F9)
     except BudgetExceeded as stop:
         stages = budget.finish()
@@ -938,10 +994,11 @@ def _plan_collective_journey(
     menu_search: str,
     budget: Budget,
     trace: dict | None = None,
+    allow_delivery: bool = False,
 ) -> CollectiveResult:
     t_start = time.perf_counter()
     graph = index.graph
-    problem = _validate_request(travellers, companion_constraints)
+    problem = _validate_request(travellers, companion_constraints, graph, allow_delivery)
     if problem:
         return _result("unsupported_request", graph, conflicts=(problem,))
     window = graph.time_window_sec

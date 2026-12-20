@@ -22,6 +22,7 @@ from unison.validation import ComparatorEvidence, finalise_plan, replay_plan
 
 
 def plan(raw, **kw):
+    kw.setdefault("allow_delivery", True)  # this file exercises the delivery machinery, refused in the trial (C1)
     g, travellers, cons = to_production(raw)
     return g, travellers, cons, plan_collective_journey(CompiledTimetableIndex.build(g), travellers, cons, **kw)
 

@@ -257,7 +257,7 @@ MUTATIONS = [
     ("M92", "a search past its memory ceiling stops", "routing/budget.py",
      "                if used is not None and used > self.memory_mb:", "                if False:"),
     ("M93", "the order travellers are listed in does not change the result", "routing/collective.py",
-     "    travellers = tuple(sorted(travellers, key=lambda t: t.traveller_id))",
+     "    travellers = tuple(sorted(travellers, key=lambda t: str(getattr(t, \"traveller_id\", \"\"))))",
      "    travellers = tuple(travellers)"),
     ("M94", "the Pareto filter polls the budget", "routing/collective.py",
      "    frontier = filter_pareto_plans(valid, poll=lambda: budget.tick(16))",
@@ -268,6 +268,12 @@ MUTATIONS = [
     ("M96", "people changing together can change together elsewhere", "routing/collective.py",
      "                aligned = _align_change_points(winners + neighbours, menus, budget=budget)",
      "                aligned = []"),
+    ("M97", "a stop listed twice on one side is refused (C2)", "routing/collective.py",
+     "            if len(names) != len(set(names)):", "            if False:"),
+    ("M98", "delivery to the door is refused in the trial (C1)", "routing/collective.py",
+     "        if c.mode == \"escort_to_destination\" and not allow_delivery:", "        if False:"),
+    ("M99", "one escort serves one door (C1)", "routing/collective.py",
+     "    if clash:\n        return", "    if False:\n        return"),
 ]
 
 

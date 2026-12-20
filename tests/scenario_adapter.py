@@ -75,8 +75,9 @@ def _constraint(lk: dict) -> CompanionConstraint:
                                **kw)
 
 
-def journey_word(j, req) -> tuple:
-    """The oracle's action word for a planner journey (call indices are seq - 1)."""
+def journey_word(j, req, door: str | None = None) -> tuple:
+    """The oracle's action word for a planner journey (call indices are seq - 1). `door`: the
+    destination an escort's delivery walk serves (the oracle's deliver action names it)."""
     word: list[tuple] = []
     steps = list(j.steps)
     if req.onboard is not None:
@@ -104,7 +105,7 @@ def journey_word(j, req) -> tuple:
             elif s.kind == "walk":
                 word.append(("walk", s.from_stop_id, s.to_stop_id))
             elif s.kind == "escort":
-                word.append(("deliver", s.from_stop_id, s.end_sec - s.start_sec))
+                word.append(("deliver", s.from_stop_id, s.end_sec - s.start_sec, door))
             else:
                 word.append(("change", s.from_stop_id, s.to_stop_id))
     if word[-1][0] != "egress":
@@ -131,6 +132,12 @@ def compare(raw: dict, history: str = "elementary", product_cap: int = 400_000, 
     g, travellers, cons = to_production(raw)
     reqs = {t.traveller_id: t for t in travellers}
     ids = [p["id"] for p in raw["people"]]
+    # The delivery machinery is refused by default in the trial (Engineering 4.6, review C1); the
+    # oracle comparison still exercises it, explicitly.
+    planner_kw.setdefault("allow_delivery", True)
+    dest = {p["id"]: p["dest"] for p in raw["people"]}
+    doors = {e: dest[lk["recipient"]] for lk in raw.get("locks", ()) if lk.get("kind") == "delivery"
+             for e in lk["members"] if e != lk["recipient"]}
     res = plan_collective_journey(CompiledTimetableIndex.build(g), travellers, cons, **planner_kw)
     rep: dict = {"id": raw.get("id"), "status": res.status, "oracle_complete": o.complete, "oracle_reason": o.reason,
                  "oracle_unsupported": o.unsupported, "physical": o.physical, "admissible": len(o.admissible),
@@ -163,7 +170,7 @@ def compare(raw: dict, history: str = "elementary", product_cap: int = 400_000, 
     seen = set()
     found = set()
     for p in plans:
-        key = tuple(journey_word(p.journeys[t], reqs[t]) for t in ids)
+        key = tuple(journey_word(p.journeys[t], reqs[t], doors.get(t)) for t in ids)
         if key in seen:
             continue
         seen.add(key)
@@ -191,9 +198,9 @@ def compare(raw: dict, history: str = "elementary", product_cap: int = 400_000, 
     for t in ids:  # baselines and separate fallbacks are physical paths too
         for j in (res.baselines.get(t), res.fallback_separate.get(t)):
             if j is not None:
-                x = all_by_word[t].get(journey_word(j, reqs[t]))
+                x = all_by_word[t].get(journey_word(j, reqs[t], doors.get(t)))
                 if x is None or x.arrival != j.arrival_sec:
-                    rep["invalid"].append(f"{t}: separate journey {journey_word(j, reqs[t])} is not physical")
+                    rep["invalid"].append(f"{t}: separate journey {journey_word(j, reqs[t], doors.get(t))} is not physical")
                 elif x.arrival != o.earliest[t]:
                     rep["invalid"].append(f"{t}: separate earliest {x.arrival} but oracle earliest {o.earliest[t]}")
     if res.status == "constraint_conflict_proven" and o.admissible:
