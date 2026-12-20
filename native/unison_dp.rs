@@ -9,10 +9,50 @@
 //!
 //! The Python implementation stays the reference; tests compare the two on every objective. No
 //! Python object is touched while this runs (ctypes releases the GIL); all inputs are owned copies.
-//! A cancel flag and a time limit are polled; stopping returns a status, never a partial answer.
+//! A cancel token and a time limit are polled; stopping returns a status, never a partial answer.
+//!
+//! Engineering 4.6 (review C5, I3): the cancel token is an atomic this library allocates and frees
+//! (`unison_token_*`), set from another thread through `unison_token_cancel`, so a cancellation is a
+//! synchronised store and load, never a data race on a plain byte. Buffer lengths are passed
+//! explicitly and checked against the offsets, and every value is bounded so the floating-point
+//! scores stay exact. `unison_dp_abi` names this interface's version.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::time::{Duration, Instant};
+
+/// Values a row may carry (seconds, pence, counts): far above any journey, and small enough that
+/// sums over 64 layers stay exact in a 64-bit float.
+const VALUE_BOUND: i64 = 1 << 40;
+const ABI_VERSION: u32 = 2;
+
+#[no_mangle]
+pub extern "C" fn unison_dp_abi() -> u32 {
+    ABI_VERSION
+}
+
+#[no_mangle]
+pub extern "C" fn unison_token_new() -> *mut AtomicU8 {
+    Box::into_raw(Box::new(AtomicU8::new(0)))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn unison_token_cancel(token: *const AtomicU8) {
+    if !token.is_null() {
+        (*token).store(1, Ordering::Release);
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn unison_token_free(token: *mut AtomicU8) {
+    if !token.is_null() {
+        drop(Box::from_raw(token));
+    }
+}
+
+unsafe fn cancelled(token: *const AtomicU8) -> bool {
+    !token.is_null() && (*token).load(Ordering::Acquire) != 0
+}
 
 const OK: i32 = 0;
 const NO_STATES: i32 = 1;
@@ -29,6 +69,8 @@ struct Layer {
 pub unsafe extern "C" fn unison_dp(
     n_layers: u32,
     n_classes: u32,
+    n_rows_given: u64,   // length of the row arrays
+    n_counts_given: u64, // length of the count arrays
     beam: u64,
     objective: u32, // 0 balanced, 1 fastest, 2 cheapest, 3 max_together
     dur: *const i64,
@@ -42,7 +84,7 @@ pub unsafe extern "C" fn unison_dp(
     count_class: *const u32,
     count_n: *const u32,
     time_limit_ms: u64,       // 0: none
-    cancel: *const u8,
+    cancel: *const AtomicU8,
     out_choices: *mut u32,    // n_layers
     out_score: *mut f64,
     out_stats: *mut u64,      // transitions, states_max, states_cut, truncated
@@ -59,11 +101,17 @@ pub unsafe extern "C" fn unison_dp(
         return INVALID;
     }
     let n_rows = layer_rows[nl] as usize;
+    if layer_rows[nl] != n_rows_given {
+        return INVALID;
+    }
     let row_counts = std::slice::from_raw_parts(row_counts, n_rows + 1);
     if row_counts[0] != 0 || row_counts.windows(2).any(|w| w[1] < w[0]) {
         return INVALID;
     }
     let n_counts = row_counts[n_rows] as usize;
+    if row_counts[n_rows] != n_counts_given {
+        return INVALID;
+    }
     let dur = std::slice::from_raw_parts(dur, nc);
     let last_layer = std::slice::from_raw_parts(last_layer, nc);
     let row_oi = std::slice::from_raw_parts(row_oi, n_rows);
@@ -73,6 +121,10 @@ pub unsafe extern "C" fn unison_dp(
     let count_class = std::slice::from_raw_parts(count_class, n_counts);
     let count_n = std::slice::from_raw_parts(count_n, n_counts);
     if count_class.iter().any(|&c| c as usize >= nc) || count_n.iter().any(|&n| n == 0 || n > 64) {
+        return INVALID;
+    }
+    let bounded = |xs: &[i64]| xs.iter().all(|&x| x > -VALUE_BOUND && x < VALUE_BOUND);
+    if !bounded(row_local) || !bounded(row_delay) || !bounded(row_fare) || !bounded(dur) {
         return INVALID;
     }
     if last_layer.iter().any(|&l| l as usize >= nl) {
@@ -90,7 +142,7 @@ pub unsafe extern "C" fn unison_dp(
 
     for li in 0..nl {
         // poll at every layer as well as every 4096 transitions
-        if !cancel.is_null() && *cancel != 0 {
+        if cancelled(cancel) {
             return CANCELLED;
         }
         if let Some(l) = limit {
@@ -116,7 +168,7 @@ pub unsafe extern "C" fn unison_dp(
             for r in r0..r1 {
                 polls += 1;
                 if polls % 4096 == 0 {
-                    if !cancel.is_null() && *cancel != 0 {
+                    if cancelled(cancel) {
                         return CANCELLED;
                     }
                     if let Some(l) = limit {

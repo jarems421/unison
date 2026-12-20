@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import threading
 import time
 
 
@@ -23,7 +24,9 @@ class BudgetExceeded(Exception):
 
 
 def process_private_mb() -> float | None:
-    """This process's private committed memory (Windows) or peak resident size (elsewhere)."""
+    """This process's memory now: private committed memory (Windows) or current resident size
+    (Linux, from /proc/self/statm). Never a high-water mark: a peak reached once would refuse every
+    later request (review I3)."""
     if os.name == "nt":
         class PMC(ctypes.Structure):
             _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
@@ -41,11 +44,11 @@ def process_private_mb() -> float | None:
             return pmc.PrivateUsage / 2**20
         return None
     try:
-        import resource  # noqa: PLC0415
-
-        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
-    except (ImportError, OSError):
-        return None
+        with open("/proc/self/statm", encoding="ascii") as f:
+            resident_pages = int(f.read().split()[1])
+        return resident_pages * os.sysconf("SC_PAGE_SIZE") / 2**20
+    except (OSError, ValueError, IndexError, AttributeError):
+        return None  # no current measure here: the memory guard is then inactive, never guessed
 
 
 class Budget:
@@ -65,13 +68,28 @@ class Budget:
         self._last_poll = self.start
         self.max_poll_gap_ms = 0.0
         self.cancelled = False
-        self.native_flags: list = []  # flags a running native kernel polls (routing.native_dp)
+        # Cancellers of running native kernels (routing.native_dp): each sets that call's atomic
+        # token. Registration, removal and cancel() share one lock, so a token is never set after
+        # it was freed (review C5).
+        self._native_lock = threading.Lock()
+        self._native: list = []
+
+    def register_native(self, canceller) -> None:
+        with self._native_lock:
+            self._native.append(canceller)
+            if self.cancelled:
+                canceller()
+
+    def unregister_native(self, canceller) -> None:
+        with self._native_lock:
+            self._native.remove(canceller)
 
     def cancel(self) -> None:
         """Ask the search to stop at its next poll (from another thread, a caller or a service)."""
-        self.cancelled = True
-        for flag in list(self.native_flags):
-            flag.value = 1
+        with self._native_lock:
+            self.cancelled = True
+            for canceller in self._native:
+                canceller()
 
     def stage(self, name: str) -> None:
         # Check first, under the stage that was running: a stop then names the stage that used the

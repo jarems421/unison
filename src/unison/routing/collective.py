@@ -652,11 +652,25 @@ def _combine_layers_dp(
             for (members, options), oi in zip(layers, choices):
                 out.update(zip(members, options[oi]))
             return out, truncated
+    choices, truncated = _reference_transitions(all_rows, dur_u, last_layer, objective, DP_BEAM, budget, stats)
+    if choices is None:
+        return None, truncated
+    out: dict[str, IndividualJourney] = {}
+    for (members, options), oi in zip(layers, choices):
+        out.update(zip(members, options[oi]))
+    return out, truncated
+
+
+def _reference_transitions(all_rows: list, dur_u: list[int], last_layer: list[int], objective: str, beam: int,
+                           budget: Budget | None = None, stats: dict | None = None) -> tuple[list[int] | None, bool]:
+    """The DP's transition loop on prepared rows: the Python reference the native kernel reproduces
+    (tests/test_native_dp.py and `native_dp.self_test` compare them). Returns the chosen option of
+    each layer (None when no state survives) and whether the beam truncated."""
     # A state is its occupancy (0, 1 or 2) of every class a later layer uses, packed two bits
     # per class into one integer: cheap to update, hash and compare.
     states: dict[int, tuple[float, tuple[int, ...]]] = {0: (0.0, ())}
     truncated = False
-    for li, (members, options) in enumerate(layers):
+    for li in range(len(all_rows)):
         rows = [(oi, tuple((2 * c, n, dur_u[c]) for c, n in sig), local_inc, delay, fare)
                 for oi, sig, local_inc, delay, fare in all_rows[li]]
         later = 0
@@ -691,20 +705,17 @@ def _combine_layers_dp(
         if stats is not None:
             stats["dp_transitions"] = stats.get("dp_transitions", 0) + len(states) * len(rows)
             stats["dp_states_max"] = max(stats.get("dp_states_max", 0), len(nxt))
-            stats["dp_states_cut"] = stats.get("dp_states_cut", 0) + max(0, len(nxt) - DP_BEAM)
-        if len(nxt) > DP_BEAM:
+            stats["dp_states_cut"] = stats.get("dp_states_cut", 0) + max(0, len(nxt) - beam)
+        if len(nxt) > beam:
             truncated = True
-            nxt = dict(sorted(nxt.items(), key=lambda kv: kv[1][0], reverse=True)[:DP_BEAM])
+            nxt = dict(sorted(nxt.items(), key=lambda kv: kv[1][0], reverse=True)[:beam])
             if budget is not None:
                 budget.check()  # the cut is one sort, the longest step that cannot poll (Python reference)
         states = nxt
     if not states:
         return None, truncated
     _, choices = max(states.values(), key=lambda v: v[0])
-    out: dict[str, IndividualJourney] = {}
-    for (members, options), oi in zip(layers, choices):
-        out.update(zip(members, options[oi]))
-    return out, truncated
+    return list(choices), truncated
 
 
 def _quick_outcome(jmap: dict[str, IndividualJourney], ids: list[str]) -> tuple:

@@ -288,6 +288,15 @@ MUTATIONS = [
     ("M104", "an approval names the exact proposal (C3)", "replanning.py",
      "    waiting = sorted(t for t in proposal.pending if approvals.get(t) != proposal.proposal_id)",
      "    waiting = sorted(t for t in proposal.pending if not approvals.get(t))"),
+    ("M105", "cancelling a budget reaches running native kernels (C5)", "routing/budget.py",
+     "            for canceller in self._native:\n                canceller()",
+     "            for canceller in self._native:\n                pass"),
+    ("M106", "out-of-range rows never cross into the kernel (C5)", "routing/native_dp.py",
+     "        raise NativeRejected(\"a value is outside the kernel's bounds\")", "        pass"),
+    ("M107", "a request past its deadline in the queue never starts (C5)", "service.py",
+     "                if remaining <= 0:", "                if False:"),
+    ("M108", "a past service day is refused (C5)", "service.py",
+     "    if day < today and not allow_past_dates:", "    if False:"),
 ]
 
 

@@ -1,0 +1,338 @@
+"""A bounded planning service for a supervised London trial (Engineering 4.6, review C5).
+
+One long-lived process holds one pinned timetable generation and plans group requests one or a few
+at a time. The boundary is deliberately small:
+
+* **Dated requests only.** A request names its service date and local London clock times
+  (`YYYY-MM-DDTHH:MM[:SS]`, no offset). The service converts them to the snapshot's service-day
+  seconds and refuses any date or time the snapshot does not cover, and any date before today
+  (`allow_past_dates` is for evaluation runs only). Times after midnight belong to the previous
+  service day when the snapshot window runs past 24:00.
+* **Server-owned knobs.** A request carries travellers and companion requirements, nothing else;
+  unknown fields are refused. Search settings are fixed here. Delivery to the door is refused
+  (C1) and active-plan changes are switched off (C3).
+* **Bounded work.** Submission answers at once: pending, or refused for overload before any work
+  starts (queue full, or process memory above its limit less a per-request reserve). Each request
+  has one deadline counted from submission, so time spent queued counts; a request whose deadline
+  passed in the queue expires without starting. A running request can be cancelled; a stopped or
+  expired request publishes nothing.
+* **Pinned generation.** Each response names the timetable generation it used. Swapping in a new
+  snapshot affects only requests submitted afterwards.
+* **Startup.** After loading, the service collects and freezes the loaded objects (`gc.freeze`),
+  so full collections do not pause requests for seconds (Experiment 17), and runs the native
+  kernel's parity check; on any difference the kernel is switched off and Python is used.
+
+Responses are plain JSON-serialisable dictionaries; the contract is in
+docs/engineering/16-frontend-integration-contract.md.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass, field
+import datetime as dt
+import gc
+import itertools
+import threading
+import time
+from typing import Callable
+
+from unison.models import AccessStop, CompanionConstraint, OnboardState, TimetableGraph, TravellerRequest
+from unison.projection import SCHEMA, organiser_view, traveller_view
+from unison.routing import native_dp
+from unison.routing.budget import Budget, process_private_mb
+from unison.routing.collective import plan_collective_journey
+from unison.routing.individual import CompiledTimetableIndex
+
+REQUEST_KEYS = {"request_id", "service_date", "travellers", "requirements", "deadline_sec"}
+TRAVELLER_KEYS = {"id", "origins", "destinations", "ready_at", "max_detour_sec", "onboard"}
+STOP_KEYS = {"stop", "walk_sec"}
+REQUIREMENT_KEYS = {"travellers", "mode", "min_shared_sec", "measure", "recipient"}
+TRIAL_MODES = ("shared_segment", "final_ride", "station_handoff")  # delivery refused (C1)
+
+
+class RequestError(ValueError):
+    """A request the service refuses as stated, with a stable code for the consumer."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass
+class Generation:
+    """One loaded timetable: what every response is pinned to."""
+
+    graph: TimetableGraph
+    index: CompiledTimetableIndex
+    version: str
+    service_date: dt.date
+    window: tuple[int, int] | None  # service-day seconds a ready time may take
+
+    @classmethod
+    def load(cls, graph: TimetableGraph) -> "Generation":
+        index = CompiledTimetableIndex.build(graph)
+        if hasattr(index, "prewarm"):
+            index.prewarm()
+        return cls(graph, index, graph.graph_version, dt.date.fromisoformat(graph.service_date),
+                   graph.time_window_sec)
+
+
+@dataclass
+class Ticket:
+    request_id: str
+    submitted: float
+    deadline: float
+    generation: Generation
+    travellers: tuple = ()
+    constraints: tuple = ()
+    state: str = "pending"  # pending | running | done | expired | cancelled | error
+    started: float | None = None
+    response: dict | None = None
+    budget: Budget | None = None
+    done: threading.Event = field(default_factory=threading.Event)
+
+
+def _clock_seconds(value: str, gen: Generation) -> int:
+    """Service-day seconds of a local London time `YYYY-MM-DDTHH:MM[:SS]` on this snapshot."""
+    if not isinstance(value, str):
+        raise RequestError("invalid_time", "ready_at must be a local London time YYYY-MM-DDTHH:MM[:SS]")
+    try:
+        when = dt.datetime.fromisoformat(value)
+    except ValueError:
+        raise RequestError("invalid_time", f"cannot read the time {value!r}") from None
+    if when.tzinfo is not None:
+        raise RequestError("invalid_time", "give local London time without an offset")
+    day = (when.date() - gen.service_date).days
+    sec = day * 86400 + when.hour * 3600 + when.minute * 60 + when.second
+    lo, hi = gen.window if gen.window else (0, 48 * 3600)
+    if day not in (0, 1) or not lo <= sec <= hi:
+        raise RequestError("outside_snapshot", f"{value} is outside this timetable ({gen.service_date}, "
+                                               f"{lo // 3600:02d}:{lo % 3600 // 60:02d}-{hi // 3600:02d}:{hi % 3600 // 60:02d})")
+    return sec
+
+
+def _stops(items, who: str, side: str) -> tuple[AccessStop, ...]:
+    if not isinstance(items, list):
+        raise RequestError("invalid_request", f"{who}: {side} must be a list")
+    out = []
+    for x in items:
+        if not isinstance(x, dict) or set(x) - STOP_KEYS or "stop" not in x:
+            raise RequestError("invalid_request", f"{who}: each {side} entry has 'stop' and optional 'walk_sec'")
+        out.append(AccessStop(x["stop"], x.get("walk_sec", 0)))
+    return tuple(out)
+
+
+def parse_request(raw: dict, gen: Generation, today: dt.date, allow_past_dates: bool = False
+                  ) -> tuple[tuple[TravellerRequest, ...], tuple[CompanionConstraint, ...]]:
+    """The planner's inputs for a consumer request, or a RequestError. Values the planner validates
+    itself (bounds, duplicates, unknown stops) are left to it, so there is one rule for each."""
+    if not isinstance(raw, dict) or set(raw) - REQUEST_KEYS:
+        raise RequestError("invalid_request", f"unknown fields {sorted(set(raw) - REQUEST_KEYS) if isinstance(raw, dict) else raw!r}")
+    try:
+        day = dt.date.fromisoformat(raw.get("service_date", ""))
+    except (TypeError, ValueError):
+        raise RequestError("invalid_request", "service_date must be YYYY-MM-DD") from None
+    if day != gen.service_date:
+        raise RequestError("outside_snapshot", f"this timetable is for {gen.service_date}, not {day}")
+    if day < today and not allow_past_dates:
+        raise RequestError("stale_snapshot", f"{day} has passed; this timetable cannot plan today's travel")
+    travellers = []
+    for t in raw.get("travellers") or []:
+        if not isinstance(t, dict) or set(t) - TRAVELLER_KEYS or "id" not in t:
+            raise RequestError("invalid_request", "each traveller has id, origins or onboard, destinations, ready_at")
+        on = t.get("onboard")
+        onboard = None
+        if on is not None:
+            if not isinstance(on, dict) or set(on) != {"trip_id", "next_call_seq"}:
+                raise RequestError("invalid_request", f"{t['id']}: onboard has trip_id and next_call_seq")
+            onboard = OnboardState(on["trip_id"], on["next_call_seq"])
+        travellers.append(TravellerRequest(
+            t["id"], _stops(t.get("origins", []), t["id"], "origins"), _stops(t.get("destinations"), t["id"], "destinations"),
+            _clock_seconds(t.get("ready_at"), gen), t.get("max_detour_sec", 900), onboard=onboard))
+    constraints = []
+    for c in raw.get("requirements") or []:
+        if not isinstance(c, dict) or set(c) - REQUIREMENT_KEYS or not isinstance(c.get("travellers"), list):
+            raise RequestError("invalid_request", "each requirement has travellers, mode, min_shared_sec, measure, recipient")
+        mode = c.get("mode", "shared_segment")
+        if mode not in TRIAL_MODES:
+            raise RequestError("unsupported_requirement", f"{mode!r} is not offered in this trial; use one of {TRIAL_MODES}")
+        constraints.append(CompanionConstraint(tuple(c["travellers"]), mode=mode, escorted_traveller_id=c.get("recipient"),
+                                               min_shared_sec=c.get("min_shared_sec", 120),
+                                               measure=c.get("measure", "total")))
+    return tuple(travellers), tuple(constraints)
+
+
+class TrialService:
+    """The bounded service. `plan` is injectable for tests; it receives (index, travellers,
+    constraints, budget) and returns a CollectiveResult."""
+
+    def __init__(self, graph: TimetableGraph, *, max_queue: int = 8, workers: int = 1,
+                 default_deadline_sec: float = 60.0, max_deadline_sec: float = 120.0,
+                 memory_limit_mb: float | None = None, reserve_mb: float = 400.0,
+                 allow_past_dates: bool = False, freeze_gc: bool = True, check_native: bool = True,
+                 plan: Callable | None = None, today: Callable[[], dt.date] | None = None) -> None:
+        self.generation = Generation.load(graph)
+        self.startup: dict = {"generation": self.generation.version, "service_date": str(self.generation.service_date)}
+        if check_native:
+            ok = native_dp._load() is not None and native_dp.self_test()
+            if not ok:
+                native_dp.FORCE = False  # Python reference only
+            self.startup["native_kernel"] = "in use" if ok else f"off ({native_dp.load_error or 'parity check failed'})"
+        if freeze_gc:
+            gc.collect()
+            gc.freeze()
+            self.startup["gc_frozen_objects"] = gc.get_freeze_count()
+        self.max_queue, self.default_deadline, self.max_deadline = max_queue, default_deadline_sec, max_deadline_sec
+        self.memory_limit_mb, self.reserve_mb = memory_limit_mb, reserve_mb
+        self.allow_past_dates = allow_past_dates
+        self._plan = plan or (lambda index, t, c, budget: plan_collective_journey(index, t, c, budget=budget))
+        self._today = today or dt.date.today
+        self._queue: deque[Ticket] = deque()
+        self._tickets: dict[str, Ticket] = {}
+        self._lock = threading.Lock()
+        self._wake = threading.Condition(self._lock)
+        self._ids = itertools.count(1)
+        self._stopping = False
+        self._workers = [threading.Thread(target=self._work, daemon=True) for _ in range(workers)]
+        for w in self._workers:
+            w.start()
+
+    # -- consumer interface -------------------------------------------------------------------
+
+    def submit(self, raw: dict) -> dict:
+        """Answer at once: pending (with a ticket) or refused, before any planning work."""
+        now = time.monotonic()
+        gen = self.generation  # pinned for this request
+        rid = str(raw.get("request_id") or f"r{next(self._ids)}") if isinstance(raw, dict) else f"r{next(self._ids)}"
+        try:
+            travellers, constraints = parse_request(raw, gen, self._today(), self.allow_past_dates)
+            deadline = raw.get("deadline_sec", self.default_deadline)
+            if not isinstance(deadline, (int, float)) or isinstance(deadline, bool) or not 0 < deadline <= self.max_deadline:
+                raise RequestError("invalid_request", f"deadline_sec must be in (0, {self.max_deadline}]")
+        except RequestError as exc:
+            return self._refused(rid, gen, exc.code, str(exc))
+        with self._lock:
+            if rid in self._tickets:
+                return self._refused(rid, gen, "duplicate_request", "this request id is already in use")
+            if len(self._queue) >= self.max_queue:
+                return self._refused(rid, gen, "overloaded", "the service is busy; try again shortly")
+            used = process_private_mb()
+            if self.memory_limit_mb is not None and used is not None and used + self.reserve_mb > self.memory_limit_mb:
+                return self._refused(rid, gen, "overloaded", "the service is at its memory limit; try again shortly")
+            ticket = Ticket(rid, now, now + deadline, gen, travellers, constraints)
+            self._tickets[rid] = ticket
+            self._queue.append(ticket)
+            self._wake.notify()
+        return {"schema": SCHEMA, "request_id": rid, "state": "pending", "generation": gen.version,
+                "deadline_sec": deadline}
+
+    def poll(self, request_id: str) -> dict:
+        with self._lock:
+            ticket = self._tickets.get(request_id)
+        if ticket is None:
+            return {"schema": SCHEMA, "request_id": request_id, "state": "unknown"}
+        if ticket.response is not None:
+            return ticket.response
+        return {"schema": SCHEMA, "request_id": request_id, "state": ticket.state,
+                "generation": ticket.generation.version}
+
+    def wait(self, request_id: str, timeout: float | None = None) -> dict:
+        with self._lock:
+            ticket = self._tickets.get(request_id)
+        if ticket is not None:
+            ticket.done.wait(timeout)
+        return self.poll(request_id)
+
+    def cancel(self, request_id: str) -> dict:
+        with self._lock:
+            ticket = self._tickets.get(request_id)
+            if ticket is None:
+                return {"schema": SCHEMA, "request_id": request_id, "state": "unknown"}
+            if ticket.state == "pending":
+                self._queue.remove(ticket)
+                self._finish(ticket, "cancelled", None, ("cancelled before it started",))
+            elif ticket.state == "running" and ticket.budget is not None:
+                ticket.budget.cancel()
+        return self.poll(request_id)
+
+    def propose_change(self, *_args, **_kw) -> dict:
+        """Active-plan changes are switched off for the trial (review C3)."""
+        return {"schema": SCHEMA, "state": "disabled",
+                "message": "Changing an agreed plan is not available in this trial; plan again if needed."}
+
+    def swap_generation(self, graph: TimetableGraph) -> dict:
+        """Load a new snapshot; requests already submitted keep the generation they were pinned to."""
+        new = Generation.load(graph)
+        if self.startup.get("gc_frozen_objects") is not None:
+            gc.collect()
+            gc.freeze()
+        with self._lock:
+            old, self.generation = self.generation, new
+        return {"previous": old.version, "current": new.version}
+
+    def health(self) -> dict:
+        with self._lock:
+            queued = len(self._queue)
+            running = sum(t.state == "running" for t in self._tickets.values())
+        gen = self.generation
+        return {"generation": gen.version, "service_date": str(gen.service_date),
+                "stale": gen.service_date < self._today(), "queued": queued, "running": running,
+                "max_queue": self.max_queue, "memory_mb": process_private_mb(), **self.startup}
+
+    def close(self) -> None:
+        with self._lock:
+            self._stopping = True
+            self._wake.notify_all()
+        for w in self._workers:
+            w.join(timeout=5)
+
+    # -- internals ----------------------------------------------------------------------------
+
+    def _refused(self, rid: str, gen: Generation, code: str, message: str) -> dict:
+        return {"schema": SCHEMA, "request_id": rid, "state": "refused", "generation": gen.version,
+                "error": {"code": code, "message": message}}
+
+    def _finish(self, ticket: Ticket, state: str, result, messages: tuple = ()) -> None:
+        resp = {"schema": SCHEMA, "request_id": ticket.request_id, "state": state,
+                "generation": ticket.generation.version,
+                "queued_sec": round((ticket.started or time.monotonic()) - ticket.submitted, 3)}
+        if result is not None:
+            resp["status"] = result.status
+            resp["organiser"] = organiser_view(result)
+            resp["travellers"] = {r.traveller_id: traveller_view(result, r.traveller_id) for r in ticket.travellers}
+        if messages:
+            resp["messages"] = list(messages)
+        ticket.state, ticket.response = state, resp
+        ticket.done.set()
+
+    def _work(self) -> None:
+        while True:
+            with self._lock:
+                while not self._queue and not self._stopping:
+                    self._wake.wait()
+                if self._stopping:
+                    return
+                ticket = self._queue.popleft()
+                remaining = ticket.deadline - time.monotonic()
+                if remaining <= 0:
+                    self._finish(ticket, "expired", None, ("waited past its deadline in the queue; nothing was planned",))
+                    continue
+                ticket.state = "running"
+                ticket.budget = Budget(remaining, memory_mb=self.memory_limit_mb)
+                ticket.started = time.monotonic()
+            try:
+                result = self._plan(ticket.generation.index, ticket.travellers, ticket.constraints, ticket.budget)
+            except Exception as exc:  # noqa: BLE001 - a failure is reported, never a partial plan
+                with self._lock:
+                    self._finish(ticket, "error", None, (f"internal error: {type(exc).__name__}",))
+                continue
+            with self._lock:
+                late = time.monotonic() > ticket.deadline
+                if ticket.budget.cancelled:
+                    self._finish(ticket, "cancelled", None, ("cancelled while planning; nothing is claimed",))
+                elif result.status == "search_incomplete" or late:
+                    self._finish(ticket, "expired", None, ("the deadline passed before the search finished; "
+                                                           "nothing is claimed",))
+                else:
+                    self._finish(ticket, "done", result)
