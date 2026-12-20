@@ -62,6 +62,12 @@ class ReplayResult:
     # What the traveller physically does, in order: ("alight", trip, seq, time),
     # ("escort", stop, start, end), ("walk", from, to, start, end), ("egress", stop, start, end)
     actions: list[tuple] = field(default_factory=list)
+    # Every boarding, re-derived (Engineering 4.5, P7): (step index, kind, trip, seq, stop,
+    # departure, ready, walk ends, spare, evidence). kind: "first" (from the origin), "change",
+    # "stay" (seated across a link: no margin) or "aboard" (riding at the request: no margin).
+    # evidence: the change minimum's certainty, or "own timing" for the first boarding, whose
+    # margin depends on when the person actually sets off and is not a timetable fact.
+    boardings: list[tuple] = field(default_factory=list)
     final_stop: str | None = None
 
     @property
@@ -148,7 +154,11 @@ def replay_journey(
             if state[0] == "riding":
                 if s.trip_id != state[1] or s.from_seq != state[2]:
                     r.fail(f"step {i}: first ride is not the vehicle the traveller is aboard")
+                r.boardings.append((i, "aboard", s.trip_id, s.from_seq, s.from_stop_id, board.departure_sec, None,
+                                    None, None, "aboard"))
             elif s.in_seat_from_previous:
+                r.boardings.append((i, "stay", s.trip_id, s.from_seq, s.from_stop_id, board.departure_sec, None,
+                                    None, None, "in seat"))
                 if state[0] != "aboard":
                     r.fail(f"step {i}: stay-seated leg without a preceding ride")
                 else:
@@ -170,6 +180,8 @@ def replay_journey(
                         r.fail(f"step {i}: first boarding is not at an origin stop")
                     if board.departure_sec < state[1]:
                         r.fail(f"step {i}: departs before the traveller is ready")
+                    r.boardings.append((i, "first", s.trip_id, s.from_seq, s.from_stop_id, board.departure_sec,
+                                        state[1], state[1], board.departure_sec - state[1], "own timing"))
                 elif state[0] == "stop":
                     if state[1] != s.from_stop_id:
                         r.fail(f"step {i}: boards at {s.from_stop_id} but traveller is at {state[1]}")
@@ -177,6 +189,9 @@ def replay_journey(
                         r.fail(f"step {i}: departs {board.departure_sec} before ready at {state[2]}")
                     elif state[4] is not None:
                         r.connections.append((board.departure_sec - state[2], s.from_stop_id, state[4]))
+                    r.boardings.append((i, "change" if state[4] is not None else "first", s.trip_id, s.from_seq,
+                                        s.from_stop_id, board.departure_sec, state[2], state[3],
+                                        board.departure_sec - state[2], state[4] or "own timing"))
                 else:
                     r.fail(f"step {i}: ride after the journey ended")
                 if not board.pickup_allowed:

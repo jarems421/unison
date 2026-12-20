@@ -1,0 +1,115 @@
+"""Margins and fixed-plan stress tests (Engineering 4.5, P7; research 14, "Reliability and decision
+evidence").
+
+Everything here is derived from replay (`validation.replay_journey`): no margin is trusted from
+the plan. For each boarding a person makes there is the dated departure, when they are ready to
+board (after the change's effective minimum, or after their own access walk), when their walk ends,
+the spare time and what the minimum rests on. A first boarding's margin depends on when the person
+actually sets off, so it is reported as "own timing", apart from timetable margins.
+
+`stress` replays a fixed plan with stated seconds added to every change (and, separately, to
+every access) and reports, per person, the first boarding that would no longer be made, a
+recovery journey from that point (the earliest onward journey, exact on the timetable) with its
+delay, and whose company is lost. These are deterministic what-ifs, not probabilities: no
+missed-connection rate is claimed without field observations.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from unison.models import CollectivePlan, IndividualJourney, RideLeg, TravellerRequest
+from unison.routing.exact import INF, ReadyAt, finalise_journey, forward_earliest
+from unison.routing.individual import CompiledTimetableIndex
+from unison.validation import replay_journey
+
+
+@dataclass(frozen=True)
+class Margin:
+    traveller_id: str
+    step: int
+    kind: str  # first | change | stay | aboard
+    trip_id: str
+    seq: int
+    stop_id: str
+    departure_sec: int
+    ready_sec: int | None
+    walk_ends_sec: int | None
+    spare_sec: int | None
+    evidence: str  # published | verified | assumed | estimated | uncertain | own timing | in seat | aboard
+    joins: tuple[str, ...] = ()  # companions already aboard this departure whom this boarding joins
+
+
+def margins(index: CompiledTimetableIndex, plan: CollectivePlan,
+            requests: dict[str, TravellerRequest]) -> dict[str, list[Margin]]:
+    """Every boarding's margin, per person, with the companions it joins. A join is attributed by
+    person, step and dated departure (trip and call), never by stop alone, so a repeated stop or
+    a second visit to it cannot be confused with the boarding that makes the join."""
+    g = index.graph
+    out: dict[str, list[Margin]] = {}
+    reps = {t: replay_journey(g, requests[t], j, None, index.default_same_stop_transfer_sec)
+            for t, j in plan.journeys.items()}
+    riders: dict[tuple[str, int], set[str]] = {}
+    for t, r in reps.items():
+        for trip, seq, _, _ in r.movements:
+            riders.setdefault((trip, seq), set()).add(t)
+    for t, r in reps.items():
+        rows = []
+        for step, kind, trip, seq, stop, dep, ready, walk, spare, evidence in r.boardings:
+            joined = ()
+            if kind in ("first", "change"):
+                already = riders.get((trip, seq), set()) - {t}
+                prior = {u for u in already if any(m[0] == trip and m[1] < seq for m in reps[u].movements)
+                         or (trip, seq) in {(b[2], b[3]) for b in reps[u].boardings if b[1] in ("stay", "aboard")}}
+                joined = tuple(sorted(prior))
+            rows.append(Margin(t, step, kind, trip, seq, stop, dep, ready, walk, spare, evidence, joined))
+        out[t] = rows
+    return out
+
+
+@dataclass
+class StressOutcome:
+    traveller_id: str
+    survives: bool
+    failed: Margin | None = None
+    recovery: IndividualJourney | None = None
+    delay_sec: int | None = None  # recovery arrival minus planned arrival (None: no recovery found)
+    lost_company: tuple[str, ...] = ()
+    notes: list[str] = field(default_factory=list)
+
+
+def stress(index: CompiledTimetableIndex, plan: CollectivePlan, requests: dict[str, TravellerRequest],
+           added_sec: int, scope: tuple[str, ...] = ("change",), horizon_sec: int = 7200) -> dict[str, StressOutcome]:
+    """Add `added_sec` to every boarding of the kinds in `scope` ("change": the effective minimum
+    of each change; "first": the person's access) and report what happens to each person, holding
+    everyone else to the plan. A margin equal to the shock survives."""
+    m = margins(index, plan, requests)
+    g = index.graph
+    out: dict[str, StressOutcome] = {}
+    movements = {t: {(a.trip_id, a.from_seq) for a in j.ride_atoms} for t, j in plan.journeys.items()}
+    for t, j in plan.journeys.items():
+        fail = next((x for x in m[t] if x.kind in scope and x.spare_sec is not None and x.spare_sec < added_sec),
+                    None)
+        if fail is None:
+            out[t] = StressOutcome(t, True)
+            continue
+        req = requests[t]
+        dest = {d.stop_id: d.walk_seconds for d in req.destinations}
+        late = fail.ready_sec + added_sec
+        res = forward_earliest(index, t, [ReadyAt(fail.stop_id, late, 0, "late")], dest, late,
+                               ready_time_sec=req.ready_time_sec, scan_until_sec=late + horizon_sec)
+        steps_before = j.steps[:fail.step]
+        recovery = None
+        delay = None
+        if res.journey is not None and res.arrival_sec < INF:
+            tail = tuple(s for s in res.journey.steps if not (getattr(s, "kind", "") == "access"))
+            recovery = finalise_journey(t, req.ready_time_sec, res.arrival_sec, tuple(steps_before) + tail)
+            delay = res.arrival_sec - j.arrival_sec
+        after = {(a.trip_id, a.from_seq) for s in j.steps[fail.step:] if isinstance(s, RideLeg) for a in s.atoms}
+        kept = {(a.trip_id, a.from_seq) for a in recovery.ride_atoms} if recovery is not None else set()
+        lost = tuple(sorted(u for u in plan.journeys if u != t and (after & movements[u]) - kept))
+        notes = [f"misses {fail.trip_id} at {fail.stop_id} ({fail.spare_sec}s spare, {fail.evidence} time)"]
+        if recovery is None:
+            notes.append("no onward journey found within the horizon")
+        out[t] = StressOutcome(t, False, fail, recovery, delay, lost, notes)
+    return out

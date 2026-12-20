@@ -148,8 +148,12 @@ def compare(raw: dict, history: str = "elementary", product_cap: int = 400_000, 
         return rep
     if res.status == "unreachable_traveller":
         rep["false_unreachable"] = True
-    if not o.complete:
+    per_person = all(pid in o.paths for pid in ids)
+    if not o.complete and not per_person:
         return rep  # aborted enumeration: unscored, never a negative claim
+    # With every person's path set complete but the joint product too large, returned plans are
+    # still checked (physical, admissible, instructions); recall and proofs are left unscored.
+    rep["recall_scored"] = o.complete
     scn = oracle.Scenario(raw)
     by_word = {pid: {x.word: x for x in o.paths[pid]} for pid in ids}
     all_by_word = {pid: {x.word: x for x in o.all_paths[pid]} for pid in ids}
@@ -194,6 +198,9 @@ def compare(raw: dict, history: str = "elementary", product_cap: int = 400_000, 
                     rep["invalid"].append(f"{t}: separate earliest {x.arrival} but oracle earliest {o.earliest[t]}")
     if res.status == "constraint_conflict_proven" and o.admissible:
         rep["false_proof"] = True
+    if not o.complete:
+        rep["found"] = sorted(found)
+        return rep
     # "no shared riding of at least 5 continuous minutes" must not be said of a returned plan that has it
     if res.status == "no_worthwhile_shared_route" and rep["best_continuous"] >= USEFUL_SEC and any(
             "continuous minutes" in c for c in res.conflicts):

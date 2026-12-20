@@ -767,19 +767,22 @@ def traveller_bounds(
     horizon_sec: int = 3 * 3600,
     mask: bytearray | None = None,
     deadline_sec: int | None = None,
+    positions: list[int] | None = None,
 ) -> TravellerBounds:
     """Earliest arrival, detour deadline, exact profile and viable connection set.
 
     With `mask` (a fare-class network, Engineering 4.5) everything is exact within that network;
     `deadline_sec` then fixes the deadline (normally the person's own, from the full network)
-    instead of the network's earliest arrival plus the allowance."""
+    instead of the network's earliest arrival plus the allowance. `positions` (sorted, already
+    inside the mask) restricts every scan: the person's viable connections in that network are
+    exact for journeys meeting their own deadline, as in `forward_earliest`."""
     ct = compact(index)
     # One scan: the earliest journey, then on to the deadline for forward reachability (the
     # back-pointers on the journey cannot change after it arrives; Engineering 4).
     until = ready_sec + horizon_sec + max_detour_sec if deadline_sec is None else deadline_sec
     reach = forward_earliest(index, traveller_id, starts, dest_egress, ready_sec, ready_time_sec=ready_sec,
                              scan_until_sec=until, scan_past_arrival_sec=max_detour_sec if deadline_sec is None else None,
-                             reconstruct=True, mask=mask)
+                             reconstruct=True, mask=None if positions is not None else mask, positions=positions)
     fwd = reach
     limit = ready_sec + horizon_sec if deadline_sec is None else deadline_sec
     if fwd.arrival_sec >= INF or fwd.arrival_sec > limit:
@@ -792,7 +795,8 @@ def traveller_bounds(
     # traveller can be aboard keeps it exact there (Engineering 4: the full-window profile was
     # the largest per-traveller cost).
     bc, trip_of, call_of = reach.boarded_call, ct.trip, ct.call
-    reachable = [pos for pos in ct.window(ready_sec, deadline) if bc.get(trip_of[pos], INF) <= call_of[pos]
+    window = ct.window(ready_sec, deadline) if positions is None else positions
+    reachable = [pos for pos in window if bc.get(trip_of[pos], INF) <= call_of[pos]
                  and (mask is None or mask[pos])]
     prof = build_arrival_profile(index, dest_egress, ready_sec, deadline, positions=reachable)
     viable: set[int] = set()

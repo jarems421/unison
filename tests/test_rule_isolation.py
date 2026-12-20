@@ -106,6 +106,54 @@ class CandidateAdmissionTests(unittest.TestCase):
         self.assertFalse([j for j in trace["menus"]["0"] if revisits_station(g, j)])
 
 
+class ExitDiversityTests(unittest.TestCase):
+    def test_journeys_via_a_run_offer_the_admissible_tied_exit(self) -> None:
+        from unison.routing.exact import journeys_via_trip, origin_states, traveller_bounds
+        from unison.validation import revisits_station
+        g, travellers, _ = to_production(CandidateAdmissionTests.ANALOGUE)
+        index = CompiledTimetableIndex.build(g)
+        a = travellers[0]
+        dest = {d.stop_id: d.walk_seconds for d in a.destinations}
+        b = traveller_bounds(index, "0", origin_states(a.origins, 0), dest, 0, a.max_detour_sec, 7200)
+        js = journeys_via_trip(index, "0", b, b.reach, "J", dest, 0, admissible=lambda j: not revisits_station(g, j))
+        exits = {next(x.to_stop_id for x in j.steps if getattr(x, "trip_id", "") == "J") for j in js}
+        self.assertIn("S", exits)  # the tied exit before the doubling-back one
+
+
+class DominanceSpareTests(unittest.TestCase):
+    def test_less_spare_on_weak_changes_never_dominates_whatever_else_it_gains(self) -> None:
+        from unison.recommendations import _plan_dominates
+        sturdy = ((600,), (500,), 1, 300, 0, 300, (300,), False, 0, 240, ())
+        busy = ((600,), (500,), 1, 600, 0, 600, (300,), False, 0, 30, ())  # more company, 30 s spare
+        self.assertFalse(_plan_dominates(busy, sturdy))
+        self.assertFalse(_plan_dominates(sturdy, busy))
+
+
+class MenuPriceEvidenceTests(unittest.TestCase):
+    def test_approximate_prices_do_not_change_which_journeys_a_capped_menu_keeps(self) -> None:
+        import unison.routing.collective as col
+        from unison.models import FareEstimate
+        runs = {f"r{i:02d}": ("PQRD", 10 * i, 10 * i + 200, 10 * i + 400, 10 * i + 600) for i in range(40)}
+        raw = fx(runs, [("P", "D", 0, None, 0), ("Q", "D", 0, None, 0)], "QR", locks=(((0, 1), 60, None),))
+        g, travellers, cons = to_production(raw)
+        index = CompiledTimetableIndex.build(g)
+        real = col.evaluate_journey_fare
+        menus = []
+        for seed in (1, 2):
+            def approx(g_, j, r, seed=seed):
+                trips = [x.trip_id for x in j.steps if getattr(x, "trip_id", "")]
+                return FareEstimate((hash((seed, tuple(trips))) % 900) + 100, "rule_estimated", "approximation")
+            col.evaluate_journey_fare = approx
+            try:
+                trace: dict = {}
+                plan_collective_journey(index, travellers, cons, trace=trace)
+            finally:
+                col.evaluate_journey_fare = real
+            self.assertGreater(len(trace["raw"]["0"]), col.MENU_LIMIT)  # the cap binds
+            menus.append({t: sorted(col._action_key(j) for j in js) for t, js in trace["menus"].items()})
+        self.assertEqual(menus[0], menus[1])
+
+
 class ReadyMomentTests(unittest.TestCase):
     def test_ride_atoms_keep_a_zero_second_movement_leaving_at_the_ready_moment(self) -> None:
         g, _, _ = to_production(fx({"t": ("EAB", 250, 250, 490)}, ["EB"]))

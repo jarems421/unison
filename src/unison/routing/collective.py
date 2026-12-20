@@ -93,6 +93,8 @@ NEIGHBOURHOOD_LIMIT = 24  # plans one substitution away from a DP winner, kept p
 CHAIN_ANCHORS = 4  # a person's top shared runs that start a chain of two runs
 CHAIN_LIMIT = 6  # chains kept per person (most time on runs others could share)
 PEER_RUNS = 6  # runs other members' candidate journeys ride, anchored per person in a second pass
+LOCK_ANCHORS = 6  # runs every member of a locked group could ride, anchored for each of them
+PRICED_LIMIT = 6  # priced-family journeys per person outside the cap (cheapest, then most shareable)
 
 
 def _start_states(index: CompiledTimetableIndex, req: TravellerRequest) -> tuple[list, str | None]:
@@ -197,6 +199,11 @@ def _priced(graph: TimetableGraph, j: IndividualJourney, req: TravellerRequest) 
 
 def _ride_signature(j: IndividualJourney) -> tuple:
     return tuple((s.trip_id, s.from_seq, s.to_seq) for s in j.steps if isinstance(s, RideLeg)), j.arrival_sec
+
+
+def _shared_on(j: IndividualJourney, shared_atoms: set) -> int:
+    """Seconds of this journey on movements someone else could also ride."""
+    return sum(a.duration_sec for a in j.ride_atoms if (a.physical_run_id, a.from_seq, a.to_seq) in shared_atoms)
 
 
 def _fare_rank(j: IndividualJourney) -> int:
@@ -411,6 +418,77 @@ def _lock_components(
         cs = tuple(c for c in constraints if set(c.traveller_ids) <= set(members))
         out.append((tuple(members), cs))
     return out
+
+
+def _assemble_lock_component(
+    members: tuple[str, ...],
+    cs: tuple[CompanionConstraint, ...],
+    menus: dict[str, list[IndividualJourney]],
+    graph: TimetableGraph,
+    limit: int,
+    budget: Budget | None = None,
+) -> tuple[list[tuple[IndividualJourney, ...]], bool, int]:
+    """Every combination of the component members' options that keeps its requirements, found by
+    fail-first backtracking (Engineering 4.5, P6).
+
+    Members in requirements are assigned first, those with fewest options first. A partial
+    assignment is pruned when even the most the unassigned members could add cannot reach a
+    requirement's shared time: the movements the assigned members share, intersected with the
+    union of the movements any option of each unassigned member rides, is an upper bound on what
+    the requirement can ever get. The old product enumerated options in menu order and spent its
+    first 200,000 combinations on mutually impossible ones. Returns the combinations in member
+    order, whether the node `limit` was reached (a bounded failure, never a proof) and the number
+    of nodes visited."""
+    moves = {t: [_movements(j) for j in menus[t]] for t in members}
+    union = {t: set().union(*(set(m) for m in moves[t])) if moves[t] else set() for t in members}
+    in_lock = {t for c in cs for t in c.traveller_ids}
+    order = sorted(members, key=lambda t: (t not in in_lock, len(menus[t]), t))
+    pos = {t: i for i, t in enumerate(order)}
+    out: list[tuple[IndividualJourney, ...]] = []
+    nodes = 0
+    hit = False
+
+    def bound_ok(assigned: dict[str, int]) -> bool:
+        for c in cs:
+            done = [t for t in c.traveller_ids if t in assigned]
+            if not done:
+                continue
+            common = set(moves[done[0]][assigned[done[0]]])
+            for t in done[1:]:
+                common &= set(moves[t][assigned[t]])
+            for t in c.traveller_ids:
+                if t not in assigned:
+                    common &= union[t]
+            first = moves[done[0]][assigned[done[0]]]
+            if sum(first[k][0] for k in common) < c.min_shared_sec:
+                return False
+        return True
+
+    def extend(k: int, assigned: dict[str, int]) -> None:
+        nonlocal nodes, hit
+        if hit:
+            return
+        if k == len(order):
+            jmap = {t: menus[t][i] for t, i in assigned.items()}
+            if all(_satisfies_constraint(jmap, graph, c) for c in cs):
+                out.append(tuple(jmap[t] for t in members))
+            return
+        t = order[k]
+        for i in range(len(menus[t])):
+            nodes += 1
+            if budget is not None:
+                budget.tick(1024)
+            if nodes > limit:
+                hit = True
+                return
+            assigned[t] = i
+            if bound_ok(assigned):
+                extend(k + 1, assigned)
+            del assigned[t]
+
+    extend(0, {})
+    del pos
+    return out, hit, nodes
 
 
 def _combine_layers_dp(
@@ -848,7 +926,11 @@ def _plan_collective_journey(
 
     # Stage 3: candidates
     budget.stage("menus")
-    split_tree_ok = use_split_tree and _split_tree_eligible(travellers)
+    # The split tree's plans cannot get an escort off with the person they hand over to, or walk
+    # them to the door (it has no such legs): with such a requirement it only costs time (G27 spent
+    # minutes there; Engineering 4.5, research 15). Menus with escort witnesses cover the request.
+    escorting = any(c.mode in ("station_handoff", "escort_to_destination") for c in companion_constraints)
+    split_tree_ok = use_split_tree and _split_tree_eligible(travellers) and not escorting
     run_menu = menu_search == "always" or not split_tree_ok or bool(companion_constraints)
     limits: list[str] = []
     candidate_plans: list[CollectivePlan] = []
@@ -915,6 +997,18 @@ def _plan_collective_journey(
                         ranked_runs.append(runs[depth])
                 depth += 1
             candidate_shared_runs_by_traveller[me] = ranked_runs
+        # Required before optional (P6): for each locked group, the runs all its members could ride,
+        # by the time all of them could share on them, join every member's anchors.
+        for members, cs in _lock_components([r.traveller_id for r in travellers], companion_constraints):
+            if not cs or len(members) < 2:
+                continue
+            together: Counter[str] = Counter()
+            for ak in set.intersection(*(viable_atoms_by_traveller[t] for t in members)):
+                together[ak[0]] += atom_dur[ak]
+            for run in sorted(together, key=lambda r: (-together[r], r))[:LOCK_ANCHORS]:
+                for t in members:
+                    if run not in candidate_shared_runs_by_traveller[t]:
+                        candidate_shared_runs_by_traveller[t].append(run)
 
         # Step 3: Build Enriched Candidate Menu per Traveller (Baselines + Ties + Fare Diversity + Run-Anchored!)
         has_escort = any(c.mode == "escort_to_destination" for c in companion_constraints)
@@ -965,9 +1059,10 @@ def _plan_collective_journey(
                 if req.onboard is None:
                     starts, _ = _start_states(index, req)
                     ok = (lambda j, t=tid: t in revisit_exempt or not revisits_station(graph, j))  # noqa: E731
+                    priced_mask = fare_class_mask(index, PRICED_FAMILY)
                     fb = traveller_bounds(index, tid, starts, dest_t, req.ready_time_sec, allowance[tid],
-                                          horizon_padding_sec, mask=fare_class_mask(index, PRICED_FAMILY),
-                                          deadline_sec=b.deadline)
+                                          horizon_padding_sec, mask=priced_mask, deadline_sec=b.deadline,
+                                          positions=[q for q in b.viable_sorted if priced_mask[q]])
                     if fb.baseline is not None:
                         budget.check()
                         family = [fb.baseline]
@@ -1002,7 +1097,8 @@ def _plan_collective_journey(
                 others = set().union(*(r for t, r in rides_of.items() if t != tid)) if len(rides_of) > 1 else set()
                 reach_ok = {r for r in others if ct.trip_idx.get(r) in b.reach.boarded_call}
                 ranked = sorted(reach_ok, key=lambda r: (-run_shared_duration[r], r))[:PEER_RUNS + CHAIN_ANCHORS]
-                starts_from = (set(peers) | (mine & others))
+                own = sorted(mine & others, key=lambda r: (-run_shared_duration[r], r))[:CHAIN_ANCHORS]
+                starts_from = set(peers) | set(own)
                 if peers or starts_from:
                     base, guided, anch, roomy = generated[tid]
                     runs = peers + sorted(starts_from - set(peers))
@@ -1140,13 +1236,14 @@ def _plan_collective_journey(
                 # The priced family joins outside the cap too, decision-grade journeys only, so a
                 # priced alternative never displaces a shared one and is never displaced by it.
                 have = {_action_key(j) for j in menu_list}
-                for j in priced_family.get(tid, ()):
-                    pj = _priced(graph, j, req)
-                    if decision_fare(pj.fare) is not None and _action_key(pj) not in have \
-                            and (tid in revisit_exempt or not revisits_station(graph, pj)):
-                        have.add(_action_key(pj))
-                        menu_list.append(pj)
-                        diagnostics["menu_priced_family"] = int(diagnostics.get("menu_priced_family", 0)) + 1
+                fam = [_priced(graph, j, req) for j in priced_family.get(tid, ())]
+                fam = sorted((pj for pj in fam if decision_fare(pj.fare) is not None and _action_key(pj) not in have
+                              and (tid in revisit_exempt or not revisits_station(graph, pj))),
+                             key=lambda j: (decision_fare(j.fare), -_shared_on(j, shared_viable_atoms), j.arrival_sec,
+                                            _action_key(j)))
+                for pj in _unique(fam)[:PRICED_LIMIT]:
+                    menu_list.append(pj)
+                    diagnostics["menu_priced_family"] = int(diagnostics.get("menu_priced_family", 0)) + 1
             menus[tid] = menu_list
 
         # Obligations before options: an escort's menu holds, for every journey of the person they
@@ -1202,15 +1299,15 @@ def _plan_collective_journey(
             # the DP, so a requirement can never be lost before it is checked (review R5).
             layers: list[tuple[tuple[str, ...], list[tuple[IndividualJourney, ...]]]] = []
             lock_checked = 0
+            budget.stage("lock_assembly")
             for members, cs in _lock_components(t_ids, companion_constraints):
-                options: list[tuple[IndividualJourney, ...]] = []
-                for n, combo in enumerate(product(*(menus[t] for t in members))):
-                    if n >= LOCK_COMBINATION_BUDGET:
-                        lock_budget_hit = True
-                        break
-                    lock_checked += 1 if cs else 0
-                    if all(_satisfies_constraint(dict(zip(members, combo)), graph, c) for c in cs):
-                        options.append(combo)
+                if not cs:
+                    layers.append((members, [(j,) for j in menus[members[0]]]))
+                    continue
+                options, hit, nodes = _assemble_lock_component(members, cs, menus, graph, LOCK_COMBINATION_BUDGET,
+                                                               budget)
+                lock_checked += nodes
+                lock_budget_hit |= hit
                 layers.append((members, options))
             if companion_constraints:
                 diagnostics["lock_combinations_checked"] = lock_checked
@@ -1251,7 +1348,8 @@ def _plan_collective_journey(
             if truncated_any:
                 limits.append(f"The combination search was truncated at {DP_BEAM} states.")
             if lock_budget_hit:
-                limits.append(f"Companion combinations were checked on the first {LOCK_COMBINATION_BUDGET} only.")
+                limits.append(f"The search for combinations keeping the companion requirements stopped after "
+                              f"{LOCK_COMBINATION_BUDGET} steps; a combination may exist beyond them.")
 
     if split_tree_ok:
         search_parts.append("exact_split_tree")
