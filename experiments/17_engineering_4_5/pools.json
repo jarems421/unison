@@ -53,6 +53,16 @@
    },
    "count": 220,
    "sha256": "64f29dc63026e8ceb19ffdb6d0e3a5dc3003391ed489c730b5cc2d286f406725"
+  },
+  "large": {
+   "families": {
+    "group": [
+     8000,
+     8120
+    ]
+   },
+   "count": 120,
+   "sha256": "2abb20aa20f001ed2148eda056760062e13bb22c657661f3078fa0832af91fa5"
   }
  },
  "london_blind": {
@@ -60,5 +70,5 @@
   "groups": 16,
   "sha256": "f5545d8875d1860b6d5089cab538b5e2b4033dd863092688c5ca18a55c7a0fb8"
  },
- "generator_sha256_at_registration": "23aac1b086a23586"
+ "generator_sha256_at_registration": "49ce6fae0a4a5add"
 }

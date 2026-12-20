@@ -72,7 +72,7 @@ def _constraint(lk: dict) -> CompanionConstraint:
     if lk.get("extra"):
         kw["extra_allowance_sec"] = lk["extra"]
     return CompanionConstraint(tuple(lk["members"]), LOCK_MODES[lk["kind"]], lk.get("recipient"), lk["min_shared"],
-                               **kw)
+                               measure=lk.get("measure", "total"), **kw)
 
 
 def journey_word(j, req, door: str | None = None) -> tuple:

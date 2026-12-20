@@ -251,6 +251,13 @@ class Scenario:
 def continuous(a: Path, b: Path, dur) -> int:
     """Longest uninterrupted co-riding: consecutive common movements reached by staying aboard
     or by a link both take (both words record the same link action between them)."""
+    return continuous_all((a, b), dur)
+
+
+def continuous_all(paths: tuple[Path, ...], dur) -> int:
+    """Longest stretch every path rides together without interruption: consecutive movements all
+    of them ride, each continuing by staying aboard or by the same link (Engineering 4.6: the
+    measure of a continuous companion requirement, checked here independently of the planner)."""
     def steps(path: Path) -> dict:
         nxt = {}
         prev = None
@@ -267,20 +274,24 @@ def continuous(a: Path, b: Path, dur) -> int:
                 prev, between = None, []
         return nxt
 
-    na, nb = steps(a), steps(b)
-    common = set(a.moves) & set(b.moves)
+    ns = [steps(x) for x in paths]
+    common = set.intersection(*(set(x.moves) for x in paths))
+
+    def together(m) -> bool:  # everyone continues from m to the same next movement, which all ride
+        first = ns[0].get(m)
+        return first is not None and first[0] in common and all(n.get(m) == first for n in ns[1:])
+
     best = 0
     for m in common:
-        # start of a chain: no common predecessor continuing into m on both
-        if any(na.get(p) and nb.get(p) and na[p] == nb[p] and na[p][0] == m for p in common):
+        # start of a chain: no common movement everyone continues from into m
+        if any(together(q) and ns[0][q][0] == m for q in common):
             continue
         total, cur = 0, m
-        while cur in common:
+        while True:
             total += dur(cur)
-            if cur in na and cur in nb and na[cur] == nb[cur] and na[cur][0] in common:
-                cur = na[cur][0]
-            else:
+            if not together(cur):
                 break
+            cur = ns[0][cur][0]
         best = max(best, total)
     return best
 
@@ -386,6 +397,11 @@ def admissible(scn: Scenario, combo: tuple[Path, ...], locks, history: str, exem
             total += max(0, calls[i + 1][1] - max(calls[i][2], ready))
         if total < lk["min_shared"]:
             return f"lock{k}:total"
+        if lk.get("measure") == "continuous":
+            stretch = continuous_all(tuple(by[m] for m in members),
+                                     lambda mv: max(0, scn.trips[mv[0]][mv[1] + 1][1] - max(scn.trips[mv[0]][mv[1]][2], ready)))
+            if stretch < lk["min_shared"]:
+                return f"lock{k}:continuous"
         if lk["kind"] == "shared_segment":
             continue
         r = lk["recipient"]

@@ -43,6 +43,9 @@ SYNTHETIC = {
     "training": {"tiny": range(1000, 1200), "dense": range(2000, 2040), "reach": range(7000, 7200)},
     "regression": {"tiny": range(3000, 3100), "dense": range(4000, 4020), "reach": range(7200, 7300)},
     "blind": {"tiny": range(5000, 5100), "dense": range(6000, 6020), "reach": range(7300, 7400)},
+    # Engineering 4.6 (review I2): feasible parties of 5-12, a separate pool so the ones above keep
+    # their registered hashes
+    "large": {"group": range(8000, 8120)},
 }
 LONDON_SEED = 20261219
 
@@ -252,7 +255,62 @@ def reach(seed: int) -> dict:
             "people": people, "locks": locks}
 
 
-FAMILIES = {"tiny": tiny, "dense": dense, "reach": reach}
+def group(seed: int) -> dict:
+    """Feasible larger parties with small known products (Engineering 4.6, review I2: no scored
+    scenario had more than four people). Registered 21 December 2026 before it was evaluated; the
+    pools above are unchanged.
+
+    Two trunk vehicles T1 and T2 run S0..S6 a headway apart. People start at S0..S3; some are ready
+    only after T1 has left their stop, so only T2 serves them (staggered readiness). Destinations:
+    S6 (shared), E (change at S4 onto branch U, or at S5 onto a later branch U2 where that change
+    is sometimes prohibited) or F (staying aboard T1 through its continuation into T1b at S6, only
+    for people who can catch T1). Everyone is reachable by construction and has at most a few
+    paths, so parties of 5 to 12 are enumerable. One to three companion requirements: shared riding
+    (total or continuous; pairs or triples, sometimes overlapping, some impossible on purpose) or a
+    final ride together."""
+    rng = random.Random(seed)
+    n = rng.randint(5, 12)
+    stops = [f"S{i}" for i in range(7)]
+    t1 = [100]
+    for _ in range(6):
+        t1.append(t1[-1] + rng.choice((60, 120, 180, 240)))
+    headway = rng.choice((180, 300, 420))
+    t2 = [x + headway for x in t1]
+    trips = {"T1": [[st, t, t, 1, 1] for st, t in zip(stops, t1)],
+             "T2": [[st, t, t, 1, 1] for st, t in zip(stops, t2)]}
+    u = t2[4] + rng.choice((60, 120))
+    trips["U"] = [["S4", u, u, 1, 0], ["E", u + 600, u + 600, 0, 1]]
+    u2 = t2[5] + rng.choice((60, 120))
+    trips["U2"] = [["S5", u2, u2, 1, 0], ["E", u2 + 540, u2 + 540, 0, 1]]
+    trips["T1b"] = [["S6", t1[6] + 30, t1[6] + 30, 1, 1], ["F", t1[6] + 630, t1[6] + 630, 0, 1]]
+    trips["T1"][-1][3] = 0  # T1 ends at S6 (riders through to F stay aboard by the link)
+    changes = [["S4", "S4", 60, 0], ["S5", "S5", 60, 0], ["S6", "S6", 60, 0]]
+    prohibited = [["S5", "S5"]] if rng.random() < 0.5 else []
+    people = []
+    for i in range(n):
+        o = rng.randrange(0, 4)
+        late = rng.random() < 0.35
+        ready = t1[o] + 1 if late else 0
+        dest = rng.choice(("S6", "S6", "E", "F") if not late else ("S6", "S6", "E"))
+        people.append({"id": f"p{i:02d}", "origin": stops[o], "access": 0, "dest": dest, "egress": 0,
+                       "ready": ready, "onboard": None, "slack": rng.choice((600, 900))})
+    locks = []
+    ids = [x["id"] for x in people]
+    for _ in range(rng.randint(1, 3)):
+        members = rng.sample(ids, rng.choice((2, 2, 3)))
+        same_dest = len({x["dest"] for x in people if x["id"] in members}) == 1
+        kind = "final_ride" if same_dest and rng.random() < 0.3 else "shared_segment"
+        lk = {"members": members, "min_shared": rng.choice((60, 300, 900)), "kind": kind,
+              "recipient": members[-1] if kind == "final_ride" else None}
+        if kind == "shared_segment" and rng.random() < 0.5:
+            lk["measure"] = "continuous"
+        locks.append(lk)
+    return {"id": f"group-{seed}", "stops": {st: st for st in (*stops, "E", "F")}, "trips": trips,
+            "changes": changes, "prohibited": prohibited,
+            "links": [["T1", 7, "T1b", 1, "continuation"]], "people": people, "locks": locks}
+
+
+FAMILIES = {"tiny": tiny, "dense": dense, "reach": reach, "group": group}
 
 
 def scenarios(pool: str) -> list[dict]:
