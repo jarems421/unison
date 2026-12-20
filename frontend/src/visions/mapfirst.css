@@ -1,0 +1,359 @@
+.mapfirst-app {
+  --m-bg: #F1EFEA;
+  --m-sheet: #FFFFFF;
+  --m-ink: #11161E;
+  --m-muted: #5C6573;
+  --m-line: rgba(17, 22, 30, 0.1);
+  --m-chip: rgba(255, 255, 255, 0.94);
+  --m-accent: #1A56DB;
+  --m-card: #F6F7F9;
+
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--m-bg);
+  color: var(--m-ink);
+  font-family: var(--font-ui);
+}
+
+.mapfirst-app.is-dark {
+  --m-bg: #151922;
+  --m-sheet: #191E28;
+  --m-ink: #F1F4F9;
+  --m-muted: #98A2B3;
+  --m-line: rgba(255, 255, 255, 0.1);
+  --m-chip: rgba(25, 30, 40, 0.92);
+  --m-accent: #60A5FA;
+  --m-card: #222836;
+}
+
+.mapfirst-canvas {
+  position: absolute;
+  inset: 0 0 46% 0;
+  background: var(--m-bg);
+}
+
+.mapfirst-overlay-top {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.mapfirst-filter-row {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+
+.mapfirst-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--m-chip);
+  color: var(--m-ink);
+  border: 1px solid var(--m-line);
+  border-radius: 999px;
+  padding: 0.32rem 0.65rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.mapfirst-chip[aria-pressed="true"] {
+  background: var(--m-ink);
+  color: var(--m-sheet);
+}
+
+.mapfirst-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.mapfirst-theme-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--m-line);
+  background: var(--m-chip);
+  color: var(--m-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Bottom sheet */
+.mapfirst-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--m-sheet);
+  border-top: 1px solid var(--m-line);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  transition: height 0.22s ease;
+}
+
+.mapfirst-sheet.detent-peek {
+  height: 158px;
+}
+
+.mapfirst-sheet.detent-half {
+  height: 55%;
+}
+
+.mapfirst-sheet.detent-full {
+  height: 86%;
+}
+
+.mapfirst-handle-btn {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  padding: 0.45rem 0.9rem 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mapfirst-grabber {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--m-line);
+}
+
+.mapfirst-detent-hint {
+  position: absolute;
+  right: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--m-muted);
+}
+
+.mapfirst-sheet-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.25rem 0.95rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mapfirst-cats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--m-card);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.mapfirst-cat {
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0.36rem 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--m-muted);
+  cursor: pointer;
+}
+
+.mapfirst-cat[aria-selected="true"] {
+  background: var(--m-sheet);
+  color: var(--m-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.mapfirst-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mapfirst-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--m-accent);
+}
+
+.mapfirst-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--m-muted);
+}
+
+.mapfirst-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  line-height: 1.38;
+  padding: 0.5rem 0.65rem;
+  border-radius: 9px;
+  background: rgba(245, 158, 11, 0.13);
+  color: #B45309;
+}
+
+.mapfirst-app.is-dark .mapfirst-warn {
+  color: #FCD34D;
+}
+
+.mapfirst-people {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.mapfirst-person {
+  background: var(--m-card);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mapfirst-person-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mapfirst-person-id {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.mapfirst-route-mini {
+  display: block;
+  font-size: 0.69rem;
+  color: var(--m-muted);
+}
+
+.mapfirst-person-times {
+  text-align: right;
+  font-size: 0.76rem;
+}
+
+.mapfirst-person-times span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--m-muted);
+}
+
+.mapfirst-legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.mapfirst-leg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--m-sheet);
+  border: 1px solid var(--m-line);
+  border-radius: 7px;
+  padding: 0.22rem 0.45rem;
+  font-size: 0.69rem;
+}
+
+.mapfirst-leg-pill em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--m-accent);
+}
+
+/* Live disruption inside bottom sheet */
+.mapfirst-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--m-accent);
+}
+
+.mapfirst-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--m-accent);
+}
+
+.mapfirst-choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mapfirst-choice {
+  text-align: left;
+  background: var(--m-card);
+  border: 1.5px solid var(--m-line);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.mapfirst-choice.is-chosen {
+  border-color: var(--m-accent);
+}
+
+.mapfirst-choice-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.81rem;
+}
+
+.mapfirst-choice p {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--m-muted);
+}
+
+.mapfirst-choice-meta {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--m-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapfirst-sheet {
+    transition: none;
+  }
+}
