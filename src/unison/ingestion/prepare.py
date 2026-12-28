@@ -10,6 +10,9 @@
    the newest National Rail release, and checks that release covers the date.
 3. Builds the base graph, fills the fare zones, surveys TfL's planner for that date and builds again
    with both. The survey is dated, so without this step a new snapshot silently lost that evidence.
+   TfL's planner refuses anonymous programs at times: set `TFL_APP_KEY` (free, from
+   https://api-portal.tfl.gov.uk). `--without-tfl-changes` builds without the survey, for practice
+   only: Unison's own defaults are too short at some large stations, so nobody should travel on them.
 4. Records what was prepared in `data/processed/trial-current.json`, which the web service reads.
 """
 
@@ -56,7 +59,7 @@ def rail_feed_problem(day: dt.date, meta: dict) -> str | None:
 
 
 def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, refresh: bool = False,
-            today: dt.date | None = None) -> dict:
+            today: dt.date | None = None, tfl_changes: bool = True) -> dict:
     day = dt.date.fromisoformat(service_date)
     if day < (today or dt.date.today()):
         raise PrepareError(f"{day} has passed")
@@ -74,7 +77,7 @@ def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, r
 
     survey = raw / interchange_survey.SURVEY_FILE
     surveyed = survey.exists() and json.loads(survey.read_text(encoding="utf-8"))["date"] == service_date.replace("-", "")
-    if not surveyed or not (raw / zones.ZONES_FILE).exists():
+    if (tfl_changes and not surveyed) or not (raw / zones.ZONES_FILE).exists():
         first = Path("data/processed") / f"london-base-{service_date}-{snapshot_key(raw, service_date, window, None, None)}.pkl"
         graph = load_london_graph(TransferPolicy(), raw, service_date, window)
         table = raw / zones.ZONES_FILE
@@ -82,7 +85,12 @@ def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, r
         known = set(zones.load_zone_table(table)) if table.exists() else set()
         zones.fetch(sorted(known | set(zones.stations_needing_zones(graph))), table)
         del graph
-        interchange_survey.survey(raw, service_date, window)
+        if tfl_changes and not surveyed:
+            try:
+                interchange_survey.survey(raw, service_date, window)
+            except interchange_survey.SurveyRefused as exc:
+                raise PrepareError(f"{exc}. Set TFL_APP_KEY to a free key from https://api-portal.tfl.gov.uk and run "
+                                   "this again, or add --without-tfl-changes for a practice-only timetable") from None
         final = Path("data/processed") / f"london-base-{service_date}-{snapshot_key(raw, service_date, window, None, None)}.pkl"
         if first != final:  # the first pass is only a step towards the final snapshot
             first.unlink(missing_ok=True)
@@ -96,7 +104,8 @@ def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, r
         "rail_release_built": meta.get("built"), "tfl_change_observations": len(graph.planner_interchanges),
         "ingestion_exceptions": dict(sorted(graph.ingestion_exceptions.items())),
     }
-    if not graph.planner_interchanges:
+    summary["practice_only"] = not graph.planner_interchanges
+    if tfl_changes and not graph.planner_interchanges:
         raise PrepareError("TfL's interchange evidence is missing from the finished snapshot")
     CURRENT.write_text(json.dumps(summary, indent=1), encoding="utf-8")
     return summary

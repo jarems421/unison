@@ -5,15 +5,19 @@ timetable ran out, an approval covers the requirements, and a trial day must be 
 from __future__ import annotations
 
 import datetime as dt
+from pathlib import Path
 import random
+import tempfile
 import time
 import unittest
 from unittest import mock
+import urllib.error
 
 from oracle_fixtures import fx
 from scenario_adapter import to_production
 from test_service import request, service
 from unison import service as service_module
+from unison.ingestion import interchange_survey
 from unison.ingestion.prepare import rail_feed_problem, special_day
 from unison.models import AccessStop, CompanionConstraint, TravellerRequest
 from unison.reliability import if_missed
@@ -173,6 +177,45 @@ class TrialDayTests(unittest.TestCase):
         meta = {"feed_start_date": "20261217", "feed_end_date": "20270317"}
         self.assertIsNone(rail_feed_problem(dt.date(2027, 1, 12), meta))
         self.assertIsNotNone(rail_feed_problem(dt.date(2027, 4, 1), meta))
+
+
+class SurveyRefusalTests(unittest.TestCase):
+    """On 28 December 2026 TfL's planner answered every survey request with HTTP 403. The refusals were
+    cached as answers, so every later survey would have found no change times at all."""
+    TARGETS = [{"origin": "O1", "destination": "D1"}, {"origin": "O2", "destination": "D2"}]
+
+    def survey(self, folder: Path, code: int, key: str = ""):
+        seen = []
+
+        def urlopen(req, timeout):
+            seen.append(req.full_url)
+            raise urllib.error.HTTPError(req.full_url, code, "no", {}, None)
+        with mock.patch.object(interchange_survey.urllib.request, "urlopen", urlopen), \
+                mock.patch.object(interchange_survey.time, "sleep"), \
+                mock.patch.dict("os.environ", {"TFL_APP_KEY": key}):
+            try:
+                return seen, interchange_survey.fetch(self.TARGETS, "20270112", folder / "out.json", folder / "cache")
+            except interchange_survey.SurveyRefused as exc:
+                return seen, exc
+
+    def test_a_refusal_stops_the_survey_and_is_never_remembered(self) -> None:
+        for code in (401, 403, 429):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as d:
+                seen, result = self.survey(Path(d), code, key="secret")
+                self.assertIsInstance(result, interchange_survey.SurveyRefused)
+                self.assertEqual(len(seen), 1)
+                self.assertIn("app_key=secret", seen[0])
+                self.assertNotIn("secret", str(result))
+                self.assertFalse((Path(d) / "out.json").exists())
+                self.assertEqual(list((Path(d) / "cache").iterdir()), [])
+
+    def test_only_definite_answers_are_remembered(self) -> None:
+        for code, cached, unanswered in ((404, 2, 0), (300, 2, 0), (500, 0, 2)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as d:
+                seen, result = self.survey(Path(d), code)
+                self.assertNotIn("app_key", seen[0])
+                self.assertEqual(len(list((Path(d) / "cache").iterdir())), cached)
+                self.assertEqual(result["unanswered"], unanswered)
 
 
 if __name__ == "__main__":

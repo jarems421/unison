@@ -160,6 +160,7 @@ class Trips:
             out = {k: trip[k] for k in ("service_date", "generation", "category", "practice")}
             out.update({
                 "requirements": [r for r in trip["requirements"] if host or me in r["travellers"]],
+                "ends": {t: e for t, e in trip["ends"].items() if host or t == me},
                 "you": me, "organiser": trip["organiser"], "answer": mine["answer"], "done": mine["done"],
                 "plan": mine["plan"], "separate_journey": trip["separate"].get(me),
                 "people": [{"id": t, "name": p["name"], "answer": p["answer"], "progress": progress(p)}
@@ -178,6 +179,7 @@ class App:
         self.service: TrialService | None = None
         self.stations: Stations | None = None
         self.trips = Trips(clock)
+        self._ends: dict[str, dict] = {}  # request id -> the stations each person chose, newest last
         self.failed: str | None = None
 
     def load(self, graph_or_loader, **service_options) -> None:
@@ -228,6 +230,9 @@ class App:
                                  "travellers": travellers, "requirements": body.get("requirements")})
         if answer["state"] == "refused":
             raise ApiError(503 if answer["error"]["code"] == "overloaded" else 400, **answer["error"])
+        self._ends[answer["request_id"]] = {p["id"]: {s: stations.by_id[p[s]]["name"] for s in ("from", "to")} for p in people}
+        for old in list(self._ends)[:-service.keep_answers]:
+            self._ends.pop(old, None)
         return answer
 
     def plan(self, request_id: str) -> dict:
@@ -281,7 +286,8 @@ class App:
         day = service.generation.service_date
         ends = dt.datetime.combine(day + dt.timedelta(days=1), dt.time(4)).timestamp()
         about = {"service_date": str(day), "generation": answer["generation"], "category": body["category"],
-                 "practice": self.replay, "requirements": answer["organiser"]["requirements"]}
+                 "practice": self.replay, "requirements": answer["organiser"]["requirements"],
+                 "ends": self._ends.get(request_id, {})}
         token = self.trips.create(people, answer["organiser"]["fallback"]["travellers"],
                                   {t: n.strip() for t, n in names.items()}, body["you"], about,
                                   self.clock() + 12 * 3600 if self.replay else ends)
@@ -296,7 +302,8 @@ class App:
 
 def content_policy(index_html: str) -> str:
     """Only this server's own scripts run: inline ones in the built page are allowed by their hash."""
-    inline = re.findall(r"<script>(.*?)</script>", index_html, re.S)
+    # A browser reads CRLF as LF before it hashes a script, so a page built on Windows is hashed that way too.
+    inline = re.findall(r"<script>(.*?)</script>", index_html.replace("\r\n", "\n"), re.S)
     hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in inline)
     return (f"default-src 'self'; script-src 'self' {hashes}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src https://fonts.gstatic.com; img-src 'self' data: https://server.arcgisonline.com; "
@@ -427,11 +434,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"The prepared timetable ({current['service_date']}) has passed. Prepare a new date, or practise with --replay.")
         return 1
 
-    app = App(replay=args.replay)
+    practice = args.replay or current["practice_only"]  # built without TfL's change times: nobody travels on it
+    app = App(replay=practice)
     server = ThreadingHTTPServer((args.host, args.port), make_handler(app, args.static))
     server.daemon_threads = True
     print(f"Unison on http://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port} "
-          f"for {current['service_date']}; loading the timetable...", flush=True)
+          f"for {current['service_date']}{' (practice only)' if practice else ''}; loading the timetable...", flush=True)
 
     def load() -> None:
         t0 = time.perf_counter()

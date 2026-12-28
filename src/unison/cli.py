@@ -175,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--date", required=True)
     t.add_argument("--window", default="17:00-24:00", help="Service-day window HH:MM-HH:MM")
     t.add_argument("--refresh", action="store_true", help="Download the feeds again")
+    t.add_argument("--without-tfl-changes", action="store_true", help="Skip TfL's change times: practice only")
 
     p = sub.add_parser("plan", help="Plan a collective journey")
     p.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
@@ -206,7 +207,8 @@ def main(argv: list[str] | None = None) -> int:
         from unison.ingestion.prepare import PrepareError, prepare
 
         try:
-            print(json.dumps(prepare(args.date, (lo, hi), refresh=args.refresh), indent=1))
+            print(json.dumps(prepare(args.date, (lo, hi), refresh=args.refresh,
+                                     tfl_changes=not args.without_tfl_changes), indent=1))
         except PrepareError as exc:
             print(f"Not prepared: {exc}", file=sys.stderr)
             return 1

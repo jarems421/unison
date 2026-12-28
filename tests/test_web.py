@@ -141,6 +141,7 @@ class WebTests(unittest.TestCase):
         self.assertEqual((mine["you"], mine["plan"]["companions"]), ("B", ["A"]))
         self.assertFalse({"links", "plans"} & set(mine))
         self.assertNotIn("D", mine["places"])  # Ana's destination
+        self.assertEqual((mine["ends"], set(host["ends"])), ({"B": {"from": "O", "to": "E"}}, {"A", "B"}))
         self.assertEqual([p["name"] for p in mine["people"]], ["Ana", "Ben"])
 
     def test_silence_is_never_agreement_and_progress_is_the_persons_own(self) -> None:
@@ -181,7 +182,7 @@ class TripLifetimeTests(unittest.TestCase):
         now = [0.0]
         trips = Trips(lambda: now[0])
         part = {"actions": [{}], "companions": []}
-        about = {"service_date": "2026-12-21", "generation": "g", "category": "Balanced", "practice": False, "requirements": []}
+        about = {"service_date": "2026-12-21", "generation": "g", "category": "Balanced", "practice": False, "requirements": [], "ends": {}}
         token = trips.create({"A": part, "B": part}, {}, {"A": "Ana", "B": "Ben"}, "A", about, expires=10.0)
         self.assertEqual(trips.view(token)["you"], "A")
         now[0] = 10.0
@@ -194,6 +195,8 @@ class HelperTests(unittest.TestCase):
     def test_only_the_pages_own_scripts_may_run(self) -> None:
         policy = content_policy("<script>a()</script><script src='x.js'></script>")
         self.assertEqual(policy.count("sha256-"), 1)
+        # A page checked out on Windows: the browser hashes the script with plain line feeds.
+        self.assertEqual(content_policy("<script>a()\r\nb()</script>"), content_policy("<script>a()\nb()</script>"))
         self.assertNotIn("'unsafe-inline'", policy.split("script-src")[1].split(";")[0])
 
     def test_platforms_beyond_the_centre_still_belong_to_the_station(self) -> None:

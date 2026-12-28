@@ -28,11 +28,13 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import random
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from unison.models import TimetableGraph
@@ -42,6 +44,14 @@ SOURCE_URL = "https://api.tfl.gov.uk/Journey/JourneyResults/{from}/to/{to}"
 USER_AGENT = "UnisonTransitResearch/0.4 (+https://github.com/jarems421/unison)"
 TFL_MODES = "tube,overground,national-rail,dlr,elizabeth-line,tram,walking"
 RAIL = {"underground", "overground", "dlr", "elizabeth-line", "national-rail", "tram"}
+
+
+DEFINITE = {300, 404}  # TfL read the request and has no single answer: worth remembering
+REFUSED = {401, 403, 429}  # TfL would not answer this client: says nothing about any station
+
+
+class SurveyRefused(RuntimeError):
+    """TfL turned the client away, so there is no evidence to record."""
 
 
 def norm_line(name: str) -> str:
@@ -115,6 +125,11 @@ def allowances(observations: list[dict]) -> tuple[dict[str, int], dict[str, int]
 
 
 def fetch(targets: list[dict], date: str, out_path: Path, cache: Path) -> dict:
+    """Ask TfL for each journey. `TFL_APP_KEY` is sent when the environment has one: TfL turns
+    anonymous programs away from its planner at times. A refusal stops the survey and writes nothing;
+    it is never cached, because it is not an answer about the station."""
+    app_key = os.environ.get("TFL_APP_KEY")
+    unanswered = 0
     cache.mkdir(parents=True, exist_ok=True)
     observations = []
     for t in targets:
@@ -124,20 +139,28 @@ def fetch(targets: list[dict], date: str, out_path: Path, cache: Path) -> dict:
         else:
             url = (f"https://api.tfl.gov.uk/Journey/JourneyResults/{t['origin']}/to/{t['destination']}"
                    f"?date={date}&time=1900&timeIs=Departing&journeyPreference=LeastTime&mode={TFL_MODES}")
+            if app_key:
+                url += f"&app_key={urllib.parse.quote(app_key)}"
             try:
                 with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}),
                                             timeout=60) as r:
                     payload = json.loads(r.read())
-            except (urllib.error.HTTPError, ValueError) as e:
+            except urllib.error.HTTPError as e:
+                if e.code in REFUSED:
+                    raise SurveyRefused(f"TfL's journey planner refused the request (HTTP {e.code})") from None
+                if e.code not in DEFINITE:
+                    unanswered += 1
+                    continue
                 payload = {"_error": str(e)}
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, TimeoutError, ValueError):
+                unanswered += 1
                 continue
             path.write_text(json.dumps(payload), encoding="utf-8")
             time.sleep(1.5)
         observations += harvest(payload)
     data = {"source": SOURCE_URL, "licence": "OGL-v3.0 / TfL Open Data", "date": date,
             "fetched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "targets": len(targets), "observations": observations}
+            "targets": len(targets), "unanswered": unanswered, "observations": observations}
     data["allowance_sec"], data["upper_bound_sec"] = allowances(observations)
     out_path.write_text(json.dumps(data, indent=1), encoding="utf-8")
     return data

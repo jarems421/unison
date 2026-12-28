@@ -1,0 +1,130 @@
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { LocateFixed } from "lucide-react";
+import type { Places, Station } from "./api";
+import { moments, Strand } from "./company";
+import { colourOf, lineColour, Names, people } from "./words";
+
+const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}";
+type Spot = { ids: string[]; at: [number, number]; label: string; strong?: boolean };
+
+const escape = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const faces = (ids: string[], names: Names) => ids.slice(0, 5).map(i =>
+  `<span class="who" style="--c:${colourOf(i)}">${escape((names.of[i] ?? i).trim().charAt(0).toUpperCase())}</span>`).join("")
+  + (ids.length > 5 ? `<span class="more">+${ids.length - 5}</span>` : "");
+
+/** Vehicles in their line colours: thick where people share, thin where someone is alone. */
+export function PlanMap({ all, names, places, ends }: {
+  all: Strand[]; names: Names; places: Places; ends?: { station: Station; ids: string[]; start: boolean }[];
+}) {
+  const box = useRef<HTMLDivElement>(null), refit = useRef(() => {}), button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const map = L.map(box.current!, { zoomControl: false, zoomSnap: 0.1, minZoom: 9, maxZoom: 17 }).setView([51.507, -0.118], 11.4);
+    map.attributionControl.setPrefix(false);
+    L.tileLayer(TILES, { attribution: "Tiles © Esri" }).addTo(map);
+    const bounds = L.latLngBounds([]);
+    const spot = (id: string): [number, number] | null => {
+      const p = places[id];
+      return p?.lat != null && p.lon != null ? [p.lat, p.lon] : null;
+    };
+    // Each stretch between calls once, with everyone on it.
+    type Stretch = { points: [number, number][]; ids: string[]; colour: string; end: number };
+    const vehicles = new Map<string, { calls: Map<number, [number, number]>; riders: Map<number, string[]>; colour: string }>();
+    for (const s of all) for (const r of s.rides) {
+      const v = vehicles.get(r.vehicle) ?? { calls: new Map(), riders: new Map(), colour: lineColour(r.line, r.mode) };
+      vehicles.set(r.vehicle, v);
+      r.calls.forEach((c, i) => {
+        const at = spot(c.stop);
+        if (at) v.calls.set(c.seq, at);
+        if (i < r.calls.length - 1) v.riders.set(c.seq, [...(v.riders.get(c.seq) ?? []), s.id]);
+      });
+    }
+    const stretches: Stretch[] = [];
+    for (const v of vehicles.values()) {
+      const seqs = [...v.calls.keys()].sort((a, b) => a - b);
+      let run: Stretch | null = null;
+      seqs.slice(0, -1).forEach((seq, i) => {
+        const ids = v.riders.get(seq);
+        const next = v.calls.get(seqs[i + 1])!;
+        if (!ids) { run = null; return; }
+        if (run && run.end === seq && run.ids.join() === ids.join()) run.points.push(next);
+        else stretches.push(run = { points: [v.calls.get(seq)!, next], ids, colour: v.colour, end: 0 });
+        run.end = seqs[i + 1];
+      });
+    }
+    const rank = (s: Stretch) => (s.ids.length > 1 ? 2 : s.ids[0] === names.you ? 1 : 0);
+    stretches.sort((a, b) => rank(a) - rank(b));
+    for (const s of stretches) {
+      const weight = [3, 4.5, 8][rank(s)];
+      s.points.forEach(p => bounds.extend(p));
+      L.polyline(s.points, { color: "#FFFFFF", weight: weight + 4, opacity: 0.95, interactive: false }).addTo(map);
+      L.polyline(s.points, { color: s.colour, weight, opacity: rank(s) ? 1 : 0.8, dashArray: rank(s) ? undefined : "4 7", interactive: false }).addTo(map);
+    }
+    // On foot between one vehicle and the next.
+    for (const s of all) s.rides.forEach((r, i) => {
+      const a = spot(r.to), b = s.rides[i + 1] && spot(s.rides[i + 1].from);
+      if (a && b && !s.partial) L.polyline([a, b], { color: "#6d6675", weight: 3, dashArray: "1 6", interactive: false }).addTo(map);
+    });
+
+    const spots: Spot[] = [];
+    const put = (at: [number, number] | null, ids: string[], label: string, strong = false) => {
+      if (!at) return;
+      bounds.extend(at);
+      const near = spots.find(p => map.distance(p.at, at) < 250 && Boolean(p.strong) === strong);
+      if (near) near.ids = [...new Set([...near.ids, ...ids])];
+      else spots.push({ at, ids, label, strong });
+    };
+    for (const e of ends ?? []) put([e.station.lat, e.station.lon], e.ids, e.station.name);
+    for (const s of all) if (!s.partial && s.rides.length) {
+      put(spot(s.rides[0].from), [s.id], places[s.rides[0].from]?.name ?? "");
+      const last = s.rides[s.rides.length - 1];
+      put(spot(last.to), [s.id], places[last.to]?.name ?? "");
+    }
+    for (const m of moments(all)) {
+      const ids = [...m.movers, ...m.others];
+      if (ids.length < 2 || !["join", "split", "part"].includes(m.kind)) continue;
+      put(spot(m.stop), ids, `${m.kind === "join" ? "Meet" : "Split"} · ${places[m.stop]?.name ?? ""}`, true);
+    }
+    const pins: HTMLElement[] = [];
+    spots.sort((a, b) => Number(b.strong) - Number(a.strong) || b.ids.length - a.ids.length);
+    for (const p of spots) {
+      const icon = L.divIcon({ className: "pin-wrap", iconSize: [0, 0], html:
+        `<div class="pin${p.strong ? " is-moment" : ""}" title="${escape(p.label + ": " + people(p.ids, names))}"><span class="whos">${faces(p.ids, names)}</span><b>${escape(p.label)}</b></div>` });
+      const marker = L.marker(p.at, { icon, interactive: false, zIndexOffset: p.strong ? 500 : 0 }).addTo(map);
+      pins.push(marker.getElement()!.firstElementChild as HTMLElement);
+      L.circleMarker(p.at, { radius: 5, color: "#27232e", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(map);
+    }
+    // The most important labels first; one that would cover another goes below its stop, loses its text or steps aside.
+    const settle = () => {
+      const frame = box.current!.getBoundingClientRect();
+      const placed: DOMRect[] = [button.current!.getBoundingClientRect()];
+      for (const pin of pins) {
+        // The last resort hides the label; the stop itself always stays on the map.
+        for (const style of ["", "is-below", "is-short", "is-short is-below", "is-gone"]) {
+          pin.classList.remove("is-below", "is-short", "is-gone");
+          if (style) pin.classList.add(...style.split(" "));
+          const r = pin.getBoundingClientRect();
+          const clear = placed.every(q => r.right < q.left || q.right < r.left || r.bottom < q.top || q.bottom < r.top);
+          if (clear && r.left >= frame.left && r.right <= frame.right && r.top >= frame.top && r.bottom <= frame.bottom - 18) break;
+        }
+        placed.push(pin.getBoundingClientRect());
+      }
+    };
+    map.on("zoomend", settle);
+    refit.current = () => {
+      map.invalidateSize({ animate: false });
+      const { x, y } = map.getSize();
+      if (bounds.isValid()) map.fitBounds(bounds, { paddingTopLeft: [Math.min(90, x / 6), Math.min(80, y / 4)], paddingBottomRight: [Math.min(90, x / 6), 40], maxZoom: 14, animate: false });
+      settle();
+    };
+    const watch = new ResizeObserver(() => refit.current());
+    watch.observe(box.current!);
+    return () => { watch.disconnect(); map.remove(); };
+  }, [all, names, places, ends]);
+  return <>
+    <div className="lf-map-root" ref={box} role="img" aria-label="Map of the group’s journey" />
+    <button ref={button} className="refit" aria-label="Fit the journey to the map" onClick={() => refit.current()}><LocateFixed size={18} /></button>
+    {all.length > 0 && <div className="map-key"><span>Together</span><span>Alone</span></div>}
+  </>;
+}
