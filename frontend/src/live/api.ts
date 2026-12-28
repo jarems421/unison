@@ -4,7 +4,7 @@ export type Station = { id: string; name: string; also: string[]; lat: number; l
 export type Health =
   | { state: "loading" | "failed" }
   | { state: "ready"; service_date: string; generation: string; stale: boolean; practice: boolean; window: [number, number]; max_extra_min: number };
-export type Call = { seq: number; stop: string; station: string; arrive_sec: number; depart_sec: number };
+export type Call = { seq: number; stop: string; station: string; arrive_sec: number; depart_sec: number; path?: string }; // path: to the next call, encoded
 export type Ride = {
   vehicle: string; line: string; mode: string; from: string; to: string; from_seq: number; to_seq: number;
   depart_sec: number; arrive_sec: number; stay_seated: boolean; calls: Call[];

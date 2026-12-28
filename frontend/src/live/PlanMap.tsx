@@ -4,10 +4,12 @@ import "leaflet/dist/leaflet.css";
 import { LocateFixed } from "lucide-react";
 import type { Places, Station } from "./api";
 import { moments, Strand } from "./company";
+import { decode } from "./path";
 import type { Fix } from "./near";
 import { colourOf, lineColour, Names, people } from "./words";
 
-const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}";
+// A quiet base, so that the lines stand out, with its place names as a second layer.
+const TILES = ["Base", "Reference"].map(l => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_${l}/MapServer/tile/{z}/{y}/{x}`);
 type Spot = { ids: string[]; at: [number, number]; label: string; strong?: boolean };
 
 const escape = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -24,19 +26,29 @@ export function PlanMap({ all, names, places, ends, here }: {
     const map = L.map(box.current!, { zoomControl: false, zoomSnap: 0.1, minZoom: 9, maxZoom: 17 }).setView([51.507, -0.118], 11.4);
     shown.current = map;
     map.attributionControl.setPrefix(false);
-    L.tileLayer(TILES, { attribution: "Tiles © Esri" }).addTo(map);
+    for (const url of TILES) L.tileLayer(url, { attribution: "Map © Esri · Routes © OpenStreetMap", detectRetina: true, maxNativeZoom: 16 }).addTo(map);
     const bounds = L.latLngBounds([]);
+    const onLine = new Map<string, [number, number]>(); // where the drawn line meets a stop, so its dot sits on the line
     const spot = (id: string): [number, number] | null => {
+      const drawn = onLine.get(id);
+      if (drawn) return drawn;
       const p = places[id];
       return p?.lat != null && p.lon != null ? [p.lat, p.lon] : null;
     };
     // Each stretch between calls once, with everyone on it.
     type Stretch = { points: [number, number][]; ids: string[]; colour: string; end: number };
-    const vehicles = new Map<string, { calls: Map<number, [number, number]>; riders: Map<number, string[]>; colour: string }>();
+    const vehicles = new Map<string, { calls: Map<number, [number, number]>; paths: Map<number, [number, number][]>; riders: Map<number, string[]>; colour: string }>();
     for (const s of all) for (const r of s.rides) {
-      const v = vehicles.get(r.vehicle) ?? { calls: new Map(), riders: new Map(), colour: lineColour(r.line, r.mode) };
+      const v = vehicles.get(r.vehicle) ?? { calls: new Map(), paths: new Map(), riders: new Map(), colour: lineColour(r.line, r.mode) };
       vehicles.set(r.vehicle, v);
       r.calls.forEach((c, i) => {
+        const after = r.calls[i + 1];
+        if (c.path && after) {
+          const path = decode(c.path);
+          v.paths.set(c.seq, path);
+          if (!onLine.has(c.stop)) onLine.set(c.stop, path[0]);
+          if (!onLine.has(after.stop)) onLine.set(after.stop, path[path.length - 1]);
+        }
         const at = spot(c.stop);
         if (at) v.calls.set(c.seq, at);
         if (i < r.calls.length - 1) v.riders.set(c.seq, [...(v.riders.get(c.seq) ?? []), s.id]);
@@ -48,10 +60,10 @@ export function PlanMap({ all, names, places, ends, here }: {
       let run: Stretch | null = null;
       seqs.slice(0, -1).forEach((seq, i) => {
         const ids = v.riders.get(seq);
-        const next = v.calls.get(seqs[i + 1])!;
+        const points = v.paths.get(seq) ?? [v.calls.get(seq)!, v.calls.get(seqs[i + 1])!];
         if (!ids) { run = null; return; }
-        if (run && run.end === seq && run.ids.join() === ids.join()) run.points.push(next);
-        else stretches.push(run = { points: [v.calls.get(seq)!, next], ids, colour: v.colour, end: 0 });
+        if (run && run.end === seq && run.ids.join() === ids.join()) run.points.push(...points);
+        else stretches.push(run = { points: [...points], ids, colour: v.colour, end: 0 });
         run.end = seqs[i + 1];
       });
     }
@@ -88,37 +100,57 @@ export function PlanMap({ all, names, places, ends, here }: {
       if (ids.length < 2 || !["join", "split", "part"].includes(m.kind)) continue;
       put(spot(m.stop), ids, `${m.kind === "join" ? "Meet" : "Split"} · ${places[m.stop]?.name ?? ""}`, true);
     }
-    const pins: HTMLElement[] = [];
-    spots.sort((a, b) => Number(b.strong) - Number(a.strong) || b.ids.length - a.ids.length);
-    for (const p of spots) {
+    // "Split · Stockwell" already names the stop: a second label there would only cover the line.
+    const labelled = spots.filter(p => p.strong || !spots.some(q => q.strong && q.label.endsWith(p.label) && map.distance(p.at, q.at) < 250));
+    const pins: { el: HTMLElement; at: [number, number] }[] = [];
+    labelled.sort((a, b) => Number(b.strong) - Number(a.strong) || b.ids.length - a.ids.length);
+    for (const p of labelled) {
       const icon = L.divIcon({ className: "pin-wrap", iconSize: [0, 0], html:
         `<div class="pin${p.strong ? " is-moment" : ""}" title="${escape(p.label + ": " + people(p.ids, names))}"><span class="whos">${faces(p.ids, names)}</span><b>${escape(p.label)}</b></div>` });
       const marker = L.marker(p.at, { icon, interactive: false, zIndexOffset: p.strong ? 500 : 0 }).addTo(map);
-      pins.push(marker.getElement()!.firstElementChild as HTMLElement);
+      pins.push({ el: marker.getElement()!.firstElementChild as HTMLElement, at: p.at });
       L.circleMarker(p.at, { radius: 5, color: "#27232e", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(map);
     }
-    // The most important labels first; one that would cover another goes below its stop, loses its text or steps aside.
+    // The most important labels first. Each takes the place that covers the fewest stops and least line; it never
+    // covers another label. The last resort hides a label; the stop itself always stays on the map.
     const settle = () => {
       if (!box.current || !button.current) return; // the page is being taken down
-      const frame = box.current.getBoundingClientRect();
-      const placed: DOMRect[] = [button.current.getBoundingClientRect()];
-      for (const pin of pins) {
-        // The last resort hides the label; the stop itself always stays on the map.
-        for (const style of ["", "is-below", "is-short", "is-short is-below", "is-gone"]) {
-          pin.classList.remove("is-below", "is-short", "is-gone");
-          if (style) pin.classList.add(...style.split(" "));
-          const r = pin.getBoundingClientRect();
-          const clear = placed.every(q => r.right < q.left || q.right < r.left || r.bottom < q.top || q.bottom < r.top);
-          if (clear && r.left >= frame.left && r.right <= frame.right && r.top >= frame.top && r.bottom <= frame.bottom - 18) break;
+      const frame = box.current.getBoundingClientRect(), pixel = (p: [number, number]) => map.latLngToContainerPoint(p);
+      type Box = { x: number; y: number; w: number; h: number };
+      const placed: Box[] = [...box.current.parentElement!.querySelectorAll(".refit, .map-key, .leaflet-control-attribution")].map(e => {
+        const r = e.getBoundingClientRect();
+        return { x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height };
+      });
+      const holds = (r: Box, p: { x: number; y: number }, by: number) => p.x > r.x - by && p.x < r.x + r.w + by && p.y > r.y - by && p.y < r.y + r.h + by;
+      const dots = spots.map(p => pixel(p.at));
+      const inked = stretches.flatMap(s => s.points.slice(1).flatMap((q, i) => {
+        const a = pixel(s.points[i]), b = pixel(q), n = Math.max(1, Math.ceil(a.distanceTo(b) / 8));
+        return Array.from({ length: n }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n }));
+      }));
+      for (const { el, at } of pins) {
+        const c = pixel(at);
+        let best = "is-gone", least = Infinity, where: Box | null = null;
+        for (const short of ["", "is-short"]) {
+          el.className = el.className.replace(/ is-(short|below|right|left|gone)/g, "") + (short && " " + short);
+          const w = el.offsetWidth, h = el.offsetHeight;
+          const options: [string, Box][] = [["", { x: c.x - w / 2, y: c.y - 11 - h, w, h }], ["is-below", { x: c.x - w / 2, y: c.y + 11, w, h }],
+            ["is-right", { x: c.x + 13, y: c.y - h / 2, w, h }], ["is-left", { x: c.x - 13 - w, y: c.y - h / 2, w, h }]];
+          options.forEach(([side, r], i) => {
+            if (r.x < 4 || r.y < 4 || r.x + r.w > frame.width - 4 || r.y + r.h > frame.height - 18) return;
+            if (placed.some(q => r.x < q.x + q.w + 3 && q.x < r.x + r.w + 3 && r.y < q.y + q.h + 3 && q.y < r.y + r.h + 3)) return;
+            const cost = i * 0.5 + (short ? 12 : 0) + 15 * dots.filter(d => holds(r, d, 5)).length + inked.filter(d => holds(r, d, 2)).length;
+            if (cost < least) { least = cost; best = `${short} ${side}`; where = r; }
+          });
         }
-        placed.push(pin.getBoundingClientRect());
+        el.className = el.className.replace(/ is-(short|below|right|left|gone)/g, "") + " " + best;
+        if (where) placed.push(where);
       }
     };
     map.on("zoomend", settle);
     refit.current = () => {
       map.invalidateSize({ animate: false });
       const { x, y } = map.getSize();
-      if (bounds.isValid()) map.fitBounds(bounds, { paddingTopLeft: [Math.min(90, x / 6), Math.min(80, y / 4)], paddingBottomRight: [Math.min(90, x / 6), 40], maxZoom: 14, animate: false });
+      if (bounds.isValid()) map.fitBounds(bounds, { paddingTopLeft: [Math.min(90, x / 6), Math.min(80, y / 4)], paddingBottomRight: [Math.min(100, x / 5), Math.min(70, y / 5)], maxZoom: 14, animate: false });
       settle();
     };
     const watch = new ResizeObserver(() => refit.current());

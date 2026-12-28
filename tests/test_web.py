@@ -14,6 +14,7 @@ import unittest
 
 from test_service import graph as small_graph
 from unison.groups import ApiError, Store
+from unison.ingestion import track_shapes
 from unison.web import DETOUR_SEC, LIMITS, App, Limiter, Stations, content_policy, make_handler, plain_name
 from http.server import ThreadingHTTPServer
 
@@ -119,10 +120,14 @@ class WebTests(unittest.TestCase):
         self.assertEqual(plain_name("Peckham Rye Platform 1"), "Peckham Rye")
 
     def test_a_plan_can_be_drawn(self) -> None:
+        trips = self.app.service.generation.graph.trips.values()
+        self.app.shapes = {track_shapes.key(t.mode, t.line_name, "O", "X"): "drawn" for t in trips}
+        self.addCleanup(setattr, self.app, "shapes", {})
         done = self.planned(self.gathered()[0])
         self.assertEqual((done["state"], done["status"], done["group_changed"]), ("done", "ok", False))
         ride = done["organiser"]["categories"]["Balanced"]["travellers"]["A"]["rides"][0]
         self.assertEqual([c["stop"] for c in ride["calls"]], ["O", "X", "D"])
+        self.assertEqual([c.get("path") for c in ride["calls"]], ["drawn", None, None])  # a hop without one is drawn straight
         self.assertEqual(ride["with"][0]["who"], ["B"])
         self.assertEqual(done["places"]["O"], {"name": "O", "lat": 51.5, "lon": -0.1, "mode": "underground"})
 

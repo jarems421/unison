@@ -43,6 +43,7 @@ from unison.env_file import load_env
 from unison.groups import ApiError, Groups, Store
 from unison.ingestion.london import RELIABLE_POLICY, STREET_MODES, access_stops_near, boardable_grid
 from unison.ingestion.prepare import CURRENT
+from unison.ingestion import track_shapes
 from unison.line_status import LineStatus, fetch as ask_tfl
 from unison.london_clock import london, timestamp
 from unison.models import TimetableGraph
@@ -127,7 +128,8 @@ class App:
     or plan, but a trip that is already planned still opens."""
 
     def __init__(self, replay: bool = False, clock: Callable[[], float] = time.time, store: Store | None = None,
-                 ask: Callable[[str], list] | None = None) -> None:
+                 ask: Callable[[str], list] | None = None, shapes: dict[str, str] | None = None) -> None:
+        self.shapes = shapes or {}  # drawn paths between stops; without them the map draws straight lines
         self.replay, self.clock, self._ask = replay, clock, ask
         self.service: TrialService | None = None
         self.stations: Stations | None = None
@@ -283,10 +285,14 @@ class App:
             out = {k: walk(v) for k, v in x.items()}
             stops.update(v for k, v in x.items() if k in ("at", "from", "to") and isinstance(v, str))
             if "from_seq" in x and "vehicle" in x:
-                calls = [c for c in graph.trips[x["vehicle"]].calls if x["from_seq"] <= c.seq <= x["to_seq"]]
+                trip = graph.trips[x["vehicle"]]
+                calls = [c for c in trip.calls if x["from_seq"] <= c.seq <= x["to_seq"]]
                 stops.update(c.stop_id for c in calls)
                 out["calls"] = [{"seq": c.seq, "stop": c.stop_id, "station": graph.stops[c.stop_id].parent_station or c.stop_id,
                                  "arrive_sec": c.arrival_sec, "depart_sec": c.departure_sec} for c in calls]
+                for c, after in zip(out["calls"], out["calls"][1:]):
+                    if path := self.shapes.get(track_shapes.key(trip.mode, trip.line_name, c["stop"], after["stop"])):
+                        c["path"] = path  # to the next call
             return out
         out = walk(answer)
         out["places"] = {s: {"name": plain_name(graph.stops[s].name), "lat": graph.stops[s].lat, "lon": graph.stops[s].lon,
@@ -459,7 +465,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     practice = args.replay or current["practice_only"]  # built without TfL's change times: nobody travels on it
-    app = App(practice, store=None if args.no_state else Store(args.state), ask=ask_tfl)
+    app = App(practice, store=None if args.no_state else Store(args.state), ask=ask_tfl,
+              shapes=track_shapes.load())
     server = ThreadingHTTPServer((args.host, args.port), make_handler(app, args.static, args.behind_proxy))
     server.daemon_threads = True
     print(f"Unison on http://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port} "
