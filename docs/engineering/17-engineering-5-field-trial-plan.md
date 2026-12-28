@@ -62,7 +62,7 @@ A starting point for the founder and anyone supervising, not legal advice. Check
 
 > We are testing an app that plans group journeys in London. You will plan a trip with your group, and may make it. You can stop at any time and travel however you like; you will always have your own separate route.
 >
-> The app keeps your first name (or a nickname), the stations you choose, whether you are coming, and the steps you tap. It never asks for your location. The server deletes this after the trip. The researcher's notes do not use your name, and are deleted by ______.
+> The app keeps your first name (or a nickname), the station you choose, whether you are coming, and the steps you tap. The person who starts the trip sees your station and route; the others see your name and the parts you travel together. It never asks for your location. The server deletes this at 04:00 after the trip; your own phone keeps a copy of your trip until the app next clears it. The researcher's notes do not use your name, and are deleted by ______.
 >
 > The times come from a timetable. Always follow the station boards and staff.
 
@@ -78,8 +78,9 @@ A starting point for the founder and anyone supervising, not legal advice. Check
 | The app implements the [contract](16-frontend-integration-contract.md): waiting and expired states, spare time and its evidence, unknown prices, promises, separate journeys never offered as a plan under a promise | Done: [trial web app](19-trial-web-app.md) |
 | Review of Engineering 4.6 | [Done by the development agent](18-review-engineering-4-6.md); not independent |
 | A timetable for the trial date, with TfL's change times | **Open.** Choose the date, get a free `TFL_APP_KEY`, run `prepare`. Without a key TfL refuses the survey, and the timetable is for practice only |
-| A host friends can reach from their phones on the move, over HTTPS | **Open.** [What it needs](19-trial-web-app.md#the-host) |
+| A host friends can reach from their phones on the move, over HTTPS | **Open.** A [hosting package](../../deploy/README.md) is written but has never been run |
 | `/api/health` at the start of each session: `ready`, today's date, not `stale`, not `practice`, and the kernel "in use" or "off" | At each session |
+| One link for the group, planning again when someone drops out, trips that survive a restart and open with no signal | Done: [report](20-group-link.md) |
 | Consent, retention and deletion agreed | **Open.** Draft above |
 | A run-through on real phones (iPhone and Android) in practice mode | **Open** |
 | Staff can stop a session, and everyone has their own separate journey to hand | At each session |

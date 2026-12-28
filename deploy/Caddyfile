@@ -1,0 +1,6 @@
+{$UNISON_DOMAIN} {
+	# Caddy gets and renews the certificate itself, and replaces any X-Forwarded-For a visitor sends.
+	# It writes no access log unless asked to: paths hold private links, so leave it that way.
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy unison:8000
+}

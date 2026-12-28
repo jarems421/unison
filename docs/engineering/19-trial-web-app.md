@@ -2,7 +2,7 @@
 
 28 December 2026 · server: [`src/unison/web.py`](../../src/unison/web.py) · app: [`frontend/src/live`](../../frontend/src/live) · [service contract](16-frontend-integration-contract.md) · [trial plan](17-engineering-5-field-trial-plan.md)
 
-One person plans a group's journey from real stations on a real timetable, chooses an option and sends each friend a private link. For a supervised trial. Not for public use or live navigation.
+One person starts a trip and shares one link or QR code. Friends add their own station, the organiser plans, and everyone agrees to their own part. For a supervised trial. Not for public use or live navigation. [What was built and checked last](20-group-link.md).
 
 ## Run it
 
@@ -24,9 +24,10 @@ On Windows PowerShell use `$env:TFL_APP_KEY = "..."` and `$env:PYTHONPATH = "src
 
 * **Memory.** About 1.3 GB for the timetable, more for large groups. `--memory-limit-mb` (4000) refuses new plans before the machine runs out.
 * **One plan at a time.** Others wait in a queue of eight. On the development laptop with the 29 December timetable, groups of 2–5 took 1.2–5.7 s (four requests, three runs each) and one group of twelve about 20 s.
-* **Restarting** takes about half a minute and forgets every plan and trip: nothing is written to disk.
+* **Restarting** takes about half a minute. Open trips are kept in `data/run/groups.sqlite3` and open straight away; planning waits for the timetable. `--no-state` keeps them in memory only.
 * **Who can reach it.** Without `--host`, only this computer. With `--host 0.0.0.0`, everyone on the same network, so use a private hotspot, not shared or public Wi-Fi. The server prints the address to open; links made at `localhost` do not work on phones.
-* **HTTPS.** The server speaks plain HTTP, which is enough on one private network. Friends need the page during the journey, so a trial on the move needs a host they can reach over mobile data, behind a proxy that adds HTTPS. Never expose port 8000 to the internet directly: there are no accounts and no rate limit beyond the queue.
+* **HTTPS.** The server speaks plain HTTP, which is enough on one private network. A trial on the move needs a host phones can reach over mobile data, with HTTPS in front: [`deploy/`](../../deploy/README.md) has a package for that, **not yet run**. Opening a trip with no signal also needs HTTPS. Never expose port 8000 directly.
+* **Limits per address, every ten minutes:** 30 trips started, 120 joins, 60 plans, 2,000 other changes. Behind a proxy, `--behind-proxy` takes the address from `X-Forwarded-For`; use it only there.
 
 ## Endpoints
 
@@ -36,31 +37,57 @@ JSON. Errors are `{"error": {"code", "message"}}`.
 |---|---|
 | `GET /api/health` | `loading`, `failed` or `ready`, with the date, window, generation, `stale`, `practice`, and `max_extra_min`: how much later than alone anyone may arrive (18) |
 | `GET /api/stations` | Every station that can be chosen: id, name, other names, position, lines |
-| `POST /api/plans` | `service_date`, `travellers` (`id`, `from`, `to`, `ready_at`), `requirements`. Answers with a `request_id` |
-| `GET`, `DELETE /api/plans/<id>` | The [contract's](16-frontend-integration-contract.md) states and organiser view, or cancel |
-| `POST /api/plans/<id>/trip` | `category`, `you`, `names`. Makes the trip and the organiser's `token` |
-| `GET /api/trips/<token>` | One person's view of the trip |
-| `POST /api/trips/<token>` | `{"answer": "in" or "out"}`, or `{"done": n}` steps |
+| `POST /api/groups` | `shape` (`home`, `meet`, `mixed`), `place`, `time`, `you`. Starts a trip: answers with the organiser's `token` |
+| `GET /api/invites/<invite>` | What a friend sees before joining: names, shared station, time |
+| `POST /api/invites/<invite>` | `name`, `time`, and their own `from` or `to`. Answers with that person's `token` |
+| `GET /api/trips/<token>` | One person's view, before and after the plan |
+| `POST /api/trips/<token>` | One change: `{"do": ...}`. Anyone: `answer`, `done`, `edit`, `leave`. The organiser: `settings`, `add`, `remove`, `promises`, `choose`, `again`, `end` |
+| `POST`, `GET`, `DELETE /api/trips/<token>/plan` | The organiser starts, reads or cancels the search. The answer is the [contract's](16-frontend-integration-contract.md) organiser view, with `group_changed` and `line_status` |
+
+`answer` and `done` name the plan they were made on. One made on an older plan is refused, never carried over. A plan can only be chosen while the group is the one it was made for.
 
 The server adds `places` (names and positions) and each ride's `calls`, so the app never looks a stop up elsewhere.
 
 ## Who sees what
 
-* The organiser entered everyone's stations, so they see every journey and hold the links.
-* A friend sees their own journey, when and where they travel with others, everyone's name, answer and rough progress (not started, on the way, arrived). Never another person's start, destination, fare or separate travel. Tests hold this (`tests/test_web.py`, M118 and M119).
-* Anyone holding a link has that person's view, and can answer for them. Links are random, not listed anywhere and not logged.
+* **The invitation** shows first names, the shared station and the time. Anyone holding it can join, so it belongs in the group's own chat.
+* **The organiser** sees everyone's station and journey, can remove people, and holds the links. People are told this before they join.
+* **A friend** sees their own journey, when and where they travel with others, and everyone's name, answer and rough progress (not started, on the way, arrived). Never another person's own station, fare or separate travel (`tests/test_web.py`, M118, M119, M124).
+* **A private link** gives whoever holds it that person's view, and can answer for them. Links are random, not listed anywhere and not logged.
 * Progress is what people tap. The app never asks for a location.
+
+There are no accounts. The product register expects them for advanced linked parties; guest links are the trial's simpler version.
+
+## When plans change
+
+* **Someone joins or changes something after a search:** the result says so and has to be planned again.
+* **Someone can't make it, or joins late:** the organiser can plan again. Everyone's earlier yes is forgotten, because it was to another plan.
+* **Someone has set off:** planning again from the start is refused. Everyone keeps their own steps.
+* **Someone in a promise leaves:** the promise is marked broken, and planning waits until the organiser removes or replaces it.
+
+## What TfL says about the lines
+
+The server asks TfL's line status (`line_status.py`) for **planned works** on the day, every half hour, and for **live status** on the day itself, every minute and a half, only while somebody is looking.
+
+* A planned closure counts only where a ride passes the stretch TfL lists, in that direction. Without a stated stretch it is shown for the line. A live problem is shown for the whole line.
+* It informs. It never changes a plan, and it cannot say which train is late.
+* National Rail and buses are listed as not checked. A failed or old check reads "couldn't check", never "no problems".
+* Requests carry `TFL_APP_KEY` if set, and nothing about anyone's trip.
+
+## With no signal
+
+Each phone keeps the last view of its trips, so an opened trip still shows the steps, with the time it was last updated. A tapped step is saved and sent later. An answer is not: nobody should think they said yes when the others have not heard it. Over HTTPS (or on the same computer) the app itself also opens with no signal; map tiles do not.
 
 ## What is kept
 
 | | Where | How long |
 |---|---|---|
-| Plans | Server memory | 30 minutes, at most 200 |
-| Trips: first names, stations, answers, progress | Server memory | Until 04:00 after the trip (12 hours in practice), or a restart |
-| Half-filled form | The browser tab | Until the tab closes |
-| "Your trips": link, names, date | The browser | The last 20, until cleared |
+| Plans being compared | Server memory | 30 minutes, at most 200 |
+| Trips: first names, stations, answers, progress | Server memory and `data/run/groups.sqlite3` | Until 04:00 after the trip (12 hours in practice), or until the organiser ends it. Then overwritten |
+| Visitors' addresses, for the limits | Server memory | Ten minutes |
+| "Your trips", their last view, your name | The browser | A trip: until it ends or is left, or 36 hours after last opened once its day has passed. The name: until cleared |
 
-Requests are not logged. The browser fetches map tiles from Esri and the font from Google, so those companies see its address and the part of London on the map.
+An ended trip leaves a phone the next time that phone opens it. Requests are not logged. The font is served by Unison. The browser still fetches map tiles from Esri, which sees its address and the part of London on the map.
 
 ## How the app shows company
 
@@ -68,7 +95,7 @@ Each person has one colour. Their strand runs beside the others' while they are 
 
 ## Limits
 
-* Times come from the timetable. There is no live running, no disruption and no rerouting. An agreed trip cannot be changed, only planned again.
-* "Can't make it" does not replan. It tells the group the plan no longer works and offers the organiser a new one.
+* Times come from the timetable. Line status is shown beside a plan, never used in it: there is no rerouting, and an agreed trip can only be planned again before anyone sets off.
+* No notifications: people see changes when the page is open.
 * Stations only: no addresses, postcodes or bus stops.
 * Checked in Chrome on Windows at phone and desktop sizes, in light and dark. Not yet on a real phone, in Safari or with a screen reader.

@@ -1,0 +1,20 @@
+# docker compose -f deploy/compose.yaml --env-file .env up -d --build     (from the repository root)
+name: unison
+services:
+  unison:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    environment: [TFL_APP_KEY]
+    volumes: ["raw:/unison/data/raw", "timetables:/unison/data/processed", "trips:/unison/data/run"]
+    mem_limit: 6g
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    environment: [UNISON_DOMAIN]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certificates:/data"]
+    restart: unless-stopped
+volumes:
+  raw: {}
+  timetables: {}
+  trips: {}  # deleted by the server at 04:00 after each travel day; do not back this one up
+  certificates: {}

@@ -8,7 +8,7 @@
 
 ## The live app
 
-`src/live/` plans real trips against the [trial server](../engineering/19-trial-web-app.md). Run `python -m unison.web`, then `npm run dev`. It opens on **Who's going?** The demo below is under **Trips → Example trips**.
+`src/live/` plans real trips against the [trial server](../engineering/19-trial-web-app.md). Run `python -m unison.web`, then `npm run dev`. It opens on **Go together**. The demo below is under **Trips → Example trips**.
 
 | 2026-12-28 | Decision |
 |---|---|
@@ -17,13 +17,17 @@
 | **Promises** | A companion requirement is a promise between named people. If it can't be kept the app says so; it is never quietly dropped. |
 | **Everyone has a part** | Friends open their own link, say "I'm in", tap each step and see how the others are getting on. |
 
+| **One link, not one typist** | The organiser gives only their own details. Friends scan or open one link and add themselves, and appear on everyone's screen as they join. |
+| **One page from joining to arriving** | A person's link is the same throughout: waiting, agreeing, travelling. It opens with no signal. |
+| **Calmer results** | "Balanced" reads "Best for everyone". The map is large when there is a plan and small behind a form. Warnings go on top only when there is something to warn about. |
+
 ## Example trips
 
 Run `npm ci` and `npm run dev` in `frontend/`. Use the address printed by Vite. Run `npm run build` for the TypeScript and production build checks.
 
 Choose one under **Trips**. The planning view opens with shared time, the group’s split or arrival summary, and your own departure, arrival and fare. Choose a traveller under **Group arrivals** for their itinerary. **Compare routes** shows the alternatives for this trip. On a narrow screen, scroll the panel below the map for the stop sequence. The target button refits the map.
 
-These are illustrative fixtures. Lines follow mapped transit ways. Gaps at interchanges represent different boarding locations. Walking paths are not drawn. Times, fares, savings and the disruption choices are simulated. Only Balanced has a navigation preview. The other Soho routes have summaries only, so they omit individual itineraries and unprovided companion paths. The app makes no live routing or location requests. Map tiles and fonts still load from external services.
+These are illustrative fixtures. Lines follow mapped transit ways. Gaps at interchanges represent different boarding locations. Walking paths are not drawn. Times, fares, savings and the disruption choices are simulated. Only Balanced has a navigation preview. The other Soho routes have summaries only, so they omit individual itineraries and unprovided companion paths. The app makes no live routing or location requests. Map tiles still load from an external service.
 
 ### Demo map data
 

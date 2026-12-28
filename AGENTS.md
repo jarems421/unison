@@ -97,5 +97,8 @@ When operating in this repository, adhere strictly to the following rules:
 - Read [`docs/engineering/18-review-engineering-4-6.md`](docs/engineering/18-review-engineering-4-6.md) and [`docs/engineering/19-trial-web-app.md`](docs/engineering/19-trial-web-app.md) before changing the service, trial preparation, `web.py` or `frontend/src/live`.
 - **A refusal is not an answer.** Never cache or record a refused or failed request as evidence, and never work around a provider's bot check. A timetable without TfL's change times is for practice only.
 - **A failure stays with its request.** No request, plan or explanation may end the worker, and an optional explanation never costs someone a finished plan.
-- **A friend's link shows only their part.** Add nothing to `Trips.view` that reveals another person's stations, fare or separate travel.
+- **A friend's link shows only their part.** Add nothing to `Groups.view` or `Groups.invitation` that reveals another person's stations, fare or separate travel.
 - **The app states only what the plan states.** Company comes from `rides` and named actions (`company.ts`, `npm test`). What a link cannot know is left open, never guessed.
+- **A yes belongs to one plan.** Answers and taps name the plan's id. Planning again forgets them all, and a plan is chosen only for the group it was made for. An answer is never queued for later.
+- **Line status informs, it never plans.** Show TfL's words with the age of the check and what was not checked. A failed or old check is "not known".
+- **Shared process state is set up once.** Web threads and the planner run together: never assign to a shared `ctypes` function, module or class attribute inside a call.

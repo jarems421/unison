@@ -1,0 +1,9 @@
+*
+!src
+!native
+!frontend
+!data/sources.txt
+**/__pycache__
+**/node_modules
+frontend/dist
+src/unison/routing/_native
