@@ -1,6 +1,6 @@
 # Unison Frontend Design & Architecture Log
 
-**Branch:** `frontend/ui` (worktree at `../Unison-frontend`, branched from `main` at `9ef01b3`)  
+**Branch:** `frontend/ui` (worktree at `../Unison-frontend`, branched from `main` at `a4850c3`)  
 **Status:** Design direction & mental-model exploration (Phase 1)  
 **Target Platform:** Progressive Web App (PWA) first, mobile-first (`390x844` baseline), installable on iOS and Android for real-device field testing ahead of any app store packaging.
 

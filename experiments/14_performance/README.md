@@ -22,17 +22,17 @@
 * **Percentiles are censored.** An attempt stopped by its budget has an unknown latency above the budget, so a percentile that lands on one is reported as "> budget" ([summarise.py](summarise.py)).
 * **Same machine, back to back, idle.** AMD Ryzen 5 5600 (6 cores, 12 threads), 16 GB, Windows 11, Python 3.13.15, single-threaded planning, nothing else running. Earlier work-in-progress runs shared the machine with other jobs and are kept in the records but not used for conclusions.
 * **Baseline run interrupted once.** The baseline sequence was stopped after G15 to fix a robustness gap in the new menus (report §7), then resumed. The resume skipped the 15 recorded groups, so G16 is that process's first plan and pays lazy setup (its record says so).
-* **Baseline.** Commit 3aab9ee: the Engineering 3 planner with the review's correctness fixes (R1–R5), the robust tie-break and the budget, before any optimisation, run through this runner with `--src` so both sides use the same runner, snapshot (graph `london-2026-12-18-...`, calibrated policy) and registry.
+* **Baseline.** Commit b4d833e: the Engineering 3 planner with the review's correctness fixes (R1–R5), the robust tie-break and the budget, before any optimisation, run through this runner with `--src` so both sides use the same runner, snapshot (graph `london-2026-12-18-...`, calibrated policy) and registry.
 
 ## Configurations (final runs)
 
 | Run | Code | Menus | Runtime | Purpose |
 |---|---|---|---|---|
-| `final-baseline` | 3aab9ee | label search (`auto`) | default GC | Before |
-| `final-optimised` | 8f594aa | run-anchored (`runs`, the new default) | default GC | After |
-| `final-optimised:repeat-2` | 8f594aa | run-anchored | default GC | Run-to-run noise |
-| `final-optimised-gcfreeze` | 8f594aa | run-anchored | `gc.freeze()` after loading | Runtime setting, reported separately |
-| `final-optimised-labelmenus` | 8f594aa | label search (`auto`) | default GC | Separates the menu change from the other changes |
+| `final-baseline` | b4d833e | label search (`auto`) | default GC | Before |
+| `final-optimised` | a427739 | run-anchored (`runs`, the new default) | default GC | After |
+| `final-optimised:repeat-2` | a427739 | run-anchored | default GC | Run-to-run noise |
+| `final-optimised-gcfreeze` | a427739 | run-anchored | `gc.freeze()` after loading | Runtime setting, reported separately |
+| `final-optimised-labelmenus` | a427739 | label search (`auto`) | default GC | Separates the menu change from the other changes |
 
 ## Results
 
@@ -56,7 +56,7 @@
 From the repository root with the snapshot built (`python -m unison.cli build`):
 
 ```
-git worktree add ../unison-baseline 3aab9ee
+git worktree add ../unison-baseline b4d833e
 python experiments/14_performance/run.py --label final-baseline --budget 120 --menu-search auto --src ../unison-baseline/src
 python experiments/14_performance/run.py --label final-optimised --budget 120
 python experiments/14_performance/run.py --label final-optimised --variant repeat-2 --budget 120

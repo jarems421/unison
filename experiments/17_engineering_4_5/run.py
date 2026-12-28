@@ -11,7 +11,7 @@ process memory high-water mark.
 admissible, replayed, frontier, displayed) under the ignored data/cache/exp17 folder and their
 counts in the ledger. Tracing retains every candidate and perturbs timing: never use it for a
 performance comparison. `--src` runs another checkout's planner (for example an Engineering 4
-control at a54a64e) with this runner and snapshot; tracing needs a planner with the hook.
+control at fb1bca1) with this runner and snapshot; tracing needs a planner with the hook.
 
 Usage (repository root, snapshot built):
     python experiments/17_engineering_4_5/run.py --label e45-dev --only G02,G22

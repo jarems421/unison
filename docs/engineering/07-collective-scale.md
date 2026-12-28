@@ -1,6 +1,6 @@
 # Engineering 4 · Collective quality and scale
 
-19 December 2026 · branch `engineering/collective-scale` (from `main` at 9ef01b3) · [Independent review of Engineering 3](06-independent-review-engineering-3.md) · [Sources](../research/13-engineering-4-sources.md) · [Performance (Experiment 14)](../../experiments/14_performance/README.md) · [Robustness (Experiment 15)](../../experiments/15_robustness/README.md) · [Roadmap](../../ROADMAP.md)
+19 December 2026 · branch `engineering/collective-scale` (from `main` at a4850c3) · [Independent review of Engineering 3](06-independent-review-engineering-3.md) · [Sources](../research/13-engineering-4-sources.md) · [Performance (Experiment 14)](../../experiments/14_performance/README.md) · [Robustness (Experiment 15)](../../experiments/15_robustness/README.md) · [Roadmap](../../ROADMAP.md)
 
 ## Summary
 
@@ -25,19 +25,19 @@ Engineering 4 set out to make group planning fast enough to use and to scale it 
 
 ## 1. The review's prerequisite fixes (R1–R5)
 
-Astra's review of Engineering 3 ([06](06-independent-review-engineering-3.md), committed unchanged with its scripts in 2d4822c) found five correctness defects to close before any optimisation. Each was reproduced first, fixed, and given a regression test that fails on 9ef01b3 (`tests/test_engineering4_prerequisites.py`). The optimisations were measured against a baseline that already contains these fixes (3aab9ee), never against the defective planner.
+Astra's review of Engineering 3 ([06](06-independent-review-engineering-3.md), committed unchanged with its scripts in 77fc97a) found five correctness defects to close before any optimisation. Each was reproduced first, fixed, and given a regression test that fails on a4850c3 (`tests/test_engineering4_prerequisites.py`). The optimisations were measured against a baseline that already contains these fixes (b4d833e), never against the defective planner.
 
 | Finding | What was wrong | Fix | Adjacent defects fixed with it |
 |---|---|---|---|
 | **R1** A strict requirement could be falsely declared impossible | Menu search let a traveller walk from an origin stop before boarding; the exact scan, profiles, fewest-rides search, oracle and split tree did not. The viable sets behind the conflict proof omitted the joining ride, so a pair who could ride together for 400 s was "proven" impossible | One admissible-access contract everywhere: a start stop may take any change edge, or walk to a destination, before the first boarding (5289495) | Pre-boarding waits use real leg durations; the brute-force tree test now counts walks the way the solver does |
-| **R2** Replay could lose a published minimum | A second change edge could reset readiness, bypassing a published 180 s minimum through an estimated same-stop change, or a prohibition through a two-hop walk | Replay rejects chained changes between rides; search never produces them (ed15cf0) | — |
+| **R2** Replay could lose a published minimum | A second change edge could reset readiness, bypassing a published 180 s minimum through an estimated same-stop change, or a prohibition through a two-hop walk | Replay rejects chained changes between rides; search never produces them (fa42c32) | — |
 | **R3** A fragile change could vanish from a valid comparison | Clearing `fragile` on a real 0 s change still replayed | Fragility, fragile changes and the tightest change are re-derived from replayed connections by one shared rule. Every member needs their own comparison. Shown changes, walking and waiting must match the journey, and each ride's line and mode must match its trip (1831163) | — |
-| **R4** Generated inputs could change or invent service | An unknown school calendar ran on every weekday. A zone refresh could lose coverage. TfL upper bounds could create connections. Reversed survey times and surveys for another date were applied | Unknown calendars quarantine the journey. Zone refresh re-queries, keeps old values on failure, refuses losses and writes atomically. A bound only shortens an existing change. Survey date and order are checked. Snapshot schema v11 (c914feb) | Duplicate platform pairs; unmatched bounds counted; optional inputs recorded in the manifest |
-| **R5** Price evidence decided too much | Approximate fares entered dominance, Cheapest, Balanced, tie pricing and savings | Fares carry an evidence grade; only TfL-verified cells and official quotes decide (`decision_fare`). Approximate prices are shown, labelled, and decide nothing (f5ddd9c) | The mixed zones 1–2 cell (510p against a 310p quote) became station-pair facts. Evening journeys into Zone 1 are off-peak. Boundary stations take the narrowest zone span |
+| **R4** Generated inputs could change or invent service | An unknown school calendar ran on every weekday. A zone refresh could lose coverage. TfL upper bounds could create connections. Reversed survey times and surveys for another date were applied | Unknown calendars quarantine the journey. Zone refresh re-queries, keeps old values on failure, refuses losses and writes atomically. A bound only shortens an existing change. Survey date and order are checked. Snapshot schema v11 (9fe7754) | Duplicate platform pairs; unmatched bounds counted; optional inputs recorded in the manifest |
+| **R5** Price evidence decided too much | Approximate fares entered dominance, Cheapest, Balanced, tie pricing and savings | Fares carry an evidence grade; only TfL-verified cells and official quotes decide (`decision_fare`). Approximate prices are shown, labelled, and decide nothing (1cfdeb4) | The mixed zones 1–2 cell (510p against a 310p quote) became station-pair facts. Evening journeys into Zone 1 are off-peak. Boundary stations take the narrowest zone span |
 
-**Review item A (stable choices).** Renaming two trips flipped Balanced between a change with no spare time and one with 180 s. Dominance now requires a plan to be at least as robust (fragile changes, then spare time on weakly evidenced changes, both from the replayed comparison). Ties go to the more robust plan, then to what people actually do (stops and clocks), never to trip IDs (72538db). §7 describes a later regression of this behaviour and its fix.
+**Review item A (stable choices).** Renaming two trips flipped Balanced between a change with no spare time and one with 180 s. Dominance now requires a plan to be at least as robust (fragile changes, then spare time on weakly evidenced changes, both from the replayed comparison). Ties go to the more robust plan, then to what people actually do (stops and clocks), never to trip IDs (249a0a7). §7 describes a later regression of this behaviour and its fix.
 
-**Review item B (comparable measurements).** The planner now enforces its own time budget inside every long loop and returns `search_incomplete`, naming the stage, never a verdict (7a5549d). Experiment 14 keeps immutable per-attempt records (3aab9ee, §3).
+**Review item B (comparable measurements).** The planner now enforces its own time budget inside every long loop and returns `search_incomplete`, naming the stage, never a verdict (31081d2). Experiment 14 keeps immutable per-attempt records (b4d833e, §3).
 
 **The review's 11 reproduction checks** (`experiments/13_engineering_3_review/checks.py`, run unchanged): 10 pass. `test_fragility_is_replayed` stops at its own precondition. It expects the planner's Balanced plan in the locked-choice case to be the fragile one, but the planner now correctly picks the robust one. What that check exercises (replay rejecting a removed fragile warning) is covered by `ReplayedSummaryTests` and mutation M34. While the new menus briefly lacked robust alternatives, that precondition held again: this is how the regression in §7 was found.
 
@@ -63,10 +63,10 @@ The review found Engineering 3's timings unusable for comparison. Rows exceeded 
 * **What each record holds.** Wall and CPU time, peak working set, per-stage milliseconds, process phase (the first plan in a process pays lazy setup), how the attempt ended, quality (status, each category's plan, per-person outcomes, replay of every winner) and spare time at every change.
 * **The planner's own budget.** 120 s, checked inside every long loop. A stopped search is `search_incomplete` and is censored in percentiles: reported as "> 120 s", never as 120 s.
 * **One machine, back to back, idle.** AMD Ryzen 5 5600 (6 cores, 12 threads; the same model the review used), 16 GB, Windows 11, Python 3.13.15, single-threaded. Earlier work-in-progress runs shared the machine with other jobs; they are kept in the records but not used here, because contention slowed them by up to 2×.
-* **The baseline is the corrected planner.** Commit 3aab9ee has R1–R5, the robust tie-break and the budget, before any optimisation. It runs through the same runner and snapshot with `--src`. The defective 9ef01b3 is never the comparison.
+* **The baseline is the corrected planner.** Commit b4d833e has R1–R5, the robust tie-break and the budget, before any optimisation. It runs through the same runner and snapshot with `--src`. The defective a4850c3 is never the comparison.
 * **Five configurations.**
   * Baseline.
-  * Optimised (8f594aa).
+  * Optimised (a427739).
   * Optimised again, to measure noise.
   * Optimised with `gc.freeze()`, a runtime setting.
   * Optimised with the old label-search menus, to separate the menu change from everything else.
@@ -77,13 +77,13 @@ Every change in this section returns exactly what the code before it returned. E
 
 ### 4.1 Prune split-tree states that cannot meet a deadline
 
-A joint label at a stop only leads to boarding there. If some member's exact profile shows they cannot get home by their deadline from that stop and time, no outcome can come from the label, so it is never inserted (57c3863). The test is one comparison against each stop's latest feasible ready time (`ArrivalProfile.latest_ready`), computed once per block (95d0577). G10's split tree went from over 300 s to 29 s.
+A joint label at a stop only leads to boarding there. If some member's exact profile shows they cannot get home by their deadline from that stop and time, no outcome can come from the label, so it is never inserted (1b84b66). The test is one comparison against each stop's latest feasible ready time (`ArrivalProfile.latest_ready`), computed once per block (e860b58). G10's split tree went from over 300 s to 29 s.
 
 ### 4.2 Visited sets that only remember what can still be revisited
 
 The split tree forbids a joint path from returning to a station group it has passed. That stops plans looping to inflate time together, so labels carry their visited groups and a label dominates another only if its set is a subset. On G25, buckets reached 2,236 labels at one stop; ignoring visited sets, 10–17 would have survived. Almost every label was incomparable because of stations far behind the group.
 
-A visited group matters only if some continuation can still test it. One backward pass per block, over the union of the pairwise joint viable connections, gives bitsets of the groups each state can still reach (`split_tree._Future`). Each label keeps its visited set restricted to its state's future. Dominance stays exact: the dominating label is no later, so its future contains the dominated label's. Sub-block memo keys are projected too, so blocks that split from different histories share work (f0c7f42).
+A visited group matters only if some continuation can still test it. One backward pass per block, over the union of the pairwise joint viable connections, gives bitsets of the groups each state can still reach (`split_tree._Future`). Each label keeps its visited set restricted to its state's future. Dominance stays exact: the dominating label is no later, so its future contains the dominated label's. Sub-block memo keys are projected too, so blocks that split from different histories share work (9940225).
 
 | Split tree, same machine | G04 | G07 | G25 | G27 |
 |---|---|---|---|---|
@@ -94,15 +94,15 @@ Both sides of this table ran while another benchmark shared the machine, so the 
 
 ### 4.3 Smaller exact steps in the split tree
 
-* **Rides break ties instead of keeping labels alive.** Rides are not an objective, so a label kept only for having fewer rides could never produce a frontier outcome. It cost a third of G04's split states (95d0577).
-* **Repeated work hoisted.** Dominance is compared inline. Each member's lower bound is cached per connection across all sub-solves. Each block's joint connections are sorted once. Walks after alighting are tested once per connection rather than once per label (976abc0).
+* **Rides break ties instead of keeping labels alive.** Rides are not an objective, so a label kept only for having fewer rides could never produce a frontier outcome. It cost a third of G04's split states (e860b58).
+* **Repeated work hoisted.** Dominance is compared inline. Each member's lower bound is cached per connection across all sub-solves. Each block's joint connections are sorted once. Walks after alighting are tested once per connection rather than once per label (9827d3e).
 * **Two attempts that did not pay, both reverted.** An event-driven scan that visits only connections able to do anything returned identical plans but no speed-up. Under cProfile, empty iterations had looked expensive, but unprofiled they were not. Emitting outcomes only from the best label per partition key also returned identical plans and ran slightly slower.
 
 ### 4.4 Member bounds and individual scans
 
-* **Profiles restricted to reachable connections.** Each member's profile is queried only at states that member can reach, so it is built only over connections they can be aboard. It agrees with the full profile on every reachable state (randomised test, b11c012). G17's individual stage went from 8.7 s to 2.1 s.
+* **Profiles restricted to reachable connections.** Each member's profile is queried only at states that member can reach, so it is built only over connections they can be aboard. It agrees with the full profile on every reachable state (randomised test, 5d5f64a). G17's individual stage went from 8.7 s to 2.1 s.
 * **Deadline-bound scans visit only viable connections.** Tie alternatives, fewest-ride journeys, fare-class scans, run-anchored suffixes and split-tree suffixes must all arrive by the traveller's deadline. Every connection on such a journey, or tying with one, is viable, so these scans visit only the traveller's viable connections. They return the same journeys (randomised test against the full scans; mutation M46). G03's ties, fewest rides and fare classes went from 4.8 s to 0.12 s.
-* **One bounds scan instead of two.** The earliest journey and the reachability scan to the deadline are one scan (0edeaae; mutation M47).
+* **One bounds scan instead of two.** The earliest journey and the reachability scan to the deadline are one scan (ffe8fbb; mutation M47).
 
 ### 4.5 Exact run-anchored menus replace bounded label searches (an evaluated change)
 
@@ -110,10 +110,10 @@ Groups without a common origin are combined from per-person menus. Engineering 1
 
 Each menu now holds:
 * the person's tied earliest and fare-class journeys;
-* for each of up to 18 candidate shared runs, the exact earliest and longest journeys through that run. These are built from the forward scan and profile already computed: the prefix from the scan's back-pointers, the suffix from an exact scan after alighting (b11c012);
-* for each such journey, a sibling with the most spare time at its first change after the shared ride, added after the menu cap (§7, 8f594aa).
+* for each of up to 18 candidate shared runs, the exact earliest and longest journeys through that run. These are built from the forward scan and profile already computed: the prefix from the scan's back-pointers, the suffix from an exact scan after alighting (5d5f64a);
+* for each such journey, a sibling with the most spare time at its first change after the shared ride, added after the menu cap (§7, a427739).
 
-This changes candidate sets, so it is not exact against the old menus. It became the default (77e33d2) only after the comparison in §5. The label-search menus remain as `menu_search="auto"`.
+This changes candidate sets, so it is not exact against the old menus. It became the default (d6c4acc) only after the comparison in §5. The label-search menus remain as `menu_search="auto"`.
 
 ### 4.6 Large-group combination
 
@@ -124,12 +124,12 @@ Groups of 5–12 are combined by a beam-limited occupancy DP, one plan per proxy
 * options with the same shared usage are expanded once, keeping the earliest on ties;
 * occupancy is packed two bits per class into an integer key.
 
-The DP also now checks the budget inside its loops (f0c7f42, 3ad4818). In the final benchmark G21–G24 finish in 15, 31, 24 and 64 s (§5); the DP returns what the slower DP returned.
+The DP also now checks the budget inside its loops (9940225, aba77c4). In the final benchmark G21–G24 finish in 15, 31, 24 and 64 s (§5); the DP returns what the slower DP returned.
 
 ### 4.7 Ranking and replay bookkeeping
 
 * **Pareto filtering.** The plan filter computes each plan's metrics once and filters against a running frontier. The dominance relation is a strict partial order, so this is exact; it is tested against the pairwise filter and for transitivity. G17's ranking went from 19.6 s to 0.35 s (G19's from 39 s to under 1 s).
-* **Replay.** Member replays are memoised within a planning call: 4,256 candidate plans in G17 share 49 journeys. G17's replay gate went from 12.8 s to 1.7 s (57c3863).
+* **Replay.** Member replays are memoised within a planning call: 4,256 candidate plans in G17 share 49 journeys. G17's replay gate went from 12.8 s to 1.7 s (1b84b66).
 
 ## 5. Results: latency and quality before and after
 
@@ -137,11 +137,11 @@ The DP also now checks the budget inside its loops (f0c7f42, 3ad4818). In the fi
 
 | Run | Code, menus | Finished in budget | Median | 90th percentile | Slowest | Total | Peak memory |
 |---|---|---|---|---|---|---|---|
-| Baseline | 3aab9ee, label search | 22 / 30 | 33.4 s | > 120 s | > 120 s (ran on to 180 s) | 1,777 s (capped runs counted to where they stopped) | 1.50 GB |
-| Optimised | 8f594aa, run-anchored | **30 / 30** | **2.9 s** | **24.4 s** | **67.0 s** | **270 s** | 1.56 GB |
+| Baseline | b4d833e, label search | 22 / 30 | 33.4 s | > 120 s | > 120 s (ran on to 180 s) | 1,777 s (capped runs counted to where they stopped) | 1.50 GB |
+| Optimised | a427739, run-anchored | **30 / 30** | **2.9 s** | **24.4 s** | **67.0 s** | **270 s** | 1.56 GB |
 | Optimised, repeated | same | 30 / 30 | 2.8 s | 22.0 s | 65.4 s | 258 s | 1.56 GB |
 | Optimised, `gc.freeze` | same | 30 / 30 | 1.5 s | 22.7 s | 66.0 s | 240 s | 1.56 GB |
-| Optimised, label-search menus | 8f594aa, label search | 28 / 30 | 4.1 s | 101 s | > 120 s | 799 s | 1.33 GB |
+| Optimised, label-search menus | a427739, label search | 28 / 30 | 4.1 s | 101 s | > 120 s | 799 s | 1.33 GB |
 
 **By pattern** (baseline → optimised):
 
@@ -184,7 +184,7 @@ The label-search run separates the menu change from everything else. With all ot
 | **Runtime setting**: `gc.freeze()` after loading | Optimised against optimised + freeze | 11% less total time; median 2.9 s → 1.5 s; removes some ~3 s collector pauses (G04 4.0 → 1.5 s, G18 4.2 → 1.2 s) |
 | **Noise** | Two identical optimised runs | Identical statuses and Balanced plans in all 30 groups. Per-group time ratio median 0.96, range 0.87–1.46 (largest on sub-second groups) |
 
-**Split-tree work, baseline (3aab9ee) against final (8f594aa).** These are hardware-independent counts from the split tree alone, with the planner's member bounds. Times are the split-tree stage, run on an idle machine. "+" marks a run stopped by its 120 s budget, which the old code overran. The old split tree was stopped after more than ten minutes on G25 and G27.
+**Split-tree work, baseline (b4d833e) against final (a427739).** These are hardware-independent counts from the split tree alone, with the planner's member bounds. Times are the split-tree stage, run on an idle machine. "+" marks a run stopped by its 120 s budget, which the old code overran. The old split tree was stopped after more than ten minutes on G25 and G27.
 
 | Group | Split states (baseline → final) | Labels | Plans | Split-tree time |
 |---|---|---|---|---|
@@ -257,7 +257,7 @@ Plan counts match wherever both finish. Outcome frontiers were compared at each 
 
 | Claim | Status |
 |---|---|
-| R1–R5 fixed | **Verified** by regression tests that fail on 9ef01b3, and by mutations M31–M38 |
+| R1–R5 fixed | **Verified** by regression tests that fail on a4850c3, and by mutations M31–M38 |
 | Exact speed-ups return the same frontier | **Verified** by randomised tests against references and frontier comparisons on all split-tree groups |
 | 30 / 30 groups within 120 s, median 2.9 s | **Measured** on one machine, idle, back to back with the baseline; ±10% run to run |
 | Run-anchored menus give better plans | **Measured, mixed**: better in G18, G22, G23 (trade-off), G28; worse in G21 |

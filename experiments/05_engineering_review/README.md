@@ -2,9 +2,9 @@
 
 18 December 2026 · [Probes](checks.py) · [Review](../../docs/engineering/02-independent-review.md) · [Engineering 2 report](../../docs/engineering/03-journey-integrity.md)
 
-Read-only probes written for the independent review of revision `e25f31d`. They print observations rather than assert, so later fixes change their output.
+Read-only probes written for the independent review of revision `aa9de93`. They print observations rather than assert, so later fixes change their output.
 
-| Probe | At review (e25f31d) | After Engineering 2 |
+| Probe | At review (aa9de93) | After Engineering 2 |
 |---|---|---|
 | Experiment 04 recount | 19 rows, 15 same minute, 18 distinct queries | Unchanged (reads saved results) |
 | Disconnected rides O→X, Y→D | Accepted (no violations) | Rejected: "boards second without alighting or a change" |

@@ -1,6 +1,6 @@
 # Independent Engineering 4.5 review
 
-20 December 2026 · engineering/collective-refinement at b4f8b9a · [validation and reproduction](../../experiments/18_independent_review/README.md)
+20 December 2026 · engineering/collective-refinement at 865f1fb · [validation and reproduction](../../experiments/18_independent_review/README.md)
 
 **Proceed after specific targeted fixes. Hold passenger use of the current build.** The first trial should compare scheduled group choices, with staff oversight, consenting adults, public stations and no reliance on the app for safe delivery or live navigation. Integration work on that boundary can start now. Keep the collective search and the Python reference. A new solver phase would miss the defects that matter most.
 

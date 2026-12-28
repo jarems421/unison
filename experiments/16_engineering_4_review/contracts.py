@@ -1,4 +1,4 @@
-"""Small counterexamples on a54a64e. Prints actual behaviour, no fixes."""
+"""Small counterexamples on fb1bca1. Prints actual behaviour, no fixes."""
 from test_verification_findings import graph, req
 from dataclasses import replace
 from itertools import permutations

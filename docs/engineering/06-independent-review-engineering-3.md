@@ -1,6 +1,6 @@
 # Independent review of Engineering 3
 
-19 December 2026 · [Unison at 9ef01b3](../../README.md) · [Engineering 3 report](05-credible-inputs.md) · [Roadmap](../../ROADMAP.md) · [Reproduction scripts](../../experiments/13_engineering_3_review/)
+19 December 2026 · [Unison at a4850c3](../../README.md) · [Engineering 3 report](05-credible-inputs.md) · [Roadmap](../../ROADMAP.md) · [Reproduction scripts](../../experiments/13_engineering_3_review/)
 
 **Decision — conditional go.** Start instrumentation, tiny oracles and performance experiments now. Close the correctness issues below before using this revision as the reference for Engineering 4 search changes. Treat the London results as exploratory until the run records and comparison policies are reconciled. I would keep the event graph, individual profiles, split tree and replay. The most important counterexample is a pair who **can** ride together for 400 seconds but are told that no movement can carry them together.
 
@@ -8,7 +8,7 @@ The product test comes from [founder discovery](../product-discovery/01-product-
 
 ## Scope and method
 
-I reviewed the current product and architecture documents, research bank including [Engineering 3 sources](../research/12-engineering-3-sources.md), [first independent review](02-independent-review.md), [Engineering 2](03-journey-integrity.md), [2.1 closure](04-integrity-closure.md), earlier probes, the changes since fa37a6a and the stored experiments. The subsequent review findings were available through the closure records, fixtures and fix commit 69fca6a. I did not have separate original transcripts for all reviews. Local HEAD and main both resolved to 9ef01b3.
+I reviewed the current product and architecture documents, research bank including [Engineering 3 sources](../research/12-engineering-3-sources.md), [first independent review](02-independent-review.md), [Engineering 2](03-journey-integrity.md), [2.1 closure](04-integrity-closure.md), earlier probes, the changes since d3067de and the stored experiments. The subsequent review findings were available through the closure records, fixtures and fix commit 09a799e. I did not have separate original transcripts for all reviews. Local HEAD and main both resolved to a4850c3.
 
 * The normal offline suite ran 101 tests in 7.05 s on Python 3.13.15, with the documented Example A expected failure. All seven verification tests passed separately. I inspected the 30 mutation definitions and results without repeating the full mutation run.
 * I compared local v7 and v10 snapshots, independently read selected XML and converted GTFS records, inspected cached FareTo responses, recounted saved rows, sampled G25 for 20 seconds and profiled a small controlled case. No new London sweep, live API queries for routing, production changes or benchmark edits. Evidence below distinguishes scheduled service, external model agreement and observed passenger experience.
@@ -159,7 +159,7 @@ The repository's mutation checks, deterministic fixtures and replay are valuable
 
 1. Enumerate tiny time-expanded action graphs independently from calls, clocks and written rules. Include onboard, initial access, zero-duration ties, through links, prohibitions, final walks and different readiness. For 2–4 members compare both directions of the declared frontier, proofs and partner-specific witnesses. Hard locks survive every combination path. Include explicit negative controls, cascades and staggered boarding.
 2. For 5–12, measure useful-plan recall, missed feasible locks, per-person regret, subgroup quality, worst delay and price uncertainty against exact subcases. Report discarded candidates by stage. The current escort check covers the final vehicle movement and cumulative shared time. A claim of continuous accompaniment or arrival at the person's endpoint requires a different condition and an explicit handoff.
-3. Keep registry v1 intact. Commit 894b1cb precedes the results. I checked the later diff restoring G25–27 from key lists to values. The correction is disclosed and narrowly scoped. Freeze executable inputs, comparator code, tariffs and scoring for the next version. Reserve whole corridors and service dates. The present split by ID shares one Friday evening. Add weekends, last service, works, rollover, sparse districts, different origins and destinations, large locks and difficult ties. Report raw failure counts and stratified results even when a comparator fails.
+3. Keep registry v1 intact. Commit 4d95e14 precedes the results. I checked the later diff restoring G25–27 from key lists to values. The correction is disclosed and narrowly scoped. Freeze executable inputs, comparator code, tariffs and scoring for the next version. Reserve whole corridors and service dates. The present split by ID shares one Friday evening. Add weekends, last service, works, rollover, sparse districts, different origins and destinations, large locks and difficult ties. Report raw failure counts and stratified results even when a comparator fails.
 
 ## 4. Later work and acceptable boundaries
 

@@ -1,6 +1,6 @@
 # Engineering 2 · Journey integrity and honest results
 
-18 December 2026 · branch `engineering/journey-integrity` (from `main` at e25f31d, review committed as f04345d) · [Review](02-independent-review.md) · [Roadmap](../../ROADMAP.md) · [Traces](../../experiments/06_journey_integrity/README.md) · [Probes](../../experiments/05_engineering_review/checks.py)
+18 December 2026 · branch `engineering/journey-integrity` (from `main` at aa9de93, review committed as 1c0a7fb) · [Review](02-independent-review.md) · [Roadmap](../../ROADMAP.md) · [Traces](../../experiments/06_journey_integrity/README.md) · [Probes](../../experiments/05_engineering_review/checks.py)
 
 > **Corrected after the second review (Engineering 2.1, [report](04-integrity-closure.md)).** Three claims below were overstated and are marked inline: recommendations were not all unchanged (only Balanced was), replay did not yet check walking minima, shared intervals, events or departure times, and ranking and fallback did not yet share one unknown-fare rule.
 

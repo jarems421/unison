@@ -1,7 +1,7 @@
 """Engineering 4 prerequisites: the findings of the independent Engineering 3 review (R1-R5).
 
 Each test was written from docs/engineering/06-independent-review-engineering-3.md and its
-reproduction scripts (experiments/13_engineering_3_review/checks.py) and failed on 9ef01b3.
+reproduction scripts (experiments/13_engineering_3_review/checks.py) and failed on a4850c3.
 """
 
 from __future__ import annotations

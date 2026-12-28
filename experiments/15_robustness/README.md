@@ -14,9 +14,9 @@ The review (Engineering 3, item A) asked that perturbations keep the chosen ride
 
 ## Results
 
-Planner 8f594aa (`final-optimised`, 21 groups with a shared recommendation) and, for reference, the baseline 3aab9ee (`final-baseline`, 12 groups). Each cell is members / plans / meetings that still work when every change takes that much longer. "Own journeys" are the same members' own earliest journeys.
+Planner a427739 (`final-optimised`, 21 groups with a shared recommendation) and, for reference, the baseline b4d833e (`final-baseline`, 12 groups). Each cell is members / plans / meetings that still work when every change takes that much longer. "Own journeys" are the same members' own earliest journeys.
 
-**Optimised planner (8f594aa)**
+**Optimised planner (a427739)**
 
 | Plans | Members | Changes (weakly evidenced) | Median tightest spare | +1 min | +2 min | +3 min | +5 min |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Planner 8f594aa (`final-optimised`, 21 groups with a shared recommendation) and,
 | Cheapest (10) | 38 | 68 (67) | 0.5 min | 32% / 10% / 1 of 2 | 21% / 0% / 1 of 2 | 8% / 0% / 0 of 2 | 3% / 0% / 0 of 2 |
 | Own journeys (21 groups) | 84 | 117 (107) | 1.0 min | 55% / 24% / n/a | 26% / 0% / n/a | 18% / 0% / n/a | 11% / 0% / n/a |
 
-**Baseline planner (3aab9ee)**, 12 groups: Balanced 50% / 8% at +1 min and 19% / 0% at +2 min; own journeys 45% / 8% and 17% / 0%.
+**Baseline planner (b4d833e)**, 12 groups: Balanced 50% / 8% at +1 min and 19% / 0% at +2 min; own journeys 45% / 8% and 17% / 0%.
 
 ## What this shows
 

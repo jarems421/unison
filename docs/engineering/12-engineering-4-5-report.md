@@ -1,6 +1,6 @@
 # Engineering 4.5 · Collective refinement
 
-20 December 2026 · branch `engineering/collective-refinement` (from `review/engineering-4-5` at 95b7ec9 = main `a54a64e` plus the review) · [Independent review](08-independent-review-engineering-4.md) · [Plan](09-engineering-4-5-plan.md) · [Validation protocol](10-engineering-4-5-validation.md) · [Evidence (Experiment 17)](../../experiments/17_engineering_4_5/README.md) · [Roadmap](../../ROADMAP.md)
+20 December 2026 · branch `engineering/collective-refinement` (from `review/engineering-4-5` at 111abb1 = main `fb1bca1` plus the review) · [Independent review](08-independent-review-engineering-4.md) · [Plan](09-engineering-4-5-plan.md) · [Validation protocol](10-engineering-4-5-validation.md) · [Evidence (Experiment 17)](../../experiments/17_engineering_4_5/README.md) · [Roadmap](../../ROADMAP.md)
 
 ## Summary
 
@@ -25,7 +25,7 @@ Engineering 4.5 fixes every finding of the [independent review](08-independent-r
 
 ## 1. Scope, baselines and how evidence was kept
 
-Work started from verified main `a54a64e` plus Astra's review (`95b7ec9`). `3aab9ee` remains the corrected historical control and `a54a64e` the Engineering 4 control. Both were run again on this machine with the current runner, so every comparison below is paired under `ledger.pair`: same graph, policy, registry, runner, interpreter, OS, CPU, memory and settings, with only the code and the native setting varied on purpose. No registry request changed and no feed was acquired.
+Work started from verified main `fb1bca1` plus Astra's review (`111abb1`). `b4d833e` remains the corrected historical control and `fb1bca1` the Engineering 4 control. Both were run again on this machine with the current runner, so every comparison below is paired under `ledger.pair`: same graph, policy, registry, runner, interpreter, OS, CPU, memory and settings, with only the code and the native setting varied on purpose. No registry request changed and no feed was acquired.
 
 **Evidence ledger (P0).** Experiment 17 keeps one immutable line per attempt. Each line holds the source revision, a hash of any uncommitted change, a content hash of the planner, the runner hash and the machine, graph, policy, registry and settings. The ledger refuses duplicate attempts and refuses writes outside its folder, and attempts that differ in a controlled field cannot be paired. Each record keeps coverage, comparators, every category and alternative as dated actions and as outcomes, replay results, all planner counters and memory before and after.
 
@@ -148,11 +148,11 @@ Tests cover a late member, a decline, a stale acceptance, a newly affected compa
 
 Three configurations were compared:
 
-* **Engineering 4 control:** `a54a64e`, run with the current runner.
-* **Engineering 4.5 with the kernel:** `81abf13`.
-* **Engineering 4.5 Python reference:** `81abf13` with `UNISON_NATIVE_DP=0`.
+* **Engineering 4 control:** `fb1bca1`, run with the current runner.
+* **Engineering 4.5 with the kernel:** `c1604fa`.
+* **Engineering 4.5 Python reference:** `c1604fa` with `UNISON_NATIVE_DP=0`.
 
-The final configuration (`7d298e7`) was measured again: a full sweep, three repeats of the tail with `gc.freeze`, the blind pool and the service bench. It differs from `81abf13` in four ways: the canonical traveller order, budget polls in the candidate loops, the change-point rules (§4) and explanatory text. Only G20's outcome changed (§4). Percentiles are nearest-rank, with a timed-out run counted as over budget. With 30 groups, p90 is the third-slowest group and says nothing about a population.
+The final configuration (`dc2edb0`) was measured again: a full sweep, three repeats of the tail with `gc.freeze`, the blind pool and the service bench. It differs from `c1604fa` in four ways: the canonical traveller order, budget polls in the candidate loops, the change-point rules (§4) and explanatory text. Only G20's outcome changed (§4). Percentiles are nearest-rank, with a timed-out run counted as over budget. With 30 groups, p90 is the third-slowest group and says nothing about a population.
 
 **Frozen benchmark, one full sweep each.**
 
@@ -161,9 +161,9 @@ The final configuration (`7d298e7`) was measured again: a full sweep, three repe
 | Engineering 4 control | 30/30 | 1.50 s | 23.4 s | 65.1 s | 247 s | 1,566 MiB | ok 21, separate 7, no plan 2 | 73 (10 Cheapest) |
 | Engineering 4.5 with the kernel | 30/30 | 1.79 s | 8.6 s | 21.1 s | 119 s | 1,475 MiB | ok 22, separate 6, no plan 2 | 79 (13 Cheapest) |
 | Engineering 4.5 Python reference | 30/30 | 1.70 s | 21.2 s | 92.3 s | 267 s | 1,575 MiB | ok 22, separate 6, no plan 2 | 79 (13 Cheapest) |
-| **Engineering 4.5 final (`7d298e7`), with the kernel** | 30/30 | 1.71 s | 8.1 s | 22.8 s | 113 s | 1,477 MiB | ok 22, separate 6, no plan 2 | 79 (13 Cheapest) |
+| **Engineering 4.5 final (`dc2edb0`), with the kernel** | 30/30 | 1.71 s | 8.1 s | 22.8 s | 113 s | 1,477 MiB | ok 22, separate 6, no plan 2 | 79 (13 Cheapest) |
 
-The first three rows are `81abf13`; the Python reference was not swept again in full, but its tail was (below). Paired CPU, Engineering 4 against the final configuration: total 246.7 s → 113.1 s. The typical group is still slower (§ below).
+The first three rows are `c1604fa`; the Python reference was not swept again in full, but its tail was (below). Paired CPU, Engineering 4 against the final configuration: total 246.7 s → 113.1 s. The typical group is still slower (§ below).
 
 **Tail with `gc.freeze`.** The same nine groups, three repeats each, one process per run with `gc.freeze` after loading. This is the cleanest comparison, because collector pauses are gone:
 
@@ -181,7 +181,7 @@ The first three rows are `81abf13`; the Python reference was not swept again in 
 
 Sum of medians: 194 s → 52 s (median per-group ratio 2.75).
 
-**Tail without `gc.freeze`** (at `81abf13`):
+**Tail without `gc.freeze`** (at `c1604fa`):
 
 | Group | Engineering 4 min / median / max | 4.5 with the kernel | 4.5 Python reference |
 |---|---|---|---|
@@ -207,7 +207,7 @@ No group changed outcome between repeats. Repeats differ by up to about 5 s, mos
   * The extra time goes to menus (exits, boardings and the priced network), replay and the final gate, and ranking larger candidate sets.
   * With `gc.freeze`, G07 takes 2.9 s against 2.6 s and G25 8.1 s against 6.8 s.
   * A run with fixed menus, to separate added function from overhead, was not made.
-* **G20.** At `81abf13` it took 9 s, because its menu product (11,550) sat just under the exact Cartesian limit (12,000). The change-point siblings (§4) push it over, onto the DP path with alignment: 1.1 s, with a better Balanced plan.
+* **G20.** At `c1604fa` it took 9 s, because its menu product (11,550) sat just under the exact Cartesian limit (12,000). The change-point siblings (§4) push it over, onto the DP path with alignment: 1.1 s, with a better Balanced plan.
 * **First query of a process.** Cached graph load 7.3–7.6 s (650 MiB private), index build 11.4–12.3 s (1,195 MiB), prewarm 5.5–6.0 s (1,284 MiB): about 25 s before the first request.
 
 **Garbage collection and gaps between polls.**
@@ -221,7 +221,7 @@ No group changed outcome between repeats. Repeats differ by up to about 5 s, mos
   * The longest remaining step that cannot poll is the Python DP's beam cut, a single sort: about 0.4 s on G24, and the Python reference only.
   * Kernel calls appear as one gap in the budget's own counter, but the kernel polls the cancel flag and its deadline every 4,096 transitions. Cancelling G24 inside the combination stage returned in 44–101 ms with the kernel and 70 ms without, and `tests/test_native_dp.py` checks that the kernel stops at its deadline.
 
-**One process, several requests** (`service_bench.py`, final configuration, kernel built, `gc.freeze`; the `81abf13` runs without `gc.freeze` are in `results/service_e45-*.json`):
+**One process, several requests** (`service_bench.py`, final configuration, kernel built, `gc.freeze`; the `c1604fa` runs without `gc.freeze` are in `results/service_e45-*.json`):
 
 * **Memory.** The read-only index is shared. Private memory stays at about 1,290 MiB through serial, concurrent and queued requests (peak working set 1,400 MiB; 1,476 MiB after G24). A request costs tens of MiB, not a second 1.3 GB worker.
 * **Throughput.** Threads add none.
@@ -268,7 +268,7 @@ The kernel turns the DP from the dominant cost into a minor one. End to end, the
 
 ## 9. Validation against the protocol (P10)
 
-The final configuration is `9cace1e` (planner identical in behaviour to the measured `81abf13`, §7). Statuses: **passed**, **partly** (met with a stated exception), **failed**, **unsupported** (not built) and **unmeasured** (built, not measured).
+The final configuration is `aee0cb6` (planner identical in behaviour to the measured `c1604fa`, §7). Statuses: **passed**, **partly** (met with a stated exception), **failed**, **unsupported** (not built) and **unmeasured** (built, not measured).
 
 **Synthetic oracle sweeps on the final planner.** A scenario is scored when the oracle enumerated it completely and everyone could reach a destination.
 
@@ -334,7 +334,7 @@ Fixed-plan shocks: the share of people who keep every boarding.
 | Expiry of dated snapshots and stale observations | unsupported | E45-11; consumer requirement (§10). |
 | Guest plan, linked proposal, changed destination, joining, withdrawal, rejection, stale acceptance, lost location; affected people diffed including company | passed | `test_reliability_and_replanning`, `test_projection` |
 | Consumer projection for organiser, linked rider, joiner, escort and fallback, with no private origins | passed | §10 |
-| Every new rule mutation-checked | passed | 95/96 on a frozen copy of `7d298e7`. M91 (cancellation) survived because the test was stopped by the kernel's own cancel flag; the test now forbids the kernel and catches M91. |
+| Every new rule mutation-checked | passed | 95/96 on a frozen copy of `dc2edb0`. M91 (cancellation) survived because the test was stopped by the kernel's own cancel flag; the test now forbids the kernel and catches M91. |
 
 ## 10. Consumer integration readiness
 
@@ -391,7 +391,7 @@ It is not ready for public navigation, live repair or reliance on National Rail 
 | E45-04 | Without the kernel the large-group tail is slower than Engineering 4. | G24 92 s against 60 s and G23 42 s against 25 s (no `gc.freeze`, §7), because §4 gives the combination more to do. | The budget is met, but Engineering 4's tail is not protected. | Build the kernel for the deployment platform (E45-13) or budget for the Python tail. |
 | E45-05 | Small requests are slower than Engineering 4. | The median small group is 1.22× slower (+0.25 s); G25 8.1 s against 6.8 s with `gc.freeze`. There was no fixed-menu control. | Typical waits are still under 2 s. | Profile menus and the final gate before Engineering 5 if waits matter. |
 | E45-06 | Full garbage collections pause every thread. | 2.7–3.2 s pauses without `gc.freeze`; 58–396 ms with it (§7). | Without the setting, budget stops and cancellations can be about 3 s late. | Apply `gc.freeze()` after loading (integration requirement, §10). |
-| E45-07 | Resolved: G20's slowdown and lost plan. | At `81abf13` G20 sat just under the exact limit (9 s), and its Balanced plan was dominated by Engineering 4's on continuity. The change-point rules (§4) fix both: 1.1 s and Engineering 4's plan. | A group near the exact limit can still move between the exact and DP paths as menus change; the DP path relies on the neighbourhood and alignment for trades its proxies do not price. | Watch frontier comparisons when menus change. |
+| E45-07 | Resolved: G20's slowdown and lost plan. | At `c1604fa` G20 sat just under the exact limit (9 s), and its Balanced plan was dominated by Engineering 4's on continuity. The change-point rules (§4) fix both: 1.1 s and Engineering 4's plan. | A group near the exact limit can still move between the exact and DP paths as menus change; the DP path relies on the neighbourhood and alignment for trades its proxies do not price. | Watch frontier comparisons when menus change. |
 | E45-08 | Escort requests skip the split tree. | The tree has no delivery contract. G27 falls from 65 s to under 3 s and stays `no_plan_found`. | Escort requests rely on bounded menus and witnesses only. | Add the delivery contract to the tree only if the oracle finds losses. |
 | E45-09 | Repeated splitting and rejoining is not searched for explicitly. | §5. | Found only when the menus happen to contain it. | Engineering 5 evidence on whether groups want it. |
 | E45-10 | Inputs are unchanged since Engineering 3 and 4. | Interchange times mostly estimated; no full OSM walking network; mixed TfL and National Rail fares often unknown. | Spare times and prices carry labels; Cheapest is often unavailable on mixed journeys. | Prerequisites listed in the roadmap. |
@@ -420,7 +420,7 @@ python experiments/17_engineering_4_5/robustness.py
 python experiments/17_engineering_4_5/service_bench.py --label X [--src DIR] [--gc-freeze]
 ```
 
-The Engineering 4 control is `a54a64e` in a separate worktree (`git worktree add ../unison-e4 a54a64e`), run with `--src ../unison-e4/src` so the runner, graph, registry and machine stay the same. Every attempt is a line in `experiments/17_engineering_4_5/results/ledger.jsonl`; `summarise.py` refuses to pair lines that differ in a field the comparison does not name.
+The Engineering 4 control is `fb1bca1` in a separate worktree (`git worktree add ../unison-e4 fb1bca1`), run with `--src ../unison-e4/src` so the runner, graph, registry and machine stay the same. Every attempt is a line in `experiments/17_engineering_4_5/results/ledger.jsonl`; `summarise.py` refuses to pair lines that differ in a field the comparison does not name.
 
 **Artefacts.**
 
@@ -429,4 +429,4 @@ The Engineering 4 control is `a54a64e` in a separate worktree (`git worktree add
 * Mutation results: `experiments/07_integrity_closure/results/mutations.json` (96 rules, each with the tests that caught it).
 * Result schema: `unison.projection.SCHEMA = "unison-result/1"`; examples in §10.
 
-**Rollback.** `UNISON_NATIVE_DP=0` (or not building the kernel) restores the Python combination with identical results. A correctness rule cannot be switched off at run time; rolling one back means withholding the affected claim (plan 09 §13). The previous planner is `a54a64e` on `main`; this branch is not merged.
+**Rollback.** `UNISON_NATIVE_DP=0` (or not building the kernel) restores the Python combination with identical results. A correctness rule cannot be switched off at run time; rolling one back means withholding the affected claim (plan 09 §13). The previous planner is `fb1bca1` on `main`; this branch is not merged.

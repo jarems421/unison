@@ -4,7 +4,7 @@
 
 ## Delivery contract
 
-Start from verified main `a54a64e` plus this review material on a new implementation branch. Keep `3aab9ee` for corrected historical comparison and `a54a64e` for marginal comparisons. Read AGENTS, ROADMAP, the [requirements register](../product-discovery/06-requirements-register.md) and related discovery decisions before changing public behaviour. Preserve earlier evidence. Use small independently reversible commits. Package numbers are a dependency order, not estimates of effort.
+Start from verified main `fb1bca1` plus this review material on a new implementation branch. Keep `b4d833e` for corrected historical comparison and `fb1bca1` for marginal comparisons. Read AGENTS, ROADMAP, the [requirements register](../product-discovery/06-requirements-register.md) and related discovery decisions before changing public behaviour. Preserve earlier evidence. Use small independently reversible commits. Package numbers are a dependency order, not estimates of effort.
 
 The target is a backend suitable for a controlled mobile integration trial. Support 2–12, all four origin/destination patterns, heterogeneous subgroups, staggered boarding, cascading splits, consented delivery and feasible onward journeys. Keep individual planning as comparator, connector and fallback. Preserve London buses, rail, Underground, DLR, Overground, Elizabeth line and walking. Expose gaps in the actual snapshot. Keep the provisional weights, expected founder disagreement and separate approval for active changes. No UI, new account system, automatic rerouting, public launch or generic routing rewrite.
 

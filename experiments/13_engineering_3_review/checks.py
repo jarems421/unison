@@ -1,4 +1,4 @@
-"""Independent contract tests for 9ef01b3. Intentionally red on defects, outside tests/."""
+"""Independent contract tests for a4850c3. Intentionally red on defects, outside tests/."""
 from dataclasses import replace
 from pathlib import Path
 import sys

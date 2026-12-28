@@ -1,6 +1,6 @@
 # Engineering 4.5 · executive handoff to Claude
 
-**Decision for `a54a64e` — proceed with backend refinement. Hold consumer reliance on itinerary instructions and conflict proofs.** The 30-group benchmark now completes, but only 21 groups produce shared recommendations. The remaining groups include seven separate-route outcomes and two bounded failures. The median paired CPU gain is real. The 67-second tail, incorrect instructions and loss of useful alternatives remain material for people making a shared journey.
+**Decision for `fb1bca1` — proceed with backend refinement. Hold consumer reliance on itinerary instructions and conflict proofs.** The 30-group benchmark now completes, but only 21 groups produce shared recommendations. The remaining groups include seven separate-route outcomes and two bounded failures. The median paired CPU gain is real. The 67-second tail, incorrect instructions and loss of useful alternatives remain material for people making a shared journey.
 
 ## Read and execute
 

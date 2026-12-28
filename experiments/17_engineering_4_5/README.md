@@ -2,7 +2,7 @@
 
 19 December 2026 · [Ledger](ledger.py) · [London runner](run.py) · [Legacy recount](legacy.py) · [Pools](pools.py) · [Oracle sweep](oracle_sweep.py) · [Plan](../../docs/engineering/09-engineering-4-5-plan.md) · [Validation protocol](../../docs/engineering/10-engineering-4-5-validation.md)
 
-Experiment 14's records are kept unchanged and read only. Experiment 16 stays a pinned diagnostic of `a54a64e`. This experiment holds the Engineering 4.5 evidence.
+Experiment 14's records are kept unchanged and read only. Experiment 16 stays a pinned diagnostic of `fb1bca1`. This experiment holds the Engineering 4.5 evidence.
 
 ## Ledger (P0)
 
@@ -65,13 +65,13 @@ The full account is in the [Engineering 4.5 report](../../docs/engineering/12-en
 
   | Configuration | Completed | p50 | p90 | max |
   |---|---|---|---|---|
-  | Engineering 4 control (`a54a64e`) | 30/30 | 1.50 s | 23.4 s | 65.1 s |
+  | Engineering 4 control (`fb1bca1`) | 30/30 | 1.50 s | 23.4 s | 65.1 s |
   | Engineering 4.5 with the kernel | 30/30 | 1.79 s | 8.6 s | 21.1 s |
   | Engineering 4.5 Python reference | 30/30 | 1.70 s | 21.2 s | 92.3 s |
 
   Kernel and Python outcomes are identical, and repeats never changed an outcome.
 
-  The final configuration (`7d298e7`): 30/30, p50 1.71 s, p90 8.1 s, max 22.8 s. With `gc.freeze`, the nine tail groups sum to 52 s, against 194 s for Engineering 4 (`e45-final*` labels).
+  The final configuration (`dc2edb0`): 30/30, p50 1.71 s, p90 8.1 s, max 22.8 s. With `gc.freeze`, the nine tail groups sum to 52 s, against 194 s for Engineering 4 (`e45-final*` labels).
 * **Witness checks.** No current recommendation is dominated by an earlier one (Engineering 3 witnesses, all of Engineering 4's benchmark and blind recommendations). Eight earlier trade-offs are no longer offered; see the report, §4.
 * **London blind pool.** Engineering 4.5 completes 16/16 (p90 8.1 s), against 16/16 for Engineering 4 (p90 28.1 s).
   * Ten groups return shared plans, against eight, and Engineering 4's one `search_error` is gone.

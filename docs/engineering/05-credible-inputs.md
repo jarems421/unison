@@ -1,6 +1,6 @@
 # Engineering 3 · Credible inputs and comparisons
 
-19 December 2026 · branch `engineering/credible-inputs` (from `main` at fa37a6a) · [Sources](../research/12-engineering-3-sources.md) · [Benchmark](../../experiments/08_benchmark/README.md) · [TfL comparison](../../experiments/09_tfl_comparator/README.md) · [Fares](../../experiments/10_fare_evidence/README.md) · [Walking and interchange](../../experiments/11_walking_interchange/README.md) · [Groups](../../experiments/12_group_benchmark/README.md) · [Roadmap](../../ROADMAP.md)
+19 December 2026 · branch `engineering/credible-inputs` (from `main` at d3067de) · [Sources](../research/12-engineering-3-sources.md) · [Benchmark](../../experiments/08_benchmark/README.md) · [TfL comparison](../../experiments/09_tfl_comparator/README.md) · [Fares](../../experiments/10_fare_evidence/README.md) · [Walking and interchange](../../experiments/11_walking_interchange/README.md) · [Groups](../../experiments/12_group_benchmark/README.md) · [Roadmap](../../ROADMAP.md)
 
 ## Summary
 

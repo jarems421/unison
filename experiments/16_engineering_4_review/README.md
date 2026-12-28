@@ -2,7 +2,7 @@
 
 [Findings](../../docs/engineering/08-independent-review-engineering-4.md) · [Research](../../docs/research/14-collective-refinement.md) · [Performance](../../docs/research/15-rust-and-performance.md)
 
-Pinned to `a54a64e`, with an optional isolated `3aab9ee` export. All scripts are diagnostics, outside the production import path. Run from the repository root. The lightweight checks and Rust fixtures work without a London build. The following examples use PowerShell.
+Pinned to `fb1bca1`, with an optional isolated `b4d833e` export. All scripts are diagnostics, outside the production import path. Run from the repository root. The lightweight checks and Rust fixtures work without a London build. The following examples use PowerShell.
 
 ~~~powershell
 $env:PYTHONPATH = "src;tests"
@@ -27,7 +27,7 @@ python "$review/trace.py" G21
 python "$review/trace.py" G19:auto:runs G22:auto:runs:clean:safe G23:runs:clean G24:runs:clean:safe G27:runs G30:auto:runs
 $srcCopy = Join-Path $env:TEMP ("review16-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $srcCopy
-git archive --format=zip -o "$srcCopy/src.zip" 3aab9ee src
+git archive --format=zip -o "$srcCopy/src.zip" b4d833e src
 Expand-Archive -LiteralPath "$srcCopy/src.zip" -DestinationPath $srcCopy
 python "$review/trace.py" G21:baseline --src "$srcCopy/src"
 python "$review/evidence.py"
@@ -52,7 +52,7 @@ Raw and retained journey records contain ordered trip:from-to rides, arrival, le
 
 ## Native experiment without a graph
 
-Requires an installed Rust compiler. No Cargo dependencies. Run the Python code from a54a64e.
+Requires an installed Rust compiler. No Cargo dependencies. Run the Python code from fb1bca1.
 
 ~~~powershell
 $exe = Join-Path $env:TEMP ("review16-" + [guid]::NewGuid().ToString() + ".exe")

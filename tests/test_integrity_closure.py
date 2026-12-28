@@ -1,6 +1,6 @@
 """Engineering 2.1: reproductions of the second review's findings, asserting correct behaviour.
 
-Each test was first run against commit 4eaa876 to confirm the finding (see
+Each test was first run against commit 456c169 to confirm the finding (see
 docs/engineering/04-integrity-closure.md for which failed and why).
 """
 

@@ -1,4 +1,4 @@
-"""Run the *existing* a54a64e prepared-row loop vs kernel.rs. No timetable required after trace."""
+"""Run the *existing* fb1bca1 prepared-row loop vs kernel.rs. No timetable required after trace."""
 import inspect,json,subprocess,sys,time
 from pathlib import Path
 from unison.routing import collective as c

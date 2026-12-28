@@ -1,10 +1,10 @@
 # Engineering 2.1 · Journey integrity and correctness closure
 
-18 December 2026 · branch `engineering/integrity-closure` (from `main` at 4eaa876) · [Engineering 2 report](03-journey-integrity.md) · [Roadmap](../../ROADMAP.md) · [London reruns and mutation check](../../experiments/07_integrity_closure/README.md)
+18 December 2026 · branch `engineering/integrity-closure` (from `main` at 456c169) · [Engineering 2 report](03-journey-integrity.md) · [Roadmap](../../ROADMAP.md) · [London reruns and mutation check](../../experiments/07_integrity_closure/README.md)
 
 ## Summary
 
-All 12 findings in the second review were reproduced on 4eaa876. All are fixed, as are the five additional concerns. Four further defects turned up during the work and are fixed too (§2).
+All 12 findings in the second review were reproduced on 456c169. All are fixed, as are the five additional concerns. Four further defects turned up during the work and are fixed too (§2).
 
 The review's regression suite was referenced but not attached, and nothing like it is in the repository. I wrote reproductions from the written findings instead. They may not match the review's exact cases.
 
@@ -35,7 +35,7 @@ The review's regression suite was referenced but not attached, and nothing like 
 
 ## 1. Findings, causes and changes
 
-"Reproduced" means a test asserting the correct behaviour failed on 4eaa876 and passes now ([`tests/test_integrity_closure.py`](../../tests/test_integrity_closure.py)).
+"Reproduced" means a test asserting the correct behaviour failed on 456c169 and passes now ([`tests/test_integrity_closure.py`](../../tests/test_integrity_closure.py)).
 
 | Finding | Root cause | Change | Evidence |
 |---|---|---|---|
@@ -78,9 +78,9 @@ The review's regression suite was referenced but not attached, and nothing like 
 ## 4. Validation
 
 **Tests** (`PYTHONPATH="src;tests" python -m unittest discover -s tests`): 88 tests, 87 pass plus the documented Example A expected failure, offline in about 6 s. Engineering 2 had 67.
-* **`test_integrity_closure.py`:** 19 reproductions and checks, 18 of which fail on 4eaa876.
+* **`test_integrity_closure.py`:** 19 reproductions and checks, 18 of which fail on 456c169.
 * **`test_closure_exhaustive.py`:** two exhaustive comparisons on seeded random timetables.
-  * **Masked scan against brute force,** 40 seeds × 2 generators × 2 masks × 6 requests = 960 requests, 805 with a journey. Arrival is never later than the best journey the mask allows, every movement obeys the mask, and every journey replays. The oracle never rides a trip twice, so the scan may beat it only with a journey that boards a trip again after an excluded section. That never happened here; the London-found re-boarding case is pinned by its own fixture. The generator is denser than the default because the old ride-through needs a four-call trip. On 4eaa876 this test fails at seed 32.
+  * **Masked scan against brute force,** 40 seeds × 2 generators × 2 masks × 6 requests = 960 requests, 805 with a journey. Arrival is never later than the best journey the mask allows, every movement obeys the mask, and every journey replays. The oracle never rides a trip twice, so the scan may beat it only with a journey that boards a trip again after an excluded section. That never happened here; the London-found re-boarding case is pinned by its own fixture. The generator is denser than the default because the old ride-through needs a four-call trip. On 456c169 this test fails at seed 32.
   * **Planner extraction against independent derivation,** 40 seeds × 2 generators × 12 random groups of two to four enumerated journeys = 960 groups, 657 with coordination events. They must agree exactly.
 
 **Mutation check** ([`mutations.py`](../../experiments/07_integrity_closure/mutations.py)): each of the 23 rules introduced or tightened here was disabled in turn in a copy of `src/`. **23/23 were caught** by the suite.

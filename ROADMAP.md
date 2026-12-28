@@ -27,7 +27,7 @@
 
 ## Engineering 2.1 · Journey integrity and correctness closure — completed
 
-**Status (18 December 2026).** Delivered on `engineering/integrity-closure`. All 12 findings of the second review were reproduced on 4eaa876 and are fixed, with the five additional concerns and four defects found along the way.
+**Status (18 December 2026).** Delivered on `engineering/integrity-closure`. All 12 findings of the second review were reproduced on 456c169 and are fixed, with the five additional concerns and four defects found along the way.
 * **Search and replay agree.** Both read changes from one `transfer_options` source.
 * **Replay checks more.** Walking minima, origin departure, listed movements, leg certainty, and shared intervals and events (an exact match against an independent derivation) are all checked, plus each person's comparison.
 * **Onboard travellers.** Only riding after the request counts, and they are never priced.

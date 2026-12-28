@@ -1,6 +1,6 @@
 # Experiment 18 · Independent Engineering 4.5 validation
 
-[Review, severity and closure plan](../../docs/engineering/13-independent-review-engineering-4-5.md) · b4f8b9a · Windows x64 · Python 3.13.15 · 20 December 2026
+[Review, severity and closure plan](../../docs/engineering/13-independent-review-engineering-4-5.md) · 865f1fb · Windows x64 · Python 3.13.15 · 20 December 2026
 
 Run from the repository root in PowerShell. The synthetic probes use the standard library and repository modules. London requires the existing Experiment 17 snapshot. The optional local DLL was present. rustc was absent from PATH, so this run establishes behaviour of the local binary and does not verify its build provenance.
 

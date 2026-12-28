@@ -1,7 +1,7 @@
 """Read-only recount of Experiment 14's immutable records (P0 fallback path).
 
 Reproduces the review's evidence boundary from the saved rows alone: completion within the
-120 s budget for the corrected baseline (3aab9ee) and Engineering 4 (8f594aa), the groups
+120 s budget for the corrected baseline (b4d833e) and Engineering 4 (a427739), the groups
 whose category winners changed between the two (union of categories per completed pair), and
 the category counts per run. Fields the legacy rows never recorded (walk identity, exits,
 links, unique replay members, DP transitions, Pareto sizes) are reported as unavailable.
@@ -62,7 +62,7 @@ def main() -> None:
     rows = [json.loads(x) for x in E14.read_text(encoding="utf-8").splitlines()]
     base, opt = run(rows, "final-baseline"), run(rows, "final-optimised")
     rep = run(rows, "final-optimised", "repeat-2")
-    for name, by in (("final-baseline (3aab9ee)", base), ("final-optimised (8f594aa)", opt),
+    for name, by in (("final-baseline (b4d833e)", base), ("final-optimised (a427739)", opt),
                      ("final-optimised:repeat-2", rep)):
         print(name, json.dumps(summary(by)))
     changed = changed_groups(base, opt)

@@ -6,7 +6,7 @@
 
 ## Scope and evidence
 
-At inspection, local main and remote main and engineering/collective-scale resolved to `a54a64ebc8e68ee50078c33ad354af0d8b7f6c2e`. The [previous review](06-independent-review-engineering-3.md) is preserved at `2d4822c`. Compare with corrected `3aab9ee`. The recorded optimised revision `8f594aa` has identical src and tests to completion. Review experiments live on `review/engineering-4-5`. No production changes, registry changes, weight fitting or new feed acquisition.
+At inspection, local main and remote main and engineering/collective-scale resolved to `fb1bca14dfbb2c4b3d188a330312ea4e85b13667`. The [previous review](06-independent-review-engineering-3.md) is preserved at `77fc97a`. Compare with corrected `b4d833e`. The recorded optimised revision `a427739` has identical src and tests to completion. Review experiments live on `review/engineering-4-5`. No production changes, registry changes, weight fitting or new feed acquisition.
 
 I used the [confirmed requirements](../product-discovery/06-requirements-register.md), [decision precedence](../product-discovery/09-decision-and-traceability-register.md), [roadmap](../../ROADMAP.md), reports 01–07, the associated research series and the code as separate kinds of evidence. The journey model takes priority over provisional thresholds and report wording. I reran offline tests and mutations, inspected ingestion through recommendation, recounted the saved Experiment 14 data, probed selected London groups and ran a separate event enumerator. The [validation protocol](10-engineering-4-5-validation.md) defines the next evidentiary standard. This review samples a dated evening network. It does not certify today's service, physical walking paths, live vehicles or tariffs.
 
@@ -89,7 +89,7 @@ Define allowable cooperative overrun, poll inside expensive loops and before pub
 
 ## G21 and the missing alternatives
 
-The reported 59 and 45 are **accompanied person-minutes**. They are not elapsed time spent by all six together. Compare rides by traveller, trip and both sequences, with timings as specified in Experiment 16. `auto` here means the final code's label-menu control. I also ran G21 directly against an isolated src export of `3aab9ee`. Raw records, menus, combined, valid, frontier and category projections all matched `auto` exactly. Recorded winners matched the corrected baseline for all categories on G19, 21, 22 and 30.
+The reported 59 and 45 are **accompanied person-minutes**. They are not elapsed time spent by all six together. Compare rides by traveller, trip and both sequences, with timings as specified in Experiment 16. `auto` here means the final code's label-menu control. I also ran G21 directly against an isolated src export of `b4d833e`. Raw records, menus, combined, valid, frontier and category projections all matched `auto` exactly. Recorded winners matched the corrected baseline for all categories on G19, 21, 22 and 30.
 
 | Stage, old label menus → runs | G19 | G21 | G22 | G30 |
 |---|---|---|---|---|

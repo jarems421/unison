@@ -1,6 +1,6 @@
 # Engineering 4.6 · Final correctness, interchange reliability and integration readiness
 
-21 December 2026 · branch `engineering/integration-readiness` (from `review/independent-4-5` at 25ed649 = Engineering 4.5 `b4f8b9a` + the independent review) · [review](13-independent-review-engineering-4-5.md) · [closure checklist](15-review-closure-checklist.md) · [interchange research](../research/16-interchange-reliability.md) · [integration contract](16-frontend-integration-contract.md) · [Engineering 5 field-trial plan](17-engineering-5-field-trial-plan.md)
+21 December 2026 · branch `engineering/integration-readiness` (from `review/independent-4-5` at fb3071b = Engineering 4.5 `865f1fb` + the independent review) · [review](13-independent-review-engineering-4-5.md) · [closure checklist](15-review-closure-checklist.md) · [interchange research](../research/16-interchange-reliability.md) · [integration contract](16-frontend-integration-contract.md) · [Engineering 5 field-trial plan](17-engineering-5-field-trial-plan.md)
 
 ## Summary
 
@@ -32,7 +32,7 @@ Engineering 4.6 closes the independent review's critical findings C1–C4 and bu
 
 ## 1. Context
 
-The review's verdict on `b4f8b9a`: proceed after targeted fixes; hold passenger use. It found four defects that tests had missed (C1–C4) and a missing trial boundary (C5). Each finding was reproduced with `experiments/18_independent_review/audit.py` before it was changed. The audit now shows each one closed. The branch keeps both Engineering 4.5 and the review intact.
+The review's verdict on `865f1fb`: proceed after targeted fixes; hold passenger use. It found four defects that tests had missed (C1–C4) and a missing trial boundary (C5). Each finding was reproduced with `experiments/18_independent_review/audit.py` before it was changed. The audit now shows each one closed. The branch keeps both Engineering 4.5 and the review intact.
 
 ## 2. Critical findings
 
@@ -137,8 +137,8 @@ Same machine, runner, registry and snapshot as Engineering 4.5. The planner runs
 
 | Run | Completed | p50 (nearest-rank / conventional) | p90 | max | total CPU | statuses |
 |---|---|---|---|---|---|---|
-| Engineering 4.5 final (`7d298e7`) | 30/30 | 1.71 / 1.72 s | 8.11 s | 22.79 s | 113.1 s | ok 22, separate 6, no plan 2 |
-| Engineering 4.6 (`d20df2f`) | 30/30 | 1.74 / 1.75 s | 8.14 s | 22.11 s | 109.3 s | ok 22, separate 6, no plan 1, unsupported 1 |
+| Engineering 4.5 final (`dc2edb0`) | 30/30 | 1.71 / 1.72 s | 8.11 s | 22.79 s | 113.1 s | ok 22, separate 6, no plan 2 |
+| Engineering 4.6 (`2fc4631`) | 30/30 | 1.74 / 1.75 s | 8.14 s | 22.11 s | 109.3 s | ok 22, separate 6, no plan 1, unsupported 1 |
 
 Recommendations are identical in 29 of 30 groups. G27 (delivery) is now `unsupported_request` by design (C1).
 
