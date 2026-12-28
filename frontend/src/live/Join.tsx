@@ -46,7 +46,7 @@ export function Join({ code, stations, health, onNew }: { code: string; stations
       {invite.full ? <p className="problem">This group is full: Unison plans for up to twelve people.</p> : <>
         {invite.planned && <p className="problem">They already have a plan. Add yourself and {host} can plan again with you in it.</p>}
         <div className="setting"><PersonFields shape={invite.shape} value={me} onChange={setMe} stations={stations} health={health} time={invite.time} whose="your" /></div>
-        <p className="fine">{host} will see your station and your whole route. Everyone else sees your name, the parts you travel together and what you tap. Unison never tracks your location, and the trip is deleted when the day ends.</p></>}
+        <p className="fine">{host} will see your station and your whole route. Everyone else sees your name, the parts you travel together and what you tap. You can use your location on the way, but it stays on your phone. The trip is deleted when the day ends.</p></>}
     </div>
     <div className="ua-sticky-footer stack">
       {(problem || (asked && missing)) && <p role="alert" className="problem">{(asked && missing) || problem?.message}</p>}

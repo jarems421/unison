@@ -54,7 +54,9 @@ The server adds `places` (names and positions) and each ride's `calls`, so the a
 * **The organiser** sees everyone's station and journey, can remove people, and holds the links. People are told this before they join.
 * **A friend** sees their own journey, when and where they travel with others, and everyone's name, answer and rough progress (not started, on the way, arrived). Never another person's own station, fare or separate travel (`tests/test_web.py`, M118, M119, M124).
 * **A private link** gives whoever holds it that person's view, and can answer for them. Links are random, not listed anywhere and not logged.
-* Progress is what people tap. The app never asks for a location.
+* Progress is what people tap. A person may turn on their location for the next step ("3 stops to Brixton") and a dot on the map. It is worked out on the phone (`near.ts`), held in memory, and never sent or stored. The map never moves to it, because the tiles requested would reveal it to the map provider. It needs HTTPS (or this computer), works only while the page is open, and often finds nothing underground.
+* `TFL_APP_KEY` can be set in a gitignored `.env` file. A variable already set in the environment wins.
+* **Verified 28 December 2026:** a valid key does not get past the browser check on TfL's journey planner (HTTP 403, `cf-mitigated: challenge`). The key does work for line status. Until TfL offers another way, only a practice timetable can be built for a new date.
 
 There are no accounts. The product register expects them for advanced linked parties; guest links are the trial's simpler version.
 

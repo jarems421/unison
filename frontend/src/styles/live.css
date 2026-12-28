@@ -204,6 +204,8 @@
 .next > small { font-weight: 700; }
 .next h1 { font-size: 25px; margin-top: 2px; }
 .next .ahead { margin-top: 10px; font-weight: 600; font-size: 13.5px; color: inherit; }
+.next .here { display: flex; gap: 7px; margin-top: 10px; font-size: 13.5px; color: inherit; }
+.next .here svg { flex: none; margin-top: 3px; }
 .next-do { display: flex; gap: 8px; margin-top: 15px; align-items: center; }
 .next .round { background: var(--panel); width: 52px; height: 52px; }
 .practice svg { vertical-align: -2px; }

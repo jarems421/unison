@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { LocateFixed } from "lucide-react";
 import type { Places, Station } from "./api";
 import { moments, Strand } from "./company";
+import type { Fix } from "./near";
 import { colourOf, lineColour, Names, people } from "./words";
 
 const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}";
@@ -15,12 +16,13 @@ const faces = (ids: string[], names: Names) => ids.slice(0, 5).map(i =>
   + (ids.length > 5 ? `<span class="more">+${ids.length - 5}</span>` : "");
 
 /** Vehicles in their line colours: thick where people share, thin where someone is alone. */
-export function PlanMap({ all, names, places, ends }: {
-  all: Strand[]; names: Names; places: Places; ends?: { station: Station; ids: string[]; start: boolean }[];
+export function PlanMap({ all, names, places, ends, here }: {
+  all: Strand[]; names: Names; places: Places; ends?: { station: Station; ids: string[]; start: boolean }[]; here?: Fix | null;
 }) {
-  const box = useRef<HTMLDivElement>(null), refit = useRef(() => {}), button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null), refit = useRef(() => {}), button = useRef<HTMLButtonElement>(null), shown = useRef<L.Map>(null);
   useEffect(() => {
     const map = L.map(box.current!, { zoomControl: false, zoomSnap: 0.1, minZoom: 9, maxZoom: 17 }).setView([51.507, -0.118], 11.4);
+    shown.current = map;
     map.attributionControl.setPrefix(false);
     L.tileLayer(TILES, { attribution: "Tiles © Esri" }).addTo(map);
     const bounds = L.latLngBounds([]);
@@ -123,6 +125,12 @@ export function PlanMap({ all, names, places, ends }: {
     watch.observe(box.current!);
     return () => { watch.disconnect(); map.remove(); };
   }, [all, names, places, ends]);
+  // The map never moves to this phone's location: the tiles it would fetch would tell the map company where that is.
+  useEffect(() => {
+    if (!here || !shown.current) return;
+    const dot = L.circleMarker([here.lat, here.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#1a73e8", fillOpacity: 1, interactive: false }).addTo(shown.current);
+    return () => { dot.remove(); };
+  }, [here, all, names, places, ends]);
   return <>
     <div className="lf-map-root" ref={box} role="img" aria-label="Map of the group’s journey" />
     <button ref={button} className="refit" aria-label="Fit the journey to the map" onClick={() => refit.current()}><LocateFixed size={18} /></button>
