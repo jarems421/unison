@@ -1,12 +1,25 @@
 import { useState } from "react";
 import { Clock } from "lucide-react";
 import type { Health, Me, Shape, Spot, Station } from "./api";
+import { myName, myStop } from "./device";
 import { StationField } from "./StationField";
 import { clock, day, londonNow } from "./words";
 
 export type Ready = Extract<Health, { state: "ready" }>;
 export type Fields = { name: string; from: string; to: string; time: string };
 export const blank = (name = ""): Fields => ({ name, from: "", to: "", time: "" });
+
+/** The station that is a person's own in this kind of trip. */
+export const ownStop = (shape: Shape, f: Fields) => (shape === "meet" ? f.from : f.to);
+/** Someone remembered, with their station where this kind of trip asks for it. */
+export const filled = (shape: Shape, name: string, stop: string): Fields => ({ ...blank(name), [shape === "meet" ? "from" : "to"]: stop });
+/** You, as this phone remembers you. A station the timetable no longer has is left out. */
+export const remembered = (shape: Shape, stations: Station[]) => filled(shape, myName(), stations.some(s => s.id === myStop()) ? myStop() : "");
+
+/** Shown only when something was filled in from memory. */
+export function Remembered({ onForget }: { onForget: () => void }) {
+  return <p className="fine">Filled in from last time. It’s saved on this phone only. <button type="button" className="quiet" onClick={onForget}>Forget me</button></p>;
+}
 
 /** Now if the timetable is for today and it is running, otherwise half past seven. */
 export function firstTime(health: Ready): string {

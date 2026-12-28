@@ -70,6 +70,9 @@
 .promise-head select { font-weight: 700; flex: 1; }
 .promise .round { background: none; }
 .pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.known { display: grid; gap: 6px; justify-items: start; }
+.known .pick button { padding: 4px 14px; opacity: 1; background: var(--chip); }
+.known .pick button[aria-pressed="true"] { outline: 2px solid currentColor; }
 .pick button { background: none; padding: 4px 13px 4px 5px; opacity: .6; }
 .pick button[aria-pressed="true"] { background: var(--panel); opacity: 1; }
 
@@ -219,6 +222,8 @@
 .pin b { padding-right: 9px; font-weight: 600; }
 .pin .who { width: 26px; height: 26px; font-size: 11.5px; }
 .pin.is-below { bottom: auto; top: 11px; }
+.pin.is-right { bottom: auto; top: 0; left: 13px; transform: translateY(-50%); }
+.pin.is-left { bottom: auto; top: 0; left: auto; right: 13px; transform: translateY(-50%); }
 .pin.is-short b, .pin.is-gone { display: none; }
 .pin.is-moment { background: #27232e; color: #fff; }
 .live .refit { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; }

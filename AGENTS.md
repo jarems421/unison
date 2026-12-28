@@ -99,6 +99,7 @@ When operating in this repository, adhere strictly to the following rules:
 - **A failure stays with its request.** No request, plan or explanation may end the worker, and an optional explanation never costs someone a finished plan.
 - **A friend's link shows only their part.** Add nothing to `Groups.view` or `Groups.invitation` that reveals another person's stations, fare or separate travel.
 - **The app states only what the plan states.** Company comes from `rides` and named actions (`company.ts`, `npm test`). What a link cannot know is left open, never guessed.
+- **Drawn paths are only drawings.** `track-shapes.json` never reaches planning, and a hop that cannot be followed is drawn straight, never guessed.
 - **A location stays on the phone.** Never send or store it, and never move the map to it (tile requests would reveal it). It gives a hint and never completes a step.
 - **A yes belongs to one plan.** Answers and taps name the plan's id. Planning again forgets them all, and a plan is chosen only for the group it was made for. An answer is never queued for later.
 - **Line status informs, it never plans.** Show TfL's words with the age of the check and what was not checked. A failed or old check is "not known".

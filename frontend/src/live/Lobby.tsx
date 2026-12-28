@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, Check, Clock, HeartHandshake, Pencil, UserPlus, X } from "lucide-react";
 import { api, ApiProblem, GroupView, Member, PlanAnswer, Promise_, Station } from "./api";
 import { strands } from "./company";
-import { blank, PersonFields, Ready, TimeInput, toMe, what, when, wrong } from "./Fields";
+import { forgetFriends, keepFriend, myFriends } from "./device";
+import { blank, filled, ownStop, PersonFields, Ready, TimeInput, toMe, what, when, wrong } from "./Fields";
 import { PlanMap } from "./PlanMap";
 import { Choice, choices, NoPlan, Results, Waiting } from "./Results";
 import { InviteCard, ShareButton, linkTo } from "./Share";
@@ -51,10 +52,18 @@ function PersonForm({ group, stations, ready, member, onClose }: { group: Group;
   const view = group.view!, whose = member ? "your" as const : "their" as const;
   const [f, set] = useState(() => (member ? { name: member.name, from: member.from?.id ?? "", to: member.to?.id ?? "", time: member.time ?? "" } : blank()));
   const [asked, setAsked] = useState(false), missing = wrong(view.shape, view.place?.id ?? "", f, whose);
+  const here = new Set(view.people.map(p => p.name.toLowerCase()));
+  const [friends, setFriends] = useState(() => (member ? [] : myFriends().filter(x => !here.has(x.name.toLowerCase()) && stations.some(s => s.id === x.stop))));
   return <form className="panel" onSubmit={async e => {
     e.preventDefault(); setAsked(true);
-    if (!missing && await group.change({ do: member ? "edit" : "add", ...toMe(view.shape, f) })) onClose();
-  }}><PersonFields shape={view.shape} value={f} onChange={set} stations={stations} health={ready} time={view.time} whose={whose} />
+    if (!missing && await group.change({ do: member ? "edit" : "add", ...toMe(view.shape, f) })) {
+      if (!member) keepFriend({ name: f.name.trim(), stop: ownStop(view.shape, f) });
+      onClose();
+    }
+  }}>{friends.length > 0 && <div className="known"><p className="fine">Added before, saved on this phone only</p>
+      <div className="pick" role="group" aria-label="Friends you’ve added before">{friends.map(x => <button type="button" key={x.name} aria-pressed={f.name === x.name} onClick={() => set(filled(view.shape, x.name, x.stop))}>{x.name}</button>)}</div>
+      <button type="button" className="quiet" onClick={() => { forgetFriends(); setFriends([]); }}>Forget these friends</button></div>}
+    <PersonFields shape={view.shape} value={f} onChange={set} stations={stations} health={ready} time={view.time} whose={whose} />
     {asked && missing && <p role="alert" className="problem">{missing}</p>}
     <div className="pair"><button type="button" className="ua-btn-details" onClick={onClose}>Cancel</button><button className="ua-btn-start" disabled={group.busy}>{member ? "Save" : "Add them"}</button></div></form>;
 }

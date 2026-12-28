@@ -1,4 +1,5 @@
-/** What this phone remembers: your name, your trips, and the last view of each for when there is no signal. */
+/** What this phone remembers, instead of an account: you, friends you typed in yourself, your trips, and the last
+ * view of each for when there is no signal. None of it is sent anywhere until you use it in a trip. */
 import type { GroupView } from "./api";
 
 export type KnownTrip = { token: string; title: string; date: string; invite?: string; seen?: number };
@@ -21,7 +22,23 @@ export function forget(token: string) {
 export const joined = (invite: string) => knownTrips().find(t => t.invite === invite)?.token;
 
 export const myName = () => { const n = read(NAME); return typeof n === "string" ? n : ""; };
-export const keepName = (name: string) => write(NAME, name);
+const STOP = "unison-stop", FRIENDS = "unison-friends";
+/** The station you get off at going home, or set off from when meeting up. */
+export const myStop = () => { const s = read(STOP); return typeof s === "string" ? s : ""; };
+let forgotten = false; // someone who has just asked to be forgotten is not saved again by the next button
+export function keepMe(name: string, stop?: string) { if (forgotten) return; write(NAME, name); if (stop) write(STOP, stop); }
+
+/** Only people this person added by hand. A friend who joined by link was told their details go when the trip does. */
+export type Friend = { name: string; stop: string };
+export function myFriends(): Friend[] {
+  const list = read(FRIENDS);
+  return Array.isArray(list) ? list.filter(f => typeof f?.name === "string" && typeof f.stop === "string") : [];
+}
+export const keepFriend = (f: Friend) => write(FRIENDS, [f, ...myFriends().filter(x => x.name.toLowerCase() !== f.name.toLowerCase())].slice(0, 11));
+const drop = (...keys: string[]) => { try { keys.forEach(k => localStorage.removeItem(k)); } catch { /* Nothing kept */ } };
+export const forgetFriends = () => drop(FRIENDS);
+/** Everything about you and your friends. Trips stay: each has its own way out. */
+export function forgetMe() { forgotten = true; drop(NAME, STOP, FRIENDS); }
 
 export function kept(token: string): Kept | null {
   const k = read(VIEW + token) as Kept | null;
