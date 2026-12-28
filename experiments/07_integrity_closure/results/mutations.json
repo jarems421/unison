@@ -1,6 +1,6 @@
 {
-  "killed": 110,
-  "total": 110,
+  "killed": 119,
+  "total": 119,
   "mutations": [
     {
       "id": "M01",
@@ -771,6 +771,69 @@
       "file": "validation.py",
       "killed": true,
       "failing_tests": "test_the_typical_time_travels_with_the_change_and_replay_checks_it"
+    },
+    {
+      "id": "M111",
+      "rule": "names in a request are checked before anything is keyed by them (S1)",
+      "file": "service.py",
+      "killed": true,
+      "failing_tests": "test_wrong_types_are_refused_and_never_raise, test_wrong_types_are_refused_and_never_raise, test_wrong_types_are_refused_and_never_raise, test_wrong_types_are_refused_and_never_raise"
+    },
+    {
+      "id": "M112",
+      "rule": "a finished plan is not expired by its explanation (S3)",
+      "file": "service.py",
+      "killed": true,
+      "failing_tests": "test_a_slow_explanation_never_expires_a_finished_plan"
+    },
+    {
+      "id": "M113",
+      "rule": "old answers are forgotten (S4)",
+      "file": "service.py",
+      "killed": true,
+      "failing_tests": "test_finished_answers_are_forgotten_by_number_and_by_age"
+    },
+    {
+      "id": "M114",
+      "rule": "a missed-change fact says when the timetable ran out (S5)",
+      "file": "reliability.py",
+      "killed": true,
+      "failing_tests": "test_nothing_found_past_the_window_is_not_a_fact"
+    },
+    {
+      "id": "M115",
+      "rule": "an approval covers the requirements (S8)",
+      "file": "replanning.py",
+      "killed": true,
+      "failing_tests": "test_dropping_a_requirement_is_a_different_proposal"
+    },
+    {
+      "id": "M116",
+      "rule": "only ordinary days are prepared for a trial (S7)",
+      "file": "ingestion/prepare.py",
+      "killed": true,
+      "failing_tests": "test_only_ordinary_days_are_prepared, test_only_ordinary_days_are_prepared"
+    },
+    {
+      "id": "M117",
+      "rule": "a refused survey is not remembered as an answer",
+      "file": "ingestion/interchange_survey.py",
+      "killed": true,
+      "failing_tests": "test_a_refusal_stops_the_survey_and_is_never_remembered, test_a_refusal_stops_the_survey_and_is_never_remembered, test_a_refusal_stops_the_survey_and_is_never_remembered"
+    },
+    {
+      "id": "M118",
+      "rule": "a friend's link never shows the others' stations",
+      "file": "web.py",
+      "killed": true,
+      "failing_tests": "test_a_friends_link_shows_only_their_own_part"
+    },
+    {
+      "id": "M119",
+      "rule": "only the organiser holds the links and whole plans",
+      "file": "web.py",
+      "killed": true,
+      "failing_tests": "test_a_friends_link_shows_only_their_own_part"
     }
   ]
 }

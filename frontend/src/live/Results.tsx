@@ -130,18 +130,19 @@ const About = ({ answer }: { answer: PlanAnswer }) => <details className="fold a
   <p>From the published timetable, not live running. Always check the boards. {answer.organiser!.search.complete ? "" : "We searched many combinations, but not every one, so a better plan could exist."}</p>
   <p>“Balanced” is our best guess at a fair trade-off, and we’re still testing it. Timetable: {answer.generation}</p></details>;
 
-const REASONS: Record<string, [string, string]> = {
+/** Every answer holds only within the extra time each person is allowed, so that limit is part of it. */
+const reasons = (extra: number): Record<string, [string, string]> => ({
   no_worthwhile_shared_route: ["Better off separately this time", "We didn’t find a shared route where the company is worth someone’s extra time."],
-  constraint_conflict_proven: ["That promise can’t be kept", "On this timetable no journey keeps it. You could change the promise, or agree to go separately."],
-  no_plan_found: ["We couldn’t find a way to do that", "There might be one, but we didn’t find it. Try a different time, or an easier promise."],
+  constraint_conflict_proven: ["That promise can’t be kept", `No journey keeps it without someone arriving more than ${extra} min later than they could alone. You could change the promise or the time, or agree to go separately.`],
+  no_plan_found: ["We couldn’t find a way to do that", `We looked for journeys where nobody arrives more than ${extra} min later than they could alone. There might be one we missed. Try leaving at the same time, or an easier promise.`],
   unreachable_traveller: ["Someone can’t get there", "At least one person can’t reach their station tonight. Try leaving earlier."],
   unsupported_request: ["We can’t plan that yet", "Try changing the stations or the promises."],
-};
+});
 
 /** No shared plan. Each reason is different, and separate journeys are offered as exactly that. */
-export function NoPlan({ answer, names, ends, onEdit }: { answer: PlanAnswer; names: Names; ends: Record<string, { from: string; to: string }>; onEdit: () => void }) {
+export function NoPlan({ answer, names, ends, maxExtra, onEdit }: { answer: PlanAnswer; maxExtra: number; names: Names; ends: Record<string, { from: string; to: string }>; onEdit: () => void }) {
   const [title, text] = answer.state === "expired" ? ["That took too long", "Nothing was decided. Try again, or plan for fewer people."]
-    : (answer.state === "done" && REASONS[answer.status ?? ""]) || ["Something went wrong", "Nothing was planned. Please try again."];
+    : (answer.state === "done" && reasons(maxExtra)[answer.status ?? ""]) || ["Something went wrong", "Nothing was planned. Please try again."];
   const alone = answer.organiser?.fallback.travellers ?? {};
   return <><div className="ua-sheet-scroll results">
     <span className="badge"><AlertTriangle size={20} /></span><div className="hero"><h1>{title}</h1><p>{text}</p></div>

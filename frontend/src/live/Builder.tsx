@@ -141,7 +141,7 @@ export function Builder({ draft, setDraft, stations, health, onPlan, problem }: 
         </div>
         {r.kind === "together" && <label>for at least <select value={r.minutes} onChange={e => promise(i, { minutes: Number(e.target.value) })}>
           {[5, 10, 15, 20, 30].map(m => <option key={m} value={m}>{m} minutes</option>)}</select></label>}
-        <small>{r.kind === "home" ? "They’ll ride the last train or bus together. It doesn’t cover the walk home. " : ""}A promise is never quietly dropped. If it can’t be kept, we’ll tell you.</small>
+        <small>{r.kind === "home" ? "They’ll ride the last train or bus together. It doesn’t cover the walk home. " : ""}A promise is never quietly dropped. If keeping it would cost someone more than {health.max_extra_min} extra minutes, we’ll tell you.</small>
       </fieldset>)}
     </div>
     <div className="ua-sticky-footer stack">

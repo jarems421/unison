@@ -7,6 +7,8 @@ import { Alone, Changes, headline, label, Steps } from "./Results";
 import { Face, Story } from "./Story";
 import { clock, day, fare, instruction, londonNow, minutes, Names, people, saving } from "./words";
 
+/** A link made here would point every friend's phone at itself. */
+const ONLY_HERE = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const link = (token: string) => `${location.origin}${location.pathname}#trip=${token}`;
 
 function Invite({ name, token, from }: { name: string; token: string; from: string }) {
@@ -80,6 +82,7 @@ export function Trip({ token, onNew, onSeen, onEnded }: { token: string; onNew: 
         {problem && <p role="alert" className="problem">{problem.message}</p>}
 
         {trip.links && waiting.length > 0 && <section><h2>Bring them in</h2><p>Each link shows only that person’s part.</p>
+          {ONLY_HERE && <p className="problem">These links only open on this computer. To send them, open Unison at its network address instead.</p>}
           <div className="invites">{waiting.map(p => <Invite key={p.id} name={p.name} token={trip.links![p.id]} from={trip.ends[p.id]?.from ?? ""} />)}</div></section>}
         <Story all={all} names={names} places={places} now={now} />
         <details className="fold"><summary>Your steps<span>{clock(plan.arrive_sec)}</span><ChevronDown size={16} /></summary><Steps part={plan} places={places} names={names} to={to} done={trip.done} /></details>

@@ -13,7 +13,7 @@ import time
 import unittest
 
 from test_service import graph as small_graph
-from unison.web import App, Stations, Trips, content_policy, make_handler, plain_name
+from unison.web import DETOUR_SEC, App, Stations, Trips, content_policy, make_handler, plain_name
 from http.server import ThreadingHTTPServer
 
 SPOTS = {"O": (51.50, -0.10), "X": (51.52, -0.10), "D": (51.54, -0.10), "E": (51.52, -0.14)}
@@ -92,7 +92,9 @@ class WebTests(unittest.TestCase):
         (_, health), (status, refused) = self.loading
         self.assertEqual(health, {"state": "loading"})
         self.assertEqual((status, refused["error"]["code"]), (503, "loading"))
-        self.assertEqual(self.call("GET", "/api/health")[1]["service_date"], "2026-12-21")
+        ready = self.call("GET", "/api/health")[1]
+        # The app must be able to say how much extra time a failed promise was tried with.
+        self.assertEqual((ready["service_date"], ready["max_extra_min"]), ("2026-12-21", DETOUR_SEC // 60))
 
     def test_stations_have_plain_names_lines_and_their_own_platforms(self) -> None:
         listing = self.call("GET", "/api/stations")[1]

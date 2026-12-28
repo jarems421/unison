@@ -32,6 +32,7 @@ import mimetypes
 from pathlib import Path
 import re
 import secrets
+import socket
 import threading
 import time
 from typing import Callable
@@ -204,7 +205,7 @@ class App:
         h = self.service.health()
         window = self.service.generation.window or (0, 86400)
         return {"state": "ready", "service_date": h["service_date"], "generation": h["generation"], "stale": h["stale"],
-                "practice": self.replay, "window": list(window), "native_kernel": h.get("native_kernel"),
+                "practice": self.replay, "window": list(window), "max_extra_min": DETOUR_SEC // 60, "native_kernel": h.get("native_kernel"),
                 "queued": h["queued"], "running": h["running"]}
 
     def submit(self, body: dict) -> dict:
@@ -417,6 +418,16 @@ def make_handler(app: App, static: Path | None) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
+def network_address() -> str | None:
+    """This computer's address on its own network, for phones on it. Choosing a route sends nothing."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))  # a documentation address: only the route to it is looked up
+            return s.getsockname()[0]
+        except OSError:
+            return None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Serve the Unison trial app and API.")
     ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 lets phones on the same network connect")
@@ -440,6 +451,9 @@ def main(argv: list[str] | None = None) -> int:
     server.daemon_threads = True
     print(f"Unison on http://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port} "
           f"for {current['service_date']}{' (practice only)' if practice else ''}; loading the timetable...", flush=True)
+
+    if args.host == "0.0.0.0" and (address := network_address()):
+        print(f"Open http://{address}:{args.port} on this computer too: links made at localhost only work here.", flush=True)
 
     def load() -> None:
         t0 = time.perf_counter()

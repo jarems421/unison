@@ -22,4 +22,4 @@ res = plan_collective_journey(index, reqs)
 plan = next(iter(res.recommended_by_category.values()))
 for m in if_missed(index, plan, {r.traveller_id: r for r in reqs})["A"]:
     print("departs", m.departure_sec, "| next arrival", m.next_arrival_sec, "| timetable complete to", g.time_window_sec[1],
-          "| says anything about the window:", getattr(m, "beyond_window", "no such field"))
+          "| exact:", getattr(m, "exact", "no such field (before the review)"))

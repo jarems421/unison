@@ -144,7 +144,7 @@ export function LiveApp({ token, onDemo }: { token: string | null; onDemo: () =>
       </div><div className="ua-sticky-footer"><button className="ua-btn-details" onClick={onDemo}>See an example trip</button></div></>
         : phase === "waiting" ? <Waiting names={names} ids={draft.people.map(p => p.id)} onCancel={() => { stop(); edit(); }} />
           : phase === "answer" && answer && selected ? <Results answer={answer} names={names} ends={ends} selected={selected} onSelect={setSelected} onChoose={choose} onEdit={edit} busy={busy} problem={problem} />
-            : phase === "answer" && answer ? <NoPlan answer={answer} names={names} ends={ends} onEdit={edit} />
+            : phase === "answer" && answer ? <NoPlan maxExtra={ready.max_extra_min} answer={answer} names={names} ends={ends} onEdit={edit} />
               : <Builder draft={draft} setDraft={setDraft} stations={stations} health={ready} onPlan={plan} problem={problem} />}
     </section>
   </div></>;

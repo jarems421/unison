@@ -11,6 +11,7 @@ Usage (repository root):
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -301,6 +302,28 @@ MUTATIONS = [
      "ingestion/london.py", "        return int(math.ceil(sec * self.interchange_scale))", "        return sec"),
     ("M110", "replay checks a change's typical-walker time (interchange reliability)", "validation.py",
      "        if s.typical_seconds is not None and s.typical_seconds != e.typical_seconds:", "        if False:"),
+    # Review of Engineering 4.6 (docs/engineering/18) and the trial web app (docs/engineering/19)
+    ("M111", "names in a request are checked before anything is keyed by them (S1)", "service.py",
+     "    if not isinstance(value, str) or not value.strip() or len(value) > MAX_NAME:", "    if False:"),
+    ("M112", "a finished plan is not expired by its explanation (S3)", "service.py",
+     "elif result.status == \"search_incomplete\" or late:",
+     "elif result.status == \"search_incomplete\" or time.monotonic() > ticket.deadline:"),
+    ("M113", "old answers are forgotten (S4)", "service.py",
+     "            if i < surplus or now - t.finished > self.keep_answers_sec:", "            if False:"),
+    ("M114", "a missed-change fact says when the timetable ran out (S5)", "reliability.py",
+     "                exact = window_end is None or (ready + horizon_sec if arrival is None else arrival) <= window_end",
+     "                exact = True"),
+    ("M115", "an approval covers the requirements (S8)", "replanning.py",
+     "sorted(r.traveller_id for r in requests), sorted(map(repr, constraints))",
+     "sorted(r.traveller_id for r in requests), []"),
+    ("M116", "only ordinary days are prepared for a trial (S7)", "ingestion/prepare.py",
+     "    if day.isoformat() in events:", "    if False:"),
+    ("M117", "a refused survey is not remembered as an answer", "ingestion/interchange_survey.py",
+     "                if e.code in REFUSED:", "                if False:"),
+    ("M118", "a friend's link never shows the others' stations", "web.py",
+     "for t, e in trip[\"ends\"].items() if host or t == me}", "for t, e in trip[\"ends\"].items()}"),
+    ("M119", "only the organiser holds the links and whole plans", "web.py",
+     "            if host:  # the organiser entered", "            if True:  # the organiser entered"),
 ]
 
 
@@ -320,7 +343,6 @@ def main() -> None:
     for mid, _, rel, old, _ in chosen:
         if (ROOT / "src" / "unison" / rel).read_text(encoding="utf-8").count(old) != 1:
             raise SystemExit(f"{mid}: target text not found exactly once in {rel}")
-    results = []
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         tests = work / "tests"
@@ -331,7 +353,9 @@ def main() -> None:
         ok, _ = run_suite(ROOT / "src", tests)
         if not ok:
             raise SystemExit("the unmutated suite fails; fix it before mutating")
-        for mid, rule, rel, old, new in chosen:
+
+        def attempt(mutation: tuple) -> dict:
+            mid, rule, rel, old, new = mutation
             src = work / f"src_{mid}"
             shutil.copytree(ROOT / "src", src, ignore=shutil.ignore_patterns("__pycache__"))
             target = src / "unison" / rel
@@ -340,10 +364,15 @@ def main() -> None:
                 raise SystemExit(f"{mid}: target text not found exactly once in {rel}")
             target.write_text(text.replace(old, new), encoding="utf-8")
             passed, failing = run_suite(src, tests)
-            results.append({"id": mid, "rule": rule, "file": rel, "killed": not passed, "failing_tests": failing})
             print(f"{mid} {'killed  ' if not passed else 'SURVIVED'} {rule}" + (f"  [{failing}]" if failing else ""),
                   flush=True)
             shutil.rmtree(src)
+            return {"id": mid, "rule": rule, "file": rel, "killed": not passed, "failing_tests": failing}
+
+        # Each mutation has its own copy of the source and its own process. `failing_tests` shows whether
+        # the intended test failed, not one that ran out of time on a busy machine.
+        with ThreadPoolExecutor(int(os.environ.get("MUTATION_WORKERS", "1"))) as pool:
+            results = list(pool.map(attempt, chosen))
     out = HERE / "results/mutations.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     if len(chosen) < len(MUTATIONS) and out.exists():

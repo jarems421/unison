@@ -3,7 +3,7 @@
 export type Station = { id: string; name: string; also: string[]; lat: number; lon: number; lines: { mode: string; line: string }[] };
 export type Health =
   | { state: "loading" | "failed" }
-  | { state: "ready"; service_date: string; generation: string; stale: boolean; practice: boolean; window: [number, number] };
+  | { state: "ready"; service_date: string; generation: string; stale: boolean; practice: boolean; window: [number, number]; max_extra_min: number };
 export type Call = { seq: number; stop: string; arrive_sec: number; depart_sec: number };
 export type Ride = {
   vehicle: string; line: string; mode: string; from: string; to: string; from_seq: number; to_seq: number;
