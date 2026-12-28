@@ -25,6 +25,7 @@ build/
 data/raw/
 data/processed/
 data/cache/
+data/run/
 *.gtfs.zip
 *.osm.pbf
 *.txc.xml

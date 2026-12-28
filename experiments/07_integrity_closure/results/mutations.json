@@ -1,6 +1,6 @@
 {
-  "killed": 119,
-  "total": 119,
+  "killed": 133,
+  "total": 133,
   "mutations": [
     {
       "id": "M01",
@@ -824,16 +824,114 @@
     {
       "id": "M118",
       "rule": "a friend's link never shows the others' stations",
-      "file": "web.py",
+      "file": "groups.py",
       "killed": true,
       "failing_tests": "test_a_friends_link_shows_only_their_own_part"
     },
     {
       "id": "M119",
       "rule": "only the organiser holds the links and whole plans",
-      "file": "web.py",
+      "file": "groups.py",
       "killed": true,
       "failing_tests": "test_a_friends_link_shows_only_their_own_part"
+    },
+    {
+      "id": "M120",
+      "rule": "a yes or a tap counts only for the plan it names",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_yes_counts_only_for_the_plan_it_was_given_to"
+    },
+    {
+      "id": "M121",
+      "rule": "a plan is chosen only for the group it was made for",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_plan_is_only_chosen_for_the_group_it_was_made_for"
+    },
+    {
+      "id": "M122",
+      "rule": "choosing a plan never answers for anyone else",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_yes_counts_only_for_the_plan_it_was_given_to, test_silence_is_never_agreement_and_progress_is_the_persons_own"
+    },
+    {
+      "id": "M123",
+      "rule": "a promise that lost someone is never quietly dropped",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_promise_is_never_quietly_dropped"
+    },
+    {
+      "id": "M124",
+      "rule": "a friend in the lobby sees no one else's stations or link",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_friends_link_shows_only_their_own_part, test_an_invitation_shows_no_ones_own_station"
+    },
+    {
+      "id": "M125",
+      "rule": "nobody under way is planned again from the start",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_nobody_is_replanned_from_the_start_once_someone_has_set_off"
+    },
+    {
+      "id": "M126",
+      "rule": "trips are deleted when their day ends",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_group_past_its_day_is_erased_at_the_next_start, test_trips_survive_a_restart_and_are_erased_when_the_day_ends"
+    },
+    {
+      "id": "M127",
+      "rule": "only the organiser plans and changes the group",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_only_the_organiser_plans_and_changes_the_group"
+    },
+    {
+      "id": "M128",
+      "rule": "a trip cannot start in the past",
+      "file": "web.py",
+      "killed": true,
+      "failing_tests": "test_a_trip_cannot_start_in_the_past"
+    },
+    {
+      "id": "M129",
+      "rule": "an old line check is not known, never clear",
+      "file": "line_status.py",
+      "killed": true,
+      "failing_tests": "test_old_or_failed_checks_are_not_known"
+    },
+    {
+      "id": "M130",
+      "rule": "a closure counts only along its stretch and direction",
+      "file": "line_status.py",
+      "killed": true,
+      "failing_tests": "test_a_closure_counts_only_along_its_stretch_and_direction, test_a_closure_counts_only_along_its_stretch_and_direction, test_a_closure_counts_only_along_its_stretch_and_direction, test_a_closure_counts_only_along_its_stretch_and_direction"
+    },
+    {
+      "id": "M131",
+      "rule": "planned works count only on their own days",
+      "file": "line_status.py",
+      "killed": true,
+      "failing_tests": "test_planned_works_apply_to_their_own_days"
+    },
+    {
+      "id": "M132",
+      "rule": "one address cannot start trips without limit",
+      "file": "web.py",
+      "killed": true,
+      "failing_tests": "test_one_address_is_slowed_and_then_forgotten"
+    },
+    {
+      "id": "M133",
+      "rule": "the memory check is safe while another request is planned (Windows)",
+      "file": "routing/budget.py",
+      "killed": true,
+      "failing_tests": "test_the_memory_check_works_while_another_thread_uses_it"
     }
   ]
 }

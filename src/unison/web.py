@@ -10,13 +10,13 @@ needs and the planner does not have:
 * **Stations.** People choose stations by name; the server turns a station into the stops and walks the
   planner searches, the same way for every request (`Stations.access`).
 * **Names and coordinates** for the stops in an answer, and the calls of each vehicle, for drawing.
-* **Shared trips.** The group picks one option; each person gets a private link to their own part and can
-  say whether they are in and how far they have got. Nobody is ever assumed to have agreed.
+* **Groups** (`unison.groups`). One invitation gathers the group; each person has one private link to their
+  own part, from joining to arriving. Nobody is ever assumed to have agreed.
+* **Line checks** (`unison.line_status`). TfL's closures for the day and live delays, on the lines used.
 
-Boundaries. Request ids and links are unguessable and made here. A friend's link shows only their own part
-and the companions they ride with, never another person's start or destination. Names, answers and
-progress stay in memory and are deleted when the trial day ends; no location is ever asked for or stored,
-and request paths are not logged.
+Boundaries. Links are unguessable and made here. A friend's link shows only their own part and the
+companions they ride with, never another person's start or destination. Groups are deleted when the travel
+day ends; no location is ever asked for or stored, and request paths are not logged.
 """
 
 from __future__ import annotations
@@ -35,28 +35,24 @@ import secrets
 import socket
 import threading
 import time
+from collections import OrderedDict, deque
 from typing import Callable
 from urllib.parse import urlsplit
 
+from unison.groups import ApiError, Groups, Store
 from unison.ingestion.london import RELIABLE_POLICY, STREET_MODES, access_stops_near, boardable_grid
 from unison.ingestion.prepare import CURRENT
+from unison.line_status import LineStatus, fetch as ask_tfl
+from unison.london_clock import london, timestamp
 from unison.models import TimetableGraph
 from unison.service import TrialService, load_trial_graph
 
 MAX_BODY = 32_768
-MAX_TRIPS = 500
-MAX_LABEL = 24  # a displayed name
 NEARBY_M = 800.0  # stops walkable from a chosen station, as in the registered benchmark (Experiment 12)
 DETOUR_SEC = 18 * 60  # each person's search bound past their own earliest arrival, as in the benchmark
-PLAN_KEYS = {"service_date", "travellers", "requirements"}
-PERSON_KEYS = {"id", "from", "to", "ready_at"}
+# Requests one address may make in ten minutes. Friends in one place share an address, so these are roomy.
+LIMITS = {"start": 30, "join": 120, "plan": 60, "change": 2000}
 _SUFFIX = re.compile(r"( Underground Station| DLR Station| Rail Station| Tram Stop| \(London\)| Platforms? \S+)+$")
-
-
-class ApiError(Exception):
-    def __init__(self, http: int, code: str, message: str) -> None:
-        super().__init__(message)
-        self.http, self.code = http, code
 
 
 def plain_name(name: str) -> str:
@@ -104,90 +100,51 @@ class Stations:
         return [{"stop": s, "walk_sec": w} for s, w in sorted(walks.items(), key=lambda x: (x[1], x[0]))]
 
 
-class Trips:
-    """Options a group has chosen: one private link per person. In memory only, deleted at `expires`."""
+class Limiter:
+    """Counts requests by address in a sliding window. Addresses are kept only as long as the window."""
 
-    def __init__(self, clock: Callable[[], float] = time.time) -> None:
-        self._clock, self._lock = clock, threading.Lock()
-        self._trips: list[dict] = []
-        self._links: dict[str, tuple[dict, str]] = {}
+    def __init__(self, clock: Callable[[], float] = time.time, window_sec: float = 600) -> None:
+        self._clock, self._window, self._lock = clock, window_sec, threading.Lock()
+        self._seen: OrderedDict[tuple[str, str], deque[float]] = OrderedDict()
 
-    def _sweep(self) -> None:
+    def check(self, kind: str, address: str) -> None:
         now = self._clock()
-        for trip in [t for t in self._trips if t["expires"] <= now]:
-            self._trips.remove(trip)
-            for p in trip["people"].values():
-                self._links.pop(p["token"], None)
-
-    def create(self, plan: dict, separate: dict, names: dict[str, str], you: str, about: dict, expires: float) -> str:
         with self._lock:
-            self._sweep()
-            if len(self._trips) >= MAX_TRIPS:
-                raise ApiError(503, "overloaded", "Too many trips are being shared; try again later.")
-            trip = {**about, "organiser": you, "expires": expires, "separate": separate, "people": {
-                t: {"token": secrets.token_urlsafe(16), "name": names[t], "plan": part, "done": 0,
-                    "answer": "in" if t == you else None} for t, part in plan.items()}}
-            self._trips.append(trip)
-            self._links.update({p["token"]: (trip, t) for t, p in trip["people"].items()})
-            return trip["people"][you]["token"]
-
-    def _find(self, token: str) -> tuple[dict, str]:
-        self._sweep()
-        if token not in self._links:
-            raise ApiError(404, "unknown_trip", "This trip link has expired or does not exist.")
-        return self._links[token]
-
-    def update(self, token: str, change: dict) -> dict:
-        with self._lock:
-            trip, me = self._find(token)
-            mine = trip["people"][me]
-            if set(change) == {"answer"} and change["answer"] in ("in", "out"):
-                mine["answer"] = change["answer"]
-            elif (set(change) == {"done"} and isinstance(change["done"], int) and not isinstance(change["done"], bool)
-                  and 0 <= change["done"] <= len(mine["plan"]["actions"])):
-                mine["done"] = change["done"]
-            else:
-                raise ApiError(400, "invalid_request", "Send an answer ('in' or 'out') or the number of steps done.")
-        return self.view(token)
-
-    def view(self, token: str) -> dict:
-        with self._lock:
-            trip, me = self._find(token)
-            host = me == trip["organiser"]
-
-            def progress(p: dict) -> str:
-                return ("arrived" if p["done"] >= len(p["plan"]["actions"]) else "travelling" if p["done"] else "not started")
-            mine = trip["people"][me]
-            out = {k: trip[k] for k in ("service_date", "generation", "category", "practice")}
-            out.update({
-                "requirements": [r for r in trip["requirements"] if host or me in r["travellers"]],
-                "ends": {t: e for t, e in trip["ends"].items() if host or t == me},
-                "you": me, "organiser": trip["organiser"], "answer": mine["answer"], "done": mine["done"],
-                "plan": mine["plan"], "separate_journey": trip["separate"].get(me),
-                "people": [{"id": t, "name": p["name"], "answer": p["answer"], "progress": progress(p)}
-                           for t, p in trip["people"].items()]})
-            if host:  # the organiser entered everyone's stations, and hands out the links
-                out["links"] = {t: p["token"] for t, p in trip["people"].items() if t != me}
-                out["plans"] = {t: p["plan"] for t, p in trip["people"].items()}
-            return out
+            while self._seen and next(iter(self._seen.values()))[-1] <= now - self._window:
+                self._seen.popitem(last=False)
+            times = self._seen.setdefault((kind, address), deque())
+            while times and times[0] <= now - self._window:
+                times.popleft()
+            if len(times) >= LIMITS[kind]:
+                raise ApiError(429, "too_many", "That’s a lot of requests. Wait a few minutes and try again.")
+            times.append(now)
+            self._seen.move_to_end((kind, address))
 
 
 class App:
-    """Everything behind the API. The timetable loads in the background; until then requests get 503."""
+    """Everything behind the API. The timetable loads in the background: until then nobody can start, join
+    or plan, but a trip that is already planned still opens."""
 
-    def __init__(self, replay: bool = False, clock: Callable[[], float] = time.time) -> None:
-        self.replay, self.clock = replay, clock
+    def __init__(self, replay: bool = False, clock: Callable[[], float] = time.time, store: Store | None = None,
+                 ask: Callable[[str], list] | None = None) -> None:
+        self.replay, self.clock, self._ask = replay, clock, ask
         self.service: TrialService | None = None
         self.stations: Stations | None = None
-        self.trips = Trips(clock)
-        self._ends: dict[str, dict] = {}  # request id -> the stations each person chose, newest last
+        self.lines: LineStatus | None = None
+        self.groups, self.limiter = Groups(clock, store), Limiter(clock)
+        self._plans: OrderedDict[str, tuple[str, int]] = OrderedDict()  # organiser's link -> request id, revision
+        self._lock = threading.Lock()
         self.failed: str | None = None
 
     def load(self, graph_or_loader, **service_options) -> None:
         try:
             graph = graph_or_loader() if callable(graph_or_loader) else graph_or_loader
             stations = Stations(graph)
-            service = TrialService(graph, allow_past_dates=self.replay, **service_options)
+            service = TrialService(graph, allow_past_dates=self.replay,
+                                   **{"today": lambda: london(self.clock()).date(), **service_options})
+            if self._ask:
+                self.lines = LineStatus(service.generation.service_date, self.clock, self._ask)
+                self.lines.look()
             self.stations, self.service = stations, service
         except Exception as exc:  # noqa: BLE001 - shown on the server's console and as a failed state
             self.failed = f"{type(exc).__name__}: {exc}"
@@ -208,43 +165,109 @@ class App:
                 "practice": self.replay, "window": list(window), "max_extra_min": DETOUR_SEC // 60, "native_kernel": h.get("native_kernel"),
                 "queued": h["queued"], "running": h["running"]}
 
-    def submit(self, body: dict) -> dict:
+    # -- groups ------------------------------------------------------------------------------------------
+    def _station(self, key) -> dict:
+        stations = self._ready()[1]
+        if not isinstance(key, str) or key not in stations.by_id:
+            raise ApiError(400, "unknown_station", "Choose the station from the list.")
+        return {"id": key, "name": stations.by_id[key]["name"]}
+
+    def start(self, body: dict) -> dict:
+        service, _ = self._ready()
+        if service.health()["stale"] and not self.replay:
+            raise ApiError(409, "stale_snapshot", "This timetable has ended. New trips need a new one.")
+        day = service.generation.service_date
+        until = timestamp(dt.datetime.combine(day + dt.timedelta(days=1), dt.time(4)))
+        token = self.groups.create(body, self._station, {"service_date": str(day), "practice": self.replay},
+                                   self.clock() + 12 * 3600 if self.replay else until)
+        return {"token": token}
+
+    def join(self, invite: str, body: dict) -> dict:
+        self._ready()
+        return {"token": self.groups.join(invite, body, self._station)}
+
+    def trip(self, token: str) -> dict:
+        view = self.groups.view(token)
+        with self._lock:
+            view["searched"] = token in self._plans  # the organiser can come back to a search or its answer
+        if "trip" in view:
+            view["trip"]["line_status"] = self.lines.on(view["trip"]["plan"]["rides"]) if self.lines else None
+        return view
+
+    def change(self, token: str, body: dict) -> dict:
+        if body.get("do") == "choose":
+            self.choose(token, body)
+        else:
+            self.groups.change(token, body, self._station)
+        return {"state": "ended"} if body.get("do") in ("end", "leave") else self.trip(token)
+
+    # -- plans -------------------------------------------------------------------------------------------
+    def start_plan(self, token: str) -> dict:
+        """Plan for the group as it is now. One plan a group at a time: a new one replaces the last."""
         service, stations = self._ready()
-        if set(body) - PLAN_KEYS or not isinstance(body.get("travellers"), list):
-            raise ApiError(400, "invalid_request", "A plan has service_date, travellers and optional requirements.")
-        people = body["travellers"]
-        if not 2 <= len(people) <= 12:
-            raise ApiError(400, "invalid_request", "Unison plans for 2 to 12 people.")
-        travellers = []
-        for p in people:
-            if not isinstance(p, dict) or set(p) != PERSON_KEYS:
-                raise ApiError(400, "invalid_request", "Each traveller has id, from, to and ready_at.")
-            for side in ("from", "to"):
-                if not isinstance(p[side], str) or p[side] not in stations.by_id:
-                    raise ApiError(400, "unknown_station", "Choose each station from the list.")
-            if p["from"] == p["to"]:
-                raise ApiError(400, "same_station", "Someone starts and finishes at the same station.")
-            travellers.append({"id": p["id"], "origins": stations.access(p["from"]),
-                               "destinations": stations.access(p["to"]), "ready_at": p["ready_at"],
-                               "max_detour_sec": DETOUR_SEC})
-        answer = service.submit({"request_id": secrets.token_urlsafe(16), "service_date": body.get("service_date"),
-                                 "travellers": travellers, "requirements": body.get("requirements")})
+        rev, people, requirements, group = self.groups.to_plan(token)
+        day = group["service_date"]
+        if day != str(service.generation.service_date):
+            raise ApiError(409, "stale_snapshot", "This timetable has ended. Start a new trip.")
+        now = london(self.clock())
+        gone = sorted({p["time"] for p in people.values() if f"{day}T{p['time']}" < now.strftime("%Y-%m-%dT%H:%M")})
+        if gone and not self.replay:
+            raise ApiError(400, "past_time", f"{gone[0]} has already gone. Choose a later time.")
+        self.cancel_plan(token)
+        answer = service.submit({
+            "request_id": secrets.token_urlsafe(16), "service_date": day, "requirements": requirements,
+            "travellers": [{"id": i, "origins": stations.access(p["from"]["id"]), "destinations": stations.access(p["to"]["id"]),
+                            "ready_at": f"{day}T{p['time']}", "max_detour_sec": DETOUR_SEC} for i, p in people.items()]})
         if answer["state"] == "refused":
             raise ApiError(503 if answer["error"]["code"] == "overloaded" else 400, **answer["error"])
-        self._ends[answer["request_id"]] = {p["id"]: {s: stations.by_id[p[s]]["name"] for s in ("from", "to")} for p in people}
-        for old in list(self._ends)[:-service.keep_answers]:
-            self._ends.pop(old, None)
-        return answer
+        with self._lock:
+            self._plans[token] = (answer["request_id"], rev)
+            while len(self._plans) > service.keep_answers:
+                self._plans.popitem(last=False)
+        return {"state": answer["state"], "rev": rev}
 
-    def plan(self, request_id: str) -> dict:
-        service, _ = self._ready()
-        answer = service.poll(request_id)
+    def _planned(self, token: str) -> tuple[dict, int]:
+        rev = self.groups.rev(token)  # only the organiser gets past this
+        with self._lock:
+            request_id, made_for = self._plans.get(token, (None, -1))
+        answer = self._ready()[0].poll(request_id) if request_id else {"state": "unknown"}
         if answer["state"] == "unknown":
             raise ApiError(404, "unknown_plan", "This plan has expired. Plan again.")
-        return self.with_places(answer)
+        return answer, made_for if made_for == rev else -1
 
-    def cancel(self, request_id: str) -> dict:
-        return {"state": self._ready()[0].cancel(request_id)["state"]}
+    def plan(self, token: str) -> dict:
+        answer, rev = self._planned(token)
+        if answer["state"] == "error":
+            print(f"[web] a plan failed: {answer.get('messages')}", flush=True)  # the kind of fault, never who or where
+        out = {**self.with_places(answer), "group_changed": rev < 0}
+        del out["request_id"]
+        if self.lines and "organiser" in out:
+            out["line_status"] = {c: self.lines.on([r for p in o["travellers"].values() for r in p["rides"]])
+                                  for c, o in out["organiser"]["categories"].items() if "travellers" in o}
+        return out
+
+    def cancel_plan(self, token: str) -> dict:
+        self.groups.rev(token)
+        with self._lock:
+            request_id, _ = self._plans.pop(token, (None, 0))
+        return {"state": self._ready()[0].cancel(request_id)["state"] if request_id else "unknown"}
+
+    def choose(self, token: str, body: dict) -> None:
+        answer, rev = self._planned(token)
+        if set(body) != {"do", "category"} or answer["state"] != "done" or "organiser" not in answer:
+            raise ApiError(400, "invalid_request", "Choose one of the options.")
+        categories = answer["organiser"]["categories"]
+        option = categories.get(body["category"]) if isinstance(body["category"], str) else None
+        if option is None or "travellers" not in option:
+            raise ApiError(400, "unknown_option", "That option is not available for this group.")
+        separate = answer["organiser"]["fallback"]["travellers"]
+        _, people, _, group = self.groups.to_plan(token)
+        # Kept whole, with its stop names, so an open trip never depends on the timetable being loaded.
+        chosen = self.with_places({"people": {i: {"plan": p, "separate": separate.get(i)} for i, p in option["travellers"].items()}})
+        self.groups.choose(token, rev, {
+            **chosen, "category": body["category"], "generation": answer["generation"],
+            "requirements": answer["organiser"]["requirements"], "names": {i: group["people"][i]["name"] for i in people},
+            "ends": {i: {s: p[s]["name"] for s in ("from", "to")} for i, p in people.items()}})
 
     def with_places(self, answer: dict) -> dict:
         """The answer with each ride's calls, and the name and position of every stop it mentions."""
@@ -261,44 +284,13 @@ class App:
             if "from_seq" in x and "vehicle" in x:
                 calls = [c for c in graph.trips[x["vehicle"]].calls if x["from_seq"] <= c.seq <= x["to_seq"]]
                 stops.update(c.stop_id for c in calls)
-                out["calls"] = [{"seq": c.seq, "stop": c.stop_id, "arrive_sec": c.arrival_sec,
-                                 "depart_sec": c.departure_sec} for c in calls]
+                out["calls"] = [{"seq": c.seq, "stop": c.stop_id, "station": graph.stops[c.stop_id].parent_station or c.stop_id,
+                                 "arrive_sec": c.arrival_sec, "depart_sec": c.departure_sec} for c in calls]
             return out
         out = walk(answer)
         out["places"] = {s: {"name": plain_name(graph.stops[s].name), "lat": graph.stops[s].lat, "lon": graph.stops[s].lon,
                              "mode": graph.stops[s].mode_hint} for s in sorted(stops) if s in graph.stops}
         return out
-
-    def share(self, request_id: str, body: dict) -> dict:
-        """Start a shared trip from one option of a finished plan."""
-        service, _ = self._ready()
-        answer = service.poll(request_id)
-        if answer.get("state") != "done":
-            raise ApiError(404, "unknown_plan", "This plan has expired. Plan again.")
-        if set(body) != {"category", "you", "names"} or not isinstance(body["names"], dict):
-            raise ApiError(400, "invalid_request", "Sharing needs category, you and names.")
-        option = answer["organiser"]["categories"].get(body["category"]) if isinstance(body["category"], str) else None
-        if option is None or "travellers" not in option:
-            raise ApiError(400, "unknown_option", "That option is not available for this group.")
-        people, names = option["travellers"], body["names"]
-        if (not isinstance(body["you"], str) or body["you"] not in people or set(names) != set(people)
-                or not all(isinstance(n, str) and 0 < len(n.strip()) <= MAX_LABEL for n in names.values())):
-            raise ApiError(400, "invalid_request", f"Give everyone a name of 1 to {MAX_LABEL} characters.")
-        day = service.generation.service_date
-        ends = dt.datetime.combine(day + dt.timedelta(days=1), dt.time(4)).timestamp()
-        about = {"service_date": str(day), "generation": answer["generation"], "category": body["category"],
-                 "practice": self.replay, "requirements": answer["organiser"]["requirements"],
-                 "ends": self._ends.get(request_id, {})}
-        token = self.trips.create(people, answer["organiser"]["fallback"]["travellers"],
-                                  {t: n.strip() for t, n in names.items()}, body["you"], about,
-                                  self.clock() + 12 * 3600 if self.replay else ends)
-        return {"token": token}
-
-    def trip(self, token: str) -> dict:
-        return self.with_places(self.trips.view(token))
-
-    def update_trip(self, token: str, body: dict) -> dict:
-        return self.with_places(self.trips.update(token, body))
 
 
 def content_policy(index_html: str) -> str:
@@ -306,12 +298,12 @@ def content_policy(index_html: str) -> str:
     # A browser reads CRLF as LF before it hashes a script, so a page built on Windows is hashed that way too.
     inline = re.findall(r"<script>(.*?)</script>", index_html.replace("\r\n", "\n"), re.S)
     hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in inline)
-    return (f"default-src 'self'; script-src 'self' {hashes}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            "font-src https://fonts.gstatic.com; img-src 'self' data: https://server.arcgisonline.com; "
+    return (f"default-src 'self'; script-src 'self' {hashes}; style-src 'self' 'unsafe-inline'; "
+            "font-src 'self'; worker-src 'self'; img-src 'self' data: https://server.arcgisonline.com; "
             "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 
 
-def make_handler(app: App, static: Path | None) -> type[BaseHTTPRequestHandler]:
+def make_handler(app: App, static: Path | None, behind_proxy: bool = False) -> type[BaseHTTPRequestHandler]:
     static = static.resolve() if static and static.is_dir() else None
 
     class Handler(BaseHTTPRequestHandler):
@@ -357,6 +349,11 @@ def make_handler(app: App, static: Path | None) -> type[BaseHTTPRequestHandler]:
                 raise ApiError(400, "invalid_request", "Send a JSON object.")
             return value
 
+        def _limit(self, kind: str) -> None:
+            """The proxy adds the address it saw last; anything before it is the client's own claim."""
+            sent = self.headers.get("X-Forwarded-For", "") if behind_proxy else ""
+            app.limiter.check(kind, sent.rsplit(",", 1)[-1].strip() or self.client_address[0])
+
         def _route(self) -> None:
             path = urlsplit(self.path).path
             if self.command not in ("GET", "HEAD") and not (self.command == "POST" and path.startswith("/api/")):
@@ -373,18 +370,27 @@ def make_handler(app: App, static: Path | None) -> type[BaseHTTPRequestHandler]:
                         out = app.health()
                     case ("GET", "stations"):
                         out = app._ready()[1].listing
-                    case ("POST", "plans"):
-                        out = app.submit(body)
-                    case ("GET", "plans", rid):
-                        out = app.plan(rid)
-                    case ("DELETE", "plans", rid):
-                        out = app.cancel(rid)
-                    case ("POST", "plans", rid, "trip"):
-                        out = app.share(rid, body)
+                    case ("POST", "groups"):
+                        self._limit("start")
+                        out = app.start(body)
+                    case ("GET", "invites", invite):
+                        self._limit("change")
+                        out = app.groups.invitation(invite)
+                    case ("POST", "invites", invite):
+                        self._limit("join")
+                        out = app.join(invite, body)
                     case ("GET", "trips", token):
                         out = app.trip(token)
                     case ("POST", "trips", token):
-                        out = app.update_trip(token, body)
+                        self._limit("change")
+                        out = app.change(token, body)
+                    case ("POST", "trips", token, "plan"):
+                        self._limit("plan")
+                        out = app.start_plan(token)
+                    case ("GET", "trips", token, "plan"):
+                        out = app.plan(token)
+                    case ("DELETE", "trips", token, "plan"):
+                        out = app.cancel_plan(token)
                     case _:
                         raise ApiError(404, "not_found", "Not found.")
                 self._json(200, out)
@@ -412,7 +418,7 @@ def make_handler(app: App, static: Path | None) -> type[BaseHTTPRequestHandler]:
                     else mimetypes.guess_type(target.name)[0] or "application/octet-stream")
             if target.suffix == ".html":
                 return self._send(200, data, "text/html; charset=utf-8", "no-cache",
-                                  {"Content-Security-Policy": content_policy(data.decode())})
+                                  {"X-Robots-Tag": "noindex", "Content-Security-Policy": content_policy(data.decode())})
             self._send(200, data, kind, "public, max-age=31536000, immutable" if path.startswith("/assets/") else "no-cache")
 
     return Handler
@@ -435,19 +441,24 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--replay", action="store_true",
                     help="Practice mode: allow a prepared date that has passed. The app says so on every screen")
     ap.add_argument("--static", type=Path, default=Path("frontend/dist"))
+    ap.add_argument("--state", type=Path, default=Path("data/run/groups.sqlite3"),
+                    help="Keeps open trips across a restart; each is deleted when its day ends")
+    ap.add_argument("--no-state", action="store_true", help="Keep trips in memory only")
+    ap.add_argument("--behind-proxy", action="store_true",
+                    help="Take each visitor's address from X-Forwarded-For. Only when a proxy sets it")
     ap.add_argument("--memory-limit-mb", type=float, default=4000.0)
     args = ap.parse_args(argv)
     if not CURRENT.exists():
         print("No timetable is prepared. Run: python -m unison.cli prepare --date YYYY-MM-DD")
         return 1
     current = json.loads(CURRENT.read_text(encoding="utf-8"))
-    if current["service_date"] < str(dt.date.today()) and not args.replay:
+    if current["service_date"] < str(london(time.time()).date()) and not args.replay:
         print(f"The prepared timetable ({current['service_date']}) has passed. Prepare a new date, or practise with --replay.")
         return 1
 
     practice = args.replay or current["practice_only"]  # built without TfL's change times: nobody travels on it
-    app = App(replay=practice)
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(app, args.static))
+    app = App(practice, store=None if args.no_state else Store(args.state), ask=ask_tfl)
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(app, args.static, args.behind_proxy))
     server.daemon_threads = True
     print(f"Unison on http://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port} "
           f"for {current['service_date']}{' (practice only)' if practice else ''}; loading the timetable...", flush=True)

@@ -21,11 +21,13 @@ from __future__ import annotations
 import datetime as dt
 import json
 from pathlib import Path
+import time
 import urllib.request
 
 from unison.ingestion import acquire, interchange_survey, zones
 from unison.ingestion.london import TransferPolicy
 from unison.ingestion.snapshot import load_london_graph, load_or_build_base_graph, snapshot_key
+from unison.london_clock import london
 
 TRIAL_RAW = Path("data/raw/trial")
 CURRENT = Path("data/processed/trial-current.json")
@@ -61,7 +63,7 @@ def rail_feed_problem(day: dt.date, meta: dict) -> str | None:
 def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, refresh: bool = False,
             today: dt.date | None = None, tfl_changes: bool = True) -> dict:
     day = dt.date.fromisoformat(service_date)
-    if day < (today or dt.date.today()):
+    if day < (today or london(time.time()).date()):
         raise PrepareError(f"{day} has passed")
     request = urllib.request.Request(BANK_HOLIDAYS_URL, headers={"User-Agent": acquire.USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as r:

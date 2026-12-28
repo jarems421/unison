@@ -13,7 +13,8 @@ import time
 import unittest
 
 from test_service import graph as small_graph
-from unison.web import DETOUR_SEC, App, Stations, Trips, content_policy, make_handler, plain_name
+from unison.groups import ApiError, Store
+from unison.web import DETOUR_SEC, LIMITS, App, Limiter, Stations, content_policy, make_handler, plain_name
 from http.server import ThreadingHTTPServer
 
 SPOTS = {"O": (51.50, -0.10), "X": (51.52, -0.10), "D": (51.54, -0.10), "E": (51.52, -0.14)}
@@ -27,15 +28,17 @@ def graph():
     return g
 
 
-def body(**over):
-    people = [{"id": t, "from": "O", "to": d, "ready_at": "2026-12-21T00:00"} for t, d in (("A", "D"), ("B", "E"))]
-    return {"service_date": "2026-12-21", "travellers": people, **over}
+def start(**over):
+    return {"shape": "home", "place": "O", "time": "00:00", "you": {"name": "Ana", "to": "D", "time": None}, **over}
+
+
+BEN = {"name": "Ben", "to": "E", "time": None}
 
 
 class WebTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.now = 1_000.0
+        cls.now = dt.datetime(2026, 12, 20, 23, 0, tzinfo=dt.timezone.utc).timestamp()  # the evening before
         cls.app = App(clock=lambda: cls.now)
         cls.dir = tempfile.TemporaryDirectory()
         root = Path(cls.dir.name)
@@ -45,7 +48,7 @@ class WebTests(unittest.TestCase):
         (root / "secret.txt").write_text("secret", encoding="utf-8")
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(cls.app, root / "dist"))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.loading = cls.call("GET", "/api/health"), cls.call("POST", "/api/plans", body())
+        cls.loading = cls.call("GET", "/api/health"), cls.call("POST", "/api/groups", start())
         cls.app.load(graph(), **OPTIONS)
 
     @classmethod
@@ -70,23 +73,35 @@ class WebTests(unittest.TestCase):
                           {"Content-Type": "application/json"} if value is not None else {})
         return r.status, json.loads(data)
 
-    def planned(self, **over):
-        status, r = self.call("POST", "/api/plans", body(**over))
-        self.assertEqual((status, r["state"]), (200, "pending"))
+    def ok(self, method, path, value=None):
+        status, r = self.call(method, path, value)
+        self.assertEqual(status, 200, r)
+        return r
+
+    def refused(self, code, method, path, value=None):
+        status, r = self.call(method, path, value)
+        self.assertEqual(r.get("error", {}).get("code"), code, (status, r))
+        return status
+
+    def gathered(self, **over):
+        """Ana starts a trip and Ben joins: (Ana's link, Ben's link, the invitation)."""
+        ana = self.ok("POST", "/api/groups", start(**over))["token"]
+        invite = self.ok("GET", f"/api/trips/{ana}")["invite"]
+        return ana, self.ok("POST", f"/api/invites/{invite}", BEN)["token"], invite
+
+    def planned(self, ana):
+        self.ok("POST", f"/api/trips/{ana}/plan", {})
         for _ in range(200):
-            status, done = self.call("GET", f"/api/plans/{r['request_id']}")
+            done = self.ok("GET", f"/api/trips/{ana}/plan")
             if done["state"] not in ("pending", "running"):
-                return r["request_id"], done
+                return done
             time.sleep(0.02)
         self.fail("not planned")
 
-    def shared(self):
-        rid, _ = self.planned()
-        status, r = self.call("POST", f"/api/plans/{rid}/trip",
-                              {"category": "Balanced", "you": "A", "names": {"A": "Ana", "B": " Ben "}})
-        self.assertEqual(status, 200)
-        host = self.call("GET", f"/api/trips/{r['token']}")[1]
-        return r["token"], host["links"]["B"], host
+    def going(self):
+        ana, ben, invite = self.gathered()
+        self.planned(ana)
+        return ana, ben, invite, self.ok("POST", f"/api/trips/{ana}", {"do": "choose", "category": "Balanced"})
 
     def test_requests_wait_for_the_timetable(self) -> None:
         (_, health), (status, refused) = self.loading
@@ -104,69 +119,162 @@ class WebTests(unittest.TestCase):
         self.assertEqual(plain_name("Peckham Rye Platform 1"), "Peckham Rye")
 
     def test_a_plan_can_be_drawn(self) -> None:
-        _, done = self.planned()
-        self.assertEqual((done["state"], done["status"]), ("done", "ok"))
+        done = self.planned(self.gathered()[0])
+        self.assertEqual((done["state"], done["status"], done["group_changed"]), ("done", "ok", False))
         ride = done["organiser"]["categories"]["Balanced"]["travellers"]["A"]["rides"][0]
         self.assertEqual([c["stop"] for c in ride["calls"]], ["O", "X", "D"])
         self.assertEqual(ride["with"][0]["who"], ["B"])
         self.assertEqual(done["places"]["O"], {"name": "O", "lat": 51.5, "lon": -0.1, "mode": "underground"})
 
     def test_bad_requests_are_refused_with_a_reason(self) -> None:
-        def person(**over):
-            b = body()
-            b["travellers"][0].update(over)
-            return b
-        for value, code in ((body(travellers=[]), "invalid_request"), (body(knob=1), "invalid_request"),
-                            (body(travellers=5), "invalid_request"), (person(**{"from": "nowhere"}), "unknown_station"),
-                            (person(**{"from": ["O"]}), "unknown_station"), (person(to="O"), "same_station"),
-                            (person(ready_at="soon"), "invalid_time"), (person(id=["A"]), "invalid_request"),
-                            (body(service_date="2026-12-22"), "outside_snapshot"),
-                            (body(requirements=[{"travellers": ["A", "B"], "mode": "escort_to_destination", "recipient": "B"}]),
-                             "unsupported_requirement")):
+        you = start()["you"]
+        for value, code in ((start(knob=1), "invalid_request"), (start(shape="away"), "invalid_request"), (start(shape=["home"]), "invalid_request"),
+                            (start(place="nowhere"), "unknown_station"), (start(place=["O"]), "unknown_station"), (start(place=None), "unknown_station"),
+                            (start(time="7pm"), "invalid_request"), (start(time="24:00"), "invalid_request"), (start(you=5), "invalid_request"),
+                            (start(you={**you, "to": "O"}), "same_station"), (start(you={**you, "from": "X"}), "invalid_request"),
+                            (start(you={**you, "name": " "}), "invalid_request"), (start(you={**you, "name": "x" * 25}), "invalid_request"),
+                            (start(you={**you, "name": "a\nb"}), "invalid_request"), (start(you={**you, "time": 5}), "invalid_request"),
+                            (start(shape="mixed"), "invalid_request")):
             with self.subTest(code=code, value=value):
-                status, r = self.call("POST", "/api/plans", value)
-                self.assertEqual((status, r["error"]["code"]), (400, code))
-        self.assertEqual(self.call("GET", "/api/plans/r1")[0], 404)
-        self.assertEqual(self.call("GET", "/api/health/x")[0], 404)
+                self.assertEqual(self.refused(code, "POST", "/api/groups", value), 400)
+        ana, ben, invite = self.gathered()
+        self.assertEqual(self.refused("name_taken", "POST", f"/api/invites/{invite}", {**BEN, "name": "ana"}), 409)
+        for path in ("/api/trips/none", "/api/invites/none", f"/api/invites/{ana}", f"/api/trips/{invite}"):
+            self.assertEqual(self.refused("unknown_trip", "GET", path), 404)
+        self.assertEqual(self.refused("unknown_plan", "GET", f"/api/trips/{ana}/plan"), 404)
+        for bad in ({}, {"do": "fly"}, {"do": ["answer"]}, {"do": "answer", "answer": "maybe"}, {"do": "answer", "answer": "in", "x": 1},
+                    {"do": "leave", "x": 1}, {"do": "edit", "name": "Ben"}):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.call("POST", f"/api/trips/{ben}", bad)[0], 400)
 
     def test_transport_limits(self) -> None:
         json_type = {"Content-Type": "application/json"}
-        self.assertEqual(self.raw("POST", "/api/plans", "{}", {"Content-Type": "text/plain"})[0].status, 415)
-        self.assertEqual(self.raw("POST", "/api/plans", "x" * 40_000, json_type)[0].status, 413)
-        self.assertEqual(self.raw("POST", "/api/plans", "[" * 30_000, json_type)[0].status, 400)
-        self.assertEqual(self.raw("POST", "/api/plans", "[1]", json_type)[0].status, 400)
+        self.assertEqual(self.raw("POST", "/api/groups", "{}", {"Content-Type": "text/plain"})[0].status, 415)
+        self.assertEqual(self.raw("POST", "/api/groups", "x" * 40_000, json_type)[0].status, 413)
+        self.assertEqual(self.raw("POST", "/api/groups", "[" * 30_000, json_type)[0].status, 400)
+        self.assertEqual(self.raw("POST", "/api/groups", "[1]", json_type)[0].status, 400)
+
+    def test_an_invitation_shows_no_ones_own_station(self) -> None:
+        ana, ben, invite = self.gathered()
+        seen = self.ok("GET", f"/api/invites/{invite}")
+        self.assertEqual((seen["place"]["name"], [p["name"] for p in seen["people"]]), ("O", ["Ana", "Ben"]))
+        self.assertEqual({k for p in seen["people"] for k in p}, {"id", "name"})
+        friend, host = self.ok("GET", f"/api/trips/{ben}"), self.ok("GET", f"/api/trips/{ana}")
+        self.assertFalse({"from", "to", "time", "link"} & {k for p in friend["people"] for k in p})
+        self.assertEqual(friend["mine"]["to"], {"id": "E", "name": "E"})
+        self.assertEqual([p.get("to", {}).get("name") for p in host["people"]], [None, "E"])
 
     def test_a_friends_link_shows_only_their_own_part(self) -> None:
-        _, friend, host = self.shared()
-        self.assertEqual(set(host["plans"]), {"A", "B"})
-        mine = self.call("GET", f"/api/trips/{friend}")[1]
-        self.assertEqual((mine["you"], mine["plan"]["companions"]), ("B", ["A"]))
-        self.assertFalse({"links", "plans"} & set(mine))
-        self.assertNotIn("D", mine["places"])  # Ana's destination
-        self.assertEqual((mine["ends"], set(host["ends"])), ({"B": {"from": "O", "to": "E"}}, {"A", "B"}))
-        self.assertEqual([p["name"] for p in mine["people"]], ["Ana", "Ben"])
+        ana, ben, _, host = self.going()
+        self.assertEqual(set(host["trip"]["plans"]), {"A", "B"})
+        mine = self.ok("GET", f"/api/trips/{ben}")
+        self.assertEqual((mine["you"], mine["stage"], mine["trip"]["plan"]["companions"]), ("B", "going", ["A"]))
+        self.assertNotIn("plans", mine["trip"])
+        self.assertNotIn("link", {k for p in mine["people"] for k in p})
+        self.assertNotIn("D", mine["trip"]["places"])  # Ana's destination
+        self.assertEqual((mine["trip"]["ends"], set(host["trip"]["ends"])), ({"B": {"from": "O", "to": "E"}}, {"A", "B"}))
+
+    def test_only_the_organiser_plans_and_changes_the_group(self) -> None:
+        ana, ben, _ = self.gathered()
+        self.assertEqual(self.refused("not_yours", "POST", f"/api/trips/{ben}/plan", {}), 403)
+        self.assertEqual(self.refused("not_yours", "GET", f"/api/trips/{ben}/plan"), 403)
+        self.assertEqual(self.refused("not_yours", "DELETE", f"/api/trips/{ben}/plan"), 403)
+        for change in ({"do": "end"}, {"do": "again"}, {"do": "remove", "person": "A"}, {"do": "promises", "promises": []},
+                       {"do": "settings", "place": "X", "time": "00:00"}, {"do": "add", **BEN, "name": "Cal"}, {"do": "choose", "category": "Balanced"}):
+            with self.subTest(change=change):
+                self.assertEqual(self.refused("not_yours", "POST", f"/api/trips/{ben}", change), 403)
 
     def test_silence_is_never_agreement_and_progress_is_the_persons_own(self) -> None:
-        host_link, friend, host = self.shared()
+        ana, ben, _, host = self.going()
+        plan = host["trip"]["id"]
         self.assertEqual({p["id"]: p["answer"] for p in host["people"]}, {"A": "in", "B": None})
-        self.assertEqual(self.call("POST", f"/api/trips/{friend}", {"answer": "in"})[0], 200)
-        steps = len(host["plans"]["B"]["actions"])
+        self.ok("POST", f"/api/trips/{ben}", {"do": "answer", "trip": plan, "answer": "in"})
+        steps = len(host["trip"]["plans"]["B"]["actions"])
         for done, label in ((1, "travelling"), (steps, "arrived"), (0, "not started")):
-            self.call("POST", f"/api/trips/{friend}", {"done": done})
-            seen = {p["id"]: p for p in self.call("GET", f"/api/trips/{host_link}")[1]["people"]}
+            self.ok("POST", f"/api/trips/{ben}", {"do": "done", "trip": plan, "steps": done})
+            seen = {p["id"]: p for p in self.ok("GET", f"/api/trips/{ana}")["people"]}
             self.assertEqual((seen["B"]["answer"], seen["B"]["progress"], seen["A"]["progress"]), ("in", label, "not started"))
-        for bad in ({"answer": "maybe"}, {"answer": ["in"]}, {"done": -1}, {"done": steps + 1}, {"done": True},
-                    {"answer": "in", "done": 1}, {}):
-            self.assertEqual(self.call("POST", f"/api/trips/{friend}", bad)[0], 400)
+        for bad in ({"steps": -1}, {"steps": steps + 1}, {"steps": True}, {"steps": "1"}, {}):
+            self.assertEqual(self.call("POST", f"/api/trips/{ben}", {"do": "done", "trip": plan, **bad})[0], 400)
 
-    def test_sharing_needs_a_real_option_and_a_name_for_everyone(self) -> None:
-        rid, _ = self.planned()
-        good = {"category": "Balanced", "you": "A", "names": {"A": "Ana", "B": "Ben"}}
-        for change in ({"category": "Quickest"}, {"category": ["Balanced"]}, {"you": "C"}, {"you": ["A"]}, {"names": {"A": "Ana"}},
-                       {"names": {"A": "Ana", "B": " "}}, {"names": {"A": "Ana", "B": "x" * 25}}, {"names": {"A": "Ana", "B": 5}}):
-            with self.subTest(change=change):
-                self.assertEqual(self.call("POST", f"/api/plans/{rid}/trip", {**good, **change})[0], 400)
-        self.assertEqual(self.call("POST", "/api/plans/none/trip", good)[0], 404)
+    def test_a_yes_counts_only_for_the_plan_it_was_given_to(self) -> None:
+        ana, ben, _, first = self.going()
+        old = first["trip"]["id"]
+        self.ok("POST", f"/api/trips/{ben}", {"do": "answer", "trip": old, "answer": "in"})
+        self.ok("POST", f"/api/trips/{ana}", {"do": "again"})
+        self.assertEqual(self.ok("GET", f"/api/trips/{ben}")["stage"], "gathering")
+        self.assertEqual(self.refused("plan_changed", "POST", f"/api/trips/{ben}", {"do": "answer", "trip": old, "answer": "in"}), 409)
+        self.planned(ana)
+        second = self.ok("POST", f"/api/trips/{ana}", {"do": "choose", "category": "Balanced"})
+        self.assertNotEqual(second["trip"]["id"], old)
+        self.assertEqual([p["answer"] for p in second["people"]], ["in", None])
+        for stale in ({"do": "answer", "answer": "in"}, {"do": "done", "steps": 1}):
+            self.assertEqual(self.refused("plan_changed", "POST", f"/api/trips/{ben}", {**stale, "trip": old}), 409)
+        self.assertEqual([p["answer"] for p in self.ok("GET", f"/api/trips/{ana}")["people"]], ["in", None])
+
+    def test_a_plan_is_only_chosen_for_the_group_it_was_made_for(self) -> None:
+        ana, ben, invite = self.gathered()
+        self.planned(ana)
+        cal = self.ok("POST", f"/api/invites/{invite}", {"name": "Cal", "to": "X", "time": None})["token"]
+        self.assertTrue(self.ok("GET", f"/api/trips/{ana}/plan")["group_changed"])
+        self.assertEqual(self.refused("plan_changed", "POST", f"/api/trips/{ana}", {"do": "choose", "category": "Balanced"}), 409)
+        self.ok("POST", f"/api/trips/{cal}", {"do": "leave"})
+        self.refused("unknown_trip", "GET", f"/api/trips/{cal}")
+        self.refused("plan_changed", "POST", f"/api/trips/{ana}", {"do": "choose", "category": "Balanced"})
+        self.planned(ana)
+        for bad in ("Quickest", ["Balanced"], None):
+            self.refused("unknown_option", "POST", f"/api/trips/{ana}", {"do": "choose", "category": bad})
+
+    def test_someone_drops_out_and_the_rest_plan_again(self) -> None:
+        ana, ben, invite, first = self.going()
+        plan = first["trip"]["id"]
+        self.ok("POST", f"/api/trips/{ben}", {"do": "answer", "trip": plan, "answer": "out"})
+        late = self.ok("POST", f"/api/invites/{invite}", {"name": "Cal", "to": "E", "time": None})["token"]
+        waiting = self.ok("GET", f"/api/trips/{late}")
+        self.assertEqual((waiting["stage"], waiting["planned"], "trip" in waiting), ("gathering", True, False))
+        self.ok("POST", f"/api/trips/{ana}", {"do": "again"})
+        self.planned(ana)
+        again = self.ok("POST", f"/api/trips/{ana}", {"do": "choose", "category": "Balanced"})
+        self.assertEqual({p["id"]: (p["coming"], p["in_plan"]) for p in again["people"]}, {"A": (True, True), "B": (False, False), "C": (True, True)})
+        self.assertEqual((self.ok("GET", f"/api/trips/{late}")["stage"], self.ok("GET", f"/api/trips/{ben}")["stage"]), ("going", "gathering"))
+
+    def test_nobody_is_replanned_from_the_start_once_someone_has_set_off(self) -> None:
+        ana, ben, _, trip = self.going()
+        self.ok("POST", f"/api/trips/{ben}", {"do": "done", "trip": trip["trip"]["id"], "steps": 1})
+        self.assertEqual(self.refused("under_way", "POST", f"/api/trips/{ana}", {"do": "again"}), 409)
+
+    def test_a_promise_is_never_quietly_dropped(self) -> None:
+        ana, ben, _ = self.gathered()
+        promise = {"kind": "together", "who": ["A", "B"], "whose": None, "minutes": 1}
+        home = {"kind": "home", "who": ["A"], "whose": "B", "minutes": 1}
+        for bad in ({**promise, "who": ["A"]}, {**promise, "who": ["A", "Z"]}, {**promise, "whose": "A"}, {**promise, "minutes": 0},
+                    {**home, "who": ["B"]}, {**home, "whose": None}, {**home, "kind": "door"}, {}, 5):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.call("POST", f"/api/trips/{ana}", {"do": "promises", "promises": [bad]})[0], 400)
+        self.ok("POST", f"/api/trips/{ana}", {"do": "promises", "promises": [promise]})
+        self.assertEqual(self.planned(ana)["organiser"]["requirements"][0]["travellers"], ["A", "B"])
+        self.ok("POST", f"/api/trips/{ana}", {"do": "add", "name": "Cal", "to": "E", "time": None})
+        self.ok("POST", f"/api/trips/{ben}", {"do": "leave"})
+        left = self.ok("GET", f"/api/trips/{ana}")["promises"]
+        self.assertEqual((len(left), left[0]["broken"]), (1, True))
+        self.assertEqual(self.refused("broken_promise", "POST", f"/api/trips/{ana}/plan", {}), 400)
+        self.ok("POST", f"/api/trips/{ana}", {"do": "promises", "promises": []})
+        self.planned(ana)
+
+    def test_a_group_holds_two_to_twelve(self) -> None:
+        ana = self.ok("POST", "/api/groups", start())["token"]
+        self.assertEqual(self.refused("alone", "POST", f"/api/trips/{ana}/plan", {}), 400)
+        for i in range(11):
+            self.ok("POST", f"/api/trips/{ana}", {"do": "add", "name": f"P{i}", "to": "E", "time": None})
+        self.assertEqual(self.refused("full", "POST", f"/api/trips/{ana}", {"do": "add", "name": "Lou", "to": "E", "time": None}), 409)
+        invite = self.ok("GET", f"/api/trips/{ana}")["invite"]
+        self.assertTrue(self.ok("GET", f"/api/invites/{invite}")["full"])
+
+    def test_ending_a_trip_removes_it_for_everyone(self) -> None:
+        ana, ben, invite, _ = self.going()
+        self.assertEqual(self.ok("POST", f"/api/trips/{ana}", {"do": "end"}), {"state": "ended"})
+        for path in (f"/api/trips/{ana}", f"/api/trips/{ben}", f"/api/invites/{invite}"):
+            self.refused("unknown_trip", "GET", path)
 
     def test_the_app_is_served_and_nothing_beside_it(self) -> None:
         r, data = self.raw("GET", "/")
@@ -179,18 +287,75 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.raw("POST", "/", "{}")[0].status, 405)
 
 
-class TripLifetimeTests(unittest.TestCase):
-    def test_a_trip_is_deleted_when_its_day_ends(self) -> None:
+class TimeAndRestartTests(unittest.TestCase):
+    def app(self, now, store=None, **options):
+        app = App(clock=lambda: now[0], store=store)
+        app.load(graph(), freeze_gc=False, check_native=False, **options)
+        self.addCleanup(app.service.close)
+        return app
+
+    def test_a_trip_cannot_start_in_the_past(self) -> None:
+        now = [dt.datetime(2026, 12, 21, 0, 0, 30, tzinfo=dt.timezone.utc).timestamp()]
+        app = self.app(now)
+        ana = app.start(start())["token"]
+        app.join(app.trip(ana)["invite"], BEN)
+        app.start_plan(ana)
+        now[0] += 60
+        with self.assertRaises(ApiError) as e:
+            app.start_plan(ana)
+        self.assertEqual(e.exception.code, "past_time")
+
+    def test_trips_survive_a_restart_and_are_erased_when_the_day_ends(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            path, now = Path(d) / "groups.sqlite3", [dt.datetime(2026, 12, 20, 23, 0, tzinfo=dt.timezone.utc).timestamp()]
+            store = Store(path)
+            app = self.app(now, store)
+            ana = app.start(start(you={"name": "Anastasia", "to": "D", "time": None}))["token"]
+            ben = app.join(app.trip(ana)["invite"], BEN)["token"]
+            app.start_plan(ana)
+            while app.plan(ana)["state"] in ("pending", "running"):
+                time.sleep(0.02)
+            app.change(ana, {"do": "choose", "category": "Balanced"})
+            before = app.trip(ben)
+            app.change(ben, {"do": "answer", "trip": before["trip"]["id"], "answer": "in"})
+            store.close()
+
+            store = Store(path)
+            again = App(clock=lambda: now[0], store=store)  # its timetable has not loaded yet
+            self.assertEqual(again.trip(ben)["trip"]["plan"], before["trip"]["plan"])
+            self.assertEqual([p["answer"] for p in again.trip(ana)["people"]], ["in", "in"])
+            now[0] = dt.datetime(2026, 12, 22, 3, 59, tzinfo=dt.timezone.utc).timestamp()
+            again.trip(ben)
+            now[0] += 60
+            with self.assertRaises(ApiError):
+                again.trip(ben)
+            self.assertEqual((again.groups._groups, again.groups._links, store.load()), ({}, {}, []))
+            store.close()
+            self.assertNotIn(b"Anastasia", path.read_bytes())
+
+    def test_a_group_past_its_day_is_erased_at_the_next_start(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(Path(d) / "g.sqlite3")
+            store.save({"invite": "i", "expires": 5.0, "people": {"A": {"token": "t"}}})
+            self.assertEqual(App(clock=lambda: 10.0, store=store).groups._groups, {})
+            self.assertEqual(store.load(), [])
+            store.close()
+
+
+class LimiterTests(unittest.TestCase):
+    def test_one_address_is_slowed_and_then_forgotten(self) -> None:
         now = [0.0]
-        trips = Trips(lambda: now[0])
-        part = {"actions": [{}], "companions": []}
-        about = {"service_date": "2026-12-21", "generation": "g", "category": "Balanced", "practice": False, "requirements": [], "ends": {}}
-        token = trips.create({"A": part, "B": part}, {}, {"A": "Ana", "B": "Ben"}, "A", about, expires=10.0)
-        self.assertEqual(trips.view(token)["you"], "A")
-        now[0] = 10.0
-        with self.assertRaises(Exception):
-            trips.view(token)
-        self.assertEqual((trips._trips, trips._links), ([], {}))
+        limiter = Limiter(lambda: now[0])
+        for _ in range(LIMITS["start"]):
+            limiter.check("start", "a")
+        with self.assertRaises(ApiError) as e:
+            limiter.check("start", "a")
+        self.assertEqual(e.exception.http, 429)
+        limiter.check("start", "b")
+        limiter.check("join", "a")
+        now[0] = 601.0
+        limiter.check("start", "a")
+        self.assertEqual(list(limiter._seen), [("start", "a")])
 
 
 class HelperTests(unittest.TestCase):
