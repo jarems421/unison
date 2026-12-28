@@ -39,6 +39,7 @@ from collections import OrderedDict, deque
 from typing import Callable
 from urllib.parse import urlsplit
 
+from unison.env_file import load_env
 from unison.groups import ApiError, Groups, Store
 from unison.ingestion.london import RELIABLE_POLICY, STREET_MODES, access_stops_near, boardable_grid
 from unison.ingestion.prepare import CURRENT
@@ -435,6 +436,7 @@ def network_address() -> str | None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_env()
     ap = argparse.ArgumentParser(description="Serve the Unison trial app and API.")
     ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 lets phones on the same network connect")
     ap.add_argument("--port", type=int, default=8000)

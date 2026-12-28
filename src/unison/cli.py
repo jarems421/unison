@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import sys
 
+from unison.env_file import load_env
 from unison.ingestion.london import TransferPolicy, access_stops_near, boardable_grid
 from unison.ingestion.snapshot import load_london_graph, load_or_build_base_graph
 from unison.models import (
@@ -161,6 +162,7 @@ def _destination_access(graph, token: str, policy: TransferPolicy, radius_m: flo
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_env()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Unison London collective routing prototype.")
