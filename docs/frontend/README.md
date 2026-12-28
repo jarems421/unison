@@ -1,16 +1,27 @@
 # Unison Frontend Design & Architecture Log
 
 **Branch:** `frontend/ui` (worktree at `../Unison-frontend`, branched from `main` at `a4850c3`)  
-**Status:** Design direction & mental-model exploration (Phase 1)  
+**Status:** Live trips for the supervised trial (28 December 2026). The sections after the example trips record earlier exploration  
 **Target Platform:** Progressive Web App (PWA) first, mobile-first (`390x844` baseline), installable on iOS and Android for real-device field testing ahead of any app store packaging.
 
 ---
 
-## Current demo
+## The live app
+
+`src/live/` plans real trips against the [trial server](../engineering/19-trial-web-app.md). Run `python -m unison.web`, then `npm run dev`. It opens on **Who's going?** The demo below is under **Trips → Example trips**.
+
+| 2026-12-28 | Decision |
+|---|---|
+| **People, not routes, are the subject** | Each person keeps one colour on their face, their strand and the map. The logo's woven strands are now the main view: side by side while you share a train, apart where you part. |
+| **Moments, not legs** | The story lists setting off, meeting, changing and parting, and leaves out what people do alone unless asked. Everyone's own steps are one tap away. |
+| **Promises** | A companion requirement is a promise between named people. If it can't be kept the app says so; it is never quietly dropped. |
+| **Everyone has a part** | Friends open their own link, say "I'm in", tap each step and see how the others are getting on. |
+
+## Example trips
 
 Run `npm ci` and `npm run dev` in `frontend/`. Use the address printed by Vite. Run `npm run build` for the TypeScript and production build checks.
 
-Choose a demo trip in the header. The planning view opens with shared time, the group’s split or arrival summary, and your own departure, arrival and fare. Choose a traveller under **Group arrivals** for their itinerary. **Compare routes** shows the alternatives for this trip. On a narrow screen, scroll the panel below the map for the stop sequence. The target button refits the map.
+Choose one under **Trips**. The planning view opens with shared time, the group’s split or arrival summary, and your own departure, arrival and fare. Choose a traveller under **Group arrivals** for their itinerary. **Compare routes** shows the alternatives for this trip. On a narrow screen, scroll the panel below the map for the stop sequence. The target button refits the map.
 
 These are illustrative fixtures. Lines follow mapped transit ways. Gaps at interchanges represent different boarding locations. Walking paths are not drawn. Times, fares, savings and the disruption choices are simulated. Only Balanced has a navigation preview. The other Soho routes have summaries only, so they omit individual itineraries and unprovided companion paths. The app makes no live routing or location requests. Map tiles and fonts still load from external services.
 

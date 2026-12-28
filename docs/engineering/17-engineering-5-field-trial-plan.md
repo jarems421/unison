@@ -1,6 +1,6 @@
 # Engineering 5 · Field-trial plan
 
-21 December 2026 · follows [Engineering 4.6](14-engineering-4-6-report.md) · [integration contract](16-frontend-integration-contract.md) · [interchange research](../research/16-interchange-reliability.md)
+21 December 2026, updated 28 December · follows [Engineering 4.6](14-engineering-4-6-report.md) · [integration contract](16-frontend-integration-contract.md) · [interchange research](../research/16-interchange-reliability.md)
 
 The engine is far ahead of the evidence about its users. The next useful evidence comes from people choosing and making group journeys. This plan covers what to learn, what to measure, and the safeguards.
 
@@ -8,7 +8,7 @@ The engine is far ahead of the evidence about its users. The next useful evidenc
 
 * **Supervised, scheduled group comparisons.** Groups of 2–12 consenting adults plan an evening journey between public stations. The app shows its recommendation(s) and each person's separate journey, and the group chooses. A staff member accompanies or is reachable.
 * **Not relied on.** Nobody depends on the app for safe delivery, live navigation or changing a plan on the move. Changes to an agreed plan are switched off in the trial service.
-* **Timetable.** A snapshot built for the trial date from freshly acquired feeds, wired for slower walkers. The service refuses requests for any other date.
+* **Timetable.** `python -m unison.cli prepare --date YYYY-MM-DD` builds it from fresh feeds, planned for slower walkers. The day must be an ordinary one: bank holidays and 24–26 and 31 December are refused. The service refuses requests for any other date.
 * **Privacy.** No personal location traces. Origins and destinations are public stations chosen for the trial. Interchange observations (below) are station-level events with times only, kept separately from identities.
 
 ## Questions, in order of value
@@ -56,11 +56,30 @@ Add the walker's self-reported pace, whether they carried luggage, step-free nee
 
 TfL holds station-area interchange times internally. Asking TfL for them, under its open-data terms, may replace much of this field work.
 
+## Consent and data: draft to agree
+
+A starting point for the founder and anyone supervising, not legal advice. Check it against any ethics process that applies before collecting anything from participants.
+
+> We are testing an app that plans group journeys in London. You will plan a trip with your group, and may make it. You can stop at any time and travel however you like; you will always have your own separate route.
+>
+> The app keeps your first name (or a nickname), the stations you choose, whether you are coming, and the steps you tap. It never asks for your location. The server deletes this after the trip. The researcher's notes do not use your name, and are deleted by ______.
+>
+> The times come from a timetable. Always follow the station boards and staff.
+
+* **Adults only**, consenting individually and in writing before the first plan.
+* **Nicknames are enough.** Nobody needs to enter a real name, and stations are public ones chosen for the trial, not the nearest to someone's home.
+* **Notes** use a participant number. The list linking numbers to people is kept apart and deleted first.
+* **To decide:** who holds the notes, the deletion date, who to contact to withdraw, and whether ethics approval is needed.
+
 ## Trial readiness checklist
 
-* A fresh snapshot for the trial date. The service refuses any other date.
-* Service health checked at start: the generation, collector frozen, and the kernel state ("in use", or "off" with the reason).
-* The native kernel built and parity-checked on the target host, or switched off.
-* The consumer app implements the [contract](16-frontend-integration-contract.md): pending and expired states, uncertainty labels, unknown prices, requirements, and separate journeys never activatable under a requirement.
-* Consent, retention and deletion agreed before any personal evidence is collected.
-* Staff can stop a session, and every participant has their separate journey.
+| | State on 28 December 2026 |
+|---|---|
+| The app implements the [contract](16-frontend-integration-contract.md): waiting and expired states, spare time and its evidence, unknown prices, promises, separate journeys never offered as a plan under a promise | Done: [trial web app](19-trial-web-app.md) |
+| Review of Engineering 4.6 | [Done by the development agent](18-review-engineering-4-6.md); not independent |
+| A timetable for the trial date, with TfL's change times | **Open.** Choose the date, get a free `TFL_APP_KEY`, run `prepare`. Without a key TfL refuses the survey, and the timetable is for practice only |
+| A host friends can reach from their phones on the move, over HTTPS | **Open.** [What it needs](19-trial-web-app.md#the-host) |
+| `/api/health` at the start of each session: `ready`, today's date, not `stale`, not `practice`, and the kernel "in use" or "off" | At each session |
+| Consent, retention and deletion agreed | **Open.** Draft above |
+| A run-through on real phones (iPhone and Android) in practice mode | **Open** |
+| Staff can stop a session, and everyone has their own separate journey to hand | At each session |

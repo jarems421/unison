@@ -1,6 +1,6 @@
 # Frontend integration contract · `unison-result/1`
 
-21 December 2026 · Engineering 4.6 · implemented by [`unison.service`](../../src/unison/service.py) and [`unison.projection`](../../src/unison/projection.py) · [report](14-engineering-4-6-report.md)
+21 December 2026, additions 28 December · Engineering 4.6 · implemented by [`unison.service`](../../src/unison/service.py) and [`unison.projection`](../../src/unison/projection.py) · [report](14-engineering-4-6-report.md)
 
 The boundary between the planning service and a consumer app for a supervised London trial. Everything is plain JSON. Fields are only ever added within `unison-result/1`; a field's meaning never changes without a new schema name.
 
@@ -15,9 +15,10 @@ svc.health()   # generation, service_date, stale, queue, memory, native kernel s
 * **Snapshot.** One snapshot per service day, built from freshly acquired feeds:
 
   ```
-  python -m unison.ingestion.acquire
-  python -m unison.cli build --date YYYY-MM-DD --window 17:00-24:00
+  python -m unison.cli prepare --date YYYY-MM-DD
   ```
+
+  This also surveys TfL's change times for that date; `acquire` and `build` alone leave them out ([review](18-review-engineering-4-6.md), S6).
 
   The trial graph is wired for slower walkers ([research 16](../research/16-interchange-reliability.md)). `swap_generation(graph)` loads a new one; requests already submitted keep the generation they were pinned to.
 * **Startup.** The service collects and freezes the loaded objects (`gc.freeze`); without it a full collection pauses every request for about 3 s. It also runs the native kernel's parity check, and switches the kernel off on any difference.
@@ -88,7 +89,9 @@ Submission answers at once:
 
 `category_unavailable` says when a requested category has no plan. `plan_unavailable` means the plan has an instruction the view cannot show, so it is withheld.
 
-**A traveller's `plan`:** `leave_by`, `arrive`, `extra_minutes` (against their own separate earliest), `companions`, `shared_minutes`, `price`, `changes`, `fragile_changes`, `if_missed`, and `actions` in order:
+**A traveller's `plan`**, the same in `travellers[id]` and in every organiser category: `leave_by`, `arrive`, `extra_minutes` (against their own separate earliest), `companions`, `shared_minutes`, `price`, `changes`, `fragile_changes`, `if_missed`, `rides`, and `actions` in order. `leave_by_sec` and `arrive_sec` are service-day seconds, which keep their order past midnight.
+
+**`rides`** are the vehicles, for drawing: `vehicle`, `line`, `mode`, `from`, `to`, `from_seq`, `to_seq`, `depart_sec`, `arrive_sec`, `stay_seated`, and `with`: runs of `who` is on the same vehicle, `from_seq`, `to_seq` and `moving_sec`. The moving time adds up to `shared_minutes`.
 
 | `action` | Fields | Meaning |
 |---|---|---|
@@ -118,9 +121,10 @@ Companions are named only where the person meets them on a shared vehicle. Anoth
 * `if_missed[]`, per change:
   * `at` and `departs`;
   * `next_arrival` and `delay_sec`: the earliest way on once that vehicle has gone (exact timetable scan, not a probability);
-  * `company_lost`.
+  * `company_lost`;
+  * `exact`: false when the timetable ends too soon to know. Say so instead of showing `delay_sec`.
 
-  At most 24 scans per request, within its deadline.
+  At most 24 scans per request, stopped before its deadline. A change without a scan has no `next_arrival` and is not `exact`.
 
 **Separate journeys:**
 
