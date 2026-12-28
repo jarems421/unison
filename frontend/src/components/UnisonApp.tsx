@@ -1,20 +1,18 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   Bus,
   Check,
   ChevronDown,
   List,
   TrainFront,
-  Users,
+  ChevronRight,
+  ArrowLeftRight,
 } from "lucide-react";
 import { LINES, LineId } from "../data/humanScenarios";
-import {
-  computeFareComparison,
-  ContinuousLeg,
-  NavScenario,
-} from "../data/navigationData";
+import { computeFareComparison, ContinuousLeg, NavScenario, PlanOption } from "../data/navigationData";
 import { AppExperience, LondonLeafletMap } from "./LondonLeafletMap";
 import "../styles/app.css";
 
@@ -99,9 +97,11 @@ const ContinuousLegBlock: React.FC<{ leg: ContinuousLeg }> = ({ leg }) => {
             <details className="clean-details ua-stops-toggle">
               <summary>
                 <span>
-                  {stopCount === 1
-                    ? leg.intermediateStops[0]
-                    : `${stopCount} intermediate stops`}
+                  {leg.line === "bus"
+                    ? "Selected stops"
+                    : stopCount === 1
+                      ? leg.intermediateStops[0]
+                      : `${stopCount} intermediate stops`}
                 </span>
                 <ChevronDown size={13} className="chev" />
               </summary>
@@ -128,37 +128,47 @@ const ContinuousLegBlock: React.FC<{ leg: ContinuousLeg }> = ({ leg }) => {
 
 interface UnisonAppProps {
   scenario: NavScenario;
+  option: PlanOption;
+  selectOption: (option: PlanOption) => void;
+  saved: boolean;
+  bookmark: () => void;
   direction: ColorDirectionKey;
   experience: AppExperience;
   onExperienceChange: (exp: AppExperience) => void;
 }
 
 export const UnisonApp: React.FC<UnisonAppProps> = ({
-  scenario,
+  scenario, option, selectOption, saved, bookmark,
   direction,
   experience,
   onExperienceChange,
 }) => {
-  const [selectedOptionId, setSelectedOptionId] = useState<string>(scenario.options[0].id);
   const [compareOpen, setCompareOpen] = useState(false);
   const [selectedPersonId, setSelectedPersonId] = useState<string>(scenario.youId);
   const [disruptionActive, setDisruptionActive] = useState(false);
   const [disruptionChoice, setDisruptionChoice] = useState<"wait" | "continue" | null>(null);
 
-  const option =
-    scenario.options.find((o) => o.id === selectedOptionId) ?? scenario.options[0];
   const activeNav = scenario.activeNav;
   const accent = COLOR_DIRECTIONS[direction].accent;
   const yourFare = computeFareComparison(option.yourFareInput);
 
   const activeItinerary =
-    option.itineraries.find((it) => it.id === selectedPersonId) ??
-    option.itineraries[0];
+    option.itineraries.find((it) => it.id === selectedPersonId) ?? option.itineraries[0];
   const activePersonFare = activeItinerary
     ? computeFareComparison(activeItinerary.fareInput)
     : null;
 
-  const otherCount = scenario.options.length - 1;
+  const hasPreview = option === scenario.options[0];
+  const split = option.visualStops.find((stop) => stop.tag === "Separate");
+  const people = option.itineraries;
+  const groupSavings = people.map((person) => computeFareComparison(person.fareInput).savingPence);
+  const savingsPence = groupSavings.every((value) => value !== null)
+    ? groupSavings.reduce((total, value) => total + value, 0)
+    : null;
+  const showDetails = (id: string) => {
+    setSelectedPersonId(id);
+    onExperienceChange("details");
+  };
 
   return (
     <div className={`ua-shell theme-${direction}`}>
@@ -166,7 +176,7 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
       <div className={`ua-map-stage stage-${experience}`}>
         <LondonLeafletMap
           scenarioId={scenario.id}
-          category={option.category}
+          option={option}
           experience={experience}
           selectedPersonId={experience === "details" ? selectedPersonId : scenario.youId}
           disruptionActive={disruptionActive}
@@ -188,7 +198,7 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
             <div className="ua-nav-chrome-row">
               <div className="ua-nav-pill">
                 <span className="ua-live-pulse" aria-hidden="true" />
-                <span>{activeNav.title}</span>
+                <span>Journey preview</span>
               </div>
               <button
                 type="button"
@@ -202,101 +212,79 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                 End
               </button>
             </div>
-          ) : (
-            <div className="ua-search-pill">
-              <span className="ua-wordmark">Unison</span>
-              <span className="ua-sep" aria-hidden="true" />
-              <span className="ua-search-route">{scenario.routeTitle}</span>
-            </div>
-          )}
+          ) : null}
         </div>
       </div>
 
       {/* BOTTOM ACTIONABLE SHEET */}
       <section className={`ua-sheet stage-${experience}`}>
-        <div className="ua-grab" aria-hidden="true" />
-
-        {/* ============ EXPERIENCE 1: PLANNING TOGETHER ============ */}
         {experience === "plan" && (
           <>
-            <div className="ua-sheet-scroll">
-              {/* Compact Active Route Summary */}
-              <div className="ua-selected-summary">
-                <div className="ua-ss-head">
-                  <strong>{option.displayLabel}</strong>
-                  {option.badgeText && (
-                    <span className="ua-ss-badge">{option.badgeText}</span>
-                  )}
-                </div>
-
-                {/* 3 Core Numbers: Total journey | Time together | Your fare */}
-                <div className="ua-kpi-strip tabular">
-                  <div className="ua-kpi">
-                    <span>Total journey</span>
-                    <strong>{option.totalJourneyMin} min</strong>
-                  </div>
-                  <div className="ua-kpi">
-                    <span>Time together</span>
-                    <strong>{option.togetherMin} min</strong>
-                  </div>
-                  <div className="ua-kpi">
-                    <span>Your fare</span>
-                    <strong>{yourFare.displayFare}</strong>
-                  </div>
-                </div>
-
-                {/* Transport Summary (Line chips + complexity with walking minutes) */}
-                <div className="ua-transport-summary">
-                  <div className="ua-ts-lines">
-                    {option.transportSummary.lines.map((ln, idx) => (
-                      <span
-                        key={`${ln.id}-${idx}`}
-                        className="ua-line-chip"
-                        style={{ background: LINES[ln.id].color }}
-                      >
-                        {ln.label}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="ua-ts-complexity">
-                    {option.transportSummary.complexityText}
-                  </span>
-                </div>
-
-                {/* Extra travel + Honest Computed Saving / Fare Status */}
-                <div className="ua-ss-notes">
-                  <div>{option.extraTravelLine}</div>
-                  <div className={`ua-fare-status tone-${yourFare.tone}`}>
-                    {yourFare.comparisonLine}
-                  </div>
-                </div>
-
-                {/* Compare Other Routes Toggle */}
+            <div className="ua-sheet-scroll" key={compareOpen ? "choices" : option.id}>
+              <div className="route-tools">
+                <strong>{compareOpen ? "Compare routes" : option.displayLabel}<small>Demo · {scenario.label}</small></strong>
+                {!compareOpen && <button type="button" aria-pressed={saved} className="save-route"
+                  aria-label={saved ? "Remove from saved routes" : "Save route"} onClick={bookmark}>
+                  <Bookmark size={17} fill={saved ? "currentColor" : "none"}/>
+                </button>}
                 <button
                   type="button"
-                  className="ua-compare-toggle"
                   aria-expanded={compareOpen}
-                  onClick={() => setCompareOpen((v) => !v)}
+                  onClick={() => setCompareOpen(!compareOpen)}
                 >
-                  <span>
-                    {compareOpen
-                      ? "Hide other routes"
-                      : `Compare other routes (${otherCount})`}
-                  </span>
-                  <ChevronDown
-                    size={15}
-                    className={`ua-chev ${compareOpen ? "is-open" : ""}`}
-                  />
+                  {compareOpen ? <ArrowLeft size={15} /> : <ArrowLeftRight size={15} />}
+                  {compareOpen ? "Back to route" : "Compare routes"}
                 </button>
               </div>
+              {!compareOpen && (
+                <div className="trip-summary">
+                  <div className="trip-title">
+                    <h1>{option.togetherMin} min together</h1>
+                    <div className="faces" aria-hidden="true">
+                      {(people.length ? people : scenario.options[0].itineraries).map((person) => (
+                        <span className="face" data-id={person.id} key={person.id}>
+                          {person.name[0]}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <p>
+                    {split ? (
+                      <>
+                        You and {people.find((person) => !person.isYou)?.name} split at{" "}
+                        <b>{split.stop}</b> at <b>{split.time}</b>
+                      </>
+                    ) : (
+                      option.friendsSummaryLine
+                    )}
+                  </p>
+                  <div className="trip-stats tabular">
+                    <div>
+                      Leave at<b>{option.visualStops[0].time}</b>
+                    </div>
+                    <div>
+                      Arrive at<b>{option.visualStops[option.visualStops.length - 1].time}</b>
+                    </div>
+                    <div>
+                      Your fare<b>{yourFare.displayFare}</b>
+                    </div>
+                  </div>
+                  <p>
+                    {option.totalJourneyMin} min · {option.extraTravelLine}
+                  </p>
+                  <p className={`tone-${yourFare.tone}`}>{yourFare.comparisonLine}</p>
+                </div>
+              )}
 
               {/* Expandable Comparison List */}
               {compareOpen && (
-                <div
-                  className="ua-route-picker"
-                  role="radiogroup"
-                  aria-label="Compare route options"
-                >
+                <div className="ua-route-picker" role="group" aria-label="Compare route options">
+                  {scenario.id === "s1-split" && (
+                    <div className="bus-note">
+                      Buses leave from White City Bus Station. Sam gets off at Deptford Bridge on
+                      the bus routes and Deptford station on the rail routes.
+                    </div>
+                  )}
                   {scenario.options.map((opt) => {
                     const selected = opt.id === option.id;
                     const fare = computeFareComparison(opt.yourFareInput);
@@ -304,24 +292,21 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                       <button
                         key={opt.id}
                         type="button"
-                        role="radio"
-                        aria-checked={selected}
+                        aria-pressed={selected}
                         className={`ua-route-row ${selected ? "is-selected" : ""}`}
                         onClick={() => {
-                          setSelectedOptionId(opt.id);
+                          selectOption(opt);
                           setCompareOpen(false);
                         }}
                       >
                         <div className="ua-rr-left">
                           <div className="ua-rr-title">
                             {opt.displayLabel}
-                            {opt.badgeText && (
-                              <span className="ua-rr-badge">{opt.badgeText}</span>
-                            )}
+                            {opt.badgeText && <span className="ua-rr-badge">{opt.badgeText}</span>}
                           </div>
                           <div className="ua-rr-sub tabular">
-                            <strong>{opt.totalJourneyMin} min total</strong> ·{" "}
-                            {opt.togetherMin} min together
+                            <strong>{opt.totalJourneyMin} min total</strong> · {opt.togetherMin} min
+                            together
                           </div>
                           <div className="ua-rr-extra">
                             {opt.extraTravelShort} · {opt.transportSummary.complexityText}
@@ -335,7 +320,7 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                             </span>
                           ) : (
                             <span className="ua-rr-neutral">
-                              {fare.tone === "neutral" ? "Same fare" : "Est. fare"}
+                              {fare.tone === "neutral" ? "Same fare" : "No comparison"}
                             </span>
                           )}
                         </div>
@@ -348,93 +333,132 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                 </div>
               )}
 
-              {/* Station-Labelled Visual Route Spine */}
-              <div className="ua-route-spine" aria-label="Selected route stations">
-                {option.visualStops.map((st, idx) => {
-                  const isLast = idx === option.visualStops.length - 1;
-                  const outColor = st.lineOut ? LINES[st.lineOut].color : undefined;
-                  return (
-                    <div key={`${st.stop}-${idx}`} className="ua-spine-row">
-                      <div className="ua-spine-rail" aria-hidden="true">
-                        <span
-                          className={`ua-node ${st.tag ? "is-key" : ""}`}
-                          style={outColor ? { borderColor: outColor } : undefined}
-                        />
-                        {!isLast && (
-                          <span
-                            className={`ua-seg ${st.sharedOut ? "is-shared" : "is-solo"}`}
-                            style={{ background: outColor }}
-                          />
+              {!compareOpen && (
+                <>
+                  {!hasPreview && (
+                    <small>
+                      {people.length ? "Navigation" : "Personal details and navigation"} available
+                      on the Balanced demo only.
+                    </small>
+                  )}
+                  {people.length > 0 && (
+                    <div className="arrivals">
+                      <div className="arrival-heading">
+                        <strong>Group arrivals</strong>
+                        {savingsPence !== null && savingsPence > 0 && (
+                          <span className="tone-saving">
+                            Group saves £{(savingsPence / 100).toFixed(2)}
+                          </span>
                         )}
                       </div>
-
-                      <div className="ua-spine-content">
-                        <div className="ua-spine-top">
-                          <span className="ua-spine-stop">{st.stop}</span>
-                          {st.tag && <span className="ua-spine-tag">{st.tag}</span>}
-                          <span className="ua-spine-time tabular">{st.time}</span>
-                        </div>
-                        {!isLast && st.lineOut && (
-                          <div className="ua-spine-line">
-                            <span
-                              className="ua-line-dot"
-                              style={{ background: LINES[st.lineOut].color }}
-                            />
-                            <span>
-                              {LINES[st.lineOut].name}
-                              {st.sharedOut ? " · Together" : " · On your own"}
-                            </span>
-                          </div>
-                        )}
-                      </div>
+                      {people.map((person) => (
+                        <button key={person.id} onClick={() => showDetails(person.id)}>
+                          <span className="face" data-id={person.id}>
+                            {person.name[0]}
+                          </span>
+                          <span>
+                            <b>{person.isYou ? "You" : person.name}</b> · {person.destination}
+                          </span>
+                          <span className="tabular">
+                            {computeFareComparison(person.fareInput).displayFare}
+                          </span>
+                          <b className="tabular">{person.arrival}</b>
+                          <ChevronRight size={16} />
+                        </button>
+                      ))}
                     </div>
-                  );
-                })}
-              </div>
+                  )}
+                  <div className="route-heading">
+                    <strong>Your route</strong>
+                    <span>{option.transportSummary.complexityText}</span>
+                  </div>
+                  <div className="ua-route-spine" aria-label="Selected route stations">
+                    {option.visualStops.map((st, idx) => {
+                      const isLast = idx === option.visualStops.length - 1;
+                      const outColor = st.lineOut ? LINES[st.lineOut].color : undefined;
+                      return (
+                        <div key={`${st.stop}-${idx}`} className="ua-spine-row">
+                          <div className="ua-spine-rail" aria-hidden="true">
+                            <span
+                              className={`ua-node ${st.tag ? "is-key" : ""}`}
+                              style={outColor ? { borderColor: outColor } : undefined}
+                            />
+                            {!isLast && (
+                              <span
+                                className={`ua-seg ${st.sharedOut ? "is-shared" : "is-solo"}`}
+                                style={{ background: outColor }}
+                              />
+                            )}
+                          </div>
 
-              {/* Companion Awareness Line */}
-              <div className="ua-friend-awareness">
-                <Users size={14} />
-                <span>{option.friendsSummaryLine}</span>
-              </div>
+                          <div className="ua-spine-content">
+                            <div className="ua-spine-top">
+                              <span className="ua-spine-stop">{st.stop}</span>
+                              {st.tag && <span className="ua-spine-tag">{st.tag}</span>}
+                              <span className="ua-spine-time tabular">{st.time}</span>
+                            </div>
+                            {!isLast && st.lineOut && (
+                              <div className="ua-spine-line">
+                                <ModeGlyph line={st.lineOut} />
+                                <span>
+                                  {st.lineOut === "bus"
+                                    ? option.transportSummary.lines[
+                                        Math.min(idx, option.transportSummary.lines.length - 1)
+                                      ].label
+                                    : LINES[st.lineOut].name}
+                                  {st.sharedOut ? " · Together" : " · On your own"}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* Sticky Bottom Bar */}
-            <div className="ua-sticky-footer">
-              <button
-                type="button"
-                className="ua-btn-details"
-                onClick={() => {
-                  setSelectedPersonId(scenario.youId);
-                  onExperienceChange("details");
-                }}
-              >
-                <List size={16} />
-                <span>Details</span>
-              </button>
-              <button
-                type="button"
-                className="ua-btn-start"
-                onClick={() => {
-                  setDisruptionActive(false);
-                  onExperienceChange("navigate");
-                }}
-              >
-                <span>Start journey</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
+            {!compareOpen && (
+              <div className="ua-sticky-footer">
+                {people.length > 0 && (
+                  <button className="ua-btn-details" onClick={() => showDetails(scenario.youId)}>
+                    <List size={17} /> Details
+                  </button>
+                )}
+                {hasPreview ? (
+                  <button
+                    type="button"
+                    className="ua-btn-start"
+                    onClick={() => {
+                      setDisruptionActive(false);
+                      onExperienceChange("navigate");
+                    }}
+                  >
+                    <span>Start journey</span>
+                    <ArrowRight size={16} />
+                  </button>
+                ) : (
+                  <button
+                    className="ua-btn-start"
+                    onClick={() => selectOption(scenario.options[0])}
+                  >
+                    View Balanced route
+                  </button>
+                )}
+              </div>
+            )}
           </>
         )}
 
         {/* ============ EXPERIENCE 2: NAVIGATING TOGETHER ============ */}
         {experience === "navigate" && (
           <>
-            <div className="ua-sheet-scroll">
+            <div className="ua-sheet-scroll" key={String(disruptionActive)}>
               {!disruptionActive ? (
                 <>
                   <div className="ua-nav-header">
-                    <span className="ua-nav-sub">{activeNav.title}</span>
+                    <span className="ua-nav-sub">Your arrival</span>
                     <div className="ua-nav-eta-group tabular">
                       <strong className="ua-nav-eta">{activeNav.arrivalTime}</strong>
                       <span className="ua-nav-rem">{activeNav.remainingText}</span>
@@ -466,8 +490,7 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                     </div>
                     <div className="ua-lm-event">{activeNav.milestoneLabel}</div>
                     <div className="ua-lm-after">
-                      <span>{activeNav.afterHeader}:</span>{" "}
-                      <strong>{activeNav.afterAction}</strong>
+                      <span>{activeNav.afterHeader}:</span> <strong>{activeNav.afterAction}</strong>
                     </div>
                   </div>
                 </>
@@ -490,6 +513,7 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                     <button
                       type="button"
                       className={`ua-dis-opt ${disruptionChoice === "wait" ? "is-selected" : ""}`}
+                      aria-pressed={disruptionChoice === "wait"}
                       onClick={() => setDisruptionChoice("wait")}
                     >
                       <div className="ua-do-head">
@@ -504,6 +528,7 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                     <button
                       type="button"
                       className={`ua-dis-opt ${disruptionChoice === "continue" ? "is-selected" : ""}`}
+                      aria-pressed={disruptionChoice === "continue"}
                       onClick={() => setDisruptionChoice("continue")}
                     >
                       <div className="ua-do-head">
@@ -516,23 +541,13 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                     </button>
                   </div>
 
-                  <div className="ua-dis-buttons">
-                    <button
-                      type="button"
-                      className="ua-btn-start"
-                      onClick={() => setDisruptionChoice("wait")}
-                    >
-                      {disruptionChoice === "wait" ? "Waiting for confirmation" : "Wait for Sam"}
-                    </button>
-                    <button
-                      type="button"
-                      className="ua-btn-secondary-full"
-                      onClick={() => setDisruptionChoice("continue")}
-                    >
-                      {disruptionChoice === "continue" ? "Continuing separately" : "Continue travelling"}
-                    </button>
+                  <div role="status" className="choice-status">
+                    {disruptionChoice === "wait"
+                      ? "Waiting for your friend to confirm. Your route hasn’t changed."
+                      : disruptionChoice === "continue"
+                        ? "You’ll travel separately and keep your original arrival time."
+                        : "Choose an option to preview the outcome."}
                   </div>
-
                   <div className="ua-dis-reassure">{activeNav.disruption.reassurance}</div>
                 </div>
               )}
@@ -547,9 +562,7 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                   setDisruptionChoice(null);
                 }}
               >
-                {disruptionActive
-                  ? "Return to active guidance"
-                  : "Preview: friend misses train"}
+                {disruptionActive ? "Return to active guidance" : "Preview: friend misses train"}
               </button>
             </div>
           </>
@@ -560,14 +573,13 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
           <>
             <div className="ua-sheet-scroll">
               {/* Person selector */}
-              <div className="ua-person-tabs" role="tablist" aria-label="Select traveller">
+              <div className="ua-person-tabs" role="group" aria-label="Select traveller">
                 {option.itineraries.map((person) => (
                   <button
                     key={person.id}
                     type="button"
-                    role="tab"
                     className="ua-ptab"
-                    aria-selected={selectedPersonId === person.id}
+                    aria-pressed={selectedPersonId === person.id}
                     onClick={() => setSelectedPersonId(person.id)}
                   >
                     {person.isYou ? `${person.name} (You)` : person.name}
@@ -590,19 +602,19 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
                   <strong>{activePersonFare.displayFare}</strong>
                   {activePersonFare.savingShort && (
                     <span className={`tone-${activePersonFare.tone}`}>
-                      {" "}· {activePersonFare.savingShort}
+                      {" "}
+                      · {activePersonFare.savingShort}
                     </span>
                   )}
                 </div>
                 <div className="ua-dh-sub">
                   {activeItinerary.extraTravelSentence}
-                  {activePersonFare.tone === "uncertain" &&
-                    ` · ${activePersonFare.comparisonLine}`}
+                  {activePersonFare.tone === "uncertain" && ` · ${activePersonFare.comparisonLine}`}
                 </div>
               </div>
 
               {/* ONE Continuous Vertical Timeline (Social events sit inside the same vehicle leg!) */}
-              <div className="ua-continuous-timeline">
+              <div key={selectedPersonId} className="ua-continuous-timeline">
                 {activeItinerary.legs.map((leg) => (
                   <ContinuousLegBlock key={leg.id} leg={leg} />
                 ))}
@@ -615,19 +627,21 @@ export const UnisonApp: React.FC<UnisonAppProps> = ({
               </div>
             </div>
 
-            <div className="ua-sticky-footer">
-              <button
-                type="button"
-                className="ua-btn-start"
-                onClick={() => {
-                  setDisruptionActive(false);
-                  onExperienceChange("navigate");
-                }}
-              >
-                <span>Start journey</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
+            {hasPreview && (
+              <div className="ua-sticky-footer">
+                <button
+                  type="button"
+                  className="ua-btn-start"
+                  onClick={() => {
+                    setDisruptionActive(false);
+                    onExperienceChange("navigate");
+                  }}
+                >
+                  <span>Start your journey</span>
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            )}
           </>
         )}
       </section>

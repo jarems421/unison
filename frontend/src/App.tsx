@@ -1,133 +1,99 @@
-import React, { useState } from "react";
-import { NAV_SCENARIOS } from "./data/navigationData";
-import { AppExperience } from "./components/LondonLeafletMap";
-import {
-  COLOR_DIRECTIONS,
-  ColorDirectionKey,
-  UnisonApp,
-} from "./components/UnisonApp";
+import { useEffect, useRef, useState } from "react";
+import { Bookmark, ChevronRight, Moon, Plus, Sun, Users, X } from "lucide-react";
+import { NAV_SCENARIOS, PlanOption } from "./data/navigationData";
+import type { AppExperience } from "./components/LondonLeafletMap";
+import { UnisonApp } from "./components/UnisonApp";
+import { GroupEditor, GroupPreview, GroupTrip } from "./components/GroupTrip";
+import "./styles/trips.css";
 
-const DIRECTIONS: ColorDirectionKey[] = [
-  "warm-charcoal",
-  "soft-violet",
-  "urban-blue",
-];
+const options = NAV_SCENARIOS.flatMap(s => s.options);
+function readSaved() {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem("unison-saved") ?? "[]");
+    return options.filter(o => Array.isArray(ids) && ids.includes(o.id));
+  } catch { return []; }
+}
 
-const EXPERIENCES: { key: AppExperience; label: string; desc: string }[] = [
-  {
-    key: "plan",
-    label: "1 · Plan together",
-    desc: "Map-first route choice with real TfL line colours, consistent 3-metric comparison tabs, station-labelled spine, and sticky Start journey button.",
-  },
-  {
-    key: "navigate",
-    label: "2 · Navigate together",
-    desc: "Distinct live guidance mode zoomed on you: current train, next stop, companion milestone, onward instruction, plus an optional missed-train preview.",
-  },
-  {
-    key: "details",
-    label: "3 · Journey details",
-    desc: "Focused personal itinerary with a simple person selector (Alex (You) / Sam / etc.) so you never read four routes at once.",
-  },
-];
-
-export const App: React.FC = () => {
+export default function App() {
   const [experience, setExperience] = useState<AppExperience>("plan");
-  const [scenarioId, setScenarioId] = useState<string>(NAV_SCENARIOS[0].id);
-  const [direction, setDirection] = useState<ColorDirectionKey>("warm-charcoal");
+  const [option, setOption] = useState(options[0]);
+  const scenario = NAV_SCENARIOS.find(s => s.options.includes(option))!;
+  const [saved, setSaved] = useState(readSaved);
+  const [temporary, setTemporary] = useState(false);
+  const [dark, setDark] = useState(document.documentElement.dataset.theme === "dark");
+  const [dialog, setDialog] = useState<"trips" | "new" | "edit" | null>(null);
+  const [draft, setDraft] = useState<GroupTrip | null>(null);
+  const [preview, setPreview] = useState(false);
+  const [version, setVersion] = useState(0);
+  const modal = useRef<HTMLDialogElement>(null);
 
-  const scenario =
-    NAV_SCENARIOS.find((s) => s.id === scenarioId) ?? NAV_SCENARIOS[0];
-  const expMeta =
-    EXPERIENCES.find((e) => e.key === experience) ?? EXPERIENCES[0];
+  useEffect(() => {
+    if (dialog) modal.current?.showModal();
+    else modal.current?.close();
+  }, [dialog]);
+
+  function toggleTheme() {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#f6f4f1" : "#17151d");
+    try { localStorage.setItem("unison-theme", next); } catch { /* In-memory preference */ }
+    setDark(!dark);
+  }
+
+  function openDemo(route: PlanOption) {
+    setOption(route);
+    setPreview(false);
+    setExperience("plan");
+    setVersion(v => v + 1);
+    setDialog(null);
+  }
+
+  function bookmark() {
+    const next = saved.includes(option) ? saved.filter(o => o !== option) : [...saved,option];
+    setSaved(next);
+    try { localStorage.setItem("unison-saved", JSON.stringify(next.map(o => o.id))); }
+    catch { setTemporary(true); }
+  }
 
   return (
-    <div className="studio-shell">
-      <header className="studio-bar">
-        <div className="studio-brand">
-          <strong>Unison</strong>
-          <span>Three-experience architecture</span>
-        </div>
-
-        <div className="studio-controls">
-          <div className="segmented-row" role="tablist" aria-label="Experience">
-            {EXPERIENCES.map((ex) => (
-              <button
-                key={ex.key}
-                type="button"
-                role="tab"
-                className="seg-btn"
-                aria-selected={experience === ex.key}
-                onClick={() => setExperience(ex.key)}
-              >
-                {ex.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="segmented-row" role="group" aria-label="Scenario">
-            {NAV_SCENARIOS.map((sc) => (
-              <button
-                key={sc.id}
-                type="button"
-                className="seg-btn"
-                aria-pressed={scenario.id === sc.id}
-                onClick={() => setScenarioId(sc.id)}
-              >
-                {sc.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="segmented-row" role="group" aria-label="Colour direction">
-            {DIRECTIONS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="seg-btn"
-                aria-pressed={direction === d}
-                onClick={() => setDirection(d)}
-              >
-                {COLOR_DIRECTIONS[d].name}
-              </button>
-            ))}
-          </div>
-        </div>
+    <main className="trip">
+      <header className="trip-header">
+        <strong><img src="/unison.svg" width="44" height="38" alt="" />unison</strong>
+        <nav aria-label="Trip tools">
+          <button onClick={() => setDialog("trips")} aria-label="Trips"><Users size={18}/><span>Trips</span></button>
+          <button className="new-trip" onClick={() => setDialog("new")} aria-label="New trip"><Plus size={18}/><span>New trip</span></button>
+          <button onClick={toggleTheme} aria-label={dark ? "Use light mode" : "Use dark mode"}>{dark ? <Sun size={19}/> : <Moon size={19}/>}</button>
+        </nav>
       </header>
-
-      <div className="studio-stage studio-stage--with-notes">
-        <aside className="studio-notes" aria-label="Experience purpose">
-          <span className="meta-tag">{expMeta.label}</span>
-          <h2>{COLOR_DIRECTIONS[direction].name}</h2>
-          <p>{expMeta.desc}</p>
-          <ul>
-            <li>
-              <strong>Verified London map tiles:</strong> switched from blocked Carto tiles to
-              ArcGIS World Topo tiles with authentic TfL line colours directly on the map.
-            </li>
-            <li>
-              <strong>Interactive flow:</strong> tap <em>Start journey</em> or <em>Details</em>{" "}
-              inside the phone to move naturally between all three modes.
-            </li>
-            <li>
-              <strong>Built around you:</strong> your route is solid and prominent; companions stay
-              visible as dashed context until you select them in Details.
-            </li>
-          </ul>
-        </aside>
-
-        <div className="phone-frame" aria-label="Mobile PWA preview">
-          <UnisonApp
-            key={scenario.id}
-            scenario={scenario}
-            direction={direction}
-            experience={experience}
-            onExperienceChange={setExperience}
-          />
+      {preview && draft ?
+        <GroupPreview trip={draft} edit={() => setDialog("edit")} examples={() => setDialog("trips")}/> :
+        <UnisonApp key={version} scenario={scenario} option={option} selectOption={setOption}
+          saved={saved.includes(option)} bookmark={bookmark}
+          direction="warm-charcoal" experience={experience} onExperienceChange={setExperience} />}
+      <dialog ref={modal} className="trip-dialog" aria-labelledby="dialog-title" onCancel={() => setDialog(null)}>
+        <div className="dialog-head">
+          <h2 id="dialog-title">{dialog === "trips" ? "Your trips" : dialog === "edit" ? "Edit trip" : "Plan together"}</h2>
+          <button className="round" aria-label="Close" onClick={() => setDialog(null)}><X size={20}/></button>
         </div>
-      </div>
-    </div>
+        {dialog === "trips" ? <div className="trip-library">
+          {draft && <>
+            <h3>Current draft</h3>
+            <button onClick={() => {setPreview(true); setDialog(null);}}>
+              <Users/><span>{draft.people.length} travellers · {draft.time}<small>Kept in this tab until you reload or replace it</small></span><ChevronRight/>
+            </button>
+          </>}
+          <h3>Saved routes</h3>
+          {!saved.length && <p>Tap the bookmark beside a route to find it here.</p>}
+          {temporary && <p>Storage is unavailable. Bookmarks last until reload.</p>}
+          {saved.map(o => <button key={o.id} onClick={() => openDemo(o)}>
+            <Bookmark/><span>{o.displayLabel} · {o.togetherMin} min together<small>{o.visualStops[0].stop} → {o.visualStops[o.visualStops.length-1].stop} · Demo</small></span><ChevronRight/>
+          </button>)}
+          <h3>London demos</h3>
+          {NAV_SCENARIOS.map(s => <button key={s.id} onClick={() => openDemo(s.options[0])}>
+            <Users/><span>{s.label}<small>{s.routeTitle}</small></span><ChevronRight/>
+          </button>)}
+        </div> : dialog && <GroupEditor initial={dialog === "edit" ? draft : null} replacing={!!draft && dialog === "new"} onPreview={trip => {setDraft(trip); setPreview(true); setDialog(null);}}/>}
+      </dialog>
+    </main>
   );
-};
-
-export default App;
+}

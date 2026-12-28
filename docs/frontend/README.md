@@ -6,6 +6,20 @@
 
 ---
 
+## Current demo
+
+Run `npm ci` and `npm run dev` in `frontend/`. Use the address printed by Vite. Run `npm run build` for the TypeScript and production build checks.
+
+Choose a demo trip in the header. The planning view opens with shared time, the group’s split or arrival summary, and your own departure, arrival and fare. Choose a traveller under **Group arrivals** for their itinerary. **Compare routes** shows the alternatives for this trip. On a narrow screen, scroll the panel below the map for the stop sequence. The target button refits the map.
+
+These are illustrative fixtures. Lines follow mapped transit ways. Gaps at interchanges represent different boarding locations. Walking paths are not drawn. Times, fares, savings and the disruption choices are simulated. Only Balanced has a navigation preview. The other Soho routes have summaries only, so they omit individual itineraries and unprovided companion paths. The app makes no live routing or location requests. Map tiles and fonts still load from external services.
+
+### Demo map data
+
+The active Leaflet view uses `demoMap.ts` and `demoShapes.ts`. The latter contains a small derived database of [OpenStreetMap](https://www.openstreetmap.org/copyright) route sections, © OpenStreetMap contributors, provided under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The generator records the relation and boundary node IDs. It checks the snapshot hash, way continuity and direction. OpenStreetMap may simplify tunnels or omit stop positions. These paths are for display only and have no effect on the planner. The old concept screens still have schematic data.
+
+To rebuild, download the [19 December 2026 Greater London extract from Geofabrik](https://download.geofabrik.de/europe/united-kingdom/england/greater-london/greater-london-261219.osm.pbf) to `data/raw/greater-london.osm.pbf`. With `osmium==4.4.0` installed in a separate Python environment, run `python frontend/build_demo_shapes.py` at the repository root. The frontend needs neither Python nor the raw extract to run.
+
 ## 1. Confirmed Decisions
 
 | Date | Decision | Rationale |
