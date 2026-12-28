@@ -7,7 +7,9 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 import random
+import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -22,6 +24,7 @@ from unison.ingestion.prepare import rail_feed_problem, special_day
 from unison.models import AccessStop, CompanionConstraint, TravellerRequest
 from unison.reliability import if_missed
 from unison.replanning import _proposal_id
+from unison.routing.budget import process_private_mb
 from unison.routing.collective import plan_collective_journey
 from unison.routing.exact import INF, ReadyAt, forward_earliest
 from unison.routing.individual import CompiledTimetableIndex
@@ -216,6 +219,30 @@ class SurveyRefusalTests(unittest.TestCase):
                 self.assertNotIn("app_key", seen[0])
                 self.assertEqual(len(list((Path(d) / "cache").iterdir())), cached)
                 self.assertEqual(result["unanswered"], unanswered)
+
+
+class MemoryCheckTests(unittest.TestCase):
+    def test_the_memory_check_works_while_another_thread_uses_it(self) -> None:
+        """A request arriving during someone else's planning used to make that plan fail (Windows)."""
+        problems: list[str] = []
+
+        def check() -> None:
+            try:
+                for _ in range(1500):
+                    process_private_mb()
+            except Exception as exc:  # noqa: BLE001 - reported below
+                problems.append(f"{type(exc).__name__}: {exc}")
+        interval = sys.getswitchinterval()
+        sys.setswitchinterval(1e-6)  # makes the threads interleave inside the call
+        try:
+            threads = [threading.Thread(target=check) for _ in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        finally:
+            sys.setswitchinterval(interval)
+        self.assertEqual(problems, [])
 
 
 if __name__ == "__main__":

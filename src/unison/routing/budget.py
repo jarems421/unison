@@ -23,25 +23,29 @@ class BudgetExceeded(Exception):
         self.cause = cause  # time | cancelled | memory
 
 
+# Set up once. The function object is shared by every thread, so building the structure inside each call let a
+# request arriving while another was planned swap the type under it, and that plan failed (docs/engineering/20).
+if os.name == "nt":
+    class _Memory(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS_EX
+        _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
+                    ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t),
+                    ("PrivateUsage", ctypes.c_size_t)]
+    _k32 = ctypes.WinDLL("kernel32")  # our own handle: other code cannot change these signatures
+    _k32.GetCurrentProcess.restype = ctypes.c_void_p
+    _k32.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(_Memory), ctypes.c_ulong]
+
+
 def process_private_mb() -> float | None:
     """This process's memory now: private committed memory (Windows) or current resident size
     (Linux, from /proc/self/statm). Never a high-water mark: a peak reached once would refuse every
-    later request (review I3)."""
+    later request (review I3). Safe to call from several threads."""
     if os.name == "nt":
-        class PMC(ctypes.Structure):
-            _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
-                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
-                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
-                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t),
-                        ("PrivateUsage", ctypes.c_size_t)]
-        pmc = PMC()
-        pmc.cb = ctypes.sizeof(PMC)
-        k32 = ctypes.windll.kernel32
-        k32.GetCurrentProcess.restype = ctypes.c_void_p
-        k32.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(PMC), ctypes.c_ulong]
-        if k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
-            return pmc.PrivateUsage / 2**20
+        m = _Memory(cb=ctypes.sizeof(_Memory))
+        if _k32.K32GetProcessMemoryInfo(_k32.GetCurrentProcess(), ctypes.byref(m), m.cb):
+            return m.PrivateUsage / 2**20
         return None
     try:
         with open("/proc/self/statm", encoding="ascii") as f:
