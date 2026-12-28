@@ -43,6 +43,14 @@ export function headline(parts: Record<string, Part>, names: Names, places: Plac
   };
 }
 
+/** Where a change time comes from, in a few words. */
+const basis = (evidence: string, provenance?: string) =>
+  evidence === "published" ? "Official change time."
+    : provenance === "tfl_station_values" ? "Based on TfL’s own time for this station, from about 2013."
+      : provenance === "tfl_planner_model" ? "Based on TfL’s journey planner."
+        : provenance === "traveller_timed" ? "Based on people timing this change."
+          : provenance === "station_layout_model" ? "Our estimate from the station’s layout, with extra time added."
+            : "The change time is an estimate.";
 /** Every change: the time allowed, the spare, how good the evidence is, and what missing it costs. */
 export function Changes({ part, places, names }: { part: Part; places: Places; names: Names }) {
   if (!part.changes.length) return <p>No changes to worry about.</p>;
@@ -54,7 +62,7 @@ export function Changes({ part, places, names }: { part: Part; places: Places; n
     return <li key={i} className={tight ? "is-tight" : ""}>
       <b>{places[c.at]?.name}{tight && <em>Tight</em>}</b>
       <span>{step?.minimum_sec ? `We allow ${minutes(step.minimum_sec)}, enough for a slower walker${step.typical_sec && step.typical_sec < step.minimum_sec ? ` (usually ${minutes(step.typical_sec)})` : ""}. ` : ""}
-        {spare(c.spare_sec)} to spare after that. {c.evidence === "published" ? "Official change time." : "The change time is an estimate."}</span>
+        {spare(c.spare_sec)} to spare after that. {basis(c.evidence, step?.provenance)}</span>
       <span>{!miss ? "We couldn’t work out what missing it would cost."
         : miss.delay_sec === null || !miss.exact ? "If you miss it: we can’t say what runs later than this timetable covers."
           : `If you miss it: ${miss.delay_sec <= 0 ? "you’d still arrive by then" : `you’d arrive ${minutes(miss.delay_sec)} later`}${miss.company_lost.length ? `, without ${people(miss.company_lost, names, false)}` : ""}.`}</span>

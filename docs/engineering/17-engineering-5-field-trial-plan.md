@@ -54,7 +54,9 @@ Add the walker's self-reported pace, whether they carried luggage, step-free nee
 6. Street walks between stations: Custom House, Barnes, Northolt and Putney Bridge (straight-line estimates)
 7. Tram and bus same-stop changes: Morden Road, Brentford Market Place, Jude Street (60 s default)
 
-TfL holds station-area interchange times internally. Asking TfL for them, under its open-data terms, may replace much of this field work.
+**Since 28 December** the first pass of this is done with TfL's own values, released under Freedom of Information ([how](19-trial-web-app.md#how-long-a-change-takes)). They are maxima from about 2013, so measurements matter most at the stations rebuilt since (Bank, Victoria, Finsbury Park), everywhere the Elizabeth line stops, and for changes that are only predicted.
+
+**Timed in the app.** Someone travelling may turn on "Time my changes". It measures from tapping that they got off to tapping that they reached the next platform, so it includes the time to notice and tap. Five timings of a change can lengthen it; twenty can replace it, by the 85th percentile.
 
 ## Consent and data: draft to agree
 
@@ -62,7 +64,7 @@ A starting point for the founder and anyone supervising, not legal advice. Check
 
 > We are testing an app that plans group journeys in London. You will plan a trip with your group, and may make it. You can stop at any time and travel however you like; you will always have your own separate route.
 >
-> The app keeps your first name (or a nickname), the station you choose, whether you are coming, and the steps you tap. The person who starts the trip sees your station and route; the others see your name and the parts you travel together. You can choose to use your location on the way; it stays on your phone and is never sent to us or your group. The map pictures come from Esri, which can see your phone's internet address and the area shown. The server deletes this at 04:00 after the trip; your own phone keeps a copy of your trip until the app next clears it, and remembers your name and station until you tap "Forget me". If a friend types you in instead of sending you the link, their phone remembers your name and station too. The researcher's notes do not use your name, and are deleted by ______.
+> The app keeps your first name (or a nickname), the station you choose, whether you are coming, and the steps you tap. The person who starts the trip sees your station and route; the others see your name and the parts you travel together. You can choose to use your location on the way; it stays on your phone and is never sent to us or your group. The map pictures come from Esri, which can see your phone's internet address and the area shown. The server deletes this at 04:00 after the trip; your own phone keeps a copy of your trip until the app next clears it, and remembers your name and station until you tap "Forget me". If a friend types you in instead of sending you the link, their phone remembers your name and station too. If you turn on "Time my changes", we keep how long each change took, with the station, lines, platforms, month and hour, and nothing about who or which trip. Because of that we cannot find yours to delete later. It is off unless you turn it on. The researcher's notes do not use your name, and are deleted by ______.
 >
 > The times come from a timetable. Always follow the station boards and staff.
 
@@ -77,7 +79,7 @@ A starting point for the founder and anyone supervising, not legal advice. Check
 |---|---|
 | The app implements the [contract](16-frontend-integration-contract.md): waiting and expired states, spare time and its evidence, unknown prices, promises, separate journeys never offered as a plan under a promise | Done: [trial web app](19-trial-web-app.md) |
 | Review of Engineering 4.6 | [Done by the development agent](18-review-engineering-4-6.md); not independent |
-| A timetable for the trial date, with TfL's change times | **Open.** Choose the date, and get TfL's change times. TfL's planner refuses the survey even with a valid `TFL_APP_KEY` (28 December), so ask TfL for access or for the times themselves. Until then a timetable is for practice only |
+| A timetable for the trial date, with TfL's change times | Done for 29 December, and one command for another ordinary day. TfL's planner still refuses the survey, so the times are [TfL's released values, 12 December walks and predictions](19-trial-web-app.md#how-long-a-change-takes) |
 | A host friends can reach from their phones on the move, over HTTPS | **Open.** A [hosting package](../../deploy/README.md) is written but has never been run |
 | `/api/health` at the start of each session: `ready`, today's date, not `stale`, not `practice`, and the kernel "in use" or "off" | At each session |
 | One link for the group, planning again when someone drops out, trips that survive a restart and open with no signal | Done: [report](20-group-link.md) |

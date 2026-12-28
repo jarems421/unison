@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Navigation, RotateCcw, Undo2, WifiOff } from "lucide-react";
-import type { Member, Station } from "./api";
+import { Check, ChevronDown, Navigation, RotateCcw, Timer, Undo2, WifiOff } from "lucide-react";
+import { api, type Member, type Station } from "./api";
 import { company, moments, strands } from "./company";
 import type { Ready } from "./Fields";
 import { checked, Lines } from "./Lines";
@@ -10,6 +10,7 @@ import { Alone, Changes, headline, label, Steps } from "./Results";
 import { linkTo, ShareButton } from "./Share";
 import { Face, Story } from "./Story";
 import { near } from "./near";
+import { isChange, setTiming, tapped, timingOn } from "./timing";
 import { Group, useGroup } from "./useGroup";
 import { canLocate, useHere } from "./useHere";
 import { clock, day, fare, instruction, londonNow, minutes, Names, people, saving, wall } from "./words";
@@ -24,15 +25,15 @@ export function Trip({ token, stations, ready, onNew }: { token: string; station
   return <>
     {view.practice && <p className="practice"><b>Practice only.</b> Please don’t travel on these times.</p>}
     {group.lost && <p className="practice" role="status"><WifiOff size={14} /> No connection. This is your trip as of {wall(group.at)}{group.unsent ? "; your last tap will be sent when you’re back" : ""}.</p>}
-    {view.stage === "going" ? <Going group={group} onAgain={async () => { setAuto(true); if (!await group.change({ do: "again" })) setAuto(false); }} onEnd={async () => { if (await group.change({ do: "end" })) onNew(); }} />
+    {view.stage === "going" ? <Going token={token} group={group} onAgain={async () => { setAuto(true); if (!await group.change({ do: "again" })) setAuto(false); }} onEnd={async () => { if (await group.change({ do: "end" })) onNew(); }} />
       : <Lobby token={token} group={group} stations={stations} ready={ready} auto={auto} onAuto={() => setAuto(false)} onLeft={onNew} />}
   </>;
 }
 
 /** A chosen plan. Each person sees their own part and how the others are doing. */
-function Going({ group, onAgain, onEnd }: { group: Group; onAgain: () => void; onEnd: () => void }) {
+function Going({ token, group, onAgain, onEnd }: { token: string; group: Group; onAgain: () => void; onEnd: () => void }) {
   const view = group.view!, trip = view.trip!, { busy, problem, done } = group;
-  const [now, setNow] = useState<number>(), here = useHere();
+  const [now, setNow] = useState<number>(), here = useHere(), [timing, setOn] = useState(timingOn);
   useEffect(() => {
     if (view.practice) return;
     const tick = () => setNow(londonNow(view.service_date));
@@ -54,6 +55,12 @@ function Going({ group, onAgain, onEnd }: { group: Group; onAgain: () => void; o
   const next = step && instruction(step, places, names, to);
   // The next time your company changes, by the timetable.
   const ahead = now === undefined ? undefined : moments(mine).find(m => m.time > now && company(m, view.you).length > 0);
+  const canTime = !view.practice && trip.answer === "in" && steps.some((_, i) => i >= done && isChange(steps, i));
+  const finish = () => {
+    const seconds = timing && canTime ? tapped(steps, trip.id, done, Date.now()) : null;
+    group.step(done + 1);
+    if (seconds !== null) api.change(token, { do: "timed", trip: trip.id, step: done, seconds }).catch(() => { /* Only a help to others: never worth an error */ });
+  };
   const h = headline(trip.plans ?? { [view.you]: plan }, names, places), save = saving(plan.price);
   const state = (p: Member) => (p.answer === "out" ? "Can’t make it" : p.progress === "arrived" ? "Arrived" : p.progress === "travelling" ? "On the way" : p.answer === "in" ? "In" : "Not answered yet");
   return <div className="ua-shell live">
@@ -73,7 +80,9 @@ function Going({ group, onAgain, onEnd }: { group: Group; onAgain: () => void; o
             {ahead && <p className="ahead">{ahead.kind === "join" ? "Meeting" : "Parting from"} {people(company(ahead, view.you), names, false)} at {places[ahead.stop]?.name} in {minutes(Math.max(60, ahead.time - now!))}</p>}
             {here.on ? <p className="here" role="status"><Navigation size={14} /><span>{here.fix ? near(step, plan.rides, places, here.fix) ?? "Your location is on." : here.state === "lost" ? "No location here, as often happens underground. Your steps still work." : "Finding you…"} <button className="quiet" onClick={() => here.turn(false)}>Turn off</button></span></p>
               : canLocate() && trip.answer === "in" && <p className="here"><Navigation size={14} /><span>{here.state === "refused" ? "Your phone has blocked location for this page. You can allow it in the browser’s settings." : <><button className="quiet" onClick={() => here.turn(true)}>Use my location</button> to see how far you have to go. It stays on this phone.</>}</span></p>}
-            <div className="next-do"><button className="ua-btn-start" disabled={trip.answer === "out" || (out.length > 0 && !away)} onClick={() => group.step(done + 1)}>{next.done}<Check size={17} /></button>
+            {canTime && <p className="here"><Timer size={14} />{timing ? <span>{isChange(steps, done) ? "Timing this change. Tap when you reach the next platform." : "Your changes will be timed."} <button className="quiet" onClick={() => { setTiming(false); setOn(false); }}>Turn off</button></span>
+              : <span><button className="quiet" onClick={() => { setTiming(true); setOn(true); }}>Time my changes</button> to make them more accurate for everyone. We’d keep the station, platforms, lines, seconds, month and hour, but not your name or trip. Because of that, we can’t find yours to delete later.</span>}</p>}
+            <div className="next-do"><button className="ua-btn-start" disabled={trip.answer === "out" || (out.length > 0 && !away)} onClick={finish}>{next.done}<Check size={17} /></button>
               {done > 0 && <button className="round" aria-label="Undo the last step" onClick={() => group.step(done - 1)}><Undo2 size={17} /></button>}</div></div>
             : <div className="hero"><h1>You made it</h1><p>{Math.round(plan.shared_minutes ?? 0)} minutes with {people(plan.companions, names, false) || "good company"}. <button className="quiet" onClick={() => group.step(done - 1)}>Not there yet?</button></p></div>}
         {problem && <p role="alert" className="problem">{problem.message}</p>}

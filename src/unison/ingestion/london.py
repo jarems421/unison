@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 
 from unison.ingestion.gtfs import load_gtfs_into_graph
+from unison.ingestion.change_times import CHANGES_FILE, ChangeTimes, line_token
+from unison.ingestion.change_times import SHEET_URL as CHANGES_URL
 from unison.ingestion.interchange_survey import SOURCE_URL as SURVEY_URL
 from unison.ingestion.interchange_survey import SURVEY_FILE, load_allowances, norm_line as survey_line
 from unison.ingestion.manifest import FeedArtifactRecord, record_artifact
@@ -334,6 +336,45 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
                 f"TfL planner walk {label}", typical=max(0, sec + policy.interchange_delta_sec))
             counts["planner_walk"] = counts.get("planner_walk", 0) + 1
 
+    # 3c. Station change times (change_times): between platforms of one interchange complex. They
+    #     replace Unison's defaults and assumptions, and lengthen anything stronger that is shorter.
+    #     They never create a change, never shorten a published rule or a TfL planner walk, and never
+    #     touch a change on one platform.
+    if getattr(graph, "change_times", None):
+        times = ChangeTimes(graph.change_times)
+        lines_at: dict[str, set[tuple[str, str]]] = {}
+        for trip in graph.trips.values():
+            if trip.mode != "bus":
+                for c in trip.calls:
+                    lines_at.setdefault(c.stop_id, set()).add((line_token(trip.mode, trip.line_name), trip.line_name))
+        for u, edges in graph.transfers_from.items():
+            for i, e in enumerate(edges):
+                v = e.to_stop_id
+                if u == v or u not in lines_at or v not in lines_at or _station_group(graph.stops[u]) != _station_group(graph.stops[v]):
+                    continue
+                # Two National Rail (or Overground) lines share one entry; a line with itself does not use it.
+                found = [f for a, x in lines_at[u] for b, y in lines_at[v]
+                         if (a != b or (x == y) == (a not in ("national rail", "overground")))
+                         and (f := times.find(_station_group(graph.stops[u]), a, b))]
+                if not found:
+                    apart = {a for a, _ in lines_at[u]}.isdisjoint(a for a, _ in lines_at[v])
+                    if apart and e.provenance == "hub_interchange_policy":
+                        sec = policy.scaled(times.unknown) + policy.interchange_delta_sec
+                        edges[i] = replace(e, min_seconds=sec, walk_seconds=sec, certainty="estimated", typical_seconds=None,
+                                           notes="No evidence for this change: nine in ten of TfL's values are no longer")
+                        counts["change_unknown"] = counts.get("change_unknown", 0) + 1
+                    continue
+                typical, margin, source = max(found, key=lambda f: f[0] + f[1])
+                sec = max(policy.scaled(policy.same_stop_sec), policy.scaled(typical) + margin + policy.interchange_delta_sec)
+                if PROVENANCE_PRECEDENCE[e.provenance] < PROVENANCE_PRECEDENCE["tfl_station_values"] and e.board_after_sec >= sec:
+                    continue
+                edges[i] = TransferEdge(u, v, sec, sec, source, "estimated", notes={
+                    "tfl_station_values": "TfL's released maximum for this change (about 2013)",
+                    "traveller_timed": "Timed by travellers, 85th percentile",
+                    "station_layout_model": f"Predicted from the station layout, plus {margin} s"}[source],
+                    typical_seconds=min(sec, max(0, typical + policy.interchange_delta_sec)))
+                counts[source] = counts.get(source, 0) + 1
+
     # 4. Straight-line street walks between stops of different stations
     geo = [st for st in boardable if st.lat is not None and st.lon is not None]
     grid = StopGrid(geo)
@@ -389,7 +430,7 @@ def wire_london_transfers(graph: TimetableGraph, policy: TransferPolicy) -> dict
         if cur is None:
             counts["planner_bound_unmatched"] = counts.get("planner_bound_unmatched", 0) + 1
             continue
-        if (PROVENANCE_PRECEDENCE[cur.provenance] > PROVENANCE_PRECEDENCE["tfl_planner_model"]
+        if (PROVENANCE_PRECEDENCE[cur.provenance] > PROVENANCE_PRECEDENCE["station_layout_model"]  # only Unison's own defaults
                 and cur.board_after_sec > bound):
             add(u, v, bound, "tfl_planner_model", "estimated", f"TfL made {label} within {sec} s (upper bound)",
                 typical=max(0, sec + policy.interchange_delta_sec))
@@ -499,6 +540,10 @@ def build_london_base_graph(
     if survey_path.exists():
         manifest.append(record_artifact("tfl_planner_interchanges", survey_path, SURVEY_URL, "OGL-v3.0 / TfL"))
 
+    changes_path = raw_dir / CHANGES_FILE
+    if changes_path.exists():
+        manifest.append(record_artifact("station_change_times", changes_path, CHANGES_URL, "FOI release, not cleared for republishing"))
+
     # Area 490 holds London bus stops; Underground, DLR and tram platforms are in area 940.
     naptan_rows = load_naptan_csvs([naptan_path, metro_path, adjacent_path])
     tfl_stations, atco_to_station = load_tfl_station_hierarchy(station_path)
@@ -557,6 +602,11 @@ def build_london_base_graph(
             zone_counts["planner_interchange_observations"] = len(graph.planner_interchanges)
         else:
             graph.note_exception("planner_survey_date_mismatch")
+    # 5. Station change times. The walks among them stand in for a survey of this date.
+    if changes_path.exists():
+        graph.change_times = json.loads(changes_path.read_text(encoding="utf-8"))
+        for k, v in graph.change_times["walks"].items():
+            graph.planner_interchanges.setdefault(("walk", *k.split("|")), v)
     missing = [n for n, p in ((ZONES_FILE, zones_path), (SURVEY_FILE, survey_path)) if not p.exists()]
     graph.manifest_summary["optional_inputs_missing"] = ",".join(missing) or "none"
 

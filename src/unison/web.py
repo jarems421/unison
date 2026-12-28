@@ -43,7 +43,7 @@ from unison.env_file import load_env
 from unison.groups import ApiError, Groups, Store
 from unison.ingestion.london import RELIABLE_POLICY, STREET_MODES, access_stops_near, boardable_grid
 from unison.ingestion.prepare import CURRENT
-from unison.ingestion import track_shapes
+from unison.ingestion import change_times, track_shapes
 from unison.line_status import LineStatus, fetch as ask_tfl
 from unison.london_clock import london, timestamp
 from unison.models import TimetableGraph
@@ -128,7 +128,9 @@ class App:
     or plan, but a trip that is already planned still opens."""
 
     def __init__(self, replay: bool = False, clock: Callable[[], float] = time.time, store: Store | None = None,
-                 ask: Callable[[str], list] | None = None, shapes: dict[str, str] | None = None) -> None:
+                 ask: Callable[[str], list] | None = None, shapes: dict[str, str] | None = None,
+                 timings: Path | None = None) -> None:
+        self.timings = timings  # where changes that travellers chose to time are kept; None keeps none
         self.shapes = shapes or {}  # drawn paths between stops; without them the map draws straight lines
         self.replay, self.clock, self._ask = replay, clock, ask
         self.service: TrialService | None = None
@@ -200,9 +202,30 @@ class App:
     def change(self, token: str, body: dict) -> dict:
         if body.get("do") == "choose":
             self.choose(token, body)
+        elif body.get("do") == "timed":
+            self.time_change(token, body)
         else:
             self.groups.change(token, body, self._station)
         return {"state": "ended"} if body.get("do") in ("end", "leave") else self.trip(token)
+
+    def time_change(self, token: str, body: dict) -> None:
+        """Keep how long one change took, for `ingestion.change_times`: the station and lines, the two platforms,
+        the seconds, the month and the hour. Nothing says who, which trip or which day."""
+        graph = self._ready()[0].generation.graph
+        if self.replay or self.timings is None:
+            raise ApiError(409, "practice", "Changes are not timed in practice.")
+        before, change, after, seconds = self.groups.timed(token, body)
+        u, v = graph.stops[change["from"]], graph.stops[change["to"]]
+        where = [s.hub_id or s.parent_station or s.stop_id for s in (u, v)]
+        if where[0] != where[1]:
+            return  # a walk along the street is not a station's change time
+        a, b = (change_times.line_token(r["mode"], r["line"]) for r in (before, after))
+        now = london(self.clock())
+        with self._lock:
+            self.timings.parent.mkdir(parents=True, exist_ok=True)
+            with self.timings.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"change": change_times.change_key(where[0], a, b), "from": u.stop_id, "to": v.stop_id,
+                                    "seconds": seconds, "month": f"{now:%Y-%m}", "hour": now.hour}) + "\n")
 
     # -- plans -------------------------------------------------------------------------------------------
     def start_plan(self, token: str) -> dict:
@@ -466,7 +489,7 @@ def main(argv: list[str] | None = None) -> int:
 
     practice = args.replay or current["practice_only"]  # built without TfL's change times: nobody travels on it
     app = App(practice, store=None if args.no_state else Store(args.state), ask=ask_tfl,
-              shapes=track_shapes.load())
+              shapes=track_shapes.load(), timings=change_times.TIMED)
     server = ThreadingHTTPServer((args.host, args.port), make_handler(app, args.static, args.behind_proxy))
     server.daemon_threads = True
     print(f"Unison on http://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port} "

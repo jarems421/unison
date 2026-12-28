@@ -351,6 +351,18 @@ MUTATIONS = [
      "        own = type(\"own\", (_Memory,), {})\n"
      "        _k32.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(own), ctypes.c_ulong]\n"
      "        m = own(cb=ctypes.sizeof(own))"),
+    ("M134", "a station change time never shortens a published rule", "ingestion/london.py",
+     "if PROVENANCE_PRECEDENCE[e.provenance] < PROVENANCE_PRECEDENCE[\"tfl_station_values\"] and e.board_after_sec >= sec:", "if False:"),
+    ("M135", "a change nothing describes gets the cautious time", "ingestion/london.py",
+     "if apart and e.provenance == \"hub_interchange_policy\":", "if False:"),
+    ("M136", "a prediction carries its margin", "ingestion/change_times.py", "found.append((p, self.margin,", "found.append((p, 0,"),
+    ("M137", "an old value is not trusted alone at a rebuilt station", "ingestion/change_times.py",
+     "(exact is None or complex_ in self.rebuilt)", "exact is None"),
+    ("M138", "a few timings can only lengthen a change", "ingestion/change_times.py",
+     "(n >= RAISE_FROM and (best is None or sec > sum(best[:2])))", "n >= RAISE_FROM"),
+    ("M139", "tapping through a plan at home is not a timing", "groups.py", "            if abs(self._clock() - due) > 1800:", "            if False:"),
+    ("M140", "one person times a change once", "groups.py", " or step in part.get(\"timed\", []):", ":"),
+    ("M141", "changes are not timed in practice", "web.py", "if self.replay or self.timings is None:", "if self.timings is None:"),
 ]
 
 

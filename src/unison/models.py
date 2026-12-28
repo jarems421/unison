@@ -13,6 +13,9 @@ TransferProvenance = Literal[
     "station_pathway_measured",
     "feed_transfer_rule",
     "tfl_planner_model",
+    "tfl_station_values",
+    "traveller_timed",
+    "station_layout_model",
     "hub_interchange_policy",
     "rail_to_street_estimate",
     "street_walk_estimate",
@@ -37,10 +40,15 @@ PROVENANCE_PRECEDENCE: dict[str, int] = {
     # TfL's planner allowances (Wi-Fi-calibrated model, Engineering 3 survey): weaker than a
     # published rule, stronger than any Unison default, assumption or straight-line estimate
     "tfl_planner_model": 3,
-    "hub_interchange_policy": 4,
-    "same_platform": 5,
-    "rail_to_street_estimate": 6,
-    "street_walk_estimate": 7,
+    # Station change times (ingestion.change_times): TfL's released values, travellers' timings and a
+    # prediction from the station's layout. Wiring keeps the longer of these and a stronger source.
+    "tfl_station_values": 4,
+    "traveller_timed": 5,
+    "station_layout_model": 6,
+    "hub_interchange_policy": 7,
+    "same_platform": 8,
+    "rail_to_street_estimate": 9,
+    "street_walk_estimate": 10,
 }
 
 FareConfidence = Literal["official_route_quote", "verified_tariff", "rule_estimated", "partial_or_unknown"]
@@ -216,6 +224,8 @@ class TimetableGraph:
     # (kind 'walk' | 'bound', from station, to station, from line, to line) -> seconds, from the
     # TfL planner survey (ingestion.interchange_survey)
     planner_interchanges: dict[tuple[str, str, str, str, str], int] = field(default_factory=dict)
+    # ingestion.change_times: how long changes between lines take at each station, as generated
+    change_times: dict | None = None
     # Stations (or stops) whose fare zones came from the StopPoint table, not the station export
     zones_from_stoppoint: set[str] = field(default_factory=set)
     # Service-day clock window the timetable covers: every trip departing inside it is present in

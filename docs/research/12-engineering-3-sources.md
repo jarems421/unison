@@ -33,6 +33,14 @@ Each entry says what the source *establishes* and how it was used. "Verified" me
 | [OpenRailData wiki, DTD timetable](https://wiki.openraildata.com/index.php/DTD:Timetable), [forum on minimum connection times](https://groups.google.com/g/openraildata-talk/c/lrXVmN9wf_A) | **Reported:** rail minimum connection times are in the MSN file, with operator-specific times (TSI) and fixed links (ALF) | Unison's rail interchange rules come from the GB GTFS conversion of these files (6,312 published edges) |
 | [RDG timetable data](https://www.raildeliverygroup.com/our-services/rail-data/timetable-data.html), [National Rail Data Portal](https://wiki.openraildata.com/index.php/National_Rail_Data_Portal) | **Reported:** the primary rail timetable needs portal registration | Not used: no credentials in this environment. The GB GTFS conversion remains the rail source |
 
+### Added 28 December 2026: change times
+
+| Source | What it establishes | Use |
+|---|---|---|
+| [TfL's LU, LO and DLR interchange values](https://www.whatdotheyknow.com/request/289110/response/709528/attach/3/LU%20LO%20DLR%20interchange%20values.xls), FOI release | **Verified:** 355 stations, 339 timed entries, 330 read as changes between lines. **Reported:** maxima, set after site visits, about 2013 | The main change times for trial timetables. Not cleared for republishing |
+| [Diamond Geezer on the sheet](https://diamondgeezer.blogspot.com/2015/10/tube-ticket-gate-times.html), [2024 request to TfL](https://www.whatdotheyknow.com/request/london_underground_within_statio) | **Reported:** how the values were made; TfL said it holds no newer version | Why rebuilt stations are treated cautiously |
+| TfL station data (`station.zip`) | **Verified:** platform positions and levels, but no stairs, lifts or escalators | Predicting changes the sheet leaves out |
+
 ## Fares
 
 | Source | What it establishes | Use |

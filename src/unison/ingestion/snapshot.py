@@ -29,7 +29,7 @@ from unison.models import TimetableGraph
 # v11: unknown school calendars quarantined; zone provenance recorded; survey date-checked
 SNAPSHOT_SCHEMA = "unison.base-graph.v11"
 RAW_INPUTS = ("synd.zip", "gb.zip", "station.zip", "naptan.csv", "naptan940.csv", "adjacent.csv", "tfl_zones.json",
-              "tfl_interchanges.json")
+              "tfl_interchanges.json", "tfl_change_times.json")
 
 
 def snapshot_key(

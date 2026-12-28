@@ -7,8 +7,9 @@ One person starts a trip and shares one link or QR code. Friends add their own s
 ## Run it
 
 ```sh
+pip install xlrd                                        # once: reads TfL's released change times
 export TFL_APP_KEY=...                                  # free, from https://api-portal.tfl.gov.uk
-python -m unison.cli prepare --date 2027-01-12          # about 10 minutes: feeds, zones, TfL survey, timetable
+python -m unison.cli prepare --date 2027-01-12          # about 10 minutes: feeds, zones, change times, timetable
 (cd frontend && npm ci && npm run build)
 python -m unison.web --host 0.0.0.0                     # http://<this computer>:8000
 ```
@@ -60,9 +61,28 @@ The server adds `places` (names and positions) and each ride's `calls`, so the a
   * Against TfL's own published hop distances, which the builder does not use, 93–100% of hops on each Underground line are within 15%, and 89% of bus hops (76% when drawn straight). National Rail has no such check: a fast train's path between distant calls is the shortest railway, not a confirmed route.
 * **No accounts.** A phone remembers its owner's name and usual station, and friends the owner typed in by hand (`device.ts`). A friend who joined by link is not remembered, because they are told their details go with the trip. "Forget me" clears all of it.
 * `TFL_APP_KEY` can be set in a gitignored `.env` file. A variable already set in the environment wins.
-* **Verified 28 December 2026:** a valid key does not get past the browser check on TfL's journey planner (HTTP 403, `cf-mitigated: challenge`). The key does work for line status. Until TfL offers another way, only a practice timetable can be built for a new date.
+* **Verified 28 December 2026:** a valid key does not get past the browser check on TfL's journey planner (HTTP 403, `cf-mitigated: challenge`). The key does work for line status. `prepare` still asks, and goes on without it.
 
 There are no accounts. The product register expects them for advanced linked parties; guest links are the trial's simpler version.
+
+## How long a change takes
+
+`python -m unison.ingestion.change_times` writes `data/raw/trial/tfl_change_times.json`; `prepare` runs it when it is missing or travellers have timed more changes. For a change between two lines at one station, the strongest evidence wins:
+
+| Evidence | Where | Used for |
+|---|---|---|
+| Published National Rail minimum times | Timetable feed | Never shortened by anything below |
+| Walks TfL's planner showed on 18 December | 12 walks | The longest known walks, on any date |
+| Travellers' own timings | None yet | Can lengthen a change from 5 timings and replace it from 20 (85th percentile) |
+| TfL's released values, maxima from about 2013 | 330 changes | Most changes between lines |
+| A prediction from TfL's station layout, plus 92 s | 132 changes | Pairs the sheet leaves out. At rebuilt and Elizabeth line stations, the longer of this and the sheet |
+| Nothing known | 8 minutes | Nine in ten of TfL's values are no longer |
+
+* **How good the prediction is (measured).** Fitted to 166 of TfL's values at 65 stations, on the distance and levels between platforms. At stations left out of the fit it is 1.1 minutes out on average, against 1.6 for the fixed 3 and 5 minutes used before. The 92 s covers nine in ten.
+* **Not established:** that TfL's values still hold, or that the prediction does at Elizabeth line stations, which the sheet predates. TfL's data has no stairs, lifts or escalators.
+* **Effect (measured).** The same 14 random groups on the 29 December timetable, before and after: nine and nine had a shared plan (eight in common), those eight arriving from 1 minute earlier to 10 minutes later.
+* **The sheet is not cleared for republishing.** It and the file made from it stay in gitignored `data/raw/`.
+* **Timings** go to `data/run/change-times.jsonl`: station, lines, platforms, seconds, month and hour. Off unless the traveller turns it on, refused in practice, and refused more than half an hour from the planned time, so tapping through at home does not count.
 
 ## When plans change
 
@@ -90,6 +110,7 @@ Each phone keeps the last view of its trips, so an opened trip still shows the s
 |---|---|---|
 | Plans being compared | Server memory | 30 minutes, at most 200 |
 | Trips: first names, stations, answers, progress | Server memory and `data/run/groups.sqlite3` | Until 04:00 after the trip (12 hours in practice), or until the organiser ends it. Then overwritten |
+| Changes someone chose to time, without who, trip or day | `data/run/change-times.jsonl` | Kept: it cannot be traced back to delete |
 | Visitors' addresses, for the limits | Server memory | Ten minutes |
 | "Your trips", their last view, your name | The browser | A trip: until it ends or is left, or 36 hours after last opened once its day has passed. The name: until cleared |
 

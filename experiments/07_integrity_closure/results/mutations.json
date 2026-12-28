@@ -1,6 +1,6 @@
 {
-  "killed": 133,
-  "total": 133,
+  "killed": 141,
+  "total": 141,
   "mutations": [
     {
       "id": "M01",
@@ -932,6 +932,62 @@
       "file": "routing/budget.py",
       "killed": true,
       "failing_tests": "test_the_memory_check_works_while_another_thread_uses_it"
+    },
+    {
+      "id": "M134",
+      "rule": "a station change time never shortens a published rule",
+      "file": "ingestion/london.py",
+      "killed": true,
+      "failing_tests": "test_the_longest_claim_reaches_the_planner"
+    },
+    {
+      "id": "M135",
+      "rule": "a change nothing describes gets the cautious time",
+      "file": "ingestion/london.py",
+      "killed": true,
+      "failing_tests": "test_what_is_left_alone"
+    },
+    {
+      "id": "M136",
+      "rule": "a prediction carries its margin",
+      "file": "ingestion/change_times.py",
+      "killed": true,
+      "failing_tests": "test_tfl_first_and_the_prediction_only_fills_gaps"
+    },
+    {
+      "id": "M137",
+      "rule": "an old value is not trusted alone at a rebuilt station",
+      "file": "ingestion/change_times.py",
+      "killed": true,
+      "failing_tests": "test_tfl_first_and_the_prediction_only_fills_gaps"
+    },
+    {
+      "id": "M138",
+      "rule": "a few timings can only lengthen a change",
+      "file": "ingestion/change_times.py",
+      "killed": true,
+      "failing_tests": "test_few_timings_only_lengthen_and_many_replace"
+    },
+    {
+      "id": "M139",
+      "rule": "tapping through a plan at home is not a timing",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_timed_change_keeps_no_one, test_someone_drops_out_and_the_rest_plan_again"
+    },
+    {
+      "id": "M140",
+      "rule": "one person times a change once",
+      "file": "groups.py",
+      "killed": true,
+      "failing_tests": "test_a_timed_change_keeps_no_one"
+    },
+    {
+      "id": "M141",
+      "rule": "changes are not timed in practice",
+      "file": "web.py",
+      "killed": true,
+      "failing_tests": "test_a_timed_change_keeps_no_one, test_someone_drops_out_and_the_rest_plan_again"
     }
   ]
 }

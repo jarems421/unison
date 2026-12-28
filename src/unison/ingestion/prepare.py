@@ -10,9 +10,9 @@
    the newest National Rail release, and checks that release covers the date.
 3. Builds the base graph, fills the fare zones, surveys TfL's planner for that date and builds again
    with both. The survey is dated, so without this step a new snapshot silently lost that evidence.
-   TfL's planner refuses anonymous programs at times: set `TFL_APP_KEY` (free, from
-   https://api-portal.tfl.gov.uk). `--without-tfl-changes` builds without the survey, for practice
-   only: Unison's own defaults are too short at some large stations, so nobody should travel on them.
+   The survey is extra: TfL's planner turns programs away, with a key or without. What a trial cannot do
+   without is TfL's released change times (`change_times`, step 2). `--without-tfl-changes` builds without
+   either, for practice only: Unison's own defaults are too short at some large stations.
 4. Records what was prepared in `data/processed/trial-current.json`, which the web service reads.
 """
 
@@ -24,7 +24,7 @@ from pathlib import Path
 import time
 import urllib.request
 
-from unison.ingestion import acquire, interchange_survey, zones
+from unison.ingestion import acquire, change_times, interchange_survey, zones
 from unison.ingestion.london import TransferPolicy
 from unison.ingestion.snapshot import load_london_graph, load_or_build_base_graph, snapshot_key
 from unison.london_clock import london
@@ -77,6 +77,14 @@ def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, r
     if why:
         raise PrepareError(f"{day}: {why}")
 
+    changes = raw / change_times.CHANGES_FILE
+    if tfl_changes and change_times.stale(changes):
+        try:
+            change_times.main(["--raw-dir", str(raw)])
+        except (ImportError, OSError) as exc:
+            raise PrepareError(f"TfL's station change times could not be built ({exc}). They need `pip install xlrd` once; "
+                               "or add --without-tfl-changes for a practice-only timetable") from None
+
     survey = raw / interchange_survey.SURVEY_FILE
     surveyed = survey.exists() and json.loads(survey.read_text(encoding="utf-8"))["date"] == service_date.replace("-", "")
     if (tfl_changes and not surveyed) or not (raw / zones.ZONES_FILE).exists():
@@ -91,8 +99,7 @@ def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, r
             try:
                 interchange_survey.survey(raw, service_date, window)
             except interchange_survey.SurveyRefused as exc:
-                raise PrepareError(f"{exc}. Set TFL_APP_KEY to a free key from https://api-portal.tfl.gov.uk and run "
-                                   "this again, or add --without-tfl-changes for a practice-only timetable") from None
+                print(f"{exc}. Going on with TfL's released change times.", flush=True)
         final = Path("data/processed") / f"london-base-{service_date}-{snapshot_key(raw, service_date, window, None, None)}.pkl"
         if first != final:  # the first pass is only a step towards the final snapshot
             first.unlink(missing_ok=True)
@@ -104,10 +111,11 @@ def prepare(service_date: str, window: tuple[int, int], raw: Path = TRIAL_RAW, r
         "prepared_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generation": graph.graph_version, "trips": len(graph.trips), "stops": len(graph.stops),
         "rail_release_built": meta.get("built"), "tfl_change_observations": len(graph.planner_interchanges),
+        "station_change_times": len(graph.change_times["tfl"]) if graph.change_times else 0,
         "ingestion_exceptions": dict(sorted(graph.ingestion_exceptions.items())),
     }
-    summary["practice_only"] = not graph.planner_interchanges
-    if tfl_changes and not graph.planner_interchanges:
-        raise PrepareError("TfL's interchange evidence is missing from the finished snapshot")
+    summary["practice_only"] = not graph.change_times
+    if tfl_changes and not graph.change_times:
+        raise PrepareError("TfL's change times are missing from the finished snapshot")
     CURRENT.write_text(json.dumps(summary, indent=1), encoding="utf-8")
     return summary

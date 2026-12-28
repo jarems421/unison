@@ -56,6 +56,7 @@ When operating in this repository, adhere strictly to the following rules:
 - **Generated inputs are inputs.** `data/raw/tfl_zones.json` (`python -m unison.ingestion.zones`) and `data/raw/tfl_interchanges.json` (`python -m unison.ingestion.interchange_survey`) are hashed into the graph version like downloaded feeds. Regenerate them with their commands; never edit them by hand.
 - **Never enter a value from memory.** A fare, interchange time or walking parameter needs a source and a provenance label. With no evidence, return unknown (fares) or keep the labelled default (`estimated`/`assumed`), never a guess presented as fact.
 - **TfL's planner is a reference, not ground truth.** It skips departures its own timetables list. Use agreement with it to find defects, never as an objective to tune. Only a walk TfL shows becomes an allowance; a gap it accepts is an upper bound that may only shorten a longer default (`tfl_planner_model` ranks below published rules, above every Unison default).
+- **Change times keep their order of evidence.** `ingestion/change_times.py` never shortens a published rule or a planner walk. TfL's released sheet and `tfl_change_times.json` are not cleared for republishing: never commit them. Say "predicted" for a predicted change.
 - **The benchmark is frozen.** Calibrate on `dev` only, evaluate on `heldout`, and never change requests in `experiments/08_benchmark/registry.json`. Regenerate only as a new registry version.
 - **Ingestion follows the source's calendar.** TransXChange school-term operation (`ServicedOrganisationDayType`) applies, and an unknown calendar reference is counted in `graph.ingestion_exceptions`, never guessed.
 
@@ -102,5 +103,6 @@ When operating in this repository, adhere strictly to the following rules:
 - **Drawn paths are only drawings.** `track-shapes.json` never reaches planning, and a hop that cannot be followed is drawn straight, never guessed.
 - **A location stays on the phone.** Never send or store it, and never move the map to it (tile requests would reveal it). It gives a hint and never completes a step.
 - **A yes belongs to one plan.** Answers and taps name the plan's id. Planning again forgets them all, and a plan is chosen only for the group it was made for. An answer is never queued for later.
+- **A timed change names nobody.** Only by choice, never in practice or away from the planned time, and only station, lines, platforms, seconds, month and hour are kept.
 - **Line status informs, it never plans.** Show TfL's words with the age of the check and what was not checked. A failed or old check is "not known".
 - **Shared process state is set up once.** Web threads and the planner run together: never assign to a shared `ctypes` function, module or class attribute inside a call.

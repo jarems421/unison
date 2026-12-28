@@ -22,6 +22,8 @@ docker compose -f deploy/compose.yaml --env-file .env run --rm unison python -m 
 docker compose -f deploy/compose.yaml --env-file .env up -d
 ```
 
+**Change times.** The server builds them itself, except for the 12 walks collected in December. To keep those, copy `data/raw/trial/tfl_change_times.json` from the computer that has it into the same place on the server before running `prepare`. It holds data TfL has not cleared for republishing, so never commit it.
+
 **A new day** needs its own timetable: run `prepare` for it, then `docker compose -f deploy/compose.yaml --env-file .env restart unison`. Do it when nobody is planning. Open trips survive the restart; everyone waits about half a minute to plan.
 
 **To take it down and erase it:** `docker compose -f deploy/compose.yaml --env-file .env down --volumes`.

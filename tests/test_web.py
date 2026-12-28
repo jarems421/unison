@@ -119,6 +119,31 @@ class WebTests(unittest.TestCase):
         self.assertEqual(plain_name("Bank Underground Station"), "Bank")
         self.assertEqual(plain_name("Peckham Rye Platform 1"), "Peckham Rye")
 
+    def test_a_timed_change_keeps_no_one(self) -> None:
+        _, ben, _, _ = self.going()
+        view = self.ok("GET", f"/api/trips/{ben}")["trip"]
+        step = next(i for i, x in enumerate(view["plan"]["actions"]) if x["action"] in ("change", "walk"))
+        allowed = view["plan"]["actions"][step]["minimum_sec"]
+        send = lambda **over: ("POST", f"/api/trips/{ben}", {"do": "timed", "trip": view["id"], "step": step, "seconds": 45, **over})
+        kept = Path(self.dir.name) / "run/timings.jsonl"
+        self.refused("practice", *send())  # nowhere to keep them
+        self.app.timings = kept
+        self.addCleanup(setattr, self.app, "timings", None)
+        self.app.replay = True
+        self.refused("practice", *send())
+        self.app.replay = False
+        self.refused("invalid_request", *send())  # the evening before: nobody is travelling yet
+        self.addCleanup(setattr, type(self), "now", self.now)
+        type(self).now = self.now + 3600 + view["plan"]["rides"][0]["arrive_sec"]
+        for bad in ({"step": 0}, {"step": step - 1}, {"step": 99}, {"seconds": 5}, {"seconds": 4 * max(60, allowed) + 1}, {"seconds": True}, {"who": "B"}):
+            self.refused("invalid_request", *send(**bad))
+        self.refused("plan_changed", *send(trip="old"))
+        self.assertFalse(kept.exists())
+        self.ok(*send())
+        self.refused("invalid_request", *send())  # once each
+        record = json.loads(kept.read_text(encoding="utf-8"))
+        self.assertEqual(record, {"change": "X|t|u", "from": "X", "to": "X", "seconds": 45, "month": "2026-12", "hour": 0})
+
     def test_a_plan_can_be_drawn(self) -> None:
         trips = self.app.service.generation.graph.trips.values()
         self.app.shapes = {track_shapes.key(t.mode, t.line_name, "O", "X"): "drawn" for t in trips}

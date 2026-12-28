@@ -12,7 +12,7 @@ export type Ride = {
 };
 export type Action = {
   action: string; vehicle?: string; line?: string; mode?: string; at?: string; from?: string; to?: string; time?: string;
-  leave_by?: string; walk_sec?: number; minimum_sec?: number; typical_sec?: number; evidence?: string; who?: string[];
+  leave_by?: string; walk_sec?: number; minimum_sec?: number; typical_sec?: number; evidence?: string; provenance?: string; who?: string[];
   leaving?: string[]; joining?: string[]; boarding_with?: string[]; with?: string[]; staying_aboard?: string[]; companions_join_here?: string[];
 };
 export type Change = { spare_sec: number; at: string; evidence: string };
@@ -71,7 +71,7 @@ export type GroupView = {
 /** One person's own fields; stations are ids, and only the ones the group does not share. */
 export type Me = { name: string; time: string | null; from?: string; to?: string };
 export type Do =
-  | { do: "answer"; answer: "in" | "out"; trip?: string } | { do: "done"; trip: string; steps: number } | ({ do: "edit" } & Me) | { do: "leave" }
+  | { do: "answer"; answer: "in" | "out"; trip?: string } | { do: "done"; trip: string; steps: number } | { do: "timed"; trip: string; step: number; seconds: number } | ({ do: "edit" } & Me) | { do: "leave" }
   | ({ do: "add" } & Me) | { do: "remove"; person: string } | { do: "settings"; place: string | null; time: string }
   | { do: "promises"; promises: Omit<Promise_, "broken">[] } | { do: "choose"; category: string } | { do: "again" } | { do: "end" };
 

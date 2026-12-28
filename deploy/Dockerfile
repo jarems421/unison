@@ -16,6 +16,8 @@ RUN mkdir -p src/unison/routing/_native && (python3 native/build.py || echo 'No 
 FROM python:3.13-slim-bookworm
 ENV PYTHONPATH=/unison/src PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /unison
+# Only `prepare` uses it, to read TfL's released change times
+RUN pip install --no-cache-dir xlrd==2.0.2
 COPY src src
 COPY data/sources.txt data/sources.txt
 COPY --from=app /app/dist frontend/dist

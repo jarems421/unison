@@ -17,6 +17,7 @@ Groups are deleted when the travel day ends, from memory and from the optional s
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 import re
@@ -25,6 +26,8 @@ import sqlite3
 import threading
 import time
 from typing import Callable
+
+from unison.london_clock import timestamp
 
 MAX_GROUPS = 2000
 MAX_PEOPLE = 12
@@ -233,6 +236,31 @@ class Groups:
                     raise _bad("Unknown change.")
             if group["invite"] in self._groups:
                 self._save(group)
+
+    def timed(self, token: str, body: dict) -> tuple[dict, dict, dict, int]:
+        """One change this person chose to time: the ride they left, the change, the ride they took next, and the
+        seconds between their two taps. Once for each change. Who timed it is used here and never passed on."""
+        with self._lock:
+            group, me = self._find(token)
+            part = self._current(group, me, {k: v for k, v in body.items() if k != "do"}, {"step", "seconds"})
+            step, seconds, actions = body["step"], body["seconds"], part["plan"]["actions"]
+            whole = all(isinstance(v, int) and not isinstance(v, bool) for v in (step, seconds))
+            if not whole or not 0 < step < len(actions) or actions[step]["action"] not in ("change", "walk") \
+                    or actions[step - 1]["action"] != "get_off":
+                raise _bad("That step is not a change.")
+            # Longer than four times the allowance is a coffee, not a walk.
+            if not 10 <= seconds <= 4 * max(60, actions[step]["minimum_sec"]) or step in part.get("timed", []):
+                raise _bad("That can’t be used as a timing.")
+            before = next(r for r in part["plan"]["rides"] if r["vehicle"] == actions[step - 1]["vehicle"])
+            after = next((r for r in part["plan"]["rides"] if r["depart_sec"] >= before["arrive_sec"] and r is not before), None)
+            if after is None:
+                raise _bad("That step is not a change.")
+            due = timestamp(dt.datetime.fromisoformat(group["service_date"]) + dt.timedelta(seconds=before["arrive_sec"]))
+            if abs(self._clock() - due) > 1800:  # tapping through a plan at home is not travelling
+                raise _bad("That can’t be used as a timing.")
+            part.setdefault("timed", []).append(step)
+            self._save(group)
+            return before, actions[step], after, seconds
 
     def _current(self, group: dict, me: str, fields: dict, keys: set[str]) -> dict:
         """This person's part of the plan the change was made on, or a refusal."""
