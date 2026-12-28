@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Bookmark, ChevronRight, Moon, Plus, Sun, Users, X } from "lucide-react";
 import { NAV_SCENARIOS, PlanOption } from "./data/navigationData";
 import type { AppExperience } from "./components/LondonLeafletMap";
-import { UnisonApp } from "./components/UnisonApp";
-import { knownTrips, LiveApp } from "./live/LiveApp";
+import { knownTrips } from "./live/device";
+import { LiveApp, Route } from "./live/LiveApp";
 import { day } from "./live/words";
+import "./styles/app.css";
 import "./styles/trips.css";
+
+// Most people arrive from a friend’s link and never open the example.
+const UnisonApp = lazy(() => import("./components/UnisonApp").then(m => ({ default: m.UnisonApp })));
 
 const options = NAV_SCENARIOS.flatMap(s => s.options);
 function readSaved() {
@@ -15,10 +19,13 @@ function readSaved() {
   } catch { return []; }
 }
 
-const tokenIn = () => /^#trip=([\w-]+)$/.exec(location.hash)?.[1] ?? null;
+const routeIn = (): Route => {
+  const m = /^#(trip|join)=([\w-]+)$/.exec(location.hash);
+  return m && { kind: m[1] as "trip" | "join", code: m[2] };
+};
 
 export default function App() {
-  const [token, setToken] = useState(tokenIn);
+  const [route, setRoute] = useState(routeIn);
   const [demo, setDemo] = useState(false);
   const [experience, setExperience] = useState<AppExperience>("plan");
   const [option, setOption] = useState(options[0]);
@@ -31,7 +38,7 @@ export default function App() {
   const modal = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const moved = () => { setToken(tokenIn()); setDemo(false); setDialog(false); };
+    const moved = () => { setRoute(routeIn()); setDemo(false); setDialog(false); };
     addEventListener("hashchange", moved);
     return () => removeEventListener("hashchange", moved);
   }, []);
@@ -56,7 +63,7 @@ export default function App() {
     setDialog(false);
   }
   function newTrip() {
-    if (token) location.hash = "";
+    if (route) location.hash = "";
     setDemo(false);
     setVersion(v => v + 1);
   }
@@ -81,17 +88,17 @@ export default function App() {
       </header>
       {demo ? <>
         <p className="practice"><b>Example trip.</b> Made-up friends and times, to show how Unison works.</p>
-        <UnisonApp key={version} scenario={scenario} option={option} selectOption={setOption}
+        <Suspense><UnisonApp key={version} scenario={scenario} option={option} selectOption={setOption}
           saved={saved.includes(option)} bookmark={bookmark}
-          direction="warm-charcoal" experience={experience} onExperienceChange={setExperience} />
-      </> : <LiveApp key={version} token={token} onDemo={() => openDemo(options[0])} />}
+          direction="warm-charcoal" experience={experience} onExperienceChange={setExperience} /></Suspense>
+      </> : <LiveApp key={version} route={route} onDemo={() => openDemo(options[0])} />}
       <dialog ref={modal} className="trip-dialog" aria-labelledby="dialog-title" onCancel={() => setDialog(false)}>
         <div className="dialog-head">
           <h2 id="dialog-title">Your trips</h2>
           <button className="round" aria-label="Close" onClick={() => setDialog(false)}><X size={20}/></button>
         </div>
         {dialog && <div className="trip-library">
-          {trips.length === 0 && <p>Trips you plan or join appear here, on this device only.</p>}
+          {trips.length === 0 && <p>Trips you start or join appear here, on this device only.</p>}
           {trips.map(t => <button key={t.token} onClick={() => {location.hash = "trip=" + t.token; setDemo(false); setDialog(false);}}>
             <Users/><span>{t.title}<small>{day(t.date)}</small></span><ChevronRight/>
           </button>)}

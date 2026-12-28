@@ -27,8 +27,13 @@ export const minutes = (sec: number) => {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
 export const spare = (sec: number) => (sec < 60 ? `${sec} seconds` : sec < 120 ? "1 minute" : `${Math.floor(sec / 60)} minutes`);
+export const ago = (sec: number) => (sec < 60 ? "just now" : `${Math.floor(sec / 60)} min ago`);
 export const day = (iso: string) =>
   new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+/** Today in London. */
+export const londonToday = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/London" }).format();
+/** When something was last heard, on London's clock. */
+export const wall = (ms: number) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" }).format(ms);
 /** Seconds into the service day, by London's clock, whatever the phone's own time zone is. */
 export function londonNow(serviceDate: string): number {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {

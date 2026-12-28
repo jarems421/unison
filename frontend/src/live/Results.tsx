@@ -2,13 +2,11 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, ChevronDown, Pencil } from "lucide-react";
 import type { Option, Part, Places, PlanAnswer, Separate } from "./api";
 import { moments, strands } from "./company";
+import { checked, Lines } from "./Lines";
 import { Face, Faces, Story } from "./Story";
 import { clock, colourOf, fare, instruction, minutes, Names, people, pounds, saving, spare } from "./words";
 
-export const CATEGORIES: [string, string, string][] = [
-  ["Balanced", "Balanced", "Time together, without anyone losing out"], ["Maximum Time Together", "Most together", "The longest shared journey"],
-  ["Fastest", "Fastest", "Everyone there soonest"], ["Cheapest", "Cheapest", "The lowest fares we found"],
-];
+const CATEGORIES: [string, string][] = [["Balanced", "Best for everyone"], ["Maximum Time Together", "Most together"], ["Fastest", "Fastest"], ["Cheapest", "Cheapest"]];
 export const label = (category: string) => CATEGORIES.find(c => c[0] === category)?.[1] ?? category;
 export type Choice = { key: string; labels: string[]; parts: Record<string, Part> };
 
@@ -77,29 +75,33 @@ export function Alone({ part, names, id, places, to }: { part: Separate; names: 
     <Steps part={part} places={places} names={names} to={to} /></details>;
 }
 
-export function Results({ answer, names, ends, selected, onSelect, onChoose, onEdit, busy, problem }: {
+export function Results({ answer, names, ends, selected, onSelect, onChoose, onEdit, onAgain, changed, busy, problem }: {
   answer: PlanAnswer; names: Names; ends: Record<string, { from: string; to: string }>; selected: Choice; onSelect: (c: Choice) => void;
-  onChoose: () => void; onEdit: () => void; busy: boolean; problem: string | null;
+  onChoose: () => void; onEdit: () => void; onAgain: () => void; changed: boolean; busy: boolean; problem: string | null;
 }) {
   const all = choices(answer), parts = selected.parts, places = answer.places;
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => setOpen(null), [selected.key]);
   const h = headline(parts, names, places);
   const ids = Object.keys(parts).sort((a, b) => Number(b === names.you) - Number(a === names.you) || parts[a].arrive_sec - parts[b].arrive_sec);
+  // The same measure on every card, or they cannot be compared: yours if you share in all of them.
+  const mine = all.every(c => c.parts[names.you].shared_minutes);
   const known = ids.every(i => parts[i].price.pence !== null);
   const promised = answer.organiser!.requirements;
   return <>
     <div className="ua-sheet-scroll results">
-      <div className="top"><button className="quiet" onClick={onEdit}><Pencil size={14} />Edit</button><Faces ids={ids} names={names} /></div>
+      <div className="top"><button className="quiet" onClick={onEdit}><Pencil size={14} />Change the group</button><Faces ids={ids} names={names} /></div>
       <div className="hero"><h1>{h.title}</h1><p>{h.text}</p></div>
+      {changed && <p className="problem" role="status">The group has changed since this was planned.</p>}
       {all.length > 1 && <div className="options" role="radiogroup" aria-label="Ways to go">{all.map(c => {
         const last = Math.max(...Object.values(c.parts).map(p => p.arrive_sec));
         return <button key={c.key} role="radio" aria-checked={c.key === selected.key} onClick={() => onSelect(c)}>
-          <b>{c.labels.join(" · ")}</b>
-          <span>{Math.round(c.parts[names.you].shared_minutes || togetherSum(c.parts) / ids.length)} min {c.parts[names.you].shared_minutes ? "together" : "shared on average"}</span>
-          <span>Everyone there by {clock(last)}</span></button>;
+          <b>{c.labels[0]}</b>{c.labels.length > 1 && <span>Also {people(c.labels.slice(1).map(l => l.toLowerCase()), { you: "", of: {} })}</span>}
+          <span>{Math.round(mine ? c.parts[names.you].shared_minutes! : togetherSum(c.parts) / ids.length)} min {mine ? "together" : "each on average"}</span>
+          <span>All there by {clock(last)}</span></button>;
       })}</div>}
       {promised.length > 0 && <p className="kept"><Check size={15} />{promised.length === 1 ? "Your promise is kept" : `All ${promised.length} promises are kept`} in this plan.</p>}
+      <Lines status={answer.line_status?.[selected.key]} />
       <Story all={strands(names.you, parts[names.you], parts)} names={names} places={places} />
       <section><h2>Everyone’s journey</h2><div className="folk">{ids.map(id => {
         const p = parts[id], on = open === id, save = saving(p.price);
@@ -117,18 +119,20 @@ export function Results({ answer, names, ends, selected, onSelect, onChoose, onE
         </div>;
       })}</div>
         {known && <p className="total">{pounds(ids.reduce((t, i) => t + parts[i].price.pence!, 0))} for everyone</p>}</section>
-      <section><h2>Going separately</h2>{ids.map(id => answer.organiser!.fallback.travellers[id] &&
-        <Alone key={id} id={id} part={answer.organiser!.fallback.travellers[id]} names={names} places={places} to={ends[id].to} />)}</section>
-      <About answer={answer} />
+      <details className="fold"><summary>If you’d rather go separately<ChevronDown size={16} /></summary><div className="inner">{ids.map(id => answer.organiser!.fallback.travellers[id] &&
+        <Alone key={id} id={id} part={answer.organiser!.fallback.travellers[id]} names={names} places={places} to={ends[id].to} />)}</div></details>
+      <About answer={answer} lines={checked(answer.line_status?.[selected.key])} />
     </div>
     <div className="ua-sticky-footer stack">{problem && <p role="alert" className="problem">{problem}</p>}
-      <button className="ua-btn-start" disabled={busy} onClick={onChoose}>{busy ? "Setting up…" : `Go with ${selected.labels[0]}`}</button></div>
+      {changed ? <button className="ua-btn-start" onClick={onAgain}>Plan again</button>
+        : <button className="ua-btn-start" disabled={busy} onClick={onChoose}>{busy ? "Sharing…" : "Share this plan with everyone"}</button>}</div>
   </>;
 }
 
-const About = ({ answer }: { answer: PlanAnswer }) => <details className="fold about"><summary>How this was planned<ChevronDown size={16} /></summary>
+const About = ({ answer, lines }: { answer: PlanAnswer; lines: string }) => <details className="fold about"><summary>How this was planned<ChevronDown size={16} /></summary>
   <p>From the published timetable, not live running. Always check the boards. {answer.organiser!.search.complete ? "" : "We searched many combinations, but not every one, so a better plan could exist."}</p>
-  <p>“Balanced” is our best guess at a fair trade-off, and we’re still testing it. Timetable: {answer.generation}</p></details>;
+  <p>{lines}</p>
+  <p>“Best for everyone” is our best guess at a fair trade-off, and we’re still testing it. Timetable: {answer.generation}. Powered by TfL Open Data.</p></details>;
 
 /** Every answer holds only within the extra time each person is allowed, so that limit is part of it. */
 const reasons = (extra: number): Record<string, [string, string]> => ({
@@ -140,15 +144,17 @@ const reasons = (extra: number): Record<string, [string, string]> => ({
 });
 
 /** No shared plan. Each reason is different, and separate journeys are offered as exactly that. */
-export function NoPlan({ answer, names, ends, maxExtra, onEdit }: { answer: PlanAnswer; maxExtra: number; names: Names; ends: Record<string, { from: string; to: string }>; onEdit: () => void }) {
+export function NoPlan({ answer, names, ends, maxExtra, onEdit, onAgain }: { onAgain: () => void; answer: PlanAnswer; maxExtra: number; names: Names; ends: Record<string, { from: string; to: string }>; onEdit: () => void }) {
+  const reason = answer.state === "done" && reasons(maxExtra)[answer.status ?? ""];
   const [title, text] = answer.state === "expired" ? ["That took too long", "Nothing was decided. Try again, or plan for fewer people."]
-    : (answer.state === "done" && reasons(maxExtra)[answer.status ?? ""]) || ["Something went wrong", "Nothing was planned. Please try again."];
+    : reason || ["Something went wrong", "That’s on us, not your trip. Nothing was planned."];
   const alone = answer.organiser?.fallback.travellers ?? {};
   return <><div className="ua-sheet-scroll results">
     <span className="badge"><AlertTriangle size={20} /></span><div className="hero"><h1>{title}</h1><p>{text}</p></div>
     {Object.keys(alone).length > 0 && <section><h2>Going separately</h2>{Object.entries(alone).map(([id, p]) =>
       <Alone key={id} id={id} part={p} names={names} places={answer.places} to={ends[id].to} />)}</section>}
-  </div><div className="ua-sticky-footer"><button className="ua-btn-start" onClick={onEdit}><ArrowLeft size={17} />Change the trip</button></div></>;
+  </div><div className="ua-sticky-footer">{reason ? <button className="ua-btn-start" onClick={onEdit}><ArrowLeft size={17} />Change the trip</button>
+    : <><button className="ua-btn-details" onClick={onEdit}>Change the trip</button><button className="ua-btn-start" onClick={onAgain}>Try again</button></>}</div></>;
 }
 
 /** Strands weaving while the planner works. */

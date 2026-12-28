@@ -97,8 +97,9 @@ export function PlanMap({ all, names, places, ends }: {
     }
     // The most important labels first; one that would cover another goes below its stop, loses its text or steps aside.
     const settle = () => {
-      const frame = box.current!.getBoundingClientRect();
-      const placed: DOMRect[] = [button.current!.getBoundingClientRect()];
+      if (!box.current || !button.current) return; // the page is being taken down
+      const frame = box.current.getBoundingClientRect();
+      const placed: DOMRect[] = [button.current.getBoundingClientRect()];
       for (const pin of pins) {
         // The last resort hides the label; the stop itself always stays on the map.
         for (const style of ["", "is-below", "is-short", "is-short is-below", "is-gone"]) {
