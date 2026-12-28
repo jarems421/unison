@@ -147,6 +147,55 @@ def _rendered_actions(plan: CollectivePlan, who: str) -> tuple[list[dict], list]
     return out, [e for k, e in enumerate(events) if k not in shown]
 
 
+def _rides(plan: CollectivePlan, who: str) -> list[dict]:
+    """Each vehicle this person rides, with the company they have on it, for drawing a journey.
+
+    `with` lists runs of consecutive movements with the same companions aboard (movement identity is
+    `(trip_id, from_seq)`, as in SHARING_DEFINITION); movements ridden alone are left out. The moving
+    time in these runs is the plan's `shared_minutes` (tests/test_rides_view.py)."""
+    aboard: dict[tuple[str, int], set[str]] = {}
+    for t, j in plan.journeys.items():
+        for a in j.ride_atoms:
+            aboard.setdefault((a.trip_id, a.from_seq), set()).add(t)
+    counted = {(a.trip_id, a.from_seq): a for a in plan.journeys[who].ride_atoms}  # clipped to the request
+    out = []
+    for s in plan.journeys[who].steps:
+        if not isinstance(s, RideLeg):
+            continue
+        company: list[dict] = []
+        for a in s.atoms:
+            now = counted.get((a.trip_id, a.from_seq))
+            others = sorted(aboard.get((a.trip_id, a.from_seq), set()) - {who}) if now else []
+            if not others:
+                continue
+            if company and company[-1]["who"] == others and company[-1]["to_seq"] == a.from_seq:
+                company[-1]["to_seq"] = a.to_seq
+                company[-1]["moving_sec"] += now.duration_sec
+            else:
+                company.append({"who": others, "from_seq": a.from_seq, "to_seq": a.to_seq,
+                                "moving_sec": now.duration_sec})
+        out.append({"vehicle": s.trip_id, "line": s.line_name, "mode": s.mode, "from": s.from_stop_id,
+                    "to": s.to_stop_id, "from_seq": s.from_seq, "to_seq": s.to_seq, "depart_sec": s.departure_sec,
+                    "arrive_sec": s.arrival_sec, "stay_seated": s.in_seat_from_previous, "with": company})
+    return out
+
+
+def _person_plan(plan: CollectivePlan, who: str, actions: list[dict]) -> dict:
+    """One person's part of a plan, the same in their own view and the organiser's."""
+    j, comp = plan.journeys[who], plan.comparison.get(who)
+    return {
+        "leave_by": _clock(j.leave_origin_sec), "arrive": _clock(j.arrival_sec),
+        "leave_by_sec": j.leave_origin_sec, "arrive_sec": j.arrival_sec,
+        "extra_minutes": round(comp.extra_time_sec / 60, 1) if comp else None,
+        "actions": actions, "rides": _rides(plan, who), "price": _price(j, comp),
+        "companions": list(comp.companions) if comp else [],
+        "shared_minutes": round(comp.shared_moving_sec / 60, 1) if comp else None,
+        "changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]} for c in (comp.connections if comp else ())],
+        "fragile_changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]}
+                            for c in (comp.fragile_connections if comp else ())],
+    }
+
+
 def _actions(plan: CollectivePlan, who: str) -> list[dict]:
     return _rendered_actions(plan, who)[0]
 
@@ -192,7 +241,9 @@ STATUS_MEANING = {
 def _separate(result: CollectiveResult, who: str, j: IndividualJourney) -> dict:
     binding = [c for c in result.constraints if who in c.traveller_ids]
     alone = CollectivePlan({who: j}, {who: j}, (), ())
-    view = {"actions": _actions(alone, who), "arrive": _clock(j.arrival_sec)}
+    view = {"actions": _actions(alone, who), "arrive": _clock(j.arrival_sec), "rides": _rides(alone, who),
+            "leave_by": _clock(j.leave_origin_sec), "leave_by_sec": j.leave_origin_sec, "arrive_sec": j.arrival_sec,
+            "price": _price(j, None)}
     if binding:
         # Never an itinerary to follow under a requirement: only a proposal the group must agree to.
         view.update({"label": "travel separately: only if everyone named agrees to drop the requirement",
@@ -222,19 +273,9 @@ def traveller_view(result: CollectiveResult, who: str, category: str = "Balanced
         if missing:
             view["plan_unavailable"] = "this plan has a coordination instruction this view cannot show"
         else:
-            j, comp = plan.journeys[who], plan.comparison.get(who)
             view["category"] = category
             view["category_note"] = result.coverage.get("category_notes", {}).get(category)
-            view["plan"] = {
-                "leave_by": _clock(j.leave_origin_sec), "arrive": _clock(j.arrival_sec),
-                "extra_minutes": round(comp.extra_time_sec / 60, 1) if comp else None,
-                "actions": actions, "price": _price(j, comp),
-                "companions": list(comp.companions) if comp else [],
-                "shared_minutes": round(comp.shared_moving_sec / 60, 1) if comp else None,
-                "changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]} for c in (comp.connections if comp else ())],
-                "fragile_changes": [{"spare_sec": c[0], "at": c[1], "evidence": c[2]}
-                                    for c in (comp.fragile_connections if comp else ())],
-            }
+            view["plan"] = _person_plan(plan, who, actions)
     if fallback is not None:
         view["separate_journey"] = _separate(result, who, fallback)
     if result.status != "ok":
@@ -251,9 +292,9 @@ def organiser_view(result: CollectiveResult) -> dict:
             continue
         cats[cat] = {"explanation": p.explanation, "note": result.coverage.get("category_notes", {}).get(cat),
                      "accompanied_minutes": round(p.accompanied_person_moving_sec / 60, 1),
-                     "travellers": {t: {"actions": _actions(p, t), "price": _price(j, p.comparison.get(t)),
+                     "travellers": {t: {**_person_plan(p, t, _actions(p, t)),
                                         "extra_minutes": round(p.delay_vs_earliest_sec(t) / 60, 1)}
-                                    for t, j in sorted(p.journeys.items())}}
+                                    for t in sorted(p.journeys)}}
     return {"schema": SCHEMA, "status": result.status, "status_meaning": STATUS_MEANING.get(result.status, ""),
             "graph_version": result.graph_version, "service_date": result.service_date,
             "categories": cats, "alternatives": len(result.alternatives), "conflicts": list(result.conflicts),
@@ -266,6 +307,4 @@ def fallback_view(result: CollectiveResult) -> dict:
     return {"label": ("separate journeys: a proposal to drop the requirements, not a plan to follow" if bound
                       else "separate journeys (not a group plan)"),
             "activatable": not bound,
-            "travellers": {t: {"arrive": _clock(j.arrival_sec),
-                               "actions": _actions(CollectivePlan({t: j}, {t: j}, (), ()), t)}
-                           for t, j in sorted(result.fallback_separate.items())}}
+            "travellers": {t: _separate(result, t, j) for t, j in sorted(result.fallback_separate.items())}}
