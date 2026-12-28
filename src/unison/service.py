@@ -15,7 +15,8 @@ at a time. The boundary is deliberately small:
   starts (queue full, or process memory above its limit less a per-request reserve). Each request
   has one deadline counted from submission, so time spent queued counts; a request whose deadline
   passed in the queue expires without starting. A running request can be cancelled; a stopped or
-  expired request publishes nothing.
+  expired request publishes nothing. Finished answers are kept for a limited time and number, then
+  forgotten (Engineering 4.6 review, S4).
 * **Pinned generation.** Each response names the timetable generation it used. Swapping in a new
   snapshot affects only requests submitted afterwards.
 * **Startup.** After loading, the service collects and freezes the loaded objects (`gc.freeze`),
@@ -33,6 +34,7 @@ from dataclasses import dataclass, field
 import datetime as dt
 import gc
 import itertools
+from pathlib import Path
 import threading
 import time
 from typing import Callable
@@ -48,7 +50,9 @@ from unison.routing.individual import CompiledTimetableIndex
 REQUEST_KEYS = {"request_id", "service_date", "travellers", "requirements", "deadline_sec"}
 TRAVELLER_KEYS = {"id", "origins", "destinations", "ready_at", "max_detour_sec", "onboard"}
 STOP_KEYS = {"stop", "walk_sec"}
+EXPLANATION_MARGIN_SEC = 0.5  # explanations stop this long before the deadline
 REQUIREMENT_KEYS = {"travellers", "mode", "min_shared_sec", "measure", "recipient"}
+MAX_NAME = 64
 TRIAL_MODES = ("shared_segment", "final_ride", "station_handoff")  # delivery refused (C1)
 
 
@@ -91,7 +95,24 @@ class Ticket:
     started: float | None = None
     response: dict | None = None
     budget: Budget | None = None
+    finished: float | None = None
     done: threading.Event = field(default_factory=threading.Event)
+
+
+def _list(value, what: str) -> list:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise RequestError("invalid_request", f"{what} must be a list")
+    return value
+
+
+def _name(value, what: str) -> str:
+    """A JSON string naming something. Checked here because answers are keyed by these names: a list as
+    a traveller id once ended the worker thread (Engineering 4.6 review, S1)."""
+    if not isinstance(value, str) or not value.strip() or len(value) > MAX_NAME:
+        raise RequestError("invalid_request", f"{what} must be a string of 1 to {MAX_NAME} characters")
+    return value
 
 
 def _clock_seconds(value: str, gen: Generation) -> int:
@@ -120,7 +141,7 @@ def _stops(items, who: str, side: str) -> tuple[AccessStop, ...]:
     for x in items:
         if not isinstance(x, dict) or set(x) - STOP_KEYS or "stop" not in x:
             raise RequestError("invalid_request", f"{who}: each {side} entry has 'stop' and optional 'walk_sec'")
-        out.append(AccessStop(x["stop"], x.get("walk_sec", 0)))
+        out.append(AccessStop(_name(x["stop"], f"{who}: a stop"), x.get("walk_sec", 0)))
     return tuple(out)
 
 
@@ -139,22 +160,27 @@ def parse_request(raw: dict, gen: Generation, today: dt.date, allow_past_dates: 
     if day < today and not allow_past_dates:
         raise RequestError("stale_snapshot", f"{day} has passed; this timetable cannot plan today's travel")
     travellers = []
-    for t in raw.get("travellers") or []:
+    for t in _list(raw.get("travellers"), "travellers"):
         if not isinstance(t, dict) or set(t) - TRAVELLER_KEYS or "id" not in t:
             raise RequestError("invalid_request", "each traveller has id, origins or onboard, destinations, ready_at")
+        _name(t["id"], "a traveller id")
         on = t.get("onboard")
         onboard = None
         if on is not None:
             if not isinstance(on, dict) or set(on) != {"trip_id", "next_call_seq"}:
                 raise RequestError("invalid_request", f"{t['id']}: onboard has trip_id and next_call_seq")
-            onboard = OnboardState(on["trip_id"], on["next_call_seq"])
+            onboard = OnboardState(_name(on["trip_id"], f"{t['id']}: trip_id"), on["next_call_seq"])
         travellers.append(TravellerRequest(
             t["id"], _stops(t.get("origins", []), t["id"], "origins"), _stops(t.get("destinations"), t["id"], "destinations"),
             _clock_seconds(t.get("ready_at"), gen), t.get("max_detour_sec", 900), onboard=onboard))
     constraints = []
-    for c in raw.get("requirements") or []:
+    for c in _list(raw.get("requirements"), "requirements"):
         if not isinstance(c, dict) or set(c) - REQUIREMENT_KEYS or not isinstance(c.get("travellers"), list):
             raise RequestError("invalid_request", "each requirement has travellers, mode, min_shared_sec, measure, recipient")
+        for u in c["travellers"]:
+            _name(u, "a traveller named in a requirement")
+        if c.get("recipient") is not None:
+            _name(c["recipient"], "a recipient")
         mode = c.get("mode", "shared_segment")
         if mode not in TRIAL_MODES:
             raise RequestError("unsupported_requirement", f"{mode!r} is not offered in this trial; use one of {TRIAL_MODES}")
@@ -164,13 +190,14 @@ def parse_request(raw: dict, gen: Generation, today: dt.date, allow_past_dates: 
     return tuple(travellers), tuple(constraints)
 
 
-def load_trial_graph(service_date: str, window: tuple[int, int] = (17 * 3600, 24 * 3600)) -> TimetableGraph:
+def load_trial_graph(service_date: str, window: tuple[int, int] = (17 * 3600, 24 * 3600),
+                     raw_dir: Path = Path("data/raw")) -> TimetableGraph:
     """The trial's timetable: the snapshot for `service_date`, wired for slower walkers
     (`RELIABLE_POLICY`, Experiment 19). Change times shown to people also carry the typical-walker time."""
     from unison.ingestion.london import RELIABLE_POLICY  # noqa: PLC0415
     from unison.ingestion.snapshot import load_london_graph  # noqa: PLC0415
 
-    return load_london_graph(RELIABLE_POLICY, service_date=service_date, time_window_sec=window, verbose=False)
+    return load_london_graph(RELIABLE_POLICY, raw_dir, service_date, window, verbose=False)
 
 
 class TrialService:
@@ -182,7 +209,7 @@ class TrialService:
                  memory_limit_mb: float | None = None, reserve_mb: float = 400.0,
                  allow_past_dates: bool = False, freeze_gc: bool = True, check_native: bool = True,
                  plan: Callable | None = None, today: Callable[[], dt.date] | None = None,
-                 consequence_scans: int = 24) -> None:
+                 consequence_scans: int = 24, keep_answers_sec: float = 1800.0, keep_answers: int = 200) -> None:
         self.generation = Generation.load(graph)
         self.startup: dict = {"generation": self.generation.version, "service_date": str(self.generation.service_date)}
         if check_native:
@@ -199,6 +226,7 @@ class TrialService:
         self.memory_limit_mb, self.reserve_mb = memory_limit_mb, reserve_mb
         self.allow_past_dates = allow_past_dates
         self.consequence_scans = consequence_scans
+        self.keep_answers_sec, self.keep_answers = keep_answers_sec, keep_answers
         self._plan = plan or (lambda index, t, c, budget: plan_collective_journey(index, t, c, budget=budget))
         self._today = today or dt.date.today
         self._queue: deque[Ticket] = deque()
@@ -226,6 +254,7 @@ class TrialService:
         except RequestError as exc:
             return self._refused(rid, gen, exc.code, str(exc))
         with self._lock:
+            self._forget(now)
             if rid in self._tickets:
                 return self._refused(rid, gen, "duplicate_request", "this request id is already in use")
             if len(self._queue) >= self.max_queue:
@@ -302,24 +331,45 @@ class TrialService:
 
     # -- internals ----------------------------------------------------------------------------
 
+    def _forget(self, now: float) -> None:
+        """Drop finished answers past their time or number, oldest first. Called under the lock."""
+        done = [t for t in self._tickets.values() if t.finished is not None]
+        done.sort(key=lambda t: t.finished)
+        surplus = len(done) - self.keep_answers
+        for i, t in enumerate(done):
+            if i < surplus or now - t.finished > self.keep_answers_sec:
+                del self._tickets[t.request_id]
+
     def _refused(self, rid: str, gen: Generation, code: str, message: str) -> dict:
         return {"schema": SCHEMA, "request_id": rid, "state": "refused", "generation": gen.version,
                 "error": {"code": code, "message": message}}
 
     def _consequences(self, ticket: Ticket, result) -> dict:
-        """For the displayed (Balanced) plan, what missing each change would cost: exact scans of the
-        timetable, at most `consequence_scans` and only while the request's deadline allows."""
-        plan = result.recommended_by_category.get("Balanced")
-        if plan is None or self.consequence_scans <= 0 or time.monotonic() >= ticket.deadline:
-            return {}
+        """For each recommended plan, Balanced first, what missing each change would cost: exact scans
+        of the timetable, at most `consequence_scans` a plan and only while the request's deadline
+        allows. {category: {traveller: [consequence]}}; plans shared by categories are scanned once."""
         reqs = {r.traveller_id: r for r in ticket.travellers}
+        stop_at = ticket.deadline - EXPLANATION_MARGIN_SEC
+        by_plan: dict[int, dict] = {}
         out = {}
-        for t, items in if_missed(ticket.generation.index, plan, reqs, max_scans=self.consequence_scans).items():
+        for cat, plan in sorted(result.recommended_by_category.items(), key=lambda x: x[0] != "Balanced"):
+            if self.consequence_scans > 0 and time.monotonic() < stop_at:
+                if id(plan) not in by_plan:
+                    by_plan[id(plan)] = self._plan_consequences(ticket, plan, reqs, stop_at)
+                out[cat] = by_plan[id(plan)]
+        return out
+
+    def _plan_consequences(self, ticket: Ticket, plan, reqs: dict, stop_at: float) -> dict:
+        out = {}
+        for t, items in if_missed(ticket.generation.index, plan, reqs, max_scans=self.consequence_scans,
+                                  out_of_time=lambda: ticket.budget.cancelled or time.monotonic() >= stop_at).items():
             out[t] = [{"at": m.stop_id, "departs": format_clock_hhmm(m.departure_sec), "spare_sec": m.spare_sec,
                        "evidence": m.evidence,
                        "next_arrival": None if m.next_arrival_sec is None else format_clock_hhmm(m.next_arrival_sec),
                        "delay_sec": m.delay_sec, "company_lost": list(m.lost_company),
-                       "basis": "exact timetable scan (not a probability)"} for m in items]
+                       "exact": m.exact,
+                       "basis": "exact timetable scan (not a probability)" if m.exact else
+                                "not known: a later service may run that this timetable does not hold"} for m in items]
         return out
 
     def _finish(self, ticket: Ticket, state: str, result, messages: tuple = (), consequences: dict | None = None) -> None:
@@ -330,12 +380,16 @@ class TrialService:
             resp["status"] = result.status
             resp["organiser"] = organiser_view(result)
             resp["travellers"] = {r.traveller_id: traveller_view(result, r.traveller_id) for r in ticket.travellers}
-            for t, items in (consequences or {}).items():
-                if "plan" in resp["travellers"].get(t, {}):
-                    resp["travellers"][t]["plan"]["if_missed"] = items
+            for cat, people in (consequences or {}).items():
+                shown = resp["organiser"]["categories"].get(cat, {}).get("travellers", {})
+                for t, items in people.items():
+                    if t in shown:
+                        shown[t]["if_missed"] = items
+                    if cat == "Balanced" and "plan" in resp["travellers"].get(t, {}):
+                        resp["travellers"][t]["plan"]["if_missed"] = items
         if messages:
             resp["messages"] = list(messages)
-        ticket.state, ticket.response = state, resp
+        ticket.state, ticket.response, ticket.finished = state, resp, time.monotonic()
         ticket.done.set()
 
     def _work(self) -> None:
@@ -359,18 +413,23 @@ class TrialService:
                 with self._lock:
                     self._finish(ticket, "error", None, (f"internal error: {type(exc).__name__}",))
                 continue
+            # Late or not is decided when the plan is ready: the optional explanation below can
+            # never turn a finished plan into an expired one (review S3).
+            late = time.monotonic() > ticket.deadline
             consequences = {}
-            if result.status == "ok" and not ticket.budget.cancelled:
+            if result.status == "ok" and not ticket.budget.cancelled and not late:
                 try:
                     consequences = self._consequences(ticket, result)
                 except Exception:  # noqa: BLE001 - an optional explanation never fails the request
                     consequences = {}
             with self._lock:
-                late = time.monotonic() > ticket.deadline
                 if ticket.budget.cancelled:
                     self._finish(ticket, "cancelled", None, ("cancelled while planning; nothing is claimed",))
                 elif result.status == "search_incomplete" or late:
                     self._finish(ticket, "expired", None, ("the deadline passed before the search finished; "
                                                            "nothing is claimed",))
                 else:
-                    self._finish(ticket, "done", result, consequences=consequences)
+                    try:
+                        self._finish(ticket, "done", result, consequences=consequences)
+                    except Exception as exc:  # noqa: BLE001 - one unshowable answer never stops the worker (S1)
+                        self._finish(ticket, "error", None, (f"internal error: {type(exc).__name__}",))

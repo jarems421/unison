@@ -17,6 +17,7 @@ missed-connection rate is claimed without field observations.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Callable
 
 from unison.models import CollectivePlan, IndividualJourney, RideLeg, TravellerRequest
 from unison.routing.exact import INF, ReadyAt, finalise_journey, forward_earliest
@@ -125,14 +126,21 @@ class MissConsequence:
     next_arrival_sec: int | None  # earliest arrival if this departure is missed (None: none in the horizon)
     delay_sec: int | None  # next_arrival_sec minus the planned arrival
     lost_company: tuple[str, ...]  # companions on the missed vehicle
+    # False when the scan ran past the timetable's window or stopped early: a later service may exist
+    # that this snapshot does not hold, so no arrival (or a late one) proves nothing (review S5).
+    exact: bool = True
 
 
 def if_missed(index: CompiledTimetableIndex, plan: CollectivePlan, requests: dict[str, TravellerRequest],
-              horizon_sec: int = 7200, max_scans: int = 60) -> dict[str, list[MissConsequence]]:
+              horizon_sec: int = 7200, max_scans: int = 60,
+              out_of_time: Callable[[], bool] = lambda: False) -> dict[str, list[MissConsequence]]:
     """For every change in a plan, what missing that departure would cost, exactly: the earliest
     arrival from the boarding stop once the vehicle has gone (the next service, or another route),
     and whose company is lost (Engineering 4.6). A fact about the timetable, not a probability. At
-    most `max_scans` scans; beyond that a change is reported without a consequence (None)."""
+    most `max_scans` scans, and none once `out_of_time()`; beyond that a change is reported without a
+    consequence (None, not exact). Departures after the graph's window are not loaded, so only an
+    arrival inside the window, or a scan that ends inside it, is exact."""
+    window_end = index.graph.time_window_sec[1] if index.graph.time_window_sec else None
     m = margins(index, plan, requests)
     riders: dict[tuple[str, int], set[str]] = {}
     for t, j in plan.journeys.items():
@@ -147,16 +155,17 @@ def if_missed(index: CompiledTimetableIndex, plan: CollectivePlan, requests: dic
         for x in rows:
             if x.kind != "change":
                 continue
-            arrival = None
-            if scans < max_scans:
+            arrival, exact = None, False
+            if scans < max_scans and not out_of_time():
                 scans += 1
                 ready = x.departure_sec + 1
                 res = forward_earliest(index, t, [ReadyAt(x.stop_id, ready, 0, "missed")], dest, ready,
-                                       ready_time_sec=req.ready_time_sec, scan_until_sec=ready + horizon_sec,
-                                       reconstruct=False)
+                                       ready_time_sec=req.ready_time_sec, cutoff_sec=ready + horizon_sec,
+                                       reconstruct=False)  # a cutoff, so the scan ends at the arrival
                 arrival = None if res.arrival_sec >= INF else res.arrival_sec
+                exact = window_end is None or (ready + horizon_sec if arrival is None else arrival) <= window_end
             lost = tuple(sorted(riders.get((x.trip_id, x.seq), set()) - {t}))
             items.append(MissConsequence(t, x.stop_id, x.departure_sec, x.spare_sec, x.evidence, arrival,
-                                         None if arrival is None else arrival - j.arrival_sec, lost))
+                                         None if arrival is None else arrival - j.arrival_sec, lost, exact))
         out[t] = items
     return out

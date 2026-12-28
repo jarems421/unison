@@ -1,12 +1,14 @@
 """Command-line entry point for building the London snapshot and inspecting collective journeys.
 
     python -m unison.cli build
+    python -m unison.cli prepare --date 2027-01-12
     python -m unison.cli plan --origin 940GZZLUWCY --destinations 910GPCKHMRY 910GDEPTFD --time 19:30
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -169,6 +171,11 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--date", default="2026-12-18")
     b.add_argument("--window", default="17:00-24:00", help="Service-day window HH:MM-HH:MM")
 
+    t = sub.add_parser("prepare", help="Download fresh feeds and build the timetable for one trial date")
+    t.add_argument("--date", required=True)
+    t.add_argument("--window", default="17:00-24:00", help="Service-day window HH:MM-HH:MM")
+    t.add_argument("--refresh", action="store_true", help="Download the feeds again")
+
     p = sub.add_parser("plan", help="Plan a collective journey")
     p.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
     p.add_argument("--date", default="2026-12-18")
@@ -185,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-split-tree", action="store_true", help="Use only the heuristic menu search")
 
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or argv[0] not in ("build", "plan", "-h", "--help"):
+    if not argv or argv[0] not in ("build", "prepare", "plan", "-h", "--help"):
         argv = ["plan", *argv]  # `plan` is the default command
     args = parser.parse_args(argv)
     command = args.command
@@ -193,6 +200,16 @@ def main(argv: list[str] | None = None) -> int:
 
     if command == "build":
         load_or_build_base_graph(args.raw_dir, args.date, (lo, hi))
+        return 0
+
+    if command == "prepare":
+        from unison.ingestion.prepare import PrepareError, prepare
+
+        try:
+            print(json.dumps(prepare(args.date, (lo, hi), refresh=args.refresh), indent=1))
+        except PrepareError as exc:
+            print(f"Not prepared: {exc}", file=sys.stderr)
+            return 1
         return 0
 
     policy = TransferPolicy(station_access_sec=args.station_access_sec)

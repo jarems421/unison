@@ -151,17 +151,24 @@ def load_allowances(path: Path) -> dict[tuple[str, str, str, str, str], int]:
     return out  # type: ignore[return-value]
 
 
-def main() -> None:
+def survey(raw: Path, service_date: str, time_window_sec: tuple[int, int] = (17 * 3600, 24 * 3600)) -> dict:
+    """Survey the changes for one service date. The evidence is dated: a build for another date ignores
+    it, so a trial snapshot needs its own survey (Engineering 4.6 review, S6)."""
     from unison.ingestion.london import TransferPolicy
     from unison.ingestion.snapshot import load_london_graph
 
-    raw = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/raw")
-    graph = load_london_graph(TransferPolicy(), raw_dir=raw)
+    graph = load_london_graph(TransferPolicy(), raw, service_date, time_window_sec)
     targets = survey_targets(graph)
     print(f"{len(targets)} survey journeys", flush=True)
-    data = fetch(targets, graph.service_date.replace("-", ""), raw / SURVEY_FILE, Path("data/cache/e3_interchange_survey"))
+    data = fetch(targets, service_date.replace("-", ""), raw / SURVEY_FILE, Path("data/cache/e3_interchange_survey"))
     print(f"{len(data['observations'])} changes observed: {len(data['allowance_sec'])} stated walks, "
-          f"{len(data['upper_bound_sec'])} upper bounds. Wrote {raw / SURVEY_FILE}")
+          f"{len(data['upper_bound_sec'])} upper bounds. Wrote {raw / SURVEY_FILE}", flush=True)
+    return data
+
+
+def main() -> None:
+    survey(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/raw"),
+           sys.argv[2] if len(sys.argv) > 2 else "2026-12-18")
 
 
 if __name__ == "__main__":

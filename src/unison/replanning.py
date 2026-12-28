@@ -149,9 +149,12 @@ def _coordination(plan: CollectivePlan, who: str, t: int) -> frozenset:
                      for e in plan.events if e.time_sec >= t and (who in e.staying_aboard or who in e.joining_or_alighting))
 
 
-def _proposal_id(base_version: int, snapshot: str, plan: CollectivePlan, requests: tuple) -> str:
+def _proposal_id(base_version: int, snapshot: str, plan: CollectivePlan, requests: tuple,
+                 constraints: tuple = ()) -> str:
+    """The content an approval names. The requirements are part of it: the same journeys with a dropped
+    requirement are a different proposal (Engineering 4.6 review, S8)."""
     h = hashlib.sha256(repr((base_version, snapshot, sorted((t, _future(j, -1)) for t, j in plan.journeys.items()),
-                             sorted(r.traveller_id for r in requests))).encode())
+                             sorted(r.traveller_id for r in requests), sorted(map(repr, constraints)))).encode())
     return h.hexdigest()[:16]
 
 
@@ -215,7 +218,7 @@ def propose_change(index: CompiledTimetableIndex, active: ActivePlan, delta: Sta
         return Proposal(active.version, active.snapshot_version, "no_change", None, res, {}, frozenset(),
                         tuple(requests), constraints, message="Nothing needs to change.")
     pending = frozenset(t for t in affected if t in ids)
-    pid = _proposal_id(active.version, active.snapshot_version, new, tuple(requests))
+    pid = _proposal_id(active.version, active.snapshot_version, new, tuple(requests), constraints)
     return Proposal(active.version, active.snapshot_version, "proposed", new, res, affected, pending,
                     tuple(requests), constraints,
                     message="Proposed change for " + ", ".join(sorted(affected)) + "; each needs to accept.",
